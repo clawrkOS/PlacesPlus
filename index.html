@@ -348,6 +348,24 @@
                 max-height: 62vh !important;
                 border-radius: 24px !important;
             }
+            .spatial-drawer-right.mobile-sheet-peeking {
+                max-height: 28vh !important;
+            }
+        }
+
+        /* Borderless tonal green elevation for highlighted spot cards in the right drawer */
+        #inspectorSpotsList {
+            display: block;
+            padding: 2px;
+            margin: 10px 0 0 0;
+        }
+        .inspector-spot-highlight {
+            background: rgba(28, 182, 14, 0.24) !important;
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+            border-radius: 16px;
+            transition: background 250ms ease;
         }
 
         /* Remove browser focus bounding box rectangle around clicked SVG country polygons */
@@ -372,25 +390,71 @@
             scrollbar-width: none;
         }
 
-        /* Leaflet Popups & Tooltips */
-        .leaflet-popup-content-wrapper {
-            background: var(--surface-bg) !important;
-            backdrop-filter: var(--surface-blur) !important;
-            -webkit-backdrop-filter: var(--surface-blur) !important;
-            border: var(--surface-border) !important;
-            box-shadow: var(--surface-shadow) !important;
+        /* Leaflet Popups & Tooltips (Single Unified Capsule in Both Liquid Glass & Solid Mode) */
+        .leaflet-popup {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+        body:not(.solid-mode) .leaflet-popup-content-wrapper {
+            background: rgba(22, 26, 28, 0.78) !important;
+            backdrop-filter: blur(26px) saturate(210%) brightness(1.06) !important;
+            -webkit-backdrop-filter: blur(26px) saturate(210%) brightness(1.06) !important;
+            border: 1.5px solid rgba(255, 255, 255, 0.24) !important;
+            box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.38), inset 0 -1px 1px rgba(255, 255, 255, 0.08), 0 10px 28px rgba(0, 0, 0, 0.34) !important;
             border-radius: 18px !important;
             color: var(--text-neutral) !important;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+            overflow: hidden !important;
+            padding: 0 !important;
+        }
+        body.solid-mode .leaflet-popup-content-wrapper {
+            background: #121513 !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            border: none !important;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38) !important;
+            border-radius: 18px !important;
+            color: var(--text-neutral) !important;
+            text-shadow: none !important;
+            overflow: hidden !important;
             padding: 0 !important;
         }
         .leaflet-popup-content {
-            margin: 14px 16px !important;
+            margin: 0 !important;
+            padding: 14px 16px !important;
+            width: auto !important;
+            min-width: 210px;
+            max-width: 260px;
+            box-sizing: border-box;
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
         }
-        .leaflet-popup-tip {
-            background: rgba(22, 26, 28, 0.72) !important;
+        .leaflet-popup-content > div {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            width: 100% !important;
+            margin: 0 !important;
         }
+        .leaflet-popup-tip,
+        .leaflet-popup-tip-container,
         .leaflet-popup-close-button {
             display: none !important;
+        }
+        .leaflet-container .leaflet-popup-content a {
+            color: #1cb60e !important;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .leaflet-container .leaflet-popup-content a:hover {
+            color: #adf08b !important;
+            text-decoration: underline;
         }
         .country-glass-tooltip {
             background: var(--surface-bg) !important;
@@ -451,6 +515,97 @@
         .ios-switch.active .ios-switch-thumb {
             transform: translateX(18px);
         }
+
+        .liquid-segmented-track {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            align-items: center;
+            height: 42px;
+            padding: 3px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.06);
+            overflow: hidden;
+        }
+        body.solid-mode .liquid-segmented-track {
+            background: var(--surface-elevated-bg);
+        }
+        .liquid-segmented-thumb {
+            position: absolute;
+            top: 3px;
+            bottom: 3px;
+            left: 3px;
+            height: 36px;
+            width: calc((100% - 6px) / 3);
+            border-radius: 9999px;
+            background: rgba(28, 182, 14, 0.24);
+            box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.32), 0 2px 10px rgba(0, 0, 0, 0.24);
+            transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+            z-index: 0;
+        }
+        body.solid-mode .liquid-segmented-thumb {
+            background: rgba(28, 182, 14, 0.28);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+        }
+        .liquid-segmented-btn {
+            position: relative;
+            z-index: 1;
+            height: 36px;
+            padding: 0 8px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            transition: color 180ms ease;
+            text-align: center;
+            background: transparent !important;
+        }
+        .liquid-segmented-btn.active {
+            color: #daffd6;
+            font-weight: 600;
+        }
+
+        /* Detached Floating Filter Bubble Beside Places Drawer */
+        #placesFilterPopover {
+            position: fixed;
+            left: 384px;
+            top: 146px;
+            width: 290px;
+            border-radius: 20px;
+            z-index: 1350;
+            background: rgba(20, 25, 22, 0.84);
+            backdrop-filter: blur(32px) saturate(190%);
+            -webkit-backdrop-filter: blur(32px) saturate(190%);
+            border: var(--surface-border);
+            box-shadow: var(--surface-shadow);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+            transition: background var(--ease-spring), box-shadow var(--ease-spring), transform var(--ease-spring), opacity var(--ease-spring);
+        }
+        body.solid-mode #placesFilterPopover {
+            background: #121513;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            border: none !important;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+            text-shadow: none;
+        }
+        @media (max-width: 767px) {
+            #placesFilterPopover {
+                left: 24px !important;
+                right: 24px !important;
+                top: auto !important;
+                bottom: 110px !important;
+                width: auto !important;
+                max-width: 360px;
+                margin-left: auto;
+                margin-right: auto;
+            }
+        }
     </style>
 </head>
 <body class="bg-[#0b0f0c] text-[#dbdbdb] h-screen w-screen overflow-hidden select-none">
@@ -502,7 +657,7 @@
             </button>
 
             <!-- 4. Bucket List Circle (≡) (50x50) -->
-            <button id="toggleSidebarBtn" type="button" title="Toggle Bucket List" class="glass-surface circle-glass-bubble">
+            <button id="toggleSidebarBtn" type="button" title="Toggle Places" class="glass-surface circle-glass-bubble">
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="4" y1="6" x2="20" y2="6"></line>
                     <line x1="4" y1="12" x2="20" y2="12"></line>
@@ -519,244 +674,283 @@
                             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                         </svg>
                     </button>
-                    <input id="topCountrySearchInput" type="text" placeholder="Search country, city, or paste link..." autocomplete="off" class="min-w-0 bg-transparent text-[14px] text-[#daffd6] placeholder-[#dbdbdb]/65 focus:outline-none" />
-                    <button id="topCountrySearchClearBtn" type="button" title="Close Search" class="rounded-full hover:bg-white/10 text-[#dbdbdb]/75 hover:text-[#daffd6] text-xs transition">
-                        <i class="fa-solid fa-xmark"></i>
+                    <input id="topCountrySearchInput" type="text" placeholder="Search country, city, or paste Maps link..." autocomplete="off" class="bg-transparent border-none outline-none text-[13px] text-[#daffd6] placeholder-[#dbdbdb]/55" />
+                    <button id="topCountrySearchClearBtn" type="button" title="Close Search" class="rounded-full hover:bg-white/10 text-[#dbdbdb]/70 hover:text-white transition">
+                        <i class="fa-solid fa-xmark text-xs"></i>
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- Instant Autocomplete Dropdown for World Countries & Cities (Renders directly beneath expanded search bar at z-index: 1450) -->
-        <div id="topCountrySearchResults" style="top: 74px; left: 16px; width: 340px; z-index: 1450;" class="hidden fixed glass-surface rounded-[20px] max-h-80 overflow-y-auto p-1.5 space-y-1"></div>
+        <!-- Global Hybrid Country + City Autocomplete Dropdown (Rendered outside overflow:hidden pill) -->
+        <div id="topCountrySearchResults" style="top: 74px; left: 16px; width: 340px; z-index: 1300;" class="hidden fixed glass-surface rounded-2xl p-2 space-y-1 max-h-80 overflow-y-auto no-scrollbar"></div>
 
-        <!-- Shared Travel List Import Banner (Shown when URL has #share=...) -->
-        <div id="sharedImportBanner" style="top: 76px; z-index: 1010;" class="hidden fixed left-1/2 -translate-x-1/2 glass-surface px-4 py-2.5 rounded-2xl flex items-center gap-3 text-[13px] text-[#daffd6] max-w-[92vw]">
-            <i class="fa-solid fa-share-nodes text-[#1cb60e]"></i>
-            <span id="sharedImportBannerText" class="truncate">Shared travel list detected</span>
-            <button id="sharedImportConfirmBtn" class="px-3 py-1 rounded-xl bg-[#1cb60e] text-[#091408] font-semibold text-xs hover:brightness-110 transition">
+        <!-- Incoming Shared Travel List Banner (#share=...) -->
+        <div id="sharedImportBanner" style="top: 82px; left: 50%; transform: translateX(-50%); z-index: 1350;" class="hidden fixed glass-surface rounded-full px-4 py-2.5 flex items-center gap-3">
+            <span id="sharedImportBannerText" class="text-[13px] font-medium text-[#daffd6]">Shared travel list detected — Import places?</span>
+            <button id="sharedImportConfirmBtn" type="button" class="px-3 py-1 rounded-full bg-[#1cb60e] text-[#091408] text-[12px] font-semibold hover:brightness-110 transition">
                 Merge with Mine
             </button>
-            <button id="sharedImportDismissBtn" class="px-2.5 py-1 rounded-xl glass-btn text-xs">
+            <button id="sharedImportDismissBtn" type="button" class="px-2.5 py-1 rounded-full glass-btn text-[12px]">
                 Dismiss
             </button>
         </div>
 
-        <!-- Left Floating Settings Drawer (Same 356px Width & Full Height as Bucket List, Mutually Exclusive) -->
+        <!-- Left Floating Settings Drawer (Appearance & Sync — Same Size & Mutually Exclusive with Places Drawer) -->
         <aside id="settingsPopover" style="z-index: 999;" class="hidden fixed spatial-drawer-left glass-surface flex flex-col overflow-hidden transition-all duration-300">
             <!-- Mobile Drag Handle -->
             <div class="md:hidden w-10 h-1 rounded-full bg-white/20 mx-auto mt-2.5 mb-1 shrink-0"></div>
 
-            <div class="p-4 pb-3 flex items-center justify-between shrink-0">
-                <div>
-                    <h2 class="text-[15px] font-semibold text-[#daffd6] tracking-tight">Appearance & Sync</h2>
-                    <p class="text-[12px] text-[#dbdbdb]/65 mt-0.5">Surface theme, map layers & backups</p>
-                </div>
-                <button id="closeSettingsPopoverBtn" class="w-8 h-8 rounded-full glass-btn flex items-center justify-center text-xs">
+            <div class="px-4 pt-4 pb-3 flex items-center justify-between gap-2 shrink-0">
+                <h2 class="text-[#daffd6] truncate" style="font-size: 24px; font-weight: 600; letter-spacing: -0.02em;">Appearance & Sync</h2>
+                <button id="closeSettingsPopoverBtn" type="button" title="Close Settings" class="w-9 h-9 rounded-full glass-btn flex items-center justify-center text-xs">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
-            <div class="flex-1 overflow-y-auto px-4 pb-4 space-y-3.5 no-scrollbar">
-                <!-- Liquid Glass vs Solid Mode Toggle -->
+            <div class="flex-1 overflow-y-auto px-4 pb-4 space-y-3 no-scrollbar">
+                <!-- Liquid Glass Mode Switch -->
                 <div class="p-3.5 rounded-2xl glass-card-inner flex items-center justify-between gap-3">
                     <div>
-                        <div class="text-[13px] font-medium text-[#daffd6]">Liquid Glass UI</div>
-                        <div class="text-[11px] text-[#dbdbdb]/60">Optical blur & specular rim</div>
+                        <div class="text-[13px] font-semibold text-[#daffd6]">Liquid Glass UI</div>
+                        <div class="text-[11px] text-[#dbdbdb]/60">Optical frosted blur vs. solid slate</div>
                     </div>
-                    <button id="liquidGlassToggleBtn" type="button" role="switch" aria-checked="true" class="ios-switch active">
+                    <button id="liquidGlassToggleBtn" type="button" role="switch" aria-checked="true" class="ios-switch active shrink-0">
                         <span class="ios-switch-thumb"></span>
                     </button>
                 </div>
 
-                <!-- 3-Way Map Style Switcher -->
-                <div class="p-3.5 rounded-2xl glass-card-inner space-y-2.5">
-                    <div class="text-[11px] font-medium text-[#dbdbdb]/60 uppercase tracking-wider">Map Surface</div>
+                <!-- 3-Way Map Style Selector -->
+                <div class="p-3.5 rounded-2xl glass-card-inner space-y-2">
+                    <div class="text-[12px] font-semibold text-[#daffd6]">Map Surface Style</div>
                     <div class="grid grid-cols-3 gap-1.5">
-                        <button type="button" data-map-style="dark" class="map-style-btn py-2 rounded-xl text-[12px] font-medium glass-btn tonal-pill-selected">
-                            Dark
-                        </button>
-                        <button type="button" data-map-style="light" class="map-style-btn py-2 rounded-xl text-[12px] font-medium glass-btn">
-                            Light
-                        </button>
-                        <button type="button" data-map-style="satellite" class="map-style-btn py-2 rounded-xl text-[12px] font-medium glass-btn">
-                            Satellite
-                        </button>
+                        <button type="button" data-map-style="dark" class="map-style-btn py-2 rounded-xl text-[12px] font-medium glass-btn tonal-pill-selected">Dark</button>
+                        <button type="button" data-map-style="light" class="map-style-btn py-2 rounded-xl text-[12px] font-medium glass-btn">Light</button>
+                        <button type="button" data-map-style="satellite" class="map-style-btn py-2 rounded-xl text-[12px] font-medium glass-btn">Satellite</button>
                     </div>
                 </div>
 
-                <!-- Data & Sharing Actions -->
-                <div class="space-y-2">
-                    <button id="shareAllQrBtn" class="w-full px-3.5 py-3 rounded-2xl glass-btn text-[13px] font-medium flex items-center justify-between">
-                        <span class="flex items-center gap-2.5">
-                            <i class="fa-solid fa-qrcode text-[#1cb60e]"></i>
-                            <span>Share via Link / QR</span>
-                        </span>
-                        <i class="fa-solid fa-chevron-right text-[10px] opacity-50"></i>
+                <!-- Zero-Account QR / Link Sync -->
+                <div class="p-3.5 rounded-2xl glass-card-inner space-y-2">
+                    <div class="text-[12px] font-semibold text-[#daffd6]">Cross-Device Sync</div>
+                    <p class="text-[11px] text-[#dbdbdb]/60 leading-relaxed">Generate a compressed link or QR code to open your entire bucket list on another device.</p>
+                    <button id="shareAllQrBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#1cb60e] text-[#091408] font-semibold text-[12px] flex items-center justify-center gap-2 hover:brightness-110 transition">
+                        <i class="fa-solid fa-qrcode"></i>
+                        <span>Share via Link / QR</span>
                     </button>
+                </div>
 
-                    <button id="exportDataBtn" class="w-full px-3.5 py-3 rounded-2xl glass-btn text-[13px] font-medium flex items-center justify-between">
-                        <span class="flex items-center gap-2.5">
-                            <i class="fa-solid fa-download text-[#adf08b]"></i>
-                            <span>Export Backup (JSON)</span>
-                        </span>
-                        <i class="fa-solid fa-chevron-right text-[10px] opacity-50"></i>
-                    </button>
-
-                    <label class="w-full px-3.5 py-3 rounded-2xl glass-btn text-[13px] font-medium flex items-center justify-between cursor-pointer">
-                        <span class="flex items-center gap-2.5">
-                            <i class="fa-solid fa-upload text-[#b0d881]"></i>
-                            <span>Import Backup (JSON)</span>
-                        </span>
-                        <i class="fa-solid fa-chevron-right text-[10px] opacity-50"></i>
-                        <input id="importDataInput" type="file" accept=".json,application/json" class="hidden" />
-                    </label>
-
-                    <button id="resetDemoOrClearBtn" class="w-full px-3.5 py-3 rounded-2xl glass-btn text-[13px] font-medium text-rose-300 hover:text-rose-200 flex items-center justify-between">
-                        <span class="flex items-center gap-2.5">
-                            <i class="fa-solid fa-trash-can"></i>
-                            <span>Clear All Saved Data</span>
-                        </span>
+                <!-- Backup & Data Management -->
+                <div class="p-3.5 rounded-2xl glass-card-inner space-y-2">
+                    <div class="text-[12px] font-semibold text-[#daffd6]">Local Data Backup</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="exportDataBtn" type="button" class="py-2 px-3 rounded-xl glass-btn text-[12px] font-medium flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-download text-xs"></i>
+                            <span>Export JSON</span>
+                        </button>
+                        <label class="py-2 px-3 rounded-xl glass-btn text-[12px] font-medium flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-upload text-xs"></i>
+                            <span>Import JSON</span>
+                            <input id="importDataInput" type="file" accept=".json,application/json" class="hidden" />
+                        </label>
+                    </div>
+                    <button id="resetDemoOrClearBtn" type="button" class="w-full py-2 rounded-xl glass-btn text-[12px] font-medium text-rose-300 hover:text-rose-200 transition">
+                        Clear All Saved Data
                     </button>
                 </div>
             </div>
         </aside>
 
-        <!-- Left Floating Bucket List Drawer -->
+        <!-- Left Floating Bucket List ("Places") Drawer -->
         <aside id="bucketListSidebar" style="z-index: 999;" class="fixed spatial-drawer-left glass-surface flex flex-col overflow-hidden transition-all duration-300">
             <!-- Mobile Drag Handle -->
             <div class="md:hidden w-10 h-1 rounded-full bg-white/20 mx-auto mt-2.5 mb-1 shrink-0"></div>
 
-            <!-- Header with Integrated Counters -->
-            <div class="p-4 pb-3 flex items-center justify-between gap-2 shrink-0">
-                <div>
-                    <h2 class="text-[15px] font-semibold text-[#daffd6] tracking-tight">My Travel Bucket List</h2>
-                    <div class="flex items-center gap-3 mt-1 text-[12px] tabular-nums">
-                        <span class="text-[#b0d881] font-medium"><span id="statWantCount">0</span> Want to Go</span>
-                        <span class="opacity-30">•</span>
-                        <span class="text-[#adf08b] font-medium"><span id="statVisitedCount">0</span> Visited</span>
-                        <span class="opacity-30">•</span>
-                        <span class="text-[#dbdbdb]/75"><span id="statTotalPinsCount">0</span> Spots</span>
-                    </div>
-                </div>
-                <div class="flex items-center gap-1.5">
-                    <button id="closeSidebarMobileBtn" type="button" title="Minimize" class="w-8 h-8 rounded-full glass-btn flex items-center justify-center text-xs">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                </div>
+            <!-- Header with Prominent 28px "Places" Title & Top-Right Circular Close Button Only -->
+            <div class="px-4 pt-4 pb-3 flex items-center justify-between gap-2 shrink-0 relative">
+                <h2 class="text-[#daffd6] truncate" style="font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.05;">Places</h2>
+                <button id="closeSidebarMobileBtn" type="button" title="Minimize" style="width: 42px; height: 42px; min-width: 42px; border-radius: 50%; padding: 0; margin-right: 0; display: inline-flex; align-items: center; justify-content: center;" class="glass-btn text-[#dbdbdb] hover:text-[#daffd6] shrink-0">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
             </div>
 
-            <!-- Filter & Search Controls -->
+            <!-- Search + Circular Filter Button Row & Apple Liquid Glass Sliding Switch -->
             <div class="px-4 pb-3 space-y-2.5 shrink-0">
-                <div class="relative">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-[12px] text-[#dbdbdb]/50"></i>
-                    <input id="sidebarSearchInput" type="text" placeholder="Filter saved countries, spots, #tags..." class="w-full pl-9 pr-3 py-2 rounded-xl text-[13px] glass-input" />
+                <div class="flex items-center gap-2">
+                    <div class="relative flex-1 min-w-0">
+                        <svg class="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#dbdbdb]/50 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input id="sidebarSearchInput" type="text" placeholder="Filter saved countries, spots, #tags..." class="w-full h-[42px] pl-9 pr-3 rounded-full text-[13px] glass-input" />
+                    </div>
+                    <button id="togglePlacesFilterPopoverBtn" type="button" title="Filter Places" style="width: 42px; height: 42px; min-width: 42px; border-radius: 50%;" class="relative glass-btn inline-flex items-center justify-center text-[#dbdbdb] hover:text-[#daffd6] shrink-0">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
+                            <line x1="4" y1="21" x2="4" y2="14"></line>
+                            <line x1="4" y1="10" x2="4" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="12"></line>
+                            <line x1="12" y1="8" x2="12" y2="3"></line>
+                            <line x1="20" y1="21" x2="20" y2="16"></line>
+                            <line x1="20" y1="12" x2="20" y2="3"></line>
+                            <line x1="1" y1="14" x2="7" y2="14"></line>
+                            <line x1="9" y1="8" x2="15" y2="8"></line>
+                            <line x1="17" y1="16" x2="23" y2="16"></line>
+                        </svg>
+                        <span id="placesFilterActiveDot" class="hidden absolute top-2 right-2 w-2 h-2 rounded-full bg-[#1cb60e]"></span>
+                    </button>
                 </div>
 
-                <!-- 3-Segment Status Filter -->
-                <div class="grid grid-cols-3 gap-1 p-1 rounded-xl glass-card-inner">
-                    <button type="button" data-filter="all" class="sidebar-filter-btn py-1.5 rounded-lg text-[12px] font-medium glass-btn tonal-pill-selected">
+                <!-- Continuous Pill-Shaped Apple Liquid Glass Sliding Switch -->
+                <div class="liquid-segmented-track">
+                    <div id="sidebarStatusThumb" class="liquid-segmented-thumb" style="transform: translateX(0%);"></div>
+                    <button type="button" data-filter="all" data-idx="0" class="sidebar-filter-btn liquid-segmented-btn active">
                         All
                     </button>
-                    <button type="button" data-filter="want" class="sidebar-filter-btn py-1.5 rounded-lg text-[12px] font-medium glass-btn">
+                    <button type="button" data-filter="want" data-idx="1" class="sidebar-filter-btn liquid-segmented-btn">
                         Want to Go
                     </button>
-                    <button type="button" data-filter="visited" class="sidebar-filter-btn py-1.5 rounded-lg text-[12px] font-medium glass-btn">
+                    <button type="button" data-filter="visited" data-idx="2" class="sidebar-filter-btn liquid-segmented-btn">
                         Visited
                     </button>
                 </div>
+            </div>
 
-                <!-- Horizontally Scrollable Category Filter Chips -->
-                <div id="categoryFilterRow" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
-                    <button type="button" data-cat="all" class="cat-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn tonal-pill-selected">All Spots</button>
-                    <button type="button" data-cat="starred" class="cat-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn">★ Must-Visit</button>
-                    <button type="button" data-cat="cafe" class="cat-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn">☕ Cafe & Bar</button>
-                    <button type="button" data-cat="sight" class="cat-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn">🏛️ Sights</button>
-                    <button type="button" data-cat="food" class="cat-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn">🍜 Food</button>
-                    <button type="button" data-cat="nature" class="cat-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn">🌲 Nature</button>
-                    <button type="button" data-cat="stay" class="cat-chip shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn">🛏️ Stay</button>
+            <!-- Saved Countries List (Collapsed by default for 100+ scalability) -->
+            <div id="bucketListContainer" class="flex-1 overflow-y-auto px-4 pb-2 space-y-2 no-scrollbar"></div>
+
+            <!-- Static Pinned Footer Summary Bar -->
+            <div class="px-4 pb-4 shrink-0" style="margin-top: auto; padding-top: 14px;">
+                <div style="height: 42px; border-radius: 9999px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; line-height: 1;" class="px-4 glass-card-inner text-[12px] tabular-nums">
+                    <span class="text-[#b0d881] font-medium"><span id="statWantCount">0</span> Want to Go</span>
+                    <span class="opacity-30">•</span>
+                    <span class="text-[#adf08b] font-medium"><span id="statVisitedCount">0</span> Visited</span>
+                    <span class="opacity-30">•</span>
+                    <span class="text-[#dbdbdb]/80 font-medium"><span id="statTotalPinsCount">0</span> Spots</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Detached Floating Filter Bubble Beside the Places Drawer (Continents First, Categories Second) -->
+        <div id="placesFilterPopover" class="hidden p-4 space-y-3.5">
+            <div class="flex items-center justify-between">
+                <span class="text-[13px] font-semibold text-[#daffd6]">Filter Places</span>
+                <button id="resetPlacesFiltersBtn" type="button" class="hidden text-[11px] font-semibold text-[#1cb60e] hover:underline">
+                    Reset Filters
+                </button>
+            </div>
+
+            <!-- 1. Continent Section -->
+            <div class="space-y-1.5">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-[#dbdbdb]/55">Continent</div>
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" data-continent="all" class="continent-chip px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn tonal-pill-selected">All Continents</button>
+                    <button type="button" data-continent="Europe" class="continent-chip px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn">Europe</button>
+                    <button type="button" data-continent="Asia" class="continent-chip px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn">Asia</button>
+                    <button type="button" data-continent="North America" class="continent-chip px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn">North America</button>
+                    <button type="button" data-continent="South America" class="continent-chip px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn">South America</button>
+                    <button type="button" data-continent="Africa" class="continent-chip px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn">Africa</button>
+                    <button type="button" data-continent="Oceania" class="continent-chip px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn">Oceania</button>
                 </div>
             </div>
 
-            <!-- Saved Countries List -->
-            <div id="bucketListContainer" class="flex-1 overflow-y-auto px-4 pb-4 space-y-2 no-scrollbar"></div>
-        </aside>
+            <!-- 2. Category Section -->
+            <div class="space-y-1.5">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-[#dbdbdb]/55">Category</div>
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" data-cat="all" class="cat-chip px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn tonal-pill-selected">All Spots</button>
+                    <button type="button" data-cat="starred" class="cat-chip px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn">★ Must-Visit</button>
+                    <button type="button" data-cat="cafe" class="cat-chip px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn">☕ Cafe & Bar</button>
+                    <button type="button" data-cat="sight" class="cat-chip px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn">🏛️ Sights</button>
+                    <button type="button" data-cat="food" class="cat-chip px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn">🍜 Food</button>
+                    <button type="button" data-cat="nature" class="cat-chip px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn">🌲 Nature</button>
+                    <button type="button" data-cat="stay" class="cat-chip px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn">🛏️ Stay</button>
+                    <button type="button" data-cat="other" class="cat-chip px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn">📍 Other</button>
+                </div>
+            </div>
+        </div>
 
         <!-- Right-Side Tabbed Country & City Inspector Drawer -->
         <aside id="countryInspectorDrawer" style="z-index: 999;" class="hidden fixed spatial-drawer-right glass-surface flex flex-col overflow-hidden transition-all duration-300">
             <!-- Mobile Drag Handle -->
             <div class="md:hidden w-10 h-1 rounded-full bg-white/20 mx-auto mt-2.5 mb-1 shrink-0"></div>
 
-            <!-- Compact Country Header -->
-            <div class="p-4 pb-3 shrink-0 space-y-3">
+            <!-- Country Header (Matching "Places" Drawer Scale & 42px Circular Buttons) -->
+            <div class="px-4 pt-4 pb-3 shrink-0 space-y-2.5">
                 <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <h2 id="inspectorCountryName" class="text-[17px] font-semibold text-[#daffd6] truncate">Japan</h2>
-                        <span id="inspectorCountryCodeBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold glass-card-inner text-[#adf08b] uppercase">JPN</span>
+                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                        <h2 id="inspectorCountryName" class="text-[#daffd6] truncate" style="font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1;">Japan</h2>
+                        <span id="inspectorCountryCodeBadge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold glass-card-inner text-[#adf08b] uppercase tracking-wider shrink-0">JPN</span>
                     </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <button id="shareCurrentCountryBtn" type="button" title="Share Country List" class="w-8 h-8 rounded-full glass-btn flex items-center justify-center text-xs">
-                            <i class="fa-solid fa-arrow-up-from-bracket"></i>
+                    <div class="flex items-center gap-2 shrink-0" style="gap: 8px;">
+                        <button id="shareCurrentCountryBtn" type="button" title="Share Country List" style="width: 42px; height: 42px; min-width: 42px; border-radius: 50%; padding: 0; display: inline-flex; align-items: center; justify-content: center;" class="glass-btn text-[#dbdbdb] hover:text-[#daffd6] shrink-0">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
+                                <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+                                <polyline points="16 6 12 2 8 6"></polyline>
+                                <line x1="12" y1="2" x2="12" y2="15"></line>
+                            </svg>
                         </button>
-                        <button id="closeInspectorBtn" type="button" title="Close Country View" class="w-8 h-8 rounded-full glass-btn flex items-center justify-center text-xs">
-                            <i class="fa-solid fa-xmark"></i>
+                        <button id="closeInspectorBtn" type="button" title="Close Country View" style="width: 42px; height: 42px; min-width: 42px; border-radius: 50%; padding: 0; display: inline-flex; align-items: center; justify-content: center;" class="glass-btn text-[#dbdbdb] hover:text-[#daffd6] shrink-0">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
                         </button>
                     </div>
                 </div>
 
-                <!-- 3-Segment Country Status Switch -->
-                <div class="grid grid-cols-3 gap-1 p-1 rounded-xl glass-card-inner">
-                    <button type="button" data-status="none" class="country-status-btn py-1.5 rounded-lg text-[12px] font-medium glass-btn">
+                <!-- 42px Pill-Shaped Liquid Glass Sliding Status Switch (Unmarked / Want to Go / Visited) -->
+                <div class="liquid-segmented-track">
+                    <div id="inspectorStatusThumb" class="liquid-segmented-thumb" style="transform: translateX(0%);"></div>
+                    <button type="button" data-status="none" data-idx="0" class="country-status-btn liquid-segmented-btn active">
                         Unmarked
                     </button>
-                    <button type="button" data-status="want" class="country-status-btn py-1.5 rounded-lg text-[12px] font-medium glass-btn">
+                    <button type="button" data-status="want" data-idx="1" class="country-status-btn liquid-segmented-btn">
                         Want to Go
                     </button>
-                    <button type="button" data-status="visited" class="country-status-btn py-1.5 rounded-lg text-[12px] font-medium glass-btn">
+                    <button type="button" data-status="visited" data-idx="2" class="country-status-btn liquid-segmented-btn">
                         Visited
-                    </button>
-                </div>
-
-                <!-- 2-Tab Segmented Control: Explore & Saved vs + Add Spot -->
-                <div class="grid grid-cols-2 gap-1 p-1 rounded-xl glass-card-inner">
-                    <button id="tabBtnExploreSaved" type="button" class="py-1.5 rounded-lg text-[12px] font-medium glass-btn tonal-pill-selected">
-                        Explore & Saved (<span id="inspectorSpotsCountBadge">0</span>)
-                    </button>
-                    <button id="tabBtnAddSpot" type="button" class="py-1.5 rounded-lg text-[12px] font-medium glass-btn">
-                        + Add Spot
                     </button>
                 </div>
             </div>
 
             <!-- TAB 1: Explore & Saved -->
-            <div id="tabPanelExploreSaved" class="flex-1 flex flex-col overflow-hidden px-4 pb-4 space-y-3">
-                <!-- Live Country-Scoped City, Cafe & Sight Search -->
+            <div id="tabPanelExploreSaved" class="flex-1 flex flex-col overflow-hidden px-4 pb-2">
+                <!-- Live Country-Scoped 42px Pill Search Bar -->
                 <div class="space-y-1.5 shrink-0">
                     <div class="relative">
-                        <i class="fa-solid fa-compass absolute left-3.5 top-1/2 -translate-y-1/2 text-[12px] text-[#b0d881]"></i>
-                        <input id="countryLocalSearchInput" type="text" placeholder="Search cities, cafes, or sights..." autocomplete="off" class="w-full pl-9 pr-8 py-2 rounded-xl text-[13px] glass-input" />
-                        <button id="clearCountryLocalSearchBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[#dbdbdb]/60 hover:text-white">
-                            <i class="fa-solid fa-xmark"></i>
+                        <svg class="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#b0d881] pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input id="countryLocalSearchInput" type="text" placeholder="Search cities, cafes, or sights..." autocomplete="off" class="w-full h-[42px] pl-9 pr-8 rounded-full text-[13px] glass-input" />
+                        <button id="clearCountryLocalSearchBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full inline-flex items-center justify-center text-[#dbdbdb]/60 hover:text-white">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
                         </button>
                     </div>
                     <div id="countryLocalSearchResults" class="hidden rounded-2xl glass-card-inner p-1.5 space-y-1 max-h-48 overflow-y-auto no-scrollbar"></div>
                 </div>
 
                 <!-- Saved Spots List for This Country -->
-                <div id="inspectorSpotsList" class="flex-1 overflow-y-auto space-y-2 no-scrollbar"></div>
+                <div id="inspectorSpotsList" style="padding: 2px; margin: 10px 0 0 0;" class="flex-1 overflow-y-auto space-y-2 no-scrollbar"></div>
             </div>
 
             <!-- TAB 2: + Add Spot -->
-            <div id="tabPanelAddSpot" class="hidden flex-1 overflow-y-auto px-4 pb-4 space-y-3 no-scrollbar">
+            <div id="tabPanelAddSpot" class="hidden flex-1 overflow-y-auto px-4 pb-2 space-y-3 no-scrollbar">
                 <!-- 1. Universal Google / Apple Maps Link Importer -->
-                <div class="p-3 rounded-2xl glass-card-inner space-y-2">
+                <div class="p-3.5 rounded-[16px] glass-card-inner space-y-2">
                     <div class="text-[12px] font-medium text-[#daffd6] flex items-center justify-between">
                         <span>Paste Google or Apple Maps Link</span>
-                        <span id="mapsLinkSpinner" class="hidden text-[11px] text-[#adf08b]"><i class="fa-solid fa-circle-notch fa-spin mr-1"></i>Resolving...</span>
+                        <span id="mapsLinkSpinner" class="hidden text-[11px] text-[#adf08b]">Resolving...</span>
                     </div>
-                    <div class="flex items-center gap-1.5">
-                        <input id="pasteMapsLinkInput" type="text" placeholder="https://maps.app.goo.gl/... or full URL" class="flex-1 px-3 py-2 rounded-xl text-[12px] glass-input" />
-                        <button id="resolveMapsLinkBtn" type="button" class="px-3 py-2 rounded-xl bg-[#1cb60e] text-[#091408] font-semibold text-[12px] hover:brightness-110 transition shrink-0">
+                    <div class="flex items-center gap-2">
+                        <input id="pasteMapsLinkInput" type="text" placeholder="https://maps.app.goo.gl/... or full URL" class="flex-1 min-w-0 h-[42px] px-3.5 rounded-full text-[12px] glass-input" />
+                        <button id="resolveMapsLinkBtn" type="button" class="h-[42px] px-4 rounded-full bg-[#1cb60e] text-[#091408] font-semibold text-[12px] hover:brightness-110 transition shrink-0">
                             Import
                         </button>
                     </div>
@@ -764,67 +958,89 @@
                 </div>
 
                 <!-- 2. Map Pin Picker Toggle -->
-                <button id="pickCoordsOnMapBtn" type="button" class="w-full py-2.5 px-3.5 rounded-2xl glass-card-inner hover:bg-white/10 text-[13px] font-medium text-[#daffd6] flex items-center justify-center gap-2 transition">
-                    <i class="fa-solid fa-location-crosshairs text-[#1cb60e]"></i>
+                <button id="pickCoordsOnMapBtn" type="button" class="w-full h-[42px] px-4 rounded-full glass-card-inner hover:bg-white/10 text-[13px] font-medium text-[#daffd6] flex items-center justify-center gap-2 transition">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1cb60e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="22" y1="12" x2="18" y2="12"></line>
+                        <line x1="6" y1="12" x2="2" y2="12"></line>
+                        <line x1="12" y1="6" x2="12" y2="2"></line>
+                        <line x1="12" y1="22" x2="12" y2="18"></line>
+                    </svg>
                     <span id="pickCoordsBtnLabel">Drop Pin on Map</span>
                 </button>
 
                 <!-- 3. Streamlined Manual Entry Form -->
-                <form id="addSpotForm" class="p-3.5 rounded-2xl glass-card-inner space-y-3">
+                <form id="addSpotForm" class="p-3.5 rounded-[16px] glass-card-inner space-y-3">
                     <input type="hidden" id="editingSpotId" value="" />
                     <div>
-                        <input id="spotNameInput" type="text" required placeholder="Spot name (e.g. Kinkaku-ji, Blue Bottle)" class="w-full px-3 py-2 rounded-xl text-[13px] glass-input" />
+                        <input id="spotNameInput" type="text" required placeholder="Spot name (e.g. Kinkaku-ji, Blue Bottle)" class="w-full h-[42px] px-3.5 rounded-full text-[13px] glass-input" />
                     </div>
 
-                    <!-- Category Chips -->
+                    <!-- Pill-Shaped Category Chips -->
                     <div class="grid grid-cols-3 gap-1.5">
-                        <button type="button" data-spot-cat="cafe" class="spot-cat-pill py-1.5 px-2 rounded-xl text-[11px] font-medium glass-btn flex items-center justify-center gap-1">
+                        <button type="button" data-spot-cat="cafe" class="spot-cat-pill py-2 px-2.5 rounded-full text-[11px] font-medium glass-btn flex items-center justify-center gap-1">
                             <span>☕</span><span>Cafe & Bar</span>
                         </button>
-                        <button type="button" data-spot-cat="sight" class="spot-cat-pill py-1.5 px-2 rounded-xl text-[11px] font-medium glass-btn tonal-pill-selected flex items-center justify-center gap-1">
+                        <button type="button" data-spot-cat="sight" class="spot-cat-pill py-2 px-2.5 rounded-full text-[11px] font-medium glass-btn tonal-pill-selected flex items-center justify-center gap-1">
                             <span>🏛️</span><span>Sights</span>
                         </button>
-                        <button type="button" data-spot-cat="food" class="spot-cat-pill py-1.5 px-2 rounded-xl text-[11px] font-medium glass-btn flex items-center justify-center gap-1">
+                        <button type="button" data-spot-cat="food" class="spot-cat-pill py-2 px-2.5 rounded-full text-[11px] font-medium glass-btn flex items-center justify-center gap-1">
                             <span>🍜</span><span>Food</span>
                         </button>
-                        <button type="button" data-spot-cat="nature" class="spot-cat-pill py-1.5 px-2 rounded-xl text-[11px] font-medium glass-btn flex items-center justify-center gap-1">
+                        <button type="button" data-spot-cat="nature" class="spot-cat-pill py-2 px-2.5 rounded-full text-[11px] font-medium glass-btn flex items-center justify-center gap-1">
                             <span>🌲</span><span>Nature</span>
                         </button>
-                        <button type="button" data-spot-cat="stay" class="spot-cat-pill py-1.5 px-2 rounded-xl text-[11px] font-medium glass-btn flex items-center justify-center gap-1">
+                        <button type="button" data-spot-cat="stay" class="spot-cat-pill py-2 px-2.5 rounded-full text-[11px] font-medium glass-btn flex items-center justify-center gap-1">
                             <span>🛏️</span><span>Stay</span>
                         </button>
-                        <button type="button" data-spot-cat="other" class="spot-cat-pill py-1.5 px-2 rounded-xl text-[11px] font-medium glass-btn flex items-center justify-center gap-1">
+                        <button type="button" data-spot-cat="other" class="spot-cat-pill py-2 px-2.5 rounded-full text-[11px] font-medium glass-btn flex items-center justify-center gap-1">
                             <span>📍</span><span>Other</span>
                         </button>
                     </div>
 
                     <!-- Must-Visit Star & Tags -->
                     <div class="flex items-center gap-2">
-                        <button id="spotStarredToggleBtn" type="button" class="px-3 py-2 rounded-xl text-[12px] font-medium glass-btn flex items-center gap-1.5 shrink-0">
-                            <i class="fa-solid fa-star text-xs"></i>
+                        <button id="spotStarredToggleBtn" type="button" class="h-[42px] px-3.5 rounded-full text-[12px] font-medium glass-btn flex items-center gap-1.5 shrink-0">
+                            <span>★</span>
                             <span>Must-Visit</span>
                         </button>
-                        <input id="spotTagsInput" type="text" placeholder="#sunset #coffee" class="flex-1 min-w-0 px-3 py-2 rounded-xl text-[12px] glass-input" />
+                        <input id="spotTagsInput" type="text" placeholder="#sunset #coffee" class="flex-1 min-w-0 h-[42px] px-3.5 rounded-full text-[12px] glass-input" />
                     </div>
 
                     <!-- Coordinates Row -->
                     <div class="grid grid-cols-2 gap-2">
-                        <input id="spotLatInput" type="number" step="any" placeholder="Latitude" class="px-3 py-1.5 rounded-xl text-[12px] glass-input" />
-                        <input id="spotLngInput" type="number" step="any" placeholder="Longitude" class="px-3 py-1.5 rounded-xl text-[12px] glass-input" />
+                        <input id="spotLatInput" type="number" step="any" placeholder="Latitude" class="h-[42px] px-3.5 rounded-full text-[12px] glass-input" />
+                        <input id="spotLngInput" type="number" step="any" placeholder="Longitude" class="h-[42px] px-3.5 rounded-full text-[12px] glass-input" />
                     </div>
 
                     <!-- Notes -->
-                    <textarea id="spotNotesInput" rows="2" placeholder="Notes, reservation tips, or link..." class="w-full px-3 py-2 rounded-xl text-[12px] glass-input resize-none"></textarea>
+                    <textarea id="spotNotesInput" rows="2" placeholder="Notes, reservation tips, or link..." class="w-full p-3 rounded-[14px] text-[12px] glass-input resize-none"></textarea>
 
                     <div class="flex items-center gap-2">
-                        <button type="submit" id="saveSpotSubmitBtn" class="flex-1 py-2.5 rounded-xl bg-[#1cb60e] text-[#091408] font-semibold text-[13px] hover:brightness-110 transition">
+                        <button type="submit" id="saveSpotSubmitBtn" class="flex-1 h-[42px] rounded-full bg-[#1cb60e] text-[#091408] font-semibold text-[13px] hover:brightness-110 transition">
                             Save Spot
                         </button>
-                        <button type="button" id="cancelEditSpotBtn" class="hidden px-3 py-2.5 rounded-xl glass-btn text-[12px]">
+                        <button type="button" id="cancelEditSpotBtn" class="hidden h-[42px] px-4 rounded-full glass-btn text-[12px]">
                             Cancel
                         </button>
                     </div>
                 </form>
+            </div>
+
+            <!-- Static 42px Pill Action Footer at Bottom of Country Drawer -->
+            <div class="px-4 pb-4 shrink-0" style="margin-top: auto; padding-top: 14px;">
+                <div class="flex items-center gap-2" style="gap: 8px;">
+                    <button id="inspectorFooterFocusMapBtn" type="button" style="height: 42px; border-radius: 9999px; flex: 1;" class="glass-btn px-3.5 text-[12px] font-medium text-[#daffd6] inline-flex items-center justify-center gap-2">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#adf08b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+                        </svg>
+                        <span>Focus on Map</span>
+                    </button>
+                    <button id="inspectorFooterToggleTabBtn" type="button" style="height: 42px; border-radius: 9999px; flex: 1;" class="tonal-pill-selected glass-btn px-3.5 text-[12px] font-semibold inline-flex items-center justify-center gap-1.5">
+                        <span id="inspectorFooterToggleTabLabel">+ Add Spot</span>
+                    </button>
+                </div>
             </div>
         </aside>
 
@@ -952,10 +1168,13 @@
             let worldGeoJsonData = null;
             let geoJsonLayer = null;
             let countryLayerMap = new Map(); // countryName -> layer
+            let spotMarkerMap = new Map(); // spot.id -> Leaflet marker
             let focusedCountryName = null;
             let activeInspectorCountry = null;
             let activeSidebarStatusFilter = 'all';
             let activeSidebarCatFilter = 'all';
+            let activeSidebarContinentFilter = 'all';
+            let expandedCountriesInDrawer = new Set();
             let selectedSpotCat = 'sight';
             let selectedSpotStarred = false;
             let isPickingCoordsOnMap = false;
@@ -1061,11 +1280,90 @@
             });
             map.addLayer(markerClusterGroup);
 
-            // Load World Countries GeoJSON
+            // Normalize Crimea polygon into Ukraine's GeoJSON feature (internationally recognized / UN boundaries)
+            function normalizeCrimeaInWorldGeoJson(geojson) {
+                if (!geojson || !Array.isArray(geojson.features)) return geojson;
+
+                const ukrFeature = geojson.features.find(f => {
+                    const n = getFeatureCountryName(f);
+                    const c = getFeatureCountryCode(f);
+                    return n === 'Ukraine' || c === 'UKR';
+                });
+                const rusFeature = geojson.features.find(f => {
+                    const n = getFeatureCountryName(f);
+                    const c = getFeatureCountryCode(f);
+                    return n === 'Russia' || n === 'Russian Federation' || c === 'RUS';
+                });
+
+                const isInCrimeaBbox = (lon, lat) => (
+                    lon >= 32.35 && lon <= 36.70 &&
+                    lat >= 44.30 && lat <= 46.25
+                );
+
+                // Extract any separate polygon rings inside Russia's MultiPolygon that fall within Crimea's bounding box
+                const extractedCrimeaPolys = [];
+
+                if (rusFeature && rusFeature.geometry) {
+                    if (rusFeature.geometry.type === 'MultiPolygon') {
+                        const remainingPolys = [];
+                        rusFeature.geometry.coordinates.forEach(poly => {
+                            const outerRing = poly && poly[0];
+                            if (Array.isArray(outerRing) && outerRing.length > 0) {
+                                const insideCount = outerRing.filter(pt => isInCrimeaBbox(pt[0], pt[1])).length;
+                                if (insideCount / outerRing.length > 0.65) {
+                                    extractedCrimeaPolys.push(poly);
+                                    return;
+                                }
+                            }
+                            remainingPolys.push(poly);
+                        });
+                        rusFeature.geometry.coordinates = remainingPolys;
+                    }
+                }
+
+                // Detailed fallback Crimea coastline ring if not stored as a separate sub-polygon
+                const fallbackCrimeaPoly = [[
+                    [33.62, 46.08], [33.85, 45.98], [34.14, 45.98], [34.48, 46.06],
+                    [34.81, 46.12], [34.97, 45.88], [35.22, 45.65], [35.51, 45.32],
+                    [35.82, 45.43], [36.08, 45.42], [36.52, 45.42], [36.65, 45.28],
+                    [36.41, 45.06], [35.95, 45.01], [35.42, 44.96], [35.25, 44.83],
+                    [34.93, 44.81], [34.58, 44.67], [34.33, 44.48], [34.03, 44.39],
+                    [33.76, 44.39], [33.53, 44.46], [33.42, 44.58], [33.55, 44.82],
+                    [33.54, 45.06], [33.30, 45.19], [32.92, 45.32], [32.49, 45.39],
+                    [32.68, 45.55], [33.14, 45.62], [33.36, 45.82], [33.45, 46.02],
+                    [33.62, 46.08]
+                ]];
+
+                if (ukrFeature && ukrFeature.geometry) {
+                    if (ukrFeature.geometry.type === 'Polygon') {
+                        ukrFeature.geometry = {
+                            type: 'MultiPolygon',
+                            coordinates: [ukrFeature.geometry.coordinates]
+                        };
+                    }
+                    if (ukrFeature.geometry.type === 'MultiPolygon') {
+                        const alreadyHasCrimea = ukrFeature.geometry.coordinates.some(poly => {
+                            const ring = poly && poly[0];
+                            return Array.isArray(ring) && ring.some(pt => pt[1] < 45.05 && pt[0] > 33.3 && pt[0] < 36.5);
+                        });
+                        if (!alreadyHasCrimea) {
+                            if (extractedCrimeaPolys.length > 0) {
+                                ukrFeature.geometry.coordinates.push(...extractedCrimeaPolys);
+                            } else {
+                                ukrFeature.geometry.coordinates.push(fallbackCrimeaPoly);
+                            }
+                        }
+                    }
+                }
+
+                return geojson;
+            }
+
+            // Load World Countries GeoJSON (Prioritizing Natural Earth de-jure / UN boundaries + Crimea normalization)
             fetch('https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson')
                 .then(r => r.json())
                 .then(data => {
-                    worldGeoJsonData = data;
+                    worldGeoJsonData = normalizeCrimeaInWorldGeoJson(data);
                     renderGeoJsonCountries();
                 })
                 .catch(() => {
@@ -1073,7 +1371,7 @@
                     fetch('https://raw.githubusercontent.com/holtzy/D3-graph-gallery/master/DATA/world.geojson')
                         .then(r => r.json())
                         .then(data => {
-                            worldGeoJsonData = data;
+                            worldGeoJsonData = normalizeCrimeaInWorldGeoJson(data);
                             renderGeoJsonCountries();
                         });
                 });
@@ -1083,9 +1381,76 @@
                 return feature.properties.ADMIN || feature.properties.name || feature.properties.NAME || 'Unknown';
             }
 
+            const COUNTRY_NAME_TO_ISO3 = {
+                'Afghanistan': 'AFG', 'Albania': 'ALB', 'Algeria': 'DZA', 'Andorra': 'AND', 'Angola': 'AGO',
+                'Antigua and Barbuda': 'ATG', 'Argentina': 'ARG', 'Armenia': 'ARM', 'Australia': 'AUS', 'Austria': 'AUT',
+                'Azerbaijan': 'AZE', 'Bahamas': 'BHS', 'The Bahamas': 'BHS', 'Bahrain': 'BHR', 'Bangladesh': 'BGD',
+                'Barbados': 'BRB', 'Belarus': 'BLR', 'Belgium': 'BEL', 'Belize': 'BLZ', 'Benin': 'BEN',
+                'Bhutan': 'BTN', 'Bolivia': 'BOL', 'Bosnia and Herzegovina': 'BIH', 'Bosnia and Herz.': 'BIH', 'Botswana': 'BWA',
+                'Brazil': 'BRA', 'Brunei': 'BRN', 'Bulgaria': 'BGR', 'Burkina Faso': 'BFA', 'Burundi': 'BDI',
+                'Cabo Verde': 'CPV', 'Cape Verde': 'CPV', 'Cambodia': 'KHM', 'Cameroon': 'CMR', 'Canada': 'CAN',
+                'Central African Republic': 'CAF', 'Central African Rep.': 'CAF', 'Chad': 'TCD', 'Chile': 'CHL', 'China': 'CHN',
+                'Colombia': 'COL', 'Comoros': 'COM', 'Congo': 'COG', 'Republic of the Congo': 'COG', 'Democratic Republic of the Congo': 'COD',
+                'Dem. Rep. Congo': 'COD', 'Costa Rica': 'CRI', 'Croatia': 'HRV', 'Cuba': 'CUB', 'Cyprus': 'CYP',
+                'Czechia': 'CZE', 'Czech Republic': 'CZE', 'Denmark': 'DNK', 'Djibouti': 'DJI', 'Dominica': 'DMA',
+                'Dominican Republic': 'DOM', 'Dominican Rep.': 'DOM', 'East Timor': 'TLS', 'Timor-Leste': 'TLS', 'Ecuador': 'ECU',
+                'Egypt': 'EGY', 'El Salvador': 'SLV', 'Equatorial Guinea': 'GNQ', 'Eq. Guinea': 'GNQ', 'Eritrea': 'ERI',
+                'Estonia': 'EST', 'Eswatini': 'SWZ', 'Swaziland': 'SWZ', 'Ethiopia': 'ETH', 'Fiji': 'FJI',
+                'Finland': 'FIN', 'France': 'FRA', 'French Guiana': 'GUF', 'Gabon': 'GAB', 'Gambia': 'GMB',
+                'Georgia': 'GEO', 'Germany': 'DEU', 'Ghana': 'GHA', 'Greece': 'GRC', 'Greenland': 'GRL',
+                'Grenada': 'GRD', 'Guatemala': 'GTM', 'Guinea': 'GIN', 'Guinea-Bissau': 'GNB', 'Guyana': 'GUY',
+                'Haiti': 'HTI', 'Honduras': 'HND', 'Hungary': 'HUN', 'Iceland': 'ISL', 'India': 'IND',
+                'Indonesia': 'IDN', 'Iran': 'IRN', 'Iraq': 'IRQ', 'Ireland': 'IRL', 'Israel': 'ISR',
+                'Italy': 'ITA', 'Ivory Coast': 'CIV', "Côte d'Ivoire": 'CIV', 'Jamaica': 'JAM', 'Japan': 'JPN',
+                'Jordan': 'JOR', 'Kazakhstan': 'KAZ', 'Kenya': 'KEN', 'Kiribati': 'KIR', 'Kosovo': 'XKX',
+                'Kuwait': 'KWT', 'Kyrgyzstan': 'KGZ', 'Laos': 'LAO', 'Latvia': 'LVA', 'Lebanon': 'LBN',
+                'Lesotho': 'LSO', 'Liberia': 'LBR', 'Libya': 'LBY', 'Liechtenstein': 'LIE', 'Lithuania': 'LTU',
+                'Luxembourg': 'LUX', 'Madagascar': 'MDG', 'Malawi': 'MWI', 'Malaysia': 'MYS', 'Maldives': 'MDV',
+                'Mali': 'MLI', 'Malta': 'MLT', 'Marshall Islands': 'MHL', 'Mauritania': 'MRT', 'Mauritius': 'MUS',
+                'Mexico': 'MEX', 'Micronesia': 'FSM', 'Moldova': 'MDA', 'Monaco': 'MCO', 'Mongolia': 'MNG',
+                'Montenegro': 'MNE', 'Morocco': 'MAR', 'Mozambique': 'MOZ', 'Myanmar': 'MMR', 'Namibia': 'NAM',
+                'Nauru': 'NRU', 'Nepal': 'NPL', 'Netherlands': 'NLD', 'New Caledonia': 'NCL', 'New Zealand': 'NZL',
+                'Nicaragua': 'NIC', 'Niger': 'NER', 'Nigeria': 'NGA', 'North Korea': 'PRK', 'North Macedonia': 'MKD',
+                'Macedonia': 'MKD', 'Norway': 'NOR', 'Oman': 'OMN', 'Pakistan': 'PAK', 'Palau': 'PLW',
+                'Palestine': 'PSE', 'Panama': 'PAN', 'Papua New Guinea': 'PNG', 'Paraguay': 'PRY', 'Peru': 'PER',
+                'Philippines': 'PHL', 'Poland': 'POL', 'Portugal': 'PRT', 'Puerto Rico': 'PRI', 'Qatar': 'QAT',
+                'Romania': 'ROU', 'Russia': 'RUS', 'Russian Federation': 'RUS', 'Rwanda': 'RWA', 'Saint Kitts and Nevis': 'KNA',
+                'Saint Lucia': 'LCA', 'Saint Vincent and the Grenadines': 'VCT', 'Samoa': 'WSM', 'San Marino': 'SMR',
+                'Sao Tome and Principe': 'STP', 'Saudi Arabia': 'SAU', 'Senegal': 'SEN', 'Serbia': 'SRB', 'Republic of Serbia': 'SRB',
+                'Seychelles': 'SYC', 'Sierra Leone': 'SLE', 'Singapore': 'SGP', 'Slovakia': 'SVK', 'Slovenia': 'SVN',
+                'Solomon Islands': 'SLB', 'Somalia': 'SOM', 'Somaliland': 'SOM', 'South Africa': 'ZAF', 'South Korea': 'KOR',
+                'Korea': 'KOR', 'South Sudan': 'SSD', 'S. Sudan': 'SSD', 'Spain': 'ESP', 'Sri Lanka': 'LKA',
+                'Sudan': 'SDN', 'Suriname': 'SUR', 'Sweden': 'SWE', 'Switzerland': 'CHE', 'Syria': 'SYR',
+                'Taiwan': 'TWN', 'Tajikistan': 'TJK', 'Tanzania': 'TZA', 'United Republic of Tanzania': 'TZA', 'Thailand': 'THA',
+                'Togo': 'TGO', 'Tonga': 'TON', 'Trinidad and Tobago': 'TTO', 'Tunisia': 'TUN', 'Turkey': 'TUR',
+                'Turkmenistan': 'TKM', 'Tuvalu': 'TUV', 'Uganda': 'UGA', 'Ukraine': 'UKR', 'United Arab Emirates': 'ARE',
+                'United Kingdom': 'GBR', 'UK': 'GBR', 'United States of America': 'USA', 'United States': 'USA', 'USA': 'USA',
+                'Uruguay': 'URY', 'Uzbekistan': 'UZB', 'Vanuatu': 'VUT', 'Vatican': 'VAT', 'Vatican City': 'VAT',
+                'Venezuela': 'VEN', 'Vietnam': 'VNM', 'Western Sahara': 'ESH', 'Yemen': 'YEM', 'Zambia': 'ZMB', 'Zimbabwe': 'ZWE'
+            };
+
+            function resolveIso3Code(countryName, rawCandidate) {
+                const candidate = String(rawCandidate || '').trim().toUpperCase();
+                if (/^[A-Z]{3}$/.test(candidate) && candidate !== '---' && candidate !== '-99') {
+                    return candidate;
+                }
+                if (countryName && COUNTRY_NAME_TO_ISO3[countryName]) {
+                    return COUNTRY_NAME_TO_ISO3[countryName];
+                }
+                const entry = countryName ? countryLayerMap.get(countryName) : null;
+                if (entry && entry.code && /^[A-Z]{3}$/.test(entry.code)) {
+                    return entry.code;
+                }
+                const cleanLetters = String(countryName || 'INT').replace(/[^A-Za-z]/g, '').toUpperCase();
+                return (cleanLetters + 'XXX').slice(0, 3);
+            }
+
             function getFeatureCountryCode(feature) {
-                if (!feature || !feature.properties) return '---';
-                return feature.properties.ISO_A3 || feature.properties.iso_a3 || feature.id || '---';
+                if (!feature) return 'INT';
+                const p = feature.properties || {};
+                const raw = p.ADM0_A3 || p.ISO_A3 || p['ISO3166-1-Alpha-3'] || p.iso_a3 || p.GU_A3 || p.SOV_A3 || feature.id || '';
+                const cName = getFeatureCountryName(feature);
+                return resolveIso3Code(cName, raw);
             }
 
             function styleCountryFeature(feature) {
@@ -1178,6 +1543,11 @@
                                 return;
                             }
                             L.DomEvent.stopPropagation(e);
+                            if (focusedCountryName === name) {
+                                map.closePopup();
+                                document.getElementById('quickPinPopover').classList.add('hidden');
+                                return;
+                            }
                             activateCountryFocus(name, code, layer, true);
                         });
                     }
@@ -1298,6 +1668,7 @@
                 let totalPins = 0;
 
                 markerClusterGroup.clearLayers();
+                spotMarkerMap.clear();
 
                 Object.entries(appData.countries).forEach(([countryName, cData]) => {
                     if (cData.status === 'want') wantCount++;
@@ -1330,7 +1701,7 @@
                             const mapsUrl = spot.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${spot.lat},${spot.lng}`;
 
                             marker.bindPopup(`
-                                <div class="min-w-[200px] max-w-[250px] space-y-1.5">
+                                <div class="w-full space-y-1.5">
                                     <div class="flex items-center justify-between gap-2">
                                         <span class="text-[11px] font-medium text-[#adf08b]">${cat.emoji} ${cat.label}</span>
                                         <span class="text-[10px] text-[#dbdbdb]/60">${escapeHtml(countryName)}</span>
@@ -1348,6 +1719,7 @@
                                 </div>
                             `, { closeButton: false, closeOnClick: true });
 
+                            spotMarkerMap.set(spot.id, marker);
                             markerClusterGroup.addLayer(marker);
                         }
                     });
@@ -1358,10 +1730,21 @@
                 document.getElementById('statTotalPinsCount').textContent = totalPins;
             }
 
-            // Render Left Bucket List Sidebar
+            function updatePlacesFilterIndicatorUI() {
+                const isFiltered = activeSidebarCatFilter !== 'all' || activeSidebarContinentFilter !== 'all';
+                const dot = document.getElementById('placesFilterActiveDot');
+                const resetBtn = document.getElementById('resetPlacesFiltersBtn');
+                const filterBtn = document.getElementById('togglePlacesFilterPopoverBtn');
+                if (dot) dot.classList.toggle('hidden', !isFiltered);
+                if (resetBtn) resetBtn.classList.toggle('hidden', !isFiltered);
+                if (filterBtn) filterBtn.classList.toggle('tonal-pill-selected', isFiltered);
+            }
+
+            // Render Left "Places" Drawer (Collapsible Country Cards)
             function renderBucketListSidebar() {
                 const container = document.getElementById('bucketListContainer');
                 const query = (document.getElementById('sidebarSearchInput').value || '').trim().toLowerCase();
+                const autoExpandMatching = Boolean(query) || activeSidebarCatFilter !== 'all';
 
                 const entries = Object.entries(appData.countries).filter(([countryName, cData]) => {
                     const hasStatus = cData.status === 'want' || cData.status === 'visited';
@@ -1370,6 +1753,11 @@
 
                     if (activeSidebarStatusFilter !== 'all' && cData.status !== activeSidebarStatusFilter) {
                         return false;
+                    }
+
+                    if (activeSidebarContinentFilter !== 'all') {
+                        const cont = resolveContinentForCountry(countryName, cData);
+                        if (cont !== activeSidebarContinentFilter) return false;
                     }
 
                     const spots = Array.isArray(cData.spots) ? cData.spots : [];
@@ -1404,35 +1792,64 @@
                 }
 
                 container.innerHTML = entries.map(([countryName, cData]) => {
-                    const spots = (cData.spots || []).slice().sort((a, b) => Number(!!b.starred) - Number(!!a.starred));
+                    let spots = (cData.spots || []).slice().sort((a, b) => Number(!!b.starred) - Number(!!a.starred));
+
+                    // When filtering by category or search query, highlight matching spots first
+                    if (activeSidebarCatFilter !== 'all') {
+                        spots = spots.filter(s => activeSidebarCatFilter === 'starred' ? s.starred : s.category === activeSidebarCatFilter);
+                    }
+                    if (query && !countryName.toLowerCase().includes(query)) {
+                        spots = spots.filter(s =>
+                            (s.name || '').toLowerCase().includes(query) ||
+                            (s.notes || '').toLowerCase().includes(query) ||
+                            (Array.isArray(s.tags) && s.tags.some(t => t.toLowerCase().includes(query)))
+                        );
+                    }
+
+                    const totalCountrySpots = (cData.spots || []).length;
+                    const isExpanded = autoExpandMatching || expandedCountriesInDrawer.has(countryName);
+
                     const statusBadge = cData.status === 'visited'
-                        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#adf08b]/20 text-[#adf08b]">Visited</span>`
+                        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#adf08b]/20 text-[#adf08b] shrink-0">Visited</span>`
                         : cData.status === 'want'
-                        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#1cb60e]/25 text-[#daffd6]">Want to Go</span>`
+                        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#1cb60e]/25 text-[#daffd6] shrink-0">Want to Go</span>`
                         : '';
 
-                    const spotsPreview = spots.slice(0, 4).map(sp => {
-                        const cat = CATEGORY_META[sp.category] || CATEGORY_META.other;
-                        return `
-                            <div data-fly-country="${escapeHtml(countryName)}" data-fly-spot="${escapeHtml(sp.id)}" class="spot-jump-row px-2.5 py-1.5 rounded-xl hover:bg-white/10 flex items-center justify-between gap-2 text-[12px] cursor-pointer transition">
-                                <span class="truncate text-[#dbdbdb]">
-                                    ${sp.starred ? '<span class="text-[#1cb60e] mr-1">★</span>' : ''}${cat.emoji} ${escapeHtml(sp.name)}
-                                </span>
-                                <i class="fa-solid fa-location-arrow text-[10px] opacity-45"></i>
-                            </div>
-                        `;
-                    }).join('');
+                    const spotsRowsHtml = spots.length > 0
+                        ? spots.map(sp => {
+                            const cat = CATEGORY_META[sp.category] || CATEGORY_META.other;
+                            return `
+                                <div data-fly-country="${escapeHtml(countryName)}" data-fly-spot="${escapeHtml(sp.id)}" class="spot-jump-row px-2.5 py-1.5 rounded-xl hover:bg-white/10 flex items-center justify-between gap-2 text-[12px] cursor-pointer transition">
+                                    <span class="truncate text-[#dbdbdb]">
+                                        ${sp.starred ? '<span class="text-[#1cb60e] mr-1">★</span>' : ''}${cat.emoji} ${escapeHtml(sp.name)}
+                                    </span>
+                                    <svg class="w-3 h-3 opacity-45 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="9 18 15 12 9 6"></polyline>
+                                    </svg>
+                                </div>
+                            `;
+                        }).join('')
+                        : `<div class="px-2.5 py-1.5 text-[11px] text-[#dbdbdb]/50">No saved spots in this country yet</div>`;
 
                     return `
-                        <div class="p-3 rounded-2xl glass-card-inner space-y-2">
-                            <div data-open-country="${escapeHtml(countryName)}" class="flex items-center justify-between gap-2 cursor-pointer">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <span class="text-[14px] font-semibold text-[#daffd6] truncate">${escapeHtml(countryName)}</span>
+                        <div class="p-3 rounded-2xl glass-card-inner transition-all">
+                            <div class="flex items-center justify-between gap-2">
+                                <div data-open-country="${escapeHtml(countryName)}" class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer">
+                                    <span class="text-[14px] font-semibold text-[#daffd6] truncate hover:text-white transition">${escapeHtml(countryName)}</span>
                                     ${statusBadge}
                                 </div>
-                                <span class="text-[11px] text-[#dbdbdb]/60 shrink-0">${spots.length} ${spots.length === 1 ? 'spot' : 'spots'}</span>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <span class="text-[11px] text-[#dbdbdb]/60 tabular-nums">${totalCountrySpots} ${totalCountrySpots === 1 ? 'spot' : 'spots'}</span>
+                                    <button type="button" data-toggle-expand="${escapeHtml(countryName)}" title="${isExpanded ? 'Collapse spots' : 'Expand spots'}" class="w-7 h-7 rounded-full glass-btn flex items-center justify-center text-[#dbdbdb]/80 hover:text-[#daffd6] transition">
+                                        <svg class="w-3.5 h-3.5 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="6 9 12 15 18 9"></polyline>
+                                        </svg>
+                                    </button>
+                                </div>
                             </div>
-                            ${spotsPreview ? `<div class="space-y-1 pt-1">${spotsPreview}</div>` : ''}
+                            <div class="${isExpanded ? 'block pt-2 mt-2 space-y-1' : 'hidden'}">
+                                ${spotsRowsHtml}
+                            </div>
                         </div>
                     `;
                 }).join('');
@@ -1440,7 +1857,21 @@
                 container.querySelectorAll('[data-open-country]').forEach(el => {
                     el.addEventListener('click', () => {
                         const cName = el.getAttribute('data-open-country');
-                        activateCountryFocus(cName, appData.countries[cName]?.code || '---', null, true);
+                        // Open the Right-Side Country Drawer ONLY without zooming or moving the map
+                        activateCountryFocus(cName, appData.countries[cName]?.code || '---', null, false);
+                    });
+                });
+
+                container.querySelectorAll('[data-toggle-expand]').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const cName = btn.getAttribute('data-toggle-expand');
+                        if (expandedCountriesInDrawer.has(cName)) {
+                            expandedCountriesInDrawer.delete(cName);
+                        } else {
+                            expandedCountriesInDrawer.add(cName);
+                        }
+                        renderBucketListSidebar();
                     });
                 });
 
@@ -1449,70 +1880,176 @@
                         e.stopPropagation();
                         const cName = row.getAttribute('data-fly-country');
                         const sId = row.getAttribute('data-fly-spot');
-                        const spot = (appData.countries[cName]?.spots || []).find(s => s.id === sId);
+                        // Open Right-Side Country Drawer on "Explore & Saved" without moving the map, and highlight the clicked spot card
                         activateCountryFocus(cName, appData.countries[cName]?.code || '---', null, false);
-                        if (spot && typeof spot.lat === 'number' && typeof spot.lng === 'number') {
-                            map.flyTo([spot.lat, spot.lng], 15, { duration: 1.1 });
-                        }
+                        highlightSpotCardInInspector(sId);
                     });
                 });
             }
 
-            // Sidebar Filter Listeners
+            function highlightSpotCardInInspector(spotId) {
+                if (!spotId) return;
+                requestAnimationFrame(() => {
+                    document.querySelectorAll('#inspectorSpotsList .inspector-spot-highlight').forEach(el => {
+                        el.classList.remove('inspector-spot-highlight');
+                    });
+                    const cardEl = document.querySelector(`#inspectorSpotsList [data-spot-card="${CSS.escape(spotId)}"]`);
+                    if (cardEl) {
+                        cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        cardEl.classList.add('inspector-spot-highlight');
+                        clearTimeout(cardEl.__highlightTimer);
+                        cardEl.__highlightTimer = setTimeout(() => {
+                            cardEl.classList.remove('inspector-spot-highlight');
+                        }, 1800);
+                    }
+                });
+            }
+
+            // Sidebar Search, Apple Sliding Segmented Switch & Filter Popover Listeners
             document.getElementById('sidebarSearchInput').addEventListener('input', renderBucketListSidebar);
+
+            const sidebarStatusThumb = document.getElementById('sidebarStatusThumb');
             document.querySelectorAll('.sidebar-filter-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     activeSidebarStatusFilter = btn.dataset.filter;
+                    const idx = parseInt(btn.dataset.idx || '0', 10);
+                    if (sidebarStatusThumb) {
+                        sidebarStatusThumb.style.transform = `translateX(${idx * 100}%)`;
+                    }
                     document.querySelectorAll('.sidebar-filter-btn').forEach(b => {
-                        b.classList.toggle('tonal-pill-selected', b.dataset.filter === activeSidebarStatusFilter);
+                        b.classList.toggle('active', b.dataset.filter === activeSidebarStatusFilter);
                     });
                     renderBucketListSidebar();
                 });
             });
+
+            const placesFilterPopover = document.getElementById('placesFilterPopover');
+            const togglePlacesFilterPopoverBtn = document.getElementById('togglePlacesFilterPopoverBtn');
+
+            function alignFilterPopoverOnMobile() {
+                if (window.innerWidth < 768 && togglePlacesFilterPopoverBtn && !placesFilterPopover.classList.contains('hidden')) {
+                    const rect = togglePlacesFilterPopoverBtn.getBoundingClientRect();
+                    placesFilterPopover.style.top = `${Math.round(rect.bottom + 8)}px`;
+                    placesFilterPopover.style.bottom = 'auto';
+                } else if (window.innerWidth >= 768) {
+                    placesFilterPopover.style.top = '146px';
+                    placesFilterPopover.style.bottom = 'auto';
+                }
+            }
+
+            togglePlacesFilterPopoverBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                placesFilterPopover.classList.toggle('hidden');
+                alignFilterPopoverOnMobile();
+            });
+
+            window.addEventListener('resize', alignFilterPopoverOnMobile);
+
+            document.addEventListener('click', (e) => {
+                if (!placesFilterPopover.classList.contains('hidden')) {
+                    if (!placesFilterPopover.contains(e.target) && !togglePlacesFilterPopoverBtn.contains(e.target)) {
+                        placesFilterPopover.classList.add('hidden');
+                    }
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !placesFilterPopover.classList.contains('hidden')) {
+                    placesFilterPopover.classList.add('hidden');
+                }
+            });
+
             document.querySelectorAll('.cat-chip').forEach(chip => {
                 chip.addEventListener('click', () => {
                     activeSidebarCatFilter = chip.dataset.cat;
                     document.querySelectorAll('.cat-chip').forEach(c => {
                         c.classList.toggle('tonal-pill-selected', c.dataset.cat === activeSidebarCatFilter);
                     });
+                    updatePlacesFilterIndicatorUI();
                     renderBucketListSidebar();
                 });
             });
 
+            document.querySelectorAll('.continent-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    activeSidebarContinentFilter = chip.dataset.continent;
+                    document.querySelectorAll('.continent-chip').forEach(c => {
+                        c.classList.toggle('tonal-pill-selected', c.dataset.continent === activeSidebarContinentFilter);
+                    });
+                    updatePlacesFilterIndicatorUI();
+                    renderBucketListSidebar();
+                });
+            });
+
+            document.getElementById('resetPlacesFiltersBtn').addEventListener('click', () => {
+                activeSidebarCatFilter = 'all';
+                activeSidebarContinentFilter = 'all';
+                document.querySelectorAll('.cat-chip').forEach(c => {
+                    c.classList.toggle('tonal-pill-selected', c.dataset.cat === 'all');
+                });
+                document.querySelectorAll('.continent-chip').forEach(c => {
+                    c.classList.toggle('tonal-pill-selected', c.dataset.continent === 'all');
+                });
+                updatePlacesFilterIndicatorUI();
+                renderBucketListSidebar();
+            });
+
             // Right-Side Country Inspector Drawer
             const inspectorDrawer = document.getElementById('countryInspectorDrawer');
-            const tabBtnExploreSaved = document.getElementById('tabBtnExploreSaved');
-            const tabBtnAddSpot = document.getElementById('tabBtnAddSpot');
             const tabPanelExploreSaved = document.getElementById('tabPanelExploreSaved');
             const tabPanelAddSpot = document.getElementById('tabPanelAddSpot');
+            const inspectorStatusThumb = document.getElementById('inspectorStatusThumb');
+            const inspectorFooterToggleTabBtn = document.getElementById('inspectorFooterToggleTabBtn');
+            const inspectorFooterToggleTabLabel = document.getElementById('inspectorFooterToggleTabLabel');
+            let currentInspectorTab = 'explore';
 
             function switchInspectorTab(tab) {
+                currentInspectorTab = tab;
                 const isExplore = tab === 'explore';
-                tabBtnExploreSaved.classList.toggle('tonal-pill-selected', isExplore);
-                tabBtnAddSpot.classList.toggle('tonal-pill-selected', !isExplore);
                 tabPanelExploreSaved.classList.toggle('hidden', !isExplore);
                 tabPanelAddSpot.classList.toggle('hidden', isExplore);
+                if (inspectorFooterToggleTabLabel) {
+                    inspectorFooterToggleTabLabel.textContent = isExplore ? '+ Add Spot' : '← Back to Spots';
+                }
             }
 
-            tabBtnExploreSaved.addEventListener('click', () => switchInspectorTab('explore'));
-            tabBtnAddSpot.addEventListener('click', () => switchInspectorTab('add'));
+            if (inspectorFooterToggleTabBtn) {
+                inspectorFooterToggleTabBtn.addEventListener('click', () => {
+                    switchInspectorTab(currentInspectorTab === 'explore' ? 'add' : 'explore');
+                });
+            }
+
+            document.getElementById('inspectorFooterFocusMapBtn').addEventListener('click', () => {
+                if (!activeInspectorCountry) return;
+                const entry = countryLayerMap.get(activeInspectorCountry);
+                if (entry && entry.layer) {
+                    focusCountryBounds(entry.layer);
+                } else {
+                    const spots = appData.countries[activeInspectorCountry]?.spots || [];
+                    const firstWithCoords = spots.find(s => typeof s.lat === 'number' && typeof s.lng === 'number');
+                    if (firstWithCoords) {
+                        map.flyTo([firstWithCoords.lat, firstWithCoords.lng], 8, { duration: 1.1 });
+                    }
+                }
+            });
 
             function openCountryInspector(countryName, countryCode = '---') {
                 activeInspectorCountry = countryName;
+                const resolvedCode = resolveIso3Code(countryName, countryCode !== '---' ? countryCode : appData.countries[countryName]?.code);
                 if (!appData.countries[countryName]) {
-                    appData.countries[countryName] = { code: countryCode, status: 'none', spots: [] };
-                } else if (countryCode !== '---') {
-                    appData.countries[countryName].code = countryCode;
+                    appData.countries[countryName] = { code: resolvedCode, status: 'none', spots: [] };
+                } else {
+                    appData.countries[countryName].code = resolvedCode;
                 }
 
                 document.getElementById('inspectorCountryName').textContent = countryName;
-                document.getElementById('inspectorCountryCodeBadge').textContent = appData.countries[countryName].code || '---';
+                document.getElementById('inspectorCountryCodeBadge').textContent = resolvedCode;
                 document.getElementById('countryLocalSearchInput').placeholder = `Search cities, cafes, or sights in ${countryName}...`;
 
                 updateInspectorStatusPills(countryName);
                 renderInspectorSpotsList(countryName);
                 switchInspectorTab('explore');
-                inspectorDrawer.classList.remove('hidden');
+                inspectorDrawer.classList.remove('hidden', 'mobile-sheet-peeking');
 
                 // On mobile, close left sidebar so bottom sheets don't stack
                 if (window.innerWidth < 768) {
@@ -1522,8 +2059,13 @@
 
             function updateInspectorStatusPills(countryName) {
                 const currentStatus = appData.countries[countryName]?.status || 'none';
+                const statusOrder = { none: 0, want: 1, visited: 2 };
+                const idx = statusOrder[currentStatus] ?? 0;
+                if (inspectorStatusThumb) {
+                    inspectorStatusThumb.style.transform = `translateX(${idx * 100}%)`;
+                }
                 document.querySelectorAll('.country-status-btn').forEach(btn => {
-                    btn.classList.toggle('tonal-pill-selected', btn.dataset.status === currentStatus);
+                    btn.classList.toggle('active', btn.dataset.status === currentStatus);
                 });
             }
 
@@ -1531,10 +2073,12 @@
                 btn.addEventListener('click', () => {
                     if (!activeInspectorCountry) return;
                     const nextStatus = btn.dataset.status;
+                    const resolvedCode = resolveIso3Code(activeInspectorCountry, appData.countries[activeInspectorCountry]?.code);
                     if (!appData.countries[activeInspectorCountry]) {
-                        appData.countries[activeInspectorCountry] = { code: '---', status: nextStatus, spots: [] };
+                        appData.countries[activeInspectorCountry] = { code: resolvedCode, status: nextStatus, spots: [] };
                     } else {
                         appData.countries[activeInspectorCountry].status = nextStatus;
+                        appData.countries[activeInspectorCountry].code = resolvedCode;
                     }
                     saveAppData();
                 });
@@ -1545,14 +2089,13 @@
             function renderInspectorSpotsList(countryName) {
                 const listEl = document.getElementById('inspectorSpotsList');
                 const spots = (appData.countries[countryName]?.spots || []).slice().sort((a, b) => Number(!!b.starred) - Number(!!a.starred));
-                document.getElementById('inspectorSpotsCountBadge').textContent = spots.length;
 
                 if (spots.length === 0) {
                     listEl.innerHTML = `
-                        <div class="p-5 rounded-2xl glass-card-inner text-center space-y-2.5">
+                        <div class="p-5 rounded-[16px] glass-card-inner text-center space-y-2.5">
                             <div class="text-[13px] font-medium text-[#daffd6]">No saved spots in ${escapeHtml(countryName)}</div>
                             <p class="text-[12px] text-[#dbdbdb]/60">Search a town above to outline its borders, or add a favorite cafe, sight, or Maps link.</p>
-                            <button id="emptyStateJumpAddBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-[#1cb60e] text-[#091408] font-semibold text-[12px] hover:brightness-110 transition">
+                            <button id="emptyStateJumpAddBtn" type="button" class="h-[38px] px-4 rounded-full bg-[#1cb60e] text-[#091408] font-semibold text-[12px] hover:brightness-110 transition">
                                 + Add First Spot
                             </button>
                         </div>
@@ -1568,21 +2111,27 @@
                         ? `<div class="flex flex-wrap gap-1 mt-1">${spot.tags.map(t => `<span class="px-2 py-0.5 rounded-full text-[10px] bg-white/10 text-[#adf08b]">${escapeHtml(t)}</span>`).join('')}</div>`
                         : '';
                     return `
-                        <div class="p-3 rounded-2xl glass-card-inner space-y-1.5">
-                            <div class="flex items-start justify-between gap-2">
-                                <button type="button" data-zoom-spot="${escapeHtml(spot.id)}" class="text-left min-w-0 flex-1">
+                        <div data-spot-card="${escapeHtml(spot.id)}" style="border-radius: 16px; padding: 14px 16px;" class="glass-card-inner hover:bg-white/10 cursor-pointer space-y-1.5 transition">
+                            <div class="flex items-center justify-between gap-2.5">
+                                <div class="text-left min-w-0 flex-1">
                                     <div class="text-[13px] font-semibold text-[#daffd6] truncate">
                                         ${spot.starred ? '<span class="text-[#1cb60e] mr-1">★</span>' : ''}${cat.emoji} ${escapeHtml(spot.name)}
                                     </div>
                                     ${spot.notes ? `<p class="text-[12px] text-[#dbdbdb]/70 line-clamp-2 mt-0.5">${escapeHtml(spot.notes)}</p>` : ''}
                                     ${tagsHtml}
-                                </button>
-                                <div class="flex items-center gap-1 shrink-0">
-                                    <button type="button" data-edit-spot="${escapeHtml(spot.id)}" title="Edit" class="w-7 h-7 rounded-full glass-btn flex items-center justify-center text-[11px]">
-                                        <i class="fa-solid fa-pen"></i>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button type="button" data-edit-spot="${escapeHtml(spot.id)}" title="Edit" style="width: 34px; height: 34px; min-width: 34px; border-radius: 50%;" class="glass-btn inline-flex items-center justify-center text-[#dbdbdb]/85 hover:text-[#daffd6]">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
+                                            <path d="M12 20h9"></path>
+                                            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                                        </svg>
                                     </button>
-                                    <button type="button" data-delete-spot="${escapeHtml(spot.id)}" title="Delete" class="w-7 h-7 rounded-full glass-btn flex items-center justify-center text-[11px] text-rose-300">
-                                        <i class="fa-solid fa-trash"></i>
+                                    <button type="button" data-delete-spot="${escapeHtml(spot.id)}" title="Delete" style="width: 34px; height: 34px; min-width: 34px; border-radius: 50%;" class="glass-btn inline-flex items-center justify-center text-rose-300 hover:text-rose-200">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
+                                            <polyline points="3 6 5 6 21 6"></polyline>
+                                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                        </svg>
                                     </button>
                                 </div>
                             </div>
@@ -1590,18 +2139,39 @@
                     `;
                 }).join('');
 
-                listEl.querySelectorAll('[data-zoom-spot]').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        const sId = btn.getAttribute('data-zoom-spot');
+                listEl.querySelectorAll('[data-spot-card]').forEach(card => {
+                    card.addEventListener('click', (e) => {
+                        if (e.target.closest('[data-edit-spot]') || e.target.closest('[data-delete-spot]')) {
+                            return;
+                        }
+                        const sId = card.getAttribute('data-spot-card');
                         const spot = (appData.countries[countryName]?.spots || []).find(s => s.id === sId);
-                        if (spot && typeof spot.lat === 'number' && typeof spot.lng === 'number') {
-                            map.flyTo([spot.lat, spot.lng], 15, { duration: 1.0 });
+                        if (spot && typeof spot.lat === 'number' && typeof spot.lng === 'number' && !isNaN(spot.lat) && !isNaN(spot.lng)) {
+                            if (window.innerWidth < 768) {
+                                inspectorDrawer.classList.add('mobile-sheet-peeking');
+                            }
+                            const marker = spotMarkerMap.get(spot.id);
+                            map.flyTo([spot.lat, spot.lng], 15, { duration: 1.1 });
+                            if (marker) {
+                                map.once('moveend', () => {
+                                    if (markerClusterGroup.hasLayer(marker)) {
+                                        markerClusterGroup.zoomToShowLayer(marker, () => {
+                                            marker.openPopup();
+                                        });
+                                    } else {
+                                        marker.openPopup();
+                                    }
+                                });
+                            }
+                        } else {
+                            showToast('No coordinates set for this spot yet');
                         }
                     });
                 });
 
                 listEl.querySelectorAll('[data-edit-spot]').forEach(btn => {
-                    btn.addEventListener('click', () => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
                         const sId = btn.getAttribute('data-edit-spot');
                         const spot = (appData.countries[countryName]?.spots || []).find(s => s.id === sId);
                         if (!spot) return;
@@ -1621,7 +2191,8 @@
                 });
 
                 listEl.querySelectorAll('[data-delete-spot]').forEach(btn => {
-                    btn.addEventListener('click', () => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
                         const sId = btn.getAttribute('data-delete-spot');
                         const cObj = appData.countries[countryName];
                         if (!cObj || !Array.isArray(cObj.spots)) return;
@@ -2352,16 +2923,19 @@
                     }
                 } else {
                     sidebar.classList.add('hidden');
+                    placesFilterPopover.classList.add('hidden');
                 }
             });
 
             document.getElementById('closeSidebarMobileBtn').addEventListener('click', () => {
                 sidebar.classList.add('hidden');
+                placesFilterPopover.classList.add('hidden');
             });
 
             document.getElementById('toggleSettingsBtn').addEventListener('click', () => {
                 const willOpen = settingsPopover.classList.contains('hidden');
                 sidebar.classList.add('hidden');
+                placesFilterPopover.classList.add('hidden');
                 if (willOpen) {
                     settingsPopover.classList.remove('hidden');
                     if (window.innerWidth < 768) {
@@ -2569,20 +3143,84 @@
             const qrContainer = document.getElementById('qrCodeContainer');
             const shareUrlOutput = document.getElementById('shareUrlOutputInput');
 
+            function createCompactSharePayload(payloadObj) {
+                const compactCountries = {};
+                Object.entries((payloadObj && payloadObj.countries) || {}).forEach(([cName, cData]) => {
+                    if (!cData) return;
+                    const spots = Array.isArray(cData.spots) ? cData.spots : [];
+                    if ((cData.status === 'none' || !cData.status) && spots.length === 0) return;
+
+                    const entry = {};
+                    if (cData.code && cData.code !== '---') entry.c = cData.code;
+                    if (cData.status && cData.status !== 'none') entry.s = cData.status;
+                    if (spots.length > 0) {
+                        entry.p = spots.map(sp => {
+                            const item = { n: sp.name || 'Spot' };
+                            if (sp.category && sp.category !== 'sight') item.k = sp.category;
+                            if (sp.starred) item.x = 1;
+                            if (typeof sp.lat === 'number' && !isNaN(sp.lat)) item.a = Number(sp.lat.toFixed(5));
+                            if (typeof sp.lng === 'number' && !isNaN(sp.lng)) item.o = Number(sp.lng.toFixed(5));
+                            if (sp.notes && sp.notes !== 'Imported from Maps link') item.m = sp.notes;
+                            if (Array.isArray(sp.tags) && sp.tags.length > 0) item.t = sp.tags;
+                            return item;
+                        });
+                    }
+                    compactCountries[cName] = entry;
+                });
+                return { v: 2, countries: compactCountries };
+            }
+
+            function normalizeImportedSharePayload(parsed) {
+                if (!parsed || typeof parsed.countries !== 'object') return null;
+                if (parsed.v !== 2) return parsed;
+                const expandedCountries = {};
+                Object.entries(parsed.countries).forEach(([cName, cVal]) => {
+                    expandedCountries[cName] = {
+                        code: cVal.c || '---',
+                        status: cVal.s || 'none',
+                        spots: Array.isArray(cVal.p) ? cVal.p.map((sp, idx) => ({
+                            id: 'sp_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 5),
+                            name: sp.n || 'Spot',
+                            category: sp.k || 'sight',
+                            starred: Boolean(sp.x),
+                            lat: typeof sp.a === 'number' ? sp.a : null,
+                            lng: typeof sp.o === 'number' ? sp.o : null,
+                            notes: sp.m || '',
+                            tags: Array.isArray(sp.t) ? sp.t : []
+                        })) : []
+                    };
+                });
+                return { countries: expandedCountries };
+            }
+
             function openShareModalForPayload(payloadObj, titleText) {
                 document.getElementById('shareModalTitle').textContent = titleText;
-                const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(payloadObj));
-                const shareUrl = `${window.location.origin}${window.location.pathname}#share=${compressed}`;
+                const compactPayload = createCompactSharePayload(payloadObj);
+                const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(compactPayload));
+                const baseHref = window.location.href.split('#')[0];
+                const shareUrl = `${baseHref}#share=${compressed}`;
                 shareUrlOutput.value = shareUrl;
                 qrContainer.innerHTML = '';
-                new QRCode(qrContainer, {
-                    text: shareUrl,
-                    width: 168,
-                    height: 168,
-                    colorDark: '#091408',
-                    colorLight: '#ffffff'
-                });
                 shareQrModal.classList.remove('hidden');
+
+                try {
+                    const qrText = shareUrl.length <= 1200 ? shareUrl : `${window.location.origin}${window.location.pathname}#share=${compressed}`;
+                    new QRCode(qrContainer, {
+                        text: qrText,
+                        width: 168,
+                        height: 168,
+                        colorDark: '#091408',
+                        colorLight: '#ffffff',
+                        correctLevel: QRCode.CorrectLevel.L
+                    });
+                } catch (qrErr) {
+                    qrContainer.innerHTML = `
+                        <div class="p-3 text-center text-[#091408] space-y-1.5">
+                            <div class="text-[12px] font-semibold">Large Travel List</div>
+                            <p class="text-[11px] leading-snug opacity-75">This list has too many spots for a single QR barcode. Use the Copy button below to share the full link!</p>
+                        </div>
+                    `;
+                }
             }
 
             document.getElementById('shareAllQrBtn').addEventListener('click', () => {
@@ -2616,7 +3254,7 @@
                 if (hash.startsWith('#share=')) {
                     try {
                         const raw = LZString.decompressFromEncodedURIComponent(hash.slice(7));
-                        const parsed = JSON.parse(raw);
+                        const parsed = normalizeImportedSharePayload(JSON.parse(raw));
                         if (parsed && parsed.countries) {
                             pendingSharedPayload = parsed;
                             const count = Object.keys(parsed.countries).length;
