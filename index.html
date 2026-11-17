@@ -316,30 +316,198 @@
             body.mobile-search-open #brandLogoCapsule,
             body.mobile-search-open #toggleSettingsBtn,
             body.mobile-search-open #openWorldProgressModalBtn,
-            body.mobile-search-open #toggleSidebarBtn {
+            body.mobile-search-open #toggleSidebarBtn,
+            body.mobile-search-open #countryInspectorDrawer.is-minimized {
                 opacity: 0;
                 pointer-events: none;
             }
         }
 
-        /* Equal-Sized Left Drawers (Settings & Bucket List) and Full-Height Right Country Drawer */
+        /* Equal-Sized Left Drawers (Settings & Bucket List) + Unified Single-Container Apple Dynamic Island Morph Right Drawer */
         .spatial-drawer-left {
             top: 82px;
             left: 16px;
             bottom: 16px;
             width: 356px;
             border-radius: 22px;
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+            transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease, background var(--ease-spring), box-shadow var(--ease-spring);
         }
-        .spatial-drawer-right {
+        #bucketListSidebar {
+            transform-origin: 338px -41px;
+        }
+        #settingsPopover {
+            transform-origin: 222px -41px;
+        }
+        .spatial-drawer-left.drawer-minimized {
+            opacity: 0 !important;
+            transform: scale(0.04) !important;
+            pointer-events: none !important;
+            transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease 40ms !important;
+        }
+
+        /* Unified Single-Container Apple Dynamic Island / iOS Morph Architecture for #countryInspectorDrawer */
+        #countryInspectorDrawer {
+            position: fixed;
             top: 16px;
             right: 16px;
-            bottom: 16px;
             width: 360px;
-            border-radius: 22px;
+            height: calc(100vh - 32px);
+            z-index: 1005;
+            overflow: hidden;
+            border: none !important;
+            box-shadow: none !important;
+            filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.22));
+            --pill-w: 50px;
+            --badge-tx: 0px;
+            --badge-ty: 0px;
+            clip-path: inset(0px 0px 0px 0px round 25px);
+            -webkit-clip-path: inset(0px 0px 0px 0px round 25px);
+            pointer-events: auto;
+            transition: clip-path 340ms cubic-bezier(0.32, 0.72, 0, 1), -webkit-clip-path 340ms cubic-bezier(0.32, 0.72, 0, 1), background var(--ease-spring), filter var(--ease-spring);
         }
+        body.solid-mode #countryInspectorDrawer {
+            filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.32));
+        }
+        #countryInspectorDrawer.has-active-country {
+            --pill-w: 112px;
+        }
+        #countryInspectorDrawer.is-minimized {
+            clip-path: inset(0px 0px calc(100% - 50px) calc(100% - var(--pill-w, 50px)) round 25px);
+            -webkit-clip-path: inset(0px 0px calc(100% - 50px) calc(100% - var(--pill-w, 50px)) round 25px);
+            pointer-events: none;
+        }
+
+        /* Morphing Specular Glass Rim that tracks the exact clipped pill/drawer perimeter */
+        #countryInspectorMorphRim {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 25px;
+            border: var(--surface-border);
+            box-shadow: var(--surface-shadow);
+            pointer-events: none;
+            z-index: 30;
+            transition: width 340ms cubic-bezier(0.32, 0.72, 0, 1), height 340ms cubic-bezier(0.32, 0.72, 0, 1), box-shadow var(--ease-spring), border var(--ease-spring);
+        }
+        body.solid-mode #countryInspectorMorphRim {
+            border: none !important;
+            box-shadow: none !important;
+        }
+        #countryInspectorDrawer.is-minimized #countryInspectorMorphRim {
+            width: var(--pill-w, 50px);
+            height: 50px;
+            border-radius: 25px;
+        }
+
+        /* Top-Right 50px Pill Launcher Hit-Target Inside #countryInspectorDrawer */
+        #topRightCountryToggleBtn {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: var(--pill-w, 50px);
+            height: 50px;
+            border-radius: 25px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 0;
+            background: transparent !important;
+            box-shadow: none !important;
+            border: none !important;
+            color: var(--text-neutral);
+            cursor: pointer;
+            z-index: 25;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 100ms ease, visibility 0s linear 100ms, color var(--ease-spring);
+        }
+        #countryInspectorDrawer:not(.is-minimized) #topRightCountryToggleBtn {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 100ms ease, visibility 0s linear 100ms;
+        }
+        #countryInspectorDrawer.is-minimized #topRightCountryToggleBtn {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transition: width 340ms cubic-bezier(0.32, 0.72, 0, 1), opacity 160ms ease 80ms, visibility 0s, color var(--ease-spring);
+        }
+        #topRightCountryToggleBtn:hover {
+            background: transparent !important;
+            box-shadow: none !important;
+            border: none !important;
+            color: #daffd6;
+        }
+        #minimizedPinTrigger {
+            width: 50px;
+            height: 50px;
+            min-width: 50px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        #minimizedPinTrigger svg {
+            width: 21px;
+            height: 21px;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        /* Single Genuine ISO Pill Badge (#inspectorCountryCodeBadge) that glides between Header & Minimized Pill */
+        #inspectorCountryCodeBadge {
+            position: relative;
+            z-index: 26;
+            height: 24px;
+            padding: 0 10px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.08);
+            font-size: 11px;
+            font-weight: 600;
+            color: #adf08b;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            transform: translate3d(0px, 0px, 0px);
+            transition: transform 340ms cubic-bezier(0.32, 0.72, 0, 1), opacity 180ms ease;
+        }
+        #inspectorCountryCodeBadge.hidden,
+        #inspectorCountryCodeBadge:empty {
+            display: none !important;
+        }
+        #countryInspectorDrawer.is-minimized #inspectorCountryCodeBadge {
+            transform: translate3d(var(--badge-tx, 0px), var(--badge-ty, 0px), 0px);
+        }
+
+        /* Choreograph inner drawer controls to assemble in lockstep with the morphing glass box (Zero Empty-Box Delay) */
+        .drawer-morph-fade,
+        #countryInspectorDrawer:not(.is-minimized) .drawer-morph-fade {
+            opacity: 1;
+            transform: scale(1) translateY(0px);
+            transform-origin: top right;
+            transition: opacity 220ms ease 25ms, transform 320ms cubic-bezier(0.32, 0.72, 0, 1) 0ms;
+        }
+        #countryInspectorDrawer.is-minimized .drawer-morph-fade {
+            opacity: 0 !important;
+            transform: scale(0.96) translateY(-4px) !important;
+            pointer-events: none !important;
+            transition: opacity 120ms ease 0ms, transform 240ms cubic-bezier(0.32, 0.72, 0, 1) 0ms !important;
+        }
+
         @media (max-width: 767px) {
             .spatial-drawer-left,
-            .spatial-drawer-right {
+            #bucketListSidebar,
+            #settingsPopover {
                 top: auto !important;
                 left: 12px !important;
                 right: 12px !important;
@@ -347,8 +515,23 @@
                 width: auto !important;
                 max-height: 62vh !important;
                 border-radius: 24px !important;
+                transform-origin: bottom center !important;
             }
-            .spatial-drawer-right.mobile-sheet-peeking {
+            #countryInspectorDrawer:not(.is-minimized) {
+                top: auto !important;
+                left: 12px !important;
+                right: 12px !important;
+                bottom: 12px !important;
+                width: auto !important;
+                height: auto !important;
+                max-height: 62vh !important;
+                clip-path: inset(0px 0px 0px 0px round 24px) !important;
+                -webkit-clip-path: inset(0px 0px 0px 0px round 24px) !important;
+            }
+            #countryInspectorDrawer:not(.is-minimized) #countryInspectorMorphRim {
+                border-radius: 24px !important;
+            }
+            #countryInspectorDrawer.mobile-sheet-peeking:not(.is-minimized) {
                 max-height: 28vh !important;
             }
         }
@@ -697,7 +880,7 @@
         </div>
 
         <!-- Left Floating Settings Drawer (Appearance & Sync — Same Size & Mutually Exclusive with Places Drawer) -->
-        <aside id="settingsPopover" style="z-index: 999;" class="hidden fixed spatial-drawer-left glass-surface flex flex-col overflow-hidden transition-all duration-300">
+        <aside id="settingsPopover" style="z-index: 999;" class="drawer-minimized fixed spatial-drawer-left glass-surface flex flex-col overflow-hidden">
             <!-- Mobile Drag Handle -->
             <div class="md:hidden w-10 h-1 rounded-full bg-white/20 mx-auto mt-2.5 mb-1 shrink-0"></div>
 
@@ -762,7 +945,7 @@
         </aside>
 
         <!-- Left Floating Bucket List ("Places") Drawer -->
-        <aside id="bucketListSidebar" style="z-index: 999;" class="fixed spatial-drawer-left glass-surface flex flex-col overflow-hidden transition-all duration-300">
+        <aside id="bucketListSidebar" style="z-index: 999;" class="fixed spatial-drawer-left glass-surface flex flex-col overflow-hidden">
             <!-- Mobile Drag Handle -->
             <div class="md:hidden w-10 h-1 rounded-full bg-white/20 mx-auto mt-2.5 mb-1 shrink-0"></div>
 
@@ -872,19 +1055,32 @@
             </div>
         </div>
 
-        <!-- Right-Side Tabbed Country & City Inspector Drawer -->
-        <aside id="countryInspectorDrawer" style="z-index: 999;" class="hidden fixed spatial-drawer-right glass-surface flex flex-col overflow-hidden transition-all duration-300">
-            <!-- Mobile Drag Handle -->
-            <div class="md:hidden w-10 h-1 rounded-full bg-white/20 mx-auto mt-2.5 mb-1 shrink-0"></div>
+        <!-- Unified Single-Container Morphing Top-Right Pill & Country Inspector Drawer -->
+        <aside id="countryInspectorDrawer" class="is-minimized glass-surface flex flex-col">
+            <!-- Continuous Specular Rim Tracking Clipped Pill / Full Drawer Perimeter -->
+            <div id="countryInspectorMorphRim"></div>
 
-            <!-- Country Header (Matching "Places" Drawer Scale & 42px Circular Buttons) -->
+            <!-- Minimized Top-Right Pill Hit-Target & Anchored 50x50 Pin Trigger -->
+            <button id="topRightCountryToggleBtn" type="button" title="Add Spot or Import Maps Link">
+                <span id="minimizedPinTrigger">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                </span>
+            </button>
+
+            <!-- Mobile Drag Handle -->
+            <div class="drawer-morph-fade md:hidden w-10 h-1 rounded-full bg-white/20 mx-auto mt-2.5 mb-1 shrink-0"></div>
+
+            <!-- Country Header (Matching "Places" Drawer Scale & 42px Circular Buttons + Single Gliding ISO Badge) -->
             <div class="px-4 pt-4 pb-3 shrink-0 space-y-2.5">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                        <h2 id="inspectorCountryName" class="text-[#daffd6] truncate" style="font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1;">Japan</h2>
-                        <span id="inspectorCountryCodeBadge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold glass-card-inner text-[#adf08b] uppercase tracking-wider shrink-0">JPN</span>
+                        <h2 id="inspectorCountryName" class="drawer-morph-fade text-[#daffd6]" style="font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 0;">Japan</h2>
+                        <span id="inspectorCountryCodeBadge" class="shrink-0">JPN</span>
                     </div>
-                    <div class="flex items-center gap-2 shrink-0" style="gap: 8px;">
+                    <div class="drawer-morph-fade flex items-center gap-2 shrink-0" style="gap: 8px;">
                         <button id="shareCurrentCountryBtn" type="button" title="Share Country List" style="width: 42px; height: 42px; min-width: 42px; border-radius: 50%; padding: 0; display: inline-flex; align-items: center; justify-content: center;" class="glass-btn text-[#dbdbdb] hover:text-[#daffd6] shrink-0">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
                                 <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
@@ -892,17 +1088,16 @@
                                 <line x1="12" y1="2" x2="12" y2="15"></line>
                             </svg>
                         </button>
-                        <button id="closeInspectorBtn" type="button" title="Close Country View" style="width: 42px; height: 42px; min-width: 42px; border-radius: 50%; padding: 0; display: inline-flex; align-items: center; justify-content: center;" class="glass-btn text-[#dbdbdb] hover:text-[#daffd6] shrink-0">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
-                                <line x1="18" y1="6" x2="6" y2="18"></line>
-                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                        <button id="closeInspectorBtn" type="button" title="Minimize Country Panel" style="width: 42px; height: 42px; min-width: 42px; border-radius: 50%; padding: 0; display: inline-flex; align-items: center; justify-content: center;" class="glass-btn text-[#dbdbdb] hover:text-[#daffd6] shrink-0">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
+                                <polyline points="18 15 12 9 6 15"></polyline>
                             </svg>
                         </button>
                     </div>
                 </div>
 
                 <!-- 42px Pill-Shaped Liquid Glass Sliding Status Switch (Unmarked / Want to Go / Visited) -->
-                <div class="liquid-segmented-track">
+                <div id="inspectorStatusSwitchTrack" class="drawer-morph-fade liquid-segmented-track">
                     <div id="inspectorStatusThumb" class="liquid-segmented-thumb" style="transform: translateX(0%);"></div>
                     <button type="button" data-status="none" data-idx="0" class="country-status-btn liquid-segmented-btn active">
                         Unmarked
@@ -917,7 +1112,7 @@
             </div>
 
             <!-- TAB 1: Explore & Saved -->
-            <div id="tabPanelExploreSaved" class="flex-1 flex flex-col overflow-hidden px-4 pb-2">
+            <div id="tabPanelExploreSaved" class="drawer-morph-fade flex-1 flex flex-col overflow-hidden px-4 pb-2">
                 <!-- Live Country-Scoped 42px Pill Search Bar -->
                 <div class="space-y-1.5 shrink-0">
                     <div class="relative">
@@ -941,39 +1136,32 @@
             </div>
 
             <!-- TAB 2: + Add Spot -->
-            <div id="tabPanelAddSpot" class="hidden flex-1 overflow-y-auto px-4 pb-2 space-y-3 no-scrollbar">
-                <!-- 1. Universal Google / Apple Maps Link Importer -->
-                <div class="p-3.5 rounded-[16px] glass-card-inner space-y-2">
-                    <div class="text-[12px] font-medium text-[#daffd6] flex items-center justify-between">
-                        <span>Paste Google or Apple Maps Link</span>
-                        <span id="mapsLinkSpinner" class="hidden text-[11px] text-[#adf08b]">Resolving...</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <input id="pasteMapsLinkInput" type="text" placeholder="https://maps.app.goo.gl/... or full URL" class="flex-1 min-w-0 h-[42px] px-3.5 rounded-full text-[12px] glass-input" />
-                        <button id="resolveMapsLinkBtn" type="button" class="h-[42px] px-4 rounded-full bg-[#1cb60e] text-[#091408] font-semibold text-[12px] hover:brightness-110 transition shrink-0">
-                            Import
+            <div id="tabPanelAddSpot" class="drawer-morph-fade hidden flex-1 overflow-y-auto px-4 pb-2 space-y-3 no-scrollbar">
+                <!-- 1. Minimalist Single-Pill Google / Apple Maps Link Bar -->
+                <div class="space-y-1.5">
+                    <div style="height: 42px; border-radius: 9999px;" class="w-full glass-input flex items-center pl-3.5 pr-1 gap-2">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#b0d881" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 opacity-80">
+                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                        </svg>
+                        <input id="pasteMapsLinkInput" type="text" placeholder="Paste Google or Apple Maps link..." autocomplete="off" class="flex-1 min-w-0 bg-transparent border-none outline-none text-[13px] text-[#daffd6] placeholder-[#dbdbdb]/55" />
+                        <button id="resolveMapsLinkBtn" type="button" title="Import Maps Link" style="width: 34px; height: 34px; min-width: 34px; border-radius: 50%; margin-right: 0; background: #1cb60e; color: #091408;" class="inline-flex items-center justify-center shrink-0 hover:brightness-110 transition">
+                            <svg id="mapsLinkArrowIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                            </svg>
+                            <i id="mapsLinkSpinner" class="hidden fa-solid fa-circle-notch fa-spin text-[12px]"></i>
                         </button>
                     </div>
-                    <p id="mapsLinkHelperMsg" class="hidden text-[11px] text-[#b0d881] leading-snug"></p>
+                    <p id="mapsLinkHelperMsg" class="hidden px-2 text-[11px] text-[#b0d881] leading-snug"></p>
                 </div>
 
-                <!-- 2. Map Pin Picker Toggle -->
-                <button id="pickCoordsOnMapBtn" type="button" class="w-full h-[42px] px-4 rounded-full glass-card-inner hover:bg-white/10 text-[13px] font-medium text-[#daffd6] flex items-center justify-center gap-2 transition">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1cb60e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <line x1="22" y1="12" x2="18" y2="12"></line>
-                        <line x1="6" y1="12" x2="2" y2="12"></line>
-                        <line x1="12" y1="6" x2="12" y2="2"></line>
-                        <line x1="12" y1="22" x2="12" y2="18"></line>
-                    </svg>
-                    <span id="pickCoordsBtnLabel">Drop Pin on Map</span>
-                </button>
-
-                <!-- 3. Streamlined Manual Entry Form -->
+                <!-- 2. Streamlined Manual Entry Form -->
                 <form id="addSpotForm" class="p-3.5 rounded-[16px] glass-card-inner space-y-3">
                     <input type="hidden" id="editingSpotId" value="" />
+                    <input type="hidden" id="spotMapsUrlInput" value="" />
                     <div>
-                        <input id="spotNameInput" type="text" required placeholder="Spot name (e.g. Kinkaku-ji, Blue Bottle)" class="w-full h-[42px] px-3.5 rounded-full text-[13px] glass-input" />
+                        <input id="spotNameInput" type="text" required placeholder="Add spot name..." class="w-full h-[42px] px-3.5 rounded-full text-[13px] glass-input" />
                     </div>
 
                     <!-- Pill-Shaped Category Chips -->
@@ -1007,14 +1195,23 @@
                         <input id="spotTagsInput" type="text" placeholder="#sunset #coffee" class="flex-1 min-w-0 h-[42px] px-3.5 rounded-full text-[12px] glass-input" />
                     </div>
 
-                    <!-- Coordinates Row -->
-                    <div class="grid grid-cols-2 gap-2">
-                        <input id="spotLatInput" type="number" step="any" placeholder="Latitude" class="h-[42px] px-3.5 rounded-full text-[12px] glass-input" />
-                        <input id="spotLngInput" type="number" step="any" placeholder="Longitude" class="h-[42px] px-3.5 rounded-full text-[12px] glass-input" />
+                    <!-- Coordinates Row with Integrated Circular Pin-Picker Button -->
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <input id="spotLatInput" type="number" step="any" placeholder="Latitude" style="flex: 1; min-width: 0;" class="h-[42px] px-3.5 rounded-full text-[12px] glass-input" />
+                        <input id="spotLngInput" type="number" step="any" placeholder="Longitude" style="flex: 1; min-width: 0;" class="h-[42px] px-3.5 rounded-full text-[12px] glass-input" />
+                        <button id="pickCoordsOnMapBtn" type="button" title="Drop Pin on Map" style="width: 42px; height: 42px; min-width: 42px; border-radius: 50%;" class="glass-btn inline-flex items-center justify-center text-[#daffd6] shrink-0 transition">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="22" y1="12" x2="18" y2="12"></line>
+                                <line x1="6" y1="12" x2="2" y2="12"></line>
+                                <line x1="12" y1="6" x2="12" y2="2"></line>
+                                <line x1="12" y1="22" x2="12" y2="18"></line>
+                            </svg>
+                        </button>
                     </div>
 
                     <!-- Notes -->
-                    <textarea id="spotNotesInput" rows="2" placeholder="Notes, reservation tips, or link..." class="w-full p-3 rounded-[14px] text-[12px] glass-input resize-none"></textarea>
+                    <textarea id="spotNotesInput" rows="2" placeholder="Add notes..." class="w-full p-3 rounded-[14px] text-[12px] glass-input resize-none"></textarea>
 
                     <div class="flex items-center gap-2">
                         <button type="submit" id="saveSpotSubmitBtn" class="flex-1 h-[42px] rounded-full bg-[#1cb60e] text-[#091408] font-semibold text-[13px] hover:brightness-110 transition">
@@ -1028,7 +1225,7 @@
             </div>
 
             <!-- Static 42px Pill Action Footer at Bottom of Country Drawer -->
-            <div class="px-4 pb-4 shrink-0" style="margin-top: auto; padding-top: 14px;">
+            <div id="inspectorFooterBar" class="drawer-morph-fade px-4 pb-4 shrink-0" style="margin-top: auto; padding-top: 14px;">
                 <div class="flex items-center gap-2" style="gap: 8px;">
                     <button id="inspectorFooterFocusMapBtn" type="button" style="height: 42px; border-radius: 9999px; flex: 1;" class="glass-btn px-3.5 text-[12px] font-medium text-[#daffd6] inline-flex items-center justify-center gap-2">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#adf08b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
@@ -1039,6 +1236,9 @@
                     </button>
                     <button id="inspectorFooterToggleTabBtn" type="button" style="height: 42px; border-radius: 9999px; flex: 1;" class="tonal-pill-selected glass-btn px-3.5 text-[12px] font-semibold inline-flex items-center justify-center gap-1.5">
                         <span id="inspectorFooterToggleTabLabel">+ Add Spot</span>
+                    </button>
+                    <button id="inspectorFooterCancelBtn" type="button" style="height: 42px; border-radius: 9999px; flex: 1;" class="hidden glass-btn px-3.5 text-[12px] font-medium text-[#dbdbdb] hover:text-[#daffd6] inline-flex items-center justify-center">
+                        Cancel
                     </button>
                 </div>
             </div>
@@ -1171,6 +1371,8 @@
             let spotMarkerMap = new Map(); // spot.id -> Leaflet marker
             let focusedCountryName = null;
             let activeInspectorCountry = null;
+            let lastActiveCountry = null;
+            let isQuickImportDraftMode = false;
             let activeSidebarStatusFilter = 'all';
             let activeSidebarCatFilter = 'all';
             let activeSidebarContinentFilter = 'all';
@@ -1186,22 +1388,40 @@
             let quickPinStarred = false;
             let pendingSharedPayload = null;
 
-            // Load persisted Solid Mode preference
-            const liquidGlassToggleBtn = document.getElementById('liquidGlassToggleBtn');
-            const savedSolidMode = localStorage.getItem(UI_MODE_KEY) === 'true';
-            if (savedSolidMode) {
-                document.body.classList.add('solid-mode');
-                liquidGlassToggleBtn.classList.remove('active');
-                liquidGlassToggleBtn.setAttribute('aria-checked', 'false');
+            function isDraftCountryName(name) {
+                if (!name) return true;
+                const n = String(name).trim();
+                return !n || n === 'New Spot' || n === 'Add Location' || n === 'International' || n === 'Unknown';
             }
 
-            liquidGlassToggleBtn.addEventListener('click', () => {
-                const isSolid = document.body.classList.toggle('solid-mode');
-                const isLiquid = !isSolid;
-                liquidGlassToggleBtn.classList.toggle('active', isLiquid);
-                liquidGlassToggleBtn.setAttribute('aria-checked', String(isLiquid));
-                localStorage.setItem(UI_MODE_KEY, String(isSolid));
-            });
+            function sanitizeDraftCountries(dataObj) {
+                if (!dataObj || typeof dataObj.countries !== 'object') return;
+                delete dataObj.countries['New Spot'];
+                delete dataObj.countries['Add Location'];
+                delete dataObj.countries['International'];
+                delete dataObj.countries['Unknown'];
+            }
+            sanitizeDraftCountries(appData);
+
+            // Liquid Glass vs Solid Mode Initialization
+            const liquidGlassToggleBtn = document.getElementById('liquidGlassToggleBtn');
+            const isSolidModeSaved = localStorage.getItem(UI_MODE_KEY) === 'true';
+            if (isSolidModeSaved) {
+                document.body.classList.add('solid-mode');
+                if (liquidGlassToggleBtn) {
+                    liquidGlassToggleBtn.classList.remove('active');
+                    liquidGlassToggleBtn.setAttribute('aria-checked', 'false');
+                }
+            }
+            if (liquidGlassToggleBtn) {
+                liquidGlassToggleBtn.addEventListener('click', () => {
+                    const isSolidNow = document.body.classList.toggle('solid-mode');
+                    const isGlassActive = !isSolidNow;
+                    liquidGlassToggleBtn.classList.toggle('active', isGlassActive);
+                    liquidGlassToggleBtn.setAttribute('aria-checked', String(isGlassActive));
+                    localStorage.setItem(UI_MODE_KEY, String(isSolidNow));
+                });
+            }
 
             // Initialize Full-Bleed Leaflet Map
             const map = L.map('worldMap', {
@@ -1596,12 +1816,82 @@
                 }
             }
 
+            const topRightCountryToggleBtn = document.getElementById('topRightCountryToggleBtn');
+
+            function updateIsoBadgeMorphVector() {
+                const drawerEl = document.getElementById('countryInspectorDrawer');
+                const badgeEl = document.getElementById('inspectorCountryCodeBadge');
+                if (!drawerEl || !badgeEl || badgeEl.classList.contains('hidden')) return;
+
+                // Measure the natural resting offset of the single ISO badge inside the 360px drawer header
+                const naturalLeft = badgeEl.offsetLeft;
+                const naturalTop = badgeEl.offsetTop;
+                const badgeW = badgeEl.offsetWidth || 44;
+                const badgeH = badgeEl.offsetHeight || 24;
+                const drawerW = drawerEl.offsetWidth || 360;
+
+                // Target slot inside the 112px x 50px top-right pill ([ CHN 📍 ]):
+                // Center the badge optically between the pill's left edge (drawerW - 112) and the visual left edge of the pin icon (drawerW - 36).
+                const pillLeft = drawerW - 112;
+                const pinVisualLeft = drawerW - 36;
+                const targetLeft = Math.round((pillLeft + pinVisualLeft - badgeW) / 2);
+                const targetTop = Math.round((50 - badgeH) / 2);
+
+                drawerEl.style.setProperty('--badge-tx', `${targetLeft - naturalLeft}px`);
+                drawerEl.style.setProperty('--badge-ty', `${targetTop - naturalTop}px`);
+            }
+
+            function syncTopRightCountryToggleUI() {
+                const drawerEl = document.getElementById('countryInspectorDrawer');
+                const badgeEl = document.getElementById('inspectorCountryCodeBadge');
+                if (!drawerEl || !topRightCountryToggleBtn || !badgeEl) return;
+
+                const targetCountry = !isDraftCountryName(activeInspectorCountry)
+                    ? activeInspectorCountry
+                    : (!isDraftCountryName(lastActiveCountry) ? lastActiveCountry : null);
+
+                if (targetCountry) {
+                    const iso = resolveIso3Code(targetCountry, appData.countries[targetCountry]?.code);
+                    badgeEl.textContent = iso;
+                    badgeEl.classList.remove('hidden');
+                    drawerEl.classList.add('has-active-country');
+                    topRightCountryToggleBtn.title = `Open ${targetCountry} (${iso})`;
+                    requestAnimationFrame(updateIsoBadgeMorphVector);
+                } else {
+                    badgeEl.textContent = '';
+                    badgeEl.classList.add('hidden');
+                    drawerEl.classList.remove('has-active-country');
+                    topRightCountryToggleBtn.title = 'Add Spot or Import Maps Link';
+                }
+            }
+
+            window.addEventListener('resize', () => {
+                requestAnimationFrame(updateIsoBadgeMorphVector);
+            });
+
+            function minimizeCountryInspector() {
+                const currentCountry = activeInspectorCountry;
+                isQuickImportDraftMode = false;
+                if (!isDraftCountryName(currentCountry)) {
+                    lastActiveCountry = currentCountry;
+                } else {
+                    activeInspectorCountry = null;
+                }
+                clearTownBoundaryAndPreview();
+                syncTopRightCountryToggleUI();
+                updateIsoBadgeMorphVector();
+                document.getElementById('countryInspectorDrawer').classList.add('is-minimized');
+            }
+
             function exitCountryFocusMode() {
                 focusedCountryName = null;
                 activeInspectorCountry = null;
+                lastActiveCountry = null;
+                isQuickImportDraftMode = false;
                 clearTownBoundaryAndPreview();
                 if (geoJsonLayer) geoJsonLayer.setStyle(styleCountryFeature);
-                document.getElementById('countryInspectorDrawer').classList.add('hidden');
+                syncTopRightCountryToggleUI();
+                document.getElementById('countryInspectorDrawer').classList.add('is-minimized');
             }
 
             // Organic auto-restore when zooming out to world level
@@ -1619,7 +1909,13 @@
                     const raw = localStorage.getItem(STORAGE_KEY);
                     if (raw) {
                         const parsed = JSON.parse(raw);
-                        if (parsed && typeof parsed.countries === 'object') return parsed;
+                        if (parsed && typeof parsed.countries === 'object') {
+                            delete parsed.countries['New Spot'];
+                            delete parsed.countries['Add Location'];
+                            delete parsed.countries['International'];
+                            delete parsed.countries['Unknown'];
+                            return parsed;
+                        }
                     }
                 } catch (e) {
                     console.warn('Storage load fallback:', e);
@@ -1628,6 +1924,7 @@
             }
 
             function saveAppData() {
+                sanitizeDraftCountries(appData);
                 try {
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
                 } catch (e) {
@@ -1636,7 +1933,7 @@
                 updateCountersAndMarkers();
                 renderBucketListSidebar();
                 if (geoJsonLayer) geoJsonLayer.setStyle(styleCountryFeature);
-                if (activeInspectorCountry) {
+                if (activeInspectorCountry && !isDraftCountryName(activeInspectorCountry)) {
                     renderInspectorSpotsList(activeInspectorCountry);
                     updateInspectorStatusPills(activeInspectorCountry);
                 }
@@ -1747,6 +2044,7 @@
                 const autoExpandMatching = Boolean(query) || activeSidebarCatFilter !== 'all';
 
                 const entries = Object.entries(appData.countries).filter(([countryName, cData]) => {
+                    if (isDraftCountryName(countryName)) return false;
                     const hasStatus = cData.status === 'want' || cData.status === 'visited';
                     const hasSpots = Array.isArray(cData.spots) && cData.spots.length > 0;
                     if (!hasStatus && !hasSpots) return false;
@@ -2015,12 +2313,17 @@
 
             if (inspectorFooterToggleTabBtn) {
                 inspectorFooterToggleTabBtn.addEventListener('click', () => {
-                    switchInspectorTab(currentInspectorTab === 'explore' ? 'add' : 'explore');
+                    if (currentInspectorTab === 'explore') {
+                        resetSpotForm();
+                        switchInspectorTab('add');
+                    } else {
+                        switchInspectorTab('explore');
+                    }
                 });
             }
 
             document.getElementById('inspectorFooterFocusMapBtn').addEventListener('click', () => {
-                if (!activeInspectorCountry) return;
+                if (!activeInspectorCountry || isDraftCountryName(activeInspectorCountry)) return;
                 const entry = countryLayerMap.get(activeInspectorCountry);
                 if (entry && entry.layer) {
                     focusCountryBounds(entry.layer);
@@ -2033,8 +2336,39 @@
                 }
             });
 
+            function setInspectorDraftHeaderVisibility(isDraft) {
+                isQuickImportDraftMode = Boolean(isDraft);
+                const badgeEl = document.getElementById('inspectorCountryCodeBadge');
+                const shareBtn = document.getElementById('shareCurrentCountryBtn');
+                const statusSwitch = document.getElementById('inspectorStatusSwitchTrack');
+                const focusBtn = document.getElementById('inspectorFooterFocusMapBtn');
+                const toggleTabBtn = document.getElementById('inspectorFooterToggleTabBtn');
+                const cancelBtn = document.getElementById('inspectorFooterCancelBtn');
+
+                if (badgeEl) {
+                    if (isQuickImportDraftMode) {
+                        badgeEl.textContent = '';
+                        badgeEl.classList.add('hidden');
+                    } else {
+                        badgeEl.classList.remove('hidden');
+                    }
+                }
+                if (shareBtn) shareBtn.classList.toggle('hidden', isQuickImportDraftMode);
+                if (statusSwitch) statusSwitch.classList.toggle('hidden', isQuickImportDraftMode);
+                
+                if (focusBtn) focusBtn.classList.toggle('hidden', isQuickImportDraftMode);
+                if (toggleTabBtn) toggleTabBtn.classList.toggle('hidden', isQuickImportDraftMode);
+                if (cancelBtn) cancelBtn.classList.toggle('hidden', !isQuickImportDraftMode);
+            }
+
             function openCountryInspector(countryName, countryCode = '---') {
+                if (isDraftCountryName(countryName)) {
+                    openQuickAddSpotInspector();
+                    return;
+                }
+                setInspectorDraftHeaderVisibility(false);
                 activeInspectorCountry = countryName;
+                lastActiveCountry = countryName;
                 const resolvedCode = resolveIso3Code(countryName, countryCode !== '---' ? countryCode : appData.countries[countryName]?.code);
                 if (!appData.countries[countryName]) {
                     appData.countries[countryName] = { code: resolvedCode, status: 'none', spots: [] };
@@ -2049,16 +2383,59 @@
                 updateInspectorStatusPills(countryName);
                 renderInspectorSpotsList(countryName);
                 switchInspectorTab('explore');
-                inspectorDrawer.classList.remove('hidden', 'mobile-sheet-peeking');
+                syncTopRightCountryToggleUI();
+                updateIsoBadgeMorphVector();
+                inspectorDrawer.classList.remove('is-minimized', 'mobile-sheet-peeking');
 
                 // On mobile, close left sidebar so bottom sheets don't stack
                 if (window.innerWidth < 768) {
-                    document.getElementById('bucketListSidebar').classList.add('hidden');
+                    document.getElementById('bucketListSidebar').classList.add('drawer-minimized');
                 }
             }
 
+            function openQuickAddSpotInspector() {
+                activeInspectorCountry = null;
+                setInspectorDraftHeaderVisibility(true);
+                document.getElementById('inspectorCountryName').textContent = 'Add Location';
+                document.getElementById('inspectorCountryCodeBadge').textContent = '';
+                resetSpotForm();
+                switchInspectorTab('add');
+                syncTopRightCountryToggleUI();
+                inspectorDrawer.classList.remove('is-minimized', 'mobile-sheet-peeking');
+                if (window.innerWidth < 768) {
+                    document.getElementById('bucketListSidebar').classList.add('drawer-minimized');
+                }
+                setTimeout(() => {
+                    const pasteInput = document.getElementById('pasteMapsLinkInput');
+                    if (pasteInput) pasteInput.focus();
+                }, 120);
+            }
+
+            function promoteQuickImportToCountry(countryName, countryCode = '---') {
+                if (isDraftCountryName(countryName)) return;
+                setInspectorDraftHeaderVisibility(false);
+                focusedCountryName = countryName;
+                activeInspectorCountry = countryName;
+                lastActiveCountry = countryName;
+                const resolvedCode = resolveIso3Code(countryName, countryCode !== '---' ? countryCode : appData.countries[countryName]?.code);
+                if (!appData.countries[countryName]) {
+                    appData.countries[countryName] = { code: resolvedCode, status: 'none', spots: [] };
+                } else {
+                    appData.countries[countryName].code = resolvedCode;
+                }
+
+                document.getElementById('inspectorCountryName').textContent = countryName;
+                document.getElementById('inspectorCountryCodeBadge').textContent = resolvedCode;
+                document.getElementById('countryLocalSearchInput').placeholder = `Search cities, cafes, or sights in ${countryName}...`;
+                updateInspectorStatusPills(countryName);
+                renderInspectorSpotsList(countryName);
+                if (geoJsonLayer) geoJsonLayer.setStyle(styleCountryFeature);
+                syncTopRightCountryToggleUI();
+                updateIsoBadgeMorphVector();
+            }
+
             function updateInspectorStatusPills(countryName) {
-                const currentStatus = appData.countries[countryName]?.status || 'none';
+                const currentStatus = (!isDraftCountryName(countryName) && appData.countries[countryName]?.status) || 'none';
                 const statusOrder = { none: 0, want: 1, visited: 2 };
                 const idx = statusOrder[currentStatus] ?? 0;
                 if (inspectorStatusThumb) {
@@ -2071,7 +2448,7 @@
 
             document.querySelectorAll('.country-status-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    if (!activeInspectorCountry) return;
+                    if (!activeInspectorCountry || isDraftCountryName(activeInspectorCountry)) return;
                     const nextStatus = btn.dataset.status;
                     const resolvedCode = resolveIso3Code(activeInspectorCountry, appData.countries[activeInspectorCountry]?.code);
                     if (!appData.countries[activeInspectorCountry]) {
@@ -2084,7 +2461,25 @@
                 });
             });
 
-            document.getElementById('closeInspectorBtn').addEventListener('click', exitCountryFocusMode);
+            document.getElementById('closeInspectorBtn').addEventListener('click', minimizeCountryInspector);
+            const inspectorFooterCancelBtn = document.getElementById('inspectorFooterCancelBtn');
+            if (inspectorFooterCancelBtn) {
+                inspectorFooterCancelBtn.addEventListener('click', minimizeCountryInspector);
+            }
+
+            if (topRightCountryToggleBtn) {
+                topRightCountryToggleBtn.addEventListener('click', () => {
+                    const targetCountry = !isDraftCountryName(activeInspectorCountry)
+                        ? activeInspectorCountry
+                        : (!isDraftCountryName(lastActiveCountry) ? lastActiveCountry : null);
+                    if (targetCountry) {
+                        const code = resolveIso3Code(targetCountry, appData.countries[targetCountry]?.code);
+                        activateCountryFocus(targetCountry, code, null, false);
+                        return;
+                    }
+                    openQuickAddSpotInspector();
+                });
+            }
 
             function renderInspectorSpotsList(countryName) {
                 const listEl = document.getElementById('inspectorSpotsList');
@@ -2101,7 +2496,12 @@
                         </div>
                     `;
                     const jumpBtn = document.getElementById('emptyStateJumpAddBtn');
-                    if (jumpBtn) jumpBtn.addEventListener('click', () => switchInspectorTab('add'));
+                    if (jumpBtn) {
+                        jumpBtn.addEventListener('click', () => {
+                            resetSpotForm();
+                            switchInspectorTab('add');
+                        });
+                    }
                     return;
                 }
 
@@ -2176,6 +2576,7 @@
                         const spot = (appData.countries[countryName]?.spots || []).find(s => s.id === sId);
                         if (!spot) return;
                         document.getElementById('editingSpotId').value = spot.id;
+                        document.getElementById('spotMapsUrlInput').value = spot.mapsUrl || '';
                         document.getElementById('spotNameInput').value = spot.name || '';
                         document.getElementById('spotLatInput').value = spot.lat ?? '';
                         document.getElementById('spotLngInput').value = spot.lng ?? '';
@@ -2197,6 +2598,7 @@
                         const cObj = appData.countries[countryName];
                         if (!cObj || !Array.isArray(cObj.spots)) return;
                         cObj.spots = cObj.spots.filter(s => s.id !== sId);
+                        resetSpotForm();
                         saveAppData();
                         showToast('Spot removed');
                     });
@@ -2226,6 +2628,15 @@
 
             function resetSpotForm() {
                 document.getElementById('editingSpotId').value = '';
+                const mapsUrlEl = document.getElementById('spotMapsUrlInput');
+                if (mapsUrlEl) mapsUrlEl.value = '';
+                const pasteLinkEl = document.getElementById('pasteMapsLinkInput');
+                if (pasteLinkEl) pasteLinkEl.value = '';
+                const helperMsgEl = document.getElementById('mapsLinkHelperMsg');
+                if (helperMsgEl) {
+                    helperMsgEl.textContent = '';
+                    helperMsgEl.classList.add('hidden');
+                }
                 document.getElementById('spotNameInput').value = '';
                 document.getElementById('spotLatInput').value = '';
                 document.getElementById('spotLngInput').value = '';
@@ -2236,25 +2647,70 @@
                 updateSpotFormControls();
                 document.getElementById('saveSpotSubmitBtn').textContent = 'Save Spot';
                 document.getElementById('cancelEditSpotBtn').classList.add('hidden');
+                if (isPickingCoordsOnMap) {
+                    isPickingCoordsOnMap = false;
+                    const pickBtn = document.getElementById('pickCoordsOnMapBtn');
+                    if (pickBtn) pickBtn.classList.remove('tonal-pill-selected');
+                    document.getElementById('worldMap').style.cursor = '';
+                }
+                if (previewSearchMarker) {
+                    map.removeLayer(previewSearchMarker);
+                    previewSearchMarker = null;
+                }
             }
 
             document.getElementById('cancelEditSpotBtn').addEventListener('click', resetSpotForm);
 
-            document.getElementById('addSpotForm').addEventListener('submit', (e) => {
+            document.getElementById('addSpotForm').addEventListener('submit', async (e) => {
                 e.preventDefault();
-                if (!activeInspectorCountry) return;
                 const name = document.getElementById('spotNameInput').value.trim();
                 if (!name) return;
 
-                const latVal = parseFloat(document.getElementById('spotLatInput').value);
-                const lngVal = parseFloat(document.getElementById('spotLngInput').value);
+                let latVal = parseFloat(document.getElementById('spotLatInput').value);
+                let lngVal = parseFloat(document.getElementById('spotLngInput').value);
                 const notes = document.getElementById('spotNotesInput').value.trim();
+                const mapsUrlVal = document.getElementById('spotMapsUrlInput').value.trim();
                 const rawTags = document.getElementById('spotTagsInput').value.trim();
                 const tags = rawTags
                     ? rawTags.split(/[\s,]+/).filter(Boolean).map(t => (t.startsWith('#') ? t : `#${t}`))
                     : [];
 
-                const cObj = appData.countries[activeInspectorCountry] || (appData.countries[activeInspectorCountry] = { code: '---', status: 'want', spots: [] });
+                // If in Quick-Import Draft Mode (no active country yet), auto-detect the real country from coordinates or spot name
+                if (isDraftCountryName(activeInspectorCountry)) {
+                    let resolvedEntry = null;
+                    if (!isNaN(latVal) && !isNaN(lngVal)) {
+                        try {
+                            const rev = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latVal}&lon=${lngVal}&zoom=10&addressdetails=1`).then(r => r.json());
+                            if (rev && rev.address) {
+                                resolvedEntry = findParentCountryEntry(rev);
+                            }
+                        } catch (err) {}
+                    }
+                    if ((!resolvedEntry || isDraftCountryName(resolvedEntry.name)) && name) {
+                        try {
+                            const searchArr = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(name)}&addressdetails=1&limit=1`).then(r => r.json());
+                            if (Array.isArray(searchArr) && searchArr[0]) {
+                                if (isNaN(latVal) || isNaN(lngVal)) {
+                                    latVal = parseFloat(searchArr[0].lat);
+                                    lngVal = parseFloat(searchArr[0].lon);
+                                }
+                                resolvedEntry = findParentCountryEntry(searchArr[0]);
+                            }
+                        } catch (err) {}
+                    }
+
+                    if (!resolvedEntry || isDraftCountryName(resolvedEntry.name)) {
+                        showToast('Paste a Maps link or drop a pin on a country first');
+                        return;
+                    }
+                    promoteQuickImportToCountry(resolvedEntry.name, resolvedEntry.code);
+                }
+
+                if (!activeInspectorCountry || isDraftCountryName(activeInspectorCountry)) return;
+
+                const resolvedCode = resolveIso3Code(activeInspectorCountry, appData.countries[activeInspectorCountry]?.code);
+                const cObj = appData.countries[activeInspectorCountry] || (appData.countries[activeInspectorCountry] = { code: resolvedCode, status: 'want', spots: [] });
+                cObj.code = resolvedCode;
                 if (cObj.status === 'none') cObj.status = 'want';
 
                 const editingId = document.getElementById('editingSpotId').value;
@@ -2267,6 +2723,7 @@
                         existing.lat = !isNaN(latVal) ? latVal : existing.lat;
                         existing.lng = !isNaN(lngVal) ? lngVal : existing.lng;
                         existing.notes = notes;
+                        if (mapsUrlVal) existing.mapsUrl = mapsUrlVal;
                         existing.tags = tags;
                     }
                     showToast(`Updated ${name}`);
@@ -2281,6 +2738,7 @@
                         notes,
                         tags
                     };
+                    if (mapsUrlVal) newSpot.mapsUrl = mapsUrlVal;
                     cObj.spots.push(newSpot);
                     if (newSpot.lat !== null && newSpot.lng !== null) {
                         map.flyTo([newSpot.lat, newSpot.lng], 14, { duration: 1.0 });
@@ -2288,28 +2746,54 @@
                     showToast(`Added ${name} to ${activeInspectorCountry}`);
                 }
 
+                if (previewSearchMarker) {
+                    map.removeLayer(previewSearchMarker);
+                    previewSearchMarker = null;
+                }
+
                 resetSpotForm();
                 saveAppData();
                 switchInspectorTab('explore');
             });
 
-            // Drop Pin on Map Mode
+            // Integrated Circular Drop Pin on Map Button
             const pickCoordsBtn = document.getElementById('pickCoordsOnMapBtn');
-            const pickCoordsLabel = document.getElementById('pickCoordsBtnLabel');
             pickCoordsBtn.addEventListener('click', () => {
                 isPickingCoordsOnMap = !isPickingCoordsOnMap;
                 pickCoordsBtn.classList.toggle('tonal-pill-selected', isPickingCoordsOnMap);
-                pickCoordsLabel.textContent = isPickingCoordsOnMap ? 'Click Anywhere on Map...' : 'Drop Pin on Map';
                 document.getElementById('worldMap').style.cursor = isPickingCoordsOnMap ? 'crosshair' : '';
+                if (isPickingCoordsOnMap) {
+                    showToast('Click anywhere on the map to set coordinates');
+                }
             });
 
-            function handleMapCoordinatePick(latlng) {
-                document.getElementById('spotLatInput').value = latlng.lat.toFixed(5);
-                document.getElementById('spotLngInput').value = latlng.lng.toFixed(5);
+            async function handleMapCoordinatePick(latlng) {
+                document.getElementById('spotLatInput').value = latlng.lat.toFixed(6);
+                document.getElementById('spotLngInput').value = latlng.lng.toFixed(6);
                 isPickingCoordsOnMap = false;
                 pickCoordsBtn.classList.remove('tonal-pill-selected');
-                pickCoordsLabel.textContent = 'Drop Pin on Map';
                 document.getElementById('worldMap').style.cursor = '';
+
+                const nameInput = document.getElementById('spotNameInput');
+                try {
+                    const rev = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latlng.lat}&lon=${latlng.lng}&zoom=16&addressdetails=1`).then(r => r.json());
+                    if (rev) {
+                        if (rev.address && isDraftCountryName(activeInspectorCountry)) {
+                            const entry = findParentCountryEntry(rev);
+                            if (entry && !isDraftCountryName(entry.name)) {
+                                promoteQuickImportToCountry(entry.name, entry.code);
+                            }
+                        }
+                        if (nameInput && !nameInput.value.trim()) {
+                            const suggestedName = rev.name || (rev.display_name || '').split(',')[0] || '';
+                            if (suggestedName) {
+                                nameInput.value = suggestedName;
+                                selectedSpotCat = guessCategoryFromText(suggestedName);
+                                updateSpotFormControls();
+                            }
+                        }
+                    }
+                } catch (e) {}
                 showToast('Coordinates captured');
             }
 
@@ -2676,11 +3160,12 @@
             // Universal Google Maps & Apple Maps Link Resolver
             function guessCategoryFromText(text) {
                 const t = (text || '').toLowerCase();
-                if (/cafe|coffee|espresso|roaster|bakery|bar|pub|matcha/.test(t)) return 'cafe';
-                if (/park|garden|forest|beach|mountain|falls|waterfall|peak|lake|trail|nature/.test(t)) return 'nature';
-                if (/restaurant|ramen|sushi|pizza|bistro|grill|kitchen|dining|food|noodle|taco/.test(t)) return 'food';
-                if (/hotel|resort|hostel|inn|ryokan|airbnb|lodge|stay/.test(t)) return 'stay';
-                return 'sight';
+                if (/\b(cafe|coffee|espresso|roaster|roastery|bakery|patisserie|boulangerie|tearoom|tea_house|matcha|boba|bubble_tea|bar|pub|taproom|brewery|cocktail|wine_bar|lounge|nightclub|biergarten)\b|cafe|coffee|espresso|roaster|roastery|bakery|patisserie|boulangerie|matcha|boba|brewery|cocktail|biergarten/.test(t)) return 'cafe';
+                if (/\b(restaurant|fast_food|food_court|ramen|sushi|omakase|izakaya|tempura|udon|soba|yakitori|tonkatsu|yakiniku|teppanyaki|dim_sum|hawker|bistro|brasserie|trattoria|osteria|pizzeria|pizza|burger|steakhouse|bbq|grill|kitchen|dining|eatery|diner|noodle|dumpling|taco|taqueria|curry|pho|banh_mi|gelato|ice_cream|dessert)\b|restaurant|fast_food|food_court|ramen|sushi|omakase|izakaya|tempura|udon|soba|yakitori|tonkatsu|yakiniku|teppanyaki|tenharu|bistro|brasserie|trattoria|osteria|pizzeria|pizza|burger|steakhouse|grill|kitchen|dining|eatery|diner|noodle|dumpling|taqueria|gelato|dessert/.test(t)) return 'food';
+                if (/\b(park|national_park|nature_reserve|garden|botanical|forest|woods|beach|coast|bay|island|mountain|volcano|peak|hill|ridge|falls|waterfall|lake|river|canyon|gorge|cave|trail|viewpoint|scenic|natural|glacier|hot_spring|onsen)\b|national_park|nature_reserve|botanical|waterfall|viewpoint|glacier|hot_spring|onsen/.test(t)) return 'nature';
+                if (/\b(hotel|resort|hostel|motel|inn|ryokan|guesthouse|guest_house|bed_and_breakfast|airbnb|lodge|villa|chalet|apartment|camp_site|campsite|campground|accommodation)\b|tourism=hotel|hotel|resort|hostel|motel|ryokan|guesthouse|guest_house|airbnb|campground|accommodation/.test(t)) return 'stay';
+                if (/\b(museum|gallery|monument|memorial|castle|palace|fort|fortress|temple|shrine|church|cathedral|mosque|pagoda|synagogue|monastery|ruins|archaeological|landmark|attraction|tower|observation|observatory|bridge|plaza|square|statue|theme_park|zoo|aquarium|historic|heritage)\b|museum|monument|memorial|castle|palace|fortress|temple|shrine|cathedral|mosque|pagoda|synagogue|monastery|archaeological|landmark|attraction|observatory|theme_park|aquarium|historic|heritage/.test(t)) return 'sight';
+                return 'other';
             }
 
             function parseCoordsAndNameFromUrlString(urlStr) {
@@ -2729,9 +3214,11 @@
                 if (!trimmed) return;
 
                 const spinner = document.getElementById('mapsLinkSpinner');
+                const arrowIcon = document.getElementById('mapsLinkArrowIcon');
                 const helperMsg = document.getElementById('mapsLinkHelperMsg');
-                spinner.classList.remove('hidden');
-                helperMsg.classList.add('hidden');
+                if (spinner) spinner.classList.remove('hidden');
+                if (arrowIcon) arrowIcon.classList.add('hidden');
+                if (helperMsg) helperMsg.classList.add('hidden');
 
                 let workingUrl = trimmed;
                 let extractedTitle = '';
@@ -2776,61 +3263,128 @@
                     } catch (e) {}
                 }
 
-                spinner.classList.add('hidden');
+                if (spinner) spinner.classList.add('hidden');
+                if (arrowIcon) arrowIcon.classList.remove('hidden');
 
                 if (lat === null || lng === null || isNaN(lat) || isNaN(lng)) {
-                    helperMsg.textContent = "Short mobile link couldn't be expanded automatically — open the link once in your browser and paste the full URL, or type the place name.";
-                    helperMsg.classList.remove('hidden');
+                    if (helperMsg) {
+                        helperMsg.textContent = "Short mobile link couldn't be expanded automatically — open the link once in your browser and paste the full URL, or type the place name.";
+                        helperMsg.classList.remove('hidden');
+                    }
                     return;
                 }
 
-                // Reverse geocode to find country & refine name if needed
-                let detectedCountry = activeInspectorCountry || 'International';
+                // Reverse geocode at zoom 18 + query Nominatim by name to capture OSM POI metadata (category, class, type, extratags, display_name)
+                let detectedCountry = !isDraftCountryName(activeInspectorCountry) ? activeInspectorCountry : null;
                 let detectedCode = '---';
+                let osmCategory = '';
+                let osmClass = '';
+                let osmType = '';
+                let osmExtra = '';
+                let osmDisplayName = '';
+
                 try {
-                    const revRes = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=14&addressdetails=1`);
+                    const revRes = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1&extratags=1`);
                     const revData = await revRes.json();
-                    if (revData && revData.address) {
-                        const entry = findParentCountryEntry(revData);
-                        detectedCountry = entry.name;
-                        detectedCode = entry.code;
+                    if (revData) {
+                        osmCategory = revData.category || '';
+                        osmClass = revData.class || '';
+                        osmType = revData.type || '';
+                        osmDisplayName = revData.display_name || '';
+                        if (revData.extratags && typeof revData.extratags === 'object') {
+                            osmExtra = Object.entries(revData.extratags).map(([k, v]) => `${k}=${v}`).join(' ');
+                        }
+                        if (revData.address) {
+                            const entry = findParentCountryEntry(revData);
+                            if (entry && !isDraftCountryName(entry.name)) {
+                                detectedCountry = entry.name;
+                                detectedCode = entry.code;
+                            }
+                            const addrKeys = Object.keys(revData.address).join(' ');
+                            osmExtra += ` ${addrKeys}`;
+                        }
                         if (!name) {
                             name = revData.name || (revData.display_name || '').split(',')[0] || 'Pinned Spot';
                         }
                     }
                 } catch (e) {}
 
-                if (!name) name = 'Saved Maps Spot';
-                const cat = guessCategoryFromText(name);
-
-                if (!appData.countries[detectedCountry]) {
-                    appData.countries[detectedCountry] = { code: detectedCode, status: 'want', spots: [] };
-                } else if (appData.countries[detectedCountry].status === 'none') {
-                    appData.countries[detectedCountry].status = 'want';
+                if (name) {
+                    try {
+                        const poiRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(name)}&lat=${lat}&lon=${lng}&addressdetails=1&extratags=1&limit=1`);
+                        const poiArr = await poiRes.json();
+                        if (Array.isArray(poiArr) && poiArr[0]) {
+                            const poi = poiArr[0];
+                            osmCategory += ` ${poi.category || ''}`;
+                            osmClass += ` ${poi.class || ''}`;
+                            osmType += ` ${poi.type || ''}`;
+                            osmDisplayName += ` ${poi.display_name || ''}`;
+                            if (poi.extratags && typeof poi.extratags === 'object') {
+                                osmExtra += ' ' + Object.entries(poi.extratags).map(([k, v]) => `${k}=${v}`).join(' ');
+                            }
+                            if (isDraftCountryName(detectedCountry) && poi.address) {
+                                const entry = findParentCountryEntry(poi);
+                                if (entry && !isDraftCountryName(entry.name)) {
+                                    detectedCountry = entry.name;
+                                    detectedCode = entry.code;
+                                }
+                            }
+                        }
+                    } catch (e) {}
                 }
 
-                const newSpot = {
-                    id: 'sp_' + Date.now(),
-                    name,
-                    category: cat,
-                    starred: false,
-                    lat,
-                    lng,
-                    notes: 'Imported from Maps link',
-                    mapsUrl: trimmed,
-                    tags: []
-                };
-                appData.countries[detectedCountry].spots.push(newSpot);
+                if (!name) name = 'Saved Maps Spot';
+                const combinedSignals = `${name} ${osmCategory} ${osmClass} ${osmType} ${osmExtra} ${osmDisplayName} ${workingUrl} ${extractedTitle}`;
+                const detectedCat = guessCategoryFromText(combinedSignals);
 
+                // Seamlessly switch or open the Country Drawer to the detected country while keeping #tabPanelAddSpot open
+                if (!isDraftCountryName(detectedCountry)) {
+                    promoteQuickImportToCountry(detectedCountry, detectedCode);
+                }
+
+                inspectorDrawer.classList.remove('is-minimized', 'mobile-sheet-peeking');
+                if (window.innerWidth < 768) {
+                    document.getElementById('bucketListSidebar').classList.add('drawer-minimized');
+                }
+                syncTopRightCountryToggleUI();
+                switchInspectorTab('add');
+
+                // Pre-fill the Spot form fields for review & editing (do NOT auto-save)
                 document.getElementById('pasteMapsLinkInput').value = '';
-                activateCountryFocus(detectedCountry, detectedCode, null, false);
-                saveAppData();
-                map.flyTo([lat, lng], 15, { duration: 1.15 });
-                showToast(`Added ${name} to ${detectedCountry}!`);
+                document.getElementById('spotNameInput').value = name;
+                document.getElementById('spotLatInput').value = lat.toFixed(6);
+                document.getElementById('spotLngInput').value = lng.toFixed(6);
+                document.getElementById('spotNotesInput').value = '';
+                document.getElementById('spotMapsUrlInput').value = trimmed;
+                selectedSpotCat = detectedCat;
+                updateSpotFormControls();
+
+                // Show preview marker and fly to coordinates
+                if (previewSearchMarker) {
+                    map.removeLayer(previewSearchMarker);
+                }
+                const catMeta = CATEGORY_META[detectedCat] || CATEGORY_META.other;
+                previewSearchMarker = L.marker([lat, lng], {
+                    icon: L.divIcon({
+                        className: '',
+                        html: `<div style="width:32px;height:32px;border-radius:50%;background:rgba(28,182,14,0.92);border:2px solid #daffd6;display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 0 0 4px rgba(28,182,14,0.28);">${catMeta.emoji}</div>`,
+                        iconSize: [32, 32],
+                        iconAnchor: [16, 16]
+                    })
+                }).addTo(map);
+
+                map.flyTo([lat, lng], 15, { duration: 1.0 });
+                showToast('Details imported — review & save');
             }
 
             document.getElementById('resolveMapsLinkBtn').addEventListener('click', () => {
                 resolveMapsUrl(document.getElementById('pasteMapsLinkInput').value);
+            });
+            document.getElementById('pasteMapsLinkInput').addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    resolveMapsUrl(e.target.value);
+                }
             });
             document.getElementById('pasteMapsLinkInput').addEventListener('paste', (e) => {
                 setTimeout(() => resolveMapsUrl(e.target.value), 60);
@@ -2912,42 +3466,73 @@
             // Floating Top-Left Sidebar & Settings Toggles (Mutually Exclusive Left Panels)
             const sidebar = document.getElementById('bucketListSidebar');
             const settingsPopover = document.getElementById('settingsPopover');
+            const toggleSidebarBtnEl = document.getElementById('toggleSidebarBtn');
+            const toggleSettingsBtnEl = document.getElementById('toggleSettingsBtn');
 
-            document.getElementById('toggleSidebarBtn').addEventListener('click', () => {
-                const willOpen = sidebar.classList.contains('hidden');
-                settingsPopover.classList.add('hidden');
+            function syncLeftDrawersTransformOrigin() {
+                if (window.innerWidth < 768) {
+                    if (sidebar) sidebar.style.transformOrigin = 'bottom center';
+                    if (settingsPopover) settingsPopover.style.transformOrigin = 'bottom center';
+                    return;
+                }
+                if (sidebar && toggleSidebarBtnEl) {
+                    const originX = Math.round(toggleSidebarBtnEl.offsetLeft + toggleSidebarBtnEl.offsetWidth / 2);
+                    sidebar.style.transformOrigin = `${originX}px -41px`;
+                }
+                if (settingsPopover && toggleSettingsBtnEl) {
+                    const originX = Math.round(toggleSettingsBtnEl.offsetLeft + toggleSettingsBtnEl.offsetWidth / 2);
+                    settingsPopover.style.transformOrigin = `${originX}px -41px`;
+                }
+            }
+
+            syncLeftDrawersTransformOrigin();
+            window.addEventListener('load', syncLeftDrawersTransformOrigin);
+            window.addEventListener('resize', syncLeftDrawersTransformOrigin);
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(syncLeftDrawersTransformOrigin);
+            }
+
+            toggleSidebarBtnEl.addEventListener('click', () => {
+                syncLeftDrawersTransformOrigin();
+                const willOpen = sidebar.classList.contains('drawer-minimized');
+                settingsPopover.classList.add('drawer-minimized');
                 if (willOpen) {
-                    sidebar.classList.remove('hidden');
+                    sidebar.classList.remove('drawer-minimized');
                     if (window.innerWidth < 768) {
-                        inspectorDrawer.classList.add('hidden');
+                        inspectorDrawer.classList.add('is-minimized');
+                        syncTopRightCountryToggleUI();
                     }
                 } else {
-                    sidebar.classList.add('hidden');
+                    sidebar.classList.add('drawer-minimized');
                     placesFilterPopover.classList.add('hidden');
                 }
             });
 
             document.getElementById('closeSidebarMobileBtn').addEventListener('click', () => {
-                sidebar.classList.add('hidden');
+                syncLeftDrawersTransformOrigin();
+                sidebar.classList.add('drawer-minimized');
                 placesFilterPopover.classList.add('hidden');
             });
 
-            document.getElementById('toggleSettingsBtn').addEventListener('click', () => {
-                const willOpen = settingsPopover.classList.contains('hidden');
-                sidebar.classList.add('hidden');
+            toggleSettingsBtnEl.addEventListener('click', () => {
+                syncLeftDrawersTransformOrigin();
+                const willOpen = settingsPopover.classList.contains('drawer-minimized');
+                sidebar.classList.add('drawer-minimized');
                 placesFilterPopover.classList.add('hidden');
                 if (willOpen) {
-                    settingsPopover.classList.remove('hidden');
+                    settingsPopover.classList.remove('drawer-minimized');
                     if (window.innerWidth < 768) {
-                        inspectorDrawer.classList.add('hidden');
+                        inspectorDrawer.classList.add('is-minimized');
+                        syncTopRightCountryToggleUI();
                     }
                 } else {
-                    settingsPopover.classList.add('hidden');
+                    settingsPopover.classList.add('drawer-minimized');
                 }
             });
 
             document.getElementById('closeSettingsPopoverBtn').addEventListener('click', () => {
-                settingsPopover.classList.add('hidden');
+                syncLeftDrawersTransformOrigin();
+                settingsPopover.classList.add('drawer-minimized');
             });
 
             // World Exploration Progress Modal & Snapshot
@@ -3224,7 +3809,7 @@
             }
 
             document.getElementById('shareAllQrBtn').addEventListener('click', () => {
-                settingsPopover.classList.add('hidden');
+                settingsPopover.classList.add('drawer-minimized');
                 openShareModalForPayload(appData, 'Share Entire Bucket List');
             });
 
@@ -3328,13 +3913,14 @@
                 appData = JSON.parse(JSON.stringify(DEFAULT_EMPTY_DATA));
                 exitCountryFocusMode();
                 saveAppData();
-                settingsPopover.classList.add('hidden');
+                settingsPopover.classList.add('drawer-minimized');
                 showToast('All saved data cleared');
             });
 
             // Initial Render
             updateCountersAndMarkers();
             renderBucketListSidebar();
+            syncTopRightCountryToggleUI();
         });
     </script>
 </body>
