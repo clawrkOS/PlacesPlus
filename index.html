@@ -585,7 +585,7 @@
             -webkit-backdrop-filter: blur(26px) saturate(210%) brightness(1.06) !important;
             border: 1.5px solid rgba(255, 255, 255, 0.24) !important;
             box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.38), inset 0 -1px 1px rgba(255, 255, 255, 0.08), 0 10px 28px rgba(0, 0, 0, 0.34) !important;
-            border-radius: 18px !important;
+            border-radius: 20px !important;
             color: var(--text-neutral) !important;
             text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
             overflow: hidden !important;
@@ -597,7 +597,7 @@
             -webkit-backdrop-filter: none !important;
             border: none !important;
             box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38) !important;
-            border-radius: 18px !important;
+            border-radius: 20px !important;
             color: var(--text-neutral) !important;
             text-shadow: none !important;
             overflow: hidden !important;
@@ -605,16 +605,19 @@
         }
         .leaflet-popup-content {
             margin: 0 !important;
-            padding: 14px 16px !important;
+            padding: 0 !important;
             width: auto !important;
-            min-width: 210px;
-            max-width: 260px;
+            min-width: 248px;
+            max-width: 340px;
             box-sizing: border-box;
             background: transparent !important;
             border: none !important;
             box-shadow: none !important;
             backdrop-filter: none !important;
             -webkit-backdrop-filter: none !important;
+        }
+        .leaflet-popup-content p {
+            margin: 0 !important;
         }
         .leaflet-popup-content > div {
             background: transparent !important;
@@ -624,6 +627,23 @@
             -webkit-backdrop-filter: none !important;
             width: 100% !important;
             margin: 0 !important;
+        }
+        .spot-popup-card {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .spot-popup-card.has-photos {
+            width: min(320px, calc(100vw - 44px)) !important;
+        }
+        .spot-popup-media {
+            padding: 10px 10px 0 10px;
+        }
+        .spot-popup-body {
+            padding: 13px 16px 15px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
         }
         .leaflet-popup-tip,
         .leaflet-popup-tip-container,
@@ -669,6 +689,128 @@
             justify-content: center;
             font-weight: 600;
             font-size: 13px;
+        }
+
+        /* Pin Popup Bento Photo Grid */
+        .spot-bento {
+            display: grid;
+            gap: 6px;
+            width: 100%;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+        .spot-bento.count-1 {
+            grid-template-columns: 1fr;
+            height: 176px;
+        }
+        .spot-bento.count-2 {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            height: 156px;
+        }
+        .spot-bento.count-3 {
+            grid-template-columns: 1.35fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            height: 180px;
+        }
+        .spot-bento.count-3 .spot-bento-item:first-child {
+            grid-row: 1 / span 2;
+        }
+        .spot-bento-item {
+            position: relative;
+            display: block;
+            width: 100%;
+            height: 100%;
+            min-width: 0;
+            min-height: 0;
+            padding: 0;
+            margin: 0;
+            border: none;
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: zoom-in;
+            background: rgba(255, 255, 255, 0.06);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+        }
+        .spot-bento-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+            transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .spot-bento-item:hover img {
+            transform: scale(1.045);
+        }
+
+        /* Full-Screen Uncropped Photo Lightbox Overlay */
+        #photoLightboxOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(6, 10, 8, 0.82);
+            backdrop-filter: blur(18px) saturate(140%);
+            -webkit-backdrop-filter: blur(18px) saturate(140%);
+            opacity: 0;
+            pointer-events: none;
+            cursor: zoom-out;
+            transition: opacity 220ms cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        #photoLightboxOverlay.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        #photoLightboxImg {
+            max-width: 92vw;
+            max-height: 88vh;
+            object-fit: contain;
+            border-radius: 18px;
+            cursor: zoom-out;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(255, 255, 255, 0.14);
+            transform: scale(0.95);
+            transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        #photoLightboxOverlay.is-open #photoLightboxImg {
+            transform: scale(1);
+        }
+
+        /* Spot Form Photo Preview Strip */
+        .spot-photo-thumb {
+            position: relative;
+            aspect-ratio: 4 / 3;
+            border-radius: 10px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.06);
+        }
+        .spot-photo-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+        }
+        .spot-photo-remove-btn {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(12, 16, 14, 0.78);
+            color: #ffffff;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .spot-photo-remove-btn:hover {
+            background: rgba(244, 63, 94, 0.9);
         }
 
         /* iOS Switch */
@@ -1213,6 +1355,25 @@
                     <!-- Notes -->
                     <textarea id="spotNotesInput" rows="2" placeholder="Add notes..." class="w-full p-3 rounded-[14px] text-[12px] glass-input resize-none"></textarea>
 
+                    <!-- Optional Photos (Clipboard Image Paste, Image URL, Upload, Auto-Fetch — max 3) -->
+                    <div class="space-y-2">
+                        <div style="height: 42px; border-radius: 9999px;" class="w-full glass-input flex items-center pl-3.5 pr-1 gap-1.5">
+                            <i class="fa-regular fa-image text-[12px] text-[#b0d881] opacity-80 shrink-0"></i>
+                            <input id="spotPhotoInput" type="text" placeholder="Paste image, image URL, or upload..." autocomplete="off" class="flex-1 min-w-0 bg-transparent border-none outline-none text-[12px] text-[#daffd6] placeholder-[#dbdbdb]/55" />
+                            <button id="addSpotPhotoUrlBtn" type="button" title="Add Image URL" style="width: 30px; height: 30px; min-width: 30px; border-radius: 50%;" class="glass-btn inline-flex items-center justify-center text-[#daffd6] text-[11px] shrink-0">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                            <label title="Upload Photo" style="width: 30px; height: 30px; min-width: 30px; border-radius: 50%;" class="glass-btn inline-flex items-center justify-center text-[#dbdbdb] hover:text-[#daffd6] text-[11px] shrink-0 cursor-pointer">
+                                <i class="fa-solid fa-arrow-up-from-bracket"></i>
+                                <input id="spotPhotoFileInput" type="file" accept="image/*" multiple class="hidden" />
+                            </label>
+                            <button id="autoFetchSpotPhotosBtn" type="button" title="Auto-Fetch Place Photos" style="width: 30px; height: 30px; min-width: 30px; border-radius: 50%;" class="glass-btn inline-flex items-center justify-center text-[#adf08b] text-[11px] shrink-0">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            </button>
+                        </div>
+                        <div id="spotPhotoPreviewStrip" class="hidden grid grid-cols-3 gap-1.5"></div>
+                    </div>
+
                     <div class="flex items-center gap-2">
                         <button type="submit" id="saveSpotSubmitBtn" class="flex-1 h-[42px] rounded-full bg-[#1cb60e] text-[#091408] font-semibold text-[13px] hover:brightness-110 transition">
                             Save Spot
@@ -1343,13 +1504,21 @@
             <i class="fa-solid fa-circle-check text-[#1cb60e]"></i>
             <span id="toastMessageText">Saved</span>
         </div>
+
+        <!-- Full-Screen Uncropped Photo Lightbox Overlay -->
+        <div id="photoLightboxOverlay" role="dialog" aria-modal="true" aria-label="Full photo preview">
+            <img id="photoLightboxImg" src="" alt="" />
+        </div>
     </main>
+
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const STORAGE_KEY = 'places_plus_travel_data_v4';
             const UI_MODE_KEY = 'places_plus_solid_mode_v1';
             const MAP_STYLE_KEY = 'places_plus_map_style_v1';
+            const CARTO_API_KEY = 'cb1_5fma_1_ff649e2ac5f25df048d47861';
+            const IMGBB_API_KEY = 'bc947333c34736d718b72aad1178094f';
 
             const CATEGORY_META = {
                 cafe:   { label: 'Cafe & Bar', emoji: '☕', color: '#b0d881' },
@@ -1379,6 +1548,7 @@
             let expandedCountriesInDrawer = new Set();
             let selectedSpotCat = 'sight';
             let selectedSpotStarred = false;
+            let currentSpotPhotos = [];
             let isPickingCoordsOnMap = false;
             let townBoundaryLayer = null;
             let previewSearchMarker = null;
@@ -1388,10 +1558,283 @@
             let quickPinStarred = false;
             let pendingSharedPayload = null;
 
+            // Spot Photo Helpers (Compression, Preview Strip, Maps Image Extraction & Keyless Auto-Fetch)
+            function compressImageFileToDataUrl(fileOrBlob, maxWidth = 640, quality = 0.72) {
+                return new Promise((resolve, reject) => {
+                    if (!fileOrBlob) {
+                        reject(new Error('No image file provided'));
+                        return;
+                    }
+                    const objectUrl = URL.createObjectURL(fileOrBlob);
+                    const img = new Image();
+                    img.onload = () => {
+                        try {
+                            const scale = img.width > maxWidth ? (maxWidth / img.width) : 1;
+                            const targetW = Math.max(1, Math.round(img.width * scale));
+                            const targetH = Math.max(1, Math.round(img.height * scale));
+                            const canvas = document.createElement('canvas');
+                            canvas.width = targetW;
+                            canvas.height = targetH;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0, targetW, targetH);
+                            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+                            URL.revokeObjectURL(objectUrl);
+                            resolve(dataUrl);
+                        } catch (err) {
+                            URL.revokeObjectURL(objectUrl);
+                            reject(err);
+                        }
+                    };
+                    img.onerror = (err) => {
+                        URL.revokeObjectURL(objectUrl);
+                        reject(err);
+                    };
+                    img.src = objectUrl;
+                });
+            }
+
+            async function uploadImageDataUrlToCloud(dataUrl) {
+                if (!IMGBB_API_KEY || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
+                    return dataUrl;
+                }
+                const commaIdx = dataUrl.indexOf(',');
+                const base64 = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1).trim() : '';
+                if (!base64) return dataUrl;
+
+                try {
+                    const form = new FormData();
+                    form.append('image', base64);
+                    const res = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(IMGBB_API_KEY)}`, {
+                        method: 'POST',
+                        body: form
+                    });
+                    if (!res.ok) return dataUrl;
+                    const json = await res.json();
+                    const cloudUrl = json && json.data && (json.data.display_url || json.data.url);
+                    if (cloudUrl && typeof cloudUrl === 'string') {
+                        return cloudUrl.replace(/^http:\/\//i, 'https://');
+                    }
+                    return dataUrl;
+                } catch (err) {
+                    return dataUrl;
+                }
+            }
+
+            function renderSpotPhotoPreviewStrip() {
+                const strip = document.getElementById('spotPhotoPreviewStrip');
+                if (!strip) return;
+                if (!Array.isArray(currentSpotPhotos) || currentSpotPhotos.length === 0) {
+                    strip.innerHTML = '';
+                    strip.classList.add('hidden');
+                    return;
+                }
+                strip.classList.remove('hidden');
+                strip.innerHTML = currentSpotPhotos.slice(0, 3).map((src, idx) => `
+                    <div class="spot-photo-thumb">
+                        <img src="${escapeHtml(src)}" alt="Spot photo ${idx + 1}" />
+                        <button type="button" class="spot-photo-remove-btn" data-remove-photo-idx="${idx}" title="Remove photo">&times;</button>
+                    </div>
+                `).join('');
+                strip.querySelectorAll('[data-remove-photo-idx]').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const idx = parseInt(btn.getAttribute('data-remove-photo-idx'), 10);
+                        if (!isNaN(idx) && idx >= 0 && idx < currentSpotPhotos.length) {
+                            currentSpotPhotos.splice(idx, 1);
+                            renderSpotPhotoPreviewStrip();
+                        }
+                    });
+                });
+            }
+
+            function addPhotoToCurrentSpot(src) {
+                const clean = String(src || '').trim();
+                if (!clean) return false;
+                if (currentSpotPhotos.includes(clean)) return false;
+                if (currentSpotPhotos.length >= 3) {
+                    showToast('Max 3 photos per spot');
+                    return false;
+                }
+                currentSpotPhotos.push(clean);
+                renderSpotPhotoPreviewStrip();
+                return true;
+            }
+
+            function extractMapsLinkImage(htmlString) {
+                if (!htmlString || typeof htmlString !== 'string') return '';
+                const patterns = [
+                    /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i,
+                    /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i,
+                    /<meta[^>]+(?:name|property)=["']twitter:image["'][^>]+content=["']([^"']+)["']/i,
+                    /<meta[^>]+content=["']([^"']+)["'][^>]+(?:name|property)=["']twitter:image["']/i
+                ];
+                for (const rx of patterns) {
+                    const m = htmlString.match(rx);
+                    if (m && m[1]) {
+                        const url = m[1].replace(/&amp;/g, '&').trim();
+                        if (
+                            /^https?:\/\//i.test(url) &&
+                            /(?:lh3\.googleusercontent\.com|lh5\.googleusercontent\.com|streetviewpixels)/i.test(url) &&
+                            !/(?:maps\.gstatic\.com|staticmap|googlelogo)/i.test(url)
+                        ) {
+                            return url.replace(/^http:\/\//i, 'https://');
+                        }
+                    }
+                }
+                return '';
+            }
+
+            async function fetchPlacePhotosAuto(name, lat, lng, countryName = '', limit = 3) {
+                const results = [];
+                const STOPWORDS = new Set(['the', 'of', 'in', 'at', 'and', 'a', 'an', 'to', 'for', 'on', 'by', 'de', 'la', 'le', 'el', 'al']);
+                const BAD_IMG_PATTERN = /(?:\.svg(?:$|[/?#])|(?:^|[\/_-])(?:map|logo|icon|flag|coat|locator|commons-logo|emblem|seal|diagram|chart)(?:[\/_.-]|$))/i;
+
+                const isUsableWikiPhoto = (url, titleOrFile = '') => {
+                    if (!url || typeof url !== 'string') return false;
+                    const normalized = url.trim().replace(/^http:\/\//i, 'https://');
+                    if (!normalized.startsWith('https://')) return false;
+                    if (BAD_IMG_PATTERN.test(normalized) || (titleOrFile && BAD_IMG_PATTERN.test(titleOrFile))) return false;
+                    return true;
+                };
+                const pushUnique = (url, titleOrFile = '') => {
+                    if (results.length >= limit) return;
+                    if (!isUsableWikiPhoto(url, titleOrFile)) return;
+                    const normalized = url.trim().replace(/^http:\/\//i, 'https://');
+                    if (!results.includes(normalized)) {
+                        results.push(normalized);
+                    }
+                };
+
+                const normalizeStrict = (str) => String(str || '')
+                    .replace(/\([^)]*\)/g, ' ')
+                    .toLowerCase()
+                    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+
+                const getSigWords = (normStr) => normStr
+                    .split(' ')
+                    .filter(w => w.length > 1 && !STOPWORDS.has(w));
+
+                const cleanName = String(name || '').trim();
+                if (!cleanName) return [];
+
+                const cleanCountry = isDraftCountryName(countryName) ? '' : String(countryName || '').trim();
+                const normName = normalizeStrict(cleanName);
+                const normCountry = normalizeStrict(cleanCountry);
+                const nameWords = getSigWords(normName);
+                if (!normName || nameWords.length === 0) return [];
+
+                const numLat = typeof lat === 'number' ? lat : parseFloat(lat);
+                const numLng = typeof lng === 'number' ? lng : parseFloat(lng);
+                const hasSpotCoords = !isNaN(numLat) && !isNaN(numLng);
+
+                const haversineKm = (la1, lo1, la2, lo2) => {
+                    const toRad = (d) => (d * Math.PI) / 180;
+                    const dLat = toRad(la2 - la1);
+                    const dLon = toRad(lo2 - lo1);
+                    const a = Math.sin(dLat / 2) ** 2 +
+                        Math.cos(toRad(la1)) * Math.cos(toRad(la2)) * Math.sin(dLon / 2) ** 2;
+                    return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+                };
+
+                let bestPage = null;
+                try {
+                    const searchQuery = `${cleanName} ${cleanCountry}`.trim();
+                    const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(searchQuery)}&gsrlimit=5&prop=pageimages|coordinates&piprop=thumbnail&pithumbsize=640&format=json&origin=*`;
+                    const res = await fetch(searchUrl);
+                    if (res.ok) {
+                        const data = await res.json();
+                        const pages = Object.values((data && data.query && data.query.pages) || {})
+                            .sort((a, b) => (a.index || 99) - (b.index || 99));
+
+                        for (const p of pages) {
+                            if (!p || !p.title) continue;
+                            const normTitle = normalizeStrict(p.title);
+                            if (!normTitle) continue;
+                            // Reject broad country-only articles when searching for a specific spot
+                            if (normCountry && normTitle === normCountry && normName !== normCountry) continue;
+
+                            const titleWords = getSigWords(normTitle);
+                            const titleWordSet = new Set(titleWords);
+                            const matchedCount = nameWords.filter(w => titleWordSet.has(w)).length;
+                            const coverage = matchedCount / nameWords.length;
+
+                            const isExact = normTitle === normName;
+                            const isContained = normName.length >= 4 && normTitle.includes(normName);
+                            const isHighOverlap = coverage >= 0.8 && titleWords.length <= Math.max(nameWords.length + 3, 6);
+
+                            if (!isExact && !isContained && !isHighOverlap) continue;
+
+                            // If both spot and Wikipedia article have coordinates, reject if > 25 km away
+                            const pageCoord = Array.isArray(p.coordinates) && p.coordinates[0] ? p.coordinates[0] : null;
+                            if (hasSpotCoords && pageCoord && typeof pageCoord.lat === 'number' && typeof pageCoord.lon === 'number') {
+                                if (haversineKm(numLat, numLng, pageCoord.lat, pageCoord.lon) > 25) {
+                                    continue;
+                                }
+                            }
+
+                            bestPage = p;
+                            break;
+                        }
+                    }
+                } catch (err) {}
+
+                if (!bestPage) return [];
+
+                if (bestPage.thumbnail && bestPage.thumbnail.source) {
+                    pushUnique(bestPage.thumbnail.source, bestPage.title);
+                }
+
+                // Fetch additional real JPEG photos from that exact matched page only
+                if (results.length < limit && bestPage.pageid) {
+                    try {
+                        const imgUrl = `https://en.wikipedia.org/w/api.php?action=query&pageids=${encodeURIComponent(bestPage.pageid)}&generator=images&gimlimit=12&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=640&format=json&origin=*`;
+                        const imgRes = await fetch(imgUrl);
+                        if (imgRes.ok) {
+                            const imgData = await imgRes.json();
+                            const imgPages = Object.values((imgData && imgData.query && imgData.query.pages) || {});
+                            for (const ip of imgPages) {
+                                if (results.length >= limit) break;
+                                const info = Array.isArray(ip.imageinfo) && ip.imageinfo[0] ? ip.imageinfo[0] : null;
+                                if (!info) continue;
+                                if (info.mime !== 'image/jpeg') continue;
+                                if (typeof info.width === 'number' && info.width < 400) continue;
+                                const candidateUrl = info.thumburl || info.url;
+                                pushUnique(candidateUrl, ip.title || candidateUrl);
+                            }
+                        }
+                    } catch (err) {}
+                }
+
+                return results.slice(0, limit);
+            }
+
+            async function backgroundAutoFetchPhotosForSpot(countryName, spotId) {
+                if (!countryName || !spotId) return;
+                const cObj = appData.countries[countryName];
+                if (!cObj || !Array.isArray(cObj.spots)) return;
+                const spot = cObj.spots.find(s => s.id === spotId);
+                if (!spot || (Array.isArray(spot.photos) && spot.photos.length > 0)) return;
+
+                try {
+                    const fetched = await fetchPlacePhotosAuto(spot.name, spot.lat, spot.lng, countryName, 3);
+                    if (!Array.isArray(fetched) || fetched.length === 0) return;
+                    const currentCountryObj = appData.countries[countryName];
+                    const liveSpot = currentCountryObj && Array.isArray(currentCountryObj.spots)
+                        ? currentCountryObj.spots.find(s => s.id === spotId)
+                        : null;
+                    if (!liveSpot || (Array.isArray(liveSpot.photos) && liveSpot.photos.length > 0)) return;
+                    liveSpot.photos = fetched.slice(0, 3);
+                    saveAppData();
+                } catch (err) {}
+            }
+
             function isDraftCountryName(name) {
-                if (!name) return true;
-                const n = String(name).trim();
-                return !n || n === 'New Spot' || n === 'Add Location' || n === 'International' || n === 'Unknown';
+                if (!name || typeof name !== 'string') return true;
+                const clean = name.trim();
+                return !clean || clean === 'New Spot' || clean === 'Add Location' || clean === 'International' || clean === 'Unknown';
             }
 
             function sanitizeDraftCountries(dataObj) {
@@ -1426,37 +1869,57 @@
             // Initialize Full-Bleed Leaflet Map
             const map = L.map('worldMap', {
                 center: [24, 14],
-                zoom: 2.5,
+                zoom: 3,
                 minZoom: 2,
-                maxZoom: 18,
+                maxZoom: 19,
+                zoomSnap: 1,
+                preferCanvas: true,
                 zoomControl: false,
+                attributionControl: false,
                 worldCopyJump: true
             });
 
-            // Public Esri MapServer Tile Layers (Zero API Key Watermarks)
             const tileSets = {
-                dark: L.layerGroup([
-                    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-                        attribution: 'Tiles &copy; Esri',
-                        maxZoom: 16
-                    }),
-                    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
-                        maxZoom: 16,
-                        opacity: 0.75
-                    })
-                ]),
-                light: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-                    attribution: 'Tiles &copy; Esri',
-                    maxZoom: 18
+                dark: L.tileLayer(`https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png?key=${CARTO_API_KEY}`, {
+                    subdomains: 'abcd',
+                    maxZoom: 19,
+                    maxNativeZoom: 19,
+                    detectRetina: false,
+                    updateWhenZooming: false,
+                    updateWhenIdle: true,
+                    keepBuffer: 1,
+                    crossOrigin: 'anonymous',
+                    attribution: '&copy; OpenStreetMap contributors, &copy; CARTO'
+                }),
+                light: L.tileLayer(`https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png?key=${CARTO_API_KEY}`, {
+                    subdomains: 'abcd',
+                    maxZoom: 19,
+                    maxNativeZoom: 19,
+                    detectRetina: false,
+                    updateWhenZooming: false,
+                    updateWhenIdle: true,
+                    keepBuffer: 1,
+                    crossOrigin: 'anonymous',
+                    attribution: '&copy; OpenStreetMap contributors, &copy; CARTO'
                 }),
                 satellite: L.layerGroup([
                     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
                         attribution: 'Tiles &copy; Esri',
-                        maxZoom: 18
+                        maxZoom: 19,
+                        maxNativeZoom: 18,
+                        updateWhenZooming: false,
+                        updateWhenIdle: true,
+                        keepBuffer: 1,
+                        crossOrigin: 'anonymous'
                     }),
                     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
-                        maxZoom: 18,
-                        opacity: 0.8
+                        maxZoom: 19,
+                        maxNativeZoom: 18,
+                        opacity: 0.8,
+                        updateWhenZooming: false,
+                        updateWhenIdle: true,
+                        keepBuffer: 1,
+                        crossOrigin: 'anonymous'
                     })
                 ])
             };
@@ -1996,25 +2459,45 @@
                                 ? `<div class="flex flex-wrap gap-1 mt-1.5">${spot.tags.map(t => `<span class="px-2 py-0.5 rounded-full text-[10px] bg-white/10 text-[#adf08b]">${escapeHtml(t)}</span>`).join('')}</div>`
                                 : '';
                             const mapsUrl = spot.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${spot.lat},${spot.lng}`;
+                            const photos = Array.isArray(spot.photos) ? spot.photos.slice(0, 3) : [];
+                            const bentoHtml = photos.length > 0
+                                ? `
+                                    <div class="spot-popup-media">
+                                        <div class="spot-bento count-${photos.length}">
+                                            ${photos.map((src, idx) => `
+                                                <button type="button" class="spot-bento-item" data-lightbox-src="${escapeHtml(src)}" title="View full photo">
+                                                    <img src="${escapeHtml(src)}" alt="${escapeHtml(spot.name)} photo ${idx + 1}" onerror="const btn = this.closest('.spot-bento-item'); if (btn) btn.style.display='none';" />
+                                                </button>
+                                            `).join('')}
+                                        </div>
+                                    </div>
+                                `
+                                : '';
 
                             marker.bindPopup(`
-                                <div class="w-full space-y-1.5">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <span class="text-[11px] font-medium text-[#adf08b]">${cat.emoji} ${cat.label}</span>
-                                        <span class="text-[10px] text-[#dbdbdb]/60">${escapeHtml(countryName)}</span>
-                                    </div>
-                                    <div class="text-[14px] font-semibold text-[#daffd6] leading-snug">
-                                        ${spot.starred ? '<span class="text-[#1cb60e] mr-1">★</span>' : ''}${escapeHtml(spot.name)}
-                                    </div>
-                                    ${spot.notes ? `<p class="text-[12px] text-[#dbdbdb]/80 leading-relaxed">${escapeHtml(spot.notes)}</p>` : ''}
-                                    ${tagsHtml}
-                                    <div class="pt-1.5 flex items-center justify-between">
-                                        <a href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-[#1cb60e] hover:underline">
-                                            Open in Maps ↗
-                                        </a>
+                                <div class="spot-popup-card${photos.length > 0 ? ' has-photos' : ''}">
+                                    ${bentoHtml}
+                                    <div class="spot-popup-body">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-[11px] font-medium text-[#adf08b]">${cat.emoji} ${cat.label}</span>
+                                            <span class="text-[10px] text-[#dbdbdb]/60">${escapeHtml(countryName)}</span>
+                                        </div>
+                                        <div class="text-[15px] font-semibold text-[#daffd6] leading-snug">
+                                            ${spot.starred ? '<span class="text-[#1cb60e] mr-1">★</span>' : ''}${escapeHtml(spot.name)}
+                                        </div>
+                                        ${spot.notes ? `<p class="text-[12.5px] text-[#dbdbdb]/80 leading-relaxed">${escapeHtml(spot.notes)}</p>` : ''}
+                                        ${tagsHtml}
+                                        <div class="pt-1 flex items-center justify-between gap-2">
+                                            <a href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-[#1cb60e] hover:underline">
+                                                Open in Maps ↗
+                                            </a>
+                                            <button type="button" data-popup-edit-country="${escapeHtml(countryName)}" data-popup-edit-spot="${escapeHtml(spot.id)}" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium glass-btn text-[#dbdbdb] hover:text-[#daffd6] transition">
+                                                Edit
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
-                            `, { closeButton: false, closeOnClick: true });
+                            `, { closeButton: false, closeOnClick: true, maxWidth: 340 });
 
                             spotMarkerMap.set(spot.id, marker);
                             markerClusterGroup.addLayer(marker);
@@ -2027,143 +2510,213 @@
                 document.getElementById('statTotalPinsCount').textContent = totalPins;
             }
 
-            function updatePlacesFilterIndicatorUI() {
-                const isFiltered = activeSidebarCatFilter !== 'all' || activeSidebarContinentFilter !== 'all';
-                const dot = document.getElementById('placesFilterActiveDot');
-                const resetBtn = document.getElementById('resetPlacesFiltersBtn');
-                const filterBtn = document.getElementById('togglePlacesFilterPopoverBtn');
-                if (dot) dot.classList.toggle('hidden', !isFiltered);
-                if (resetBtn) resetBtn.classList.toggle('hidden', !isFiltered);
-                if (filterBtn) filterBtn.classList.toggle('tonal-pill-selected', isFiltered);
+            // Full-Screen Uncropped Photo Lightbox Overlay
+            const photoLightboxOverlay = document.getElementById('photoLightboxOverlay');
+            const photoLightboxImg = document.getElementById('photoLightboxImg');
+
+            function openPhotoLightbox(src) {
+                if (!photoLightboxOverlay || !photoLightboxImg || !src) return;
+                photoLightboxImg.src = src;
+                photoLightboxOverlay.classList.add('is-open');
             }
 
-            // Render Left "Places" Drawer (Collapsible Country Cards)
+            function closePhotoLightbox() {
+                if (!photoLightboxOverlay) return;
+                photoLightboxOverlay.classList.remove('is-open');
+            }
+
+            if (photoLightboxOverlay) {
+                photoLightboxOverlay.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    closePhotoLightbox();
+                });
+            }
+
+            document.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Escape' && photoLightboxOverlay && photoLightboxOverlay.classList.contains('is-open')) {
+                    closePhotoLightbox();
+                }
+            });
+
+            map.on('popupopen', (e) => {
+                const popupEl = e.popup && e.popup.getElement ? e.popup.getElement() : null;
+                if (!popupEl) return;
+
+                popupEl.querySelectorAll('.spot-bento-item').forEach(item => {
+                    item.addEventListener('click', (ev) => {
+                        L.DomEvent.stopPropagation(ev);
+                        ev.preventDefault();
+                        const src = item.getAttribute('data-lightbox-src');
+                        if (src) openPhotoLightbox(src);
+                    });
+                });
+
+                const editBtn = popupEl.querySelector('[data-popup-edit-spot]');
+                if (editBtn) {
+                    editBtn.addEventListener('click', (ev) => {
+                        L.DomEvent.stopPropagation(ev);
+                        ev.preventDefault();
+                        const cName = editBtn.getAttribute('data-popup-edit-country');
+                        const sId = editBtn.getAttribute('data-popup-edit-spot');
+                        map.closePopup();
+                        openEditSpotInInspector(cName, sId);
+                    });
+                }
+            });
+
+            // Left Bucket List ("Places") Drawer Rendering, Search & Floating Filter Popover
+            const placesFilterPopover = document.getElementById('placesFilterPopover');
+            const togglePlacesFilterPopoverBtn = document.getElementById('togglePlacesFilterPopoverBtn');
+            const placesFilterActiveDot = document.getElementById('placesFilterActiveDot');
+            const resetPlacesFiltersBtn = document.getElementById('resetPlacesFiltersBtn');
+            const sidebarSearchInput = document.getElementById('sidebarSearchInput');
+            const sidebarStatusThumb = document.getElementById('sidebarStatusThumb');
+
+            function updatePlacesFilterIndicatorUI() {
+                const hasActiveFilters = activeSidebarCatFilter !== 'all' || activeSidebarContinentFilter !== 'all';
+                if (placesFilterActiveDot) {
+                    placesFilterActiveDot.classList.toggle('hidden', !hasActiveFilters);
+                }
+                if (resetPlacesFiltersBtn) {
+                    resetPlacesFiltersBtn.classList.toggle('hidden', !hasActiveFilters);
+                }
+                if (togglePlacesFilterPopoverBtn) {
+                    togglePlacesFilterPopoverBtn.classList.toggle('tonal-pill-selected', hasActiveFilters);
+                }
+            }
+
             function renderBucketListSidebar() {
                 const container = document.getElementById('bucketListContainer');
-                const query = (document.getElementById('sidebarSearchInput').value || '').trim().toLowerCase();
-                const autoExpandMatching = Boolean(query) || activeSidebarCatFilter !== 'all';
+                if (!container) return;
 
-                const entries = Object.entries(appData.countries).filter(([countryName, cData]) => {
-                    if (isDraftCountryName(countryName)) return false;
-                    const hasStatus = cData.status === 'want' || cData.status === 'visited';
-                    const hasSpots = Array.isArray(cData.spots) && cData.spots.length > 0;
-                    if (!hasStatus && !hasSpots) return false;
+                const searchQ = (sidebarSearchInput ? sidebarSearchInput.value : '').trim().toLowerCase();
+                const allSavedEntries = Object.entries(appData.countries).filter(([countryName, cData]) => {
+                    if (isDraftCountryName(countryName) || !cData) return false;
+                    const spots = Array.isArray(cData.spots) ? cData.spots : [];
+                    return (cData.status && cData.status !== 'none') || spots.length > 0;
+                });
 
+                const filteredEntries = [];
+                allSavedEntries.forEach(([countryName, cData]) => {
                     if (activeSidebarStatusFilter !== 'all' && cData.status !== activeSidebarStatusFilter) {
-                        return false;
+                        return;
                     }
-
                     if (activeSidebarContinentFilter !== 'all') {
                         const cont = resolveContinentForCountry(countryName, cData);
-                        if (cont !== activeSidebarContinentFilter) return false;
+                        if (cont !== activeSidebarContinentFilter) return;
                     }
 
-                    const spots = Array.isArray(cData.spots) ? cData.spots : [];
-                    if (activeSidebarCatFilter !== 'all') {
-                        if (activeSidebarCatFilter === 'starred') {
-                            if (!spots.some(s => s.starred)) return false;
-                        } else {
-                            if (!spots.some(s => s.category === activeSidebarCatFilter)) return false;
+                    const allSpots = Array.isArray(cData.spots) ? cData.spots : [];
+                    let matchingSpots = allSpots.filter(sp => {
+                        if (activeSidebarCatFilter === 'all') return true;
+                        if (activeSidebarCatFilter === 'starred') return !!sp.starred;
+                        return (sp.category || 'other') === activeSidebarCatFilter;
+                    });
+
+                    if (activeSidebarCatFilter !== 'all' && matchingSpots.length === 0) {
+                        return;
+                    }
+
+                    const countryMatchesSearch = !searchQ ||
+                        countryName.toLowerCase().includes(searchQ) ||
+                        String(cData.code || '').toLowerCase().includes(searchQ);
+
+                    if (searchQ) {
+                        const spotsMatchingSearch = matchingSpots.filter(sp => {
+                            const nameHit = (sp.name || '').toLowerCase().includes(searchQ);
+                            const noteHit = (sp.notes || '').toLowerCase().includes(searchQ);
+                            const catMeta = CATEGORY_META[sp.category] || CATEGORY_META.other;
+                            const catHit = (catMeta.label || '').toLowerCase().includes(searchQ);
+                            const tagHit = Array.isArray(sp.tags) && sp.tags.some(t => t.toLowerCase().includes(searchQ));
+                            return nameHit || noteHit || catHit || tagHit;
+                        });
+                        if (!countryMatchesSearch && spotsMatchingSearch.length === 0) {
+                            return;
+                        }
+                        if (spotsMatchingSearch.length > 0) {
+                            matchingSpots = spotsMatchingSearch;
                         }
                     }
 
-                    if (query) {
-                        const matchCountry = countryName.toLowerCase().includes(query);
-                        const matchSpot = spots.some(s =>
-                            (s.name || '').toLowerCase().includes(query) ||
-                            (s.notes || '').toLowerCase().includes(query) ||
-                            (Array.isArray(s.tags) && s.tags.some(t => t.toLowerCase().includes(query)))
-                        );
-                        return matchCountry || matchSpot;
-                    }
-                    return true;
+                    matchingSpots.sort((a, b) => Number(!!b.starred) - Number(!!a.starred));
+                    filteredEntries.push({ countryName, cData, spots: matchingSpots });
                 });
 
-                if (entries.length === 0) {
+                filteredEntries.sort((a, b) => a.countryName.localeCompare(b.countryName));
+
+                if (filteredEntries.length === 0) {
+                    const emptyText = allSavedEntries.length === 0
+                        ? 'Click any country on the map or use the top-right pin button to start building your Places list.'
+                        : 'No saved places match your current search or filters.';
                     container.innerHTML = `
-                        <div class="p-6 rounded-2xl glass-card-inner text-center space-y-2">
-                            <div class="text-[13px] font-medium text-[#daffd6]">No matching places yet</div>
-                            <p class="text-[12px] text-[#dbdbdb]/60">Click any country on the map or use the top search button to add destinations.</p>
+                        <div class="p-5 rounded-2xl glass-card-inner text-center space-y-1.5">
+                            <div class="text-[13px] font-medium text-[#daffd6]">${allSavedEntries.length === 0 ? 'No saved places yet' : 'No matching places'}</div>
+                            <p class="text-[12px] text-[#dbdbdb]/60 leading-relaxed">${emptyText}</p>
                         </div>
                     `;
                     return;
                 }
 
-                container.innerHTML = entries.map(([countryName, cData]) => {
-                    let spots = (cData.spots || []).slice().sort((a, b) => Number(!!b.starred) - Number(!!a.starred));
+                const autoExpand = Boolean(searchQ) || activeSidebarCatFilter !== 'all';
 
-                    // When filtering by category or search query, highlight matching spots first
-                    if (activeSidebarCatFilter !== 'all') {
-                        spots = spots.filter(s => activeSidebarCatFilter === 'starred' ? s.starred : s.category === activeSidebarCatFilter);
-                    }
-                    if (query && !countryName.toLowerCase().includes(query)) {
-                        spots = spots.filter(s =>
-                            (s.name || '').toLowerCase().includes(query) ||
-                            (s.notes || '').toLowerCase().includes(query) ||
-                            (Array.isArray(s.tags) && s.tags.some(t => t.toLowerCase().includes(query)))
-                        );
-                    }
-
-                    const totalCountrySpots = (cData.spots || []).length;
-                    const isExpanded = autoExpandMatching || expandedCountriesInDrawer.has(countryName);
-
-                    const statusBadge = cData.status === 'visited'
-                        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#adf08b]/20 text-[#adf08b] shrink-0">Visited</span>`
-                        : cData.status === 'want'
-                        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#1cb60e]/25 text-[#daffd6] shrink-0">Want to Go</span>`
+                container.innerHTML = filteredEntries.map(({ countryName, cData, spots }) => {
+                    const isExpanded = autoExpand || expandedCountriesInDrawer.has(countryName);
+                    const dotColor = cData.status === 'visited'
+                        ? '#adf08b'
+                        : (cData.status === 'want' ? '#b0d881' : 'rgba(219,219,219,0.4)');
+                    const iso = resolveIso3Code(countryName, cData.code);
+                    const spotsListHtml = isExpanded && spots.length > 0
+                        ? `
+                            <div class="mt-2 pt-2 space-y-1" style="border-top: 1px solid rgba(255,255,255,0.06);">
+                                ${spots.map(sp => {
+                                    const cat = CATEGORY_META[sp.category] || CATEGORY_META.other;
+                                    return `
+                                        <button type="button" data-sidebar-country="${escapeHtml(countryName)}" data-sidebar-spot="${escapeHtml(sp.id)}" class="w-full px-2.5 py-1.5 rounded-xl hover:bg-white/10 flex items-center justify-between gap-2 text-left transition">
+                                            <span class="text-[12px] text-[#daffd6] truncate">
+                                                ${sp.starred ? '<span class="text-[#1cb60e] mr-1">★</span>' : ''}${cat.emoji} ${escapeHtml(sp.name)}
+                                            </span>
+                                            <span class="text-[10px] text-[#dbdbdb]/50 shrink-0">${escapeHtml(cat.label)}</span>
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        `
                         : '';
 
-                    const spotsRowsHtml = spots.length > 0
-                        ? spots.map(sp => {
-                            const cat = CATEGORY_META[sp.category] || CATEGORY_META.other;
-                            return `
-                                <div data-fly-country="${escapeHtml(countryName)}" data-fly-spot="${escapeHtml(sp.id)}" class="spot-jump-row px-2.5 py-1.5 rounded-xl hover:bg-white/10 flex items-center justify-between gap-2 text-[12px] cursor-pointer transition">
-                                    <span class="truncate text-[#dbdbdb]">
-                                        ${sp.starred ? '<span class="text-[#1cb60e] mr-1">★</span>' : ''}${cat.emoji} ${escapeHtml(sp.name)}
-                                    </span>
-                                    <svg class="w-3 h-3 opacity-45 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <polyline points="9 18 15 12 9 6"></polyline>
-                                    </svg>
-                                </div>
-                            `;
-                        }).join('')
-                        : `<div class="px-2.5 py-1.5 text-[11px] text-[#dbdbdb]/50">No saved spots in this country yet</div>`;
-
                     return `
-                        <div class="p-3 rounded-2xl glass-card-inner transition-all">
+                        <div class="rounded-2xl glass-card-inner p-3 transition">
                             <div class="flex items-center justify-between gap-2">
-                                <div data-open-country="${escapeHtml(countryName)}" class="flex items-center gap-2 min-w-0 flex-1 cursor-pointer">
-                                    <span class="text-[14px] font-semibold text-[#daffd6] truncate hover:text-white transition">${escapeHtml(countryName)}</span>
-                                    ${statusBadge}
-                                </div>
+                                <button type="button" data-sidebar-open-country="${escapeHtml(countryName)}" class="flex items-center gap-2.5 min-w-0 flex-1 text-left group">
+                                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: ${dotColor};"></span>
+                                    <span class="text-[13px] font-semibold text-[#daffd6] group-hover:text-white truncate">${escapeHtml(countryName)}</span>
+                                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-white/10 text-[#adf08b] shrink-0">${escapeHtml(iso)}</span>
+                                </button>
                                 <div class="flex items-center gap-1.5 shrink-0">
-                                    <span class="text-[11px] text-[#dbdbdb]/60 tabular-nums">${totalCountrySpots} ${totalCountrySpots === 1 ? 'spot' : 'spots'}</span>
-                                    <button type="button" data-toggle-expand="${escapeHtml(countryName)}" title="${isExpanded ? 'Collapse spots' : 'Expand spots'}" class="w-7 h-7 rounded-full glass-btn flex items-center justify-center text-[#dbdbdb]/80 hover:text-[#daffd6] transition">
-                                        <svg class="w-3.5 h-3.5 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                            <polyline points="6 9 12 15 18 9"></polyline>
-                                        </svg>
-                                    </button>
+                                    ${spots.length > 0 ? `
+                                        <button type="button" data-sidebar-toggle-country="${escapeHtml(countryName)}" title="${isExpanded ? 'Collapse spots' : 'Expand spots'}" class="h-7 px-2 rounded-full glass-btn text-[11px] font-medium text-[#dbdbdb]/80 hover:text-[#daffd6] inline-flex items-center gap-1.5">
+                                            <span class="tabular-nums">${spots.length}</span>
+                                            <i class="fa-solid fa-chevron-${isExpanded ? 'up' : 'down'} text-[9px] opacity-75"></i>
+                                        </button>
+                                    ` : ''}
                                 </div>
                             </div>
-                            <div class="${isExpanded ? 'block pt-2 mt-2 space-y-1' : 'hidden'}">
-                                ${spotsRowsHtml}
-                            </div>
+                            ${spotsListHtml}
                         </div>
                     `;
                 }).join('');
 
-                container.querySelectorAll('[data-open-country]').forEach(el => {
-                    el.addEventListener('click', () => {
-                        const cName = el.getAttribute('data-open-country');
-                        // Open the Right-Side Country Drawer ONLY without zooming or moving the map
-                        activateCountryFocus(cName, appData.countries[cName]?.code || '---', null, false);
+                container.querySelectorAll('[data-sidebar-open-country]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const cName = btn.getAttribute('data-sidebar-open-country');
+                        const code = resolveIso3Code(cName, appData.countries[cName]?.code);
+                        activateCountryFocus(cName, code, null, true);
                     });
                 });
 
-                container.querySelectorAll('[data-toggle-expand]').forEach(btn => {
+                container.querySelectorAll('[data-sidebar-toggle-country]').forEach(btn => {
                     btn.addEventListener('click', (e) => {
                         e.stopPropagation();
-                        const cName = btn.getAttribute('data-toggle-expand');
+                        const cName = btn.getAttribute('data-sidebar-toggle-country');
                         if (expandedCountriesInDrawer.has(cName)) {
                             expandedCountriesInDrawer.delete(cName);
                         } else {
@@ -2173,43 +2726,59 @@
                     });
                 });
 
-                container.querySelectorAll('.spot-jump-row').forEach(row => {
-                    row.addEventListener('click', (e) => {
+                container.querySelectorAll('[data-sidebar-spot]').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
                         e.stopPropagation();
-                        const cName = row.getAttribute('data-fly-country');
-                        const sId = row.getAttribute('data-fly-spot');
-                        // Open Right-Side Country Drawer on "Explore & Saved" without moving the map, and highlight the clicked spot card
-                        activateCountryFocus(cName, appData.countries[cName]?.code || '---', null, false);
-                        highlightSpotCardInInspector(sId);
+                        const cName = btn.getAttribute('data-sidebar-country');
+                        const sId = btn.getAttribute('data-sidebar-spot');
+                        const spot = (appData.countries[cName]?.spots || []).find(s => s.id === sId);
+                        if (!spot) return;
+
+                        const code = resolveIso3Code(cName, appData.countries[cName]?.code);
+                        activateCountryFocus(cName, code, null, false);
+
+                        if (typeof spot.lat === 'number' && typeof spot.lng === 'number' && !isNaN(spot.lat) && !isNaN(spot.lng)) {
+                            if (window.innerWidth < 768) {
+                                document.getElementById('bucketListSidebar').classList.add('drawer-minimized');
+                                inspectorDrawer.classList.add('mobile-sheet-peeking');
+                            }
+                            const marker = spotMarkerMap.get(spot.id);
+                            map.flyTo([spot.lat, spot.lng], 15, { duration: 1.1 });
+                            if (marker) {
+                                map.once('moveend', () => {
+                                    if (markerClusterGroup.hasLayer(marker)) {
+                                        markerClusterGroup.zoomToShowLayer(marker, () => {
+                                            marker.openPopup();
+                                        });
+                                    } else {
+                                        marker.openPopup();
+                                    }
+                                });
+                            }
+                        } else {
+                            showToast('No coordinates set for this spot yet');
+                        }
+
+                        requestAnimationFrame(() => {
+                            const cards = document.querySelectorAll('#inspectorSpotsList [data-spot-card]');
+                            const matchCard = Array.from(cards).find(el => el.getAttribute('data-spot-card') === spot.id);
+                            if (matchCard) {
+                                matchCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                                matchCard.classList.add('inspector-spot-highlight');
+                                setTimeout(() => matchCard.classList.remove('inspector-spot-highlight'), 1800);
+                            }
+                        });
                     });
                 });
             }
 
-            function highlightSpotCardInInspector(spotId) {
-                if (!spotId) return;
-                requestAnimationFrame(() => {
-                    document.querySelectorAll('#inspectorSpotsList .inspector-spot-highlight').forEach(el => {
-                        el.classList.remove('inspector-spot-highlight');
-                    });
-                    const cardEl = document.querySelector(`#inspectorSpotsList [data-spot-card="${CSS.escape(spotId)}"]`);
-                    if (cardEl) {
-                        cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                        cardEl.classList.add('inspector-spot-highlight');
-                        clearTimeout(cardEl.__highlightTimer);
-                        cardEl.__highlightTimer = setTimeout(() => {
-                            cardEl.classList.remove('inspector-spot-highlight');
-                        }, 1800);
-                    }
-                });
+            if (sidebarSearchInput) {
+                sidebarSearchInput.addEventListener('input', renderBucketListSidebar);
             }
 
-            // Sidebar Search, Apple Sliding Segmented Switch & Filter Popover Listeners
-            document.getElementById('sidebarSearchInput').addEventListener('input', renderBucketListSidebar);
-
-            const sidebarStatusThumb = document.getElementById('sidebarStatusThumb');
             document.querySelectorAll('.sidebar-filter-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    activeSidebarStatusFilter = btn.dataset.filter;
+                    activeSidebarStatusFilter = btn.dataset.filter || 'all';
                     const idx = parseInt(btn.dataset.idx || '0', 10);
                     if (sidebarStatusThumb) {
                         sidebarStatusThumb.style.transform = `translateX(${idx * 100}%)`;
@@ -2221,35 +2790,23 @@
                 });
             });
 
-            const placesFilterPopover = document.getElementById('placesFilterPopover');
-            const togglePlacesFilterPopoverBtn = document.getElementById('togglePlacesFilterPopoverBtn');
-
-            function alignFilterPopoverOnMobile() {
-                if (window.innerWidth < 768 && togglePlacesFilterPopoverBtn && !placesFilterPopover.classList.contains('hidden')) {
-                    const rect = togglePlacesFilterPopoverBtn.getBoundingClientRect();
-                    placesFilterPopover.style.top = `${Math.round(rect.bottom + 8)}px`;
-                    placesFilterPopover.style.bottom = 'auto';
-                } else if (window.innerWidth >= 768) {
-                    placesFilterPopover.style.top = '146px';
-                    placesFilterPopover.style.bottom = 'auto';
-                }
-            }
-
-            togglePlacesFilterPopoverBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                placesFilterPopover.classList.toggle('hidden');
-                alignFilterPopoverOnMobile();
-            });
-
-            window.addEventListener('resize', alignFilterPopoverOnMobile);
-
-            document.addEventListener('click', (e) => {
-                if (!placesFilterPopover.classList.contains('hidden')) {
-                    if (!placesFilterPopover.contains(e.target) && !togglePlacesFilterPopoverBtn.contains(e.target)) {
+            if (togglePlacesFilterPopoverBtn && placesFilterPopover) {
+                togglePlacesFilterPopoverBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    placesFilterPopover.classList.toggle('hidden');
+                });
+                document.addEventListener('click', (e) => {
+                    if (
+                        !placesFilterPopover.classList.contains('hidden') &&
+                        !placesFilterPopover.contains(e.target) &&
+                        !togglePlacesFilterPopoverBtn.contains(e.target)
+                    ) {
                         placesFilterPopover.classList.add('hidden');
                     }
-                }
-            });
+                });
+            }
+
+            updatePlacesFilterIndicatorUI();
 
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape' && !placesFilterPopover.classList.contains('hidden')) {
@@ -2573,21 +3130,7 @@
                     btn.addEventListener('click', (e) => {
                         e.stopPropagation();
                         const sId = btn.getAttribute('data-edit-spot');
-                        const spot = (appData.countries[countryName]?.spots || []).find(s => s.id === sId);
-                        if (!spot) return;
-                        document.getElementById('editingSpotId').value = spot.id;
-                        document.getElementById('spotMapsUrlInput').value = spot.mapsUrl || '';
-                        document.getElementById('spotNameInput').value = spot.name || '';
-                        document.getElementById('spotLatInput').value = spot.lat ?? '';
-                        document.getElementById('spotLngInput').value = spot.lng ?? '';
-                        document.getElementById('spotNotesInput').value = spot.notes || '';
-                        document.getElementById('spotTagsInput').value = (spot.tags || []).join(' ');
-                        selectedSpotCat = spot.category || 'sight';
-                        selectedSpotStarred = !!spot.starred;
-                        updateSpotFormControls();
-                        document.getElementById('saveSpotSubmitBtn').textContent = 'Update Spot';
-                        document.getElementById('cancelEditSpotBtn').classList.remove('hidden');
-                        switchInspectorTab('add');
+                        openEditSpotInInspector(countryName, sId);
                     });
                 });
 
@@ -2606,6 +3149,34 @@
             }
 
             // Manual Spot Form Controls
+            function openEditSpotInInspector(countryName, spotId) {
+                if (!countryName || !spotId) return;
+                const spot = (appData.countries[countryName]?.spots || []).find(s => s.id === spotId);
+                if (!spot) return;
+
+                if (activeInspectorCountry !== countryName || inspectorDrawer.classList.contains('is-minimized')) {
+                    openCountryInspector(countryName, appData.countries[countryName]?.code || '---');
+                }
+
+                document.getElementById('editingSpotId').value = spot.id;
+                document.getElementById('spotMapsUrlInput').value = spot.mapsUrl || '';
+                document.getElementById('spotNameInput').value = spot.name || '';
+                document.getElementById('spotLatInput').value = spot.lat ?? '';
+                document.getElementById('spotLngInput').value = spot.lng ?? '';
+                document.getElementById('spotNotesInput').value = spot.notes || '';
+                document.getElementById('spotTagsInput').value = (spot.tags || []).join(' ');
+                selectedSpotCat = spot.category || 'sight';
+                selectedSpotStarred = !!spot.starred;
+                currentSpotPhotos = Array.isArray(spot.photos) ? spot.photos.slice(0, 3) : [];
+                const photoInputEl = document.getElementById('spotPhotoInput');
+                if (photoInputEl) photoInputEl.value = '';
+                renderSpotPhotoPreviewStrip();
+                updateSpotFormControls();
+                document.getElementById('saveSpotSubmitBtn').textContent = 'Update Spot';
+                document.getElementById('cancelEditSpotBtn').classList.remove('hidden');
+                switchInspectorTab('add');
+            }
+
             function updateSpotFormControls() {
                 document.querySelectorAll('.spot-cat-pill').forEach(btn => {
                     btn.classList.toggle('tonal-pill-selected', btn.dataset.spotCat === selectedSpotCat);
@@ -2626,6 +3197,126 @@
                 updateSpotFormControls();
             });
 
+            // Spot Photo Input Wiring (Clipboard Paste, Image URL, File Upload & Auto-Fetch)
+            const spotPhotoInputEl = document.getElementById('spotPhotoInput');
+            const addSpotPhotoUrlBtn = document.getElementById('addSpotPhotoUrlBtn');
+            const spotPhotoFileInputEl = document.getElementById('spotPhotoFileInput');
+            const autoFetchSpotPhotosBtn = document.getElementById('autoFetchSpotPhotosBtn');
+
+            function tryAddSpotPhotoUrlFromInput() {
+                if (!spotPhotoInputEl) return;
+                const val = spotPhotoInputEl.value.trim();
+                if (!val) return;
+                if (/^(?:https?:\/\/|data:image\/)/i.test(val)) {
+                    if (addPhotoToCurrentSpot(val)) {
+                        spotPhotoInputEl.value = '';
+                    }
+                }
+            }
+
+            if (spotPhotoInputEl) {
+                spotPhotoInputEl.addEventListener('paste', async (e) => {
+                    const items = e.clipboardData && e.clipboardData.items ? Array.from(e.clipboardData.items) : [];
+                    const imgItem = items.find(it => it.type && it.type.startsWith('image/'));
+                    if (imgItem) {
+                        e.preventDefault();
+                        if (currentSpotPhotos.length >= 3) {
+                            showToast('Max 3 photos per spot');
+                            return;
+                        }
+                        const file = imgItem.getAsFile();
+                        if (!file) return;
+                        try {
+                            const dataUrl = await compressImageFileToDataUrl(file, 960, 0.8);
+                            showToast('Uploading photo...');
+                            const finalUrl = await uploadImageDataUrlToCloud(dataUrl);
+                            if (addPhotoToCurrentSpot(finalUrl)) {
+                                showToast(finalUrl.startsWith('https://') ? 'Photo uploaded' : 'Image pasted');
+                            }
+                        } catch (err) {
+                            showToast('Could not read pasted image');
+                        }
+                        return;
+                    }
+
+                    const plainText = (e.clipboardData && e.clipboardData.getData('text/plain') || '').trim();
+                    if (/^https?:\/\//i.test(plainText)) {
+                        setTimeout(() => {
+                            if (addPhotoToCurrentSpot(plainText)) {
+                                spotPhotoInputEl.value = '';
+                            }
+                        }, 30);
+                    }
+                });
+
+                spotPhotoInputEl.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        tryAddSpotPhotoUrlFromInput();
+                    }
+                });
+            }
+
+            if (addSpotPhotoUrlBtn) {
+                addSpotPhotoUrlBtn.addEventListener('click', tryAddSpotPhotoUrlFromInput);
+            }
+
+            if (spotPhotoFileInputEl) {
+                spotPhotoFileInputEl.addEventListener('change', async (e) => {
+                    const files = Array.from(e.target.files || []);
+                    for (const file of files) {
+                        if (currentSpotPhotos.length >= 3) {
+                            showToast('Max 3 photos per spot');
+                            break;
+                        }
+                        try {
+                            const dataUrl = await compressImageFileToDataUrl(file, 960, 0.8);
+                            showToast('Uploading photo...');
+                            const finalUrl = await uploadImageDataUrlToCloud(dataUrl);
+                            addPhotoToCurrentSpot(finalUrl);
+                        } catch (err) {}
+                    }
+                    e.target.value = '';
+                });
+            }
+
+            if (autoFetchSpotPhotosBtn) {
+                autoFetchSpotPhotosBtn.addEventListener('click', async () => {
+                    if (currentSpotPhotos.length >= 3) {
+                        showToast('Max 3 photos per spot');
+                        return;
+                    }
+                    const nameVal = (document.getElementById('spotNameInput')?.value || '').trim();
+                    const latVal = parseFloat(document.getElementById('spotLatInput')?.value);
+                    const lngVal = parseFloat(document.getElementById('spotLngInput')?.value);
+                    const countryVal = !isDraftCountryName(activeInspectorCountry) ? activeInspectorCountry : '';
+
+                    if (!nameVal && (isNaN(latVal) || isNaN(lngVal))) {
+                        showToast('Enter a spot name or coordinates first');
+                        return;
+                    }
+
+                    const iconEl = autoFetchSpotPhotosBtn.querySelector('i');
+                    if (iconEl) iconEl.className = 'fa-solid fa-circle-notch fa-spin';
+                    autoFetchSpotPhotosBtn.disabled = true;
+
+                    try {
+                        const urls = await fetchPlacePhotosAuto(nameVal, latVal, lngVal, countryVal, 3);
+                        let addedCount = 0;
+                        for (const u of urls) {
+                            if (currentSpotPhotos.length >= 3) break;
+                            if (addPhotoToCurrentSpot(u)) addedCount++;
+                        }
+                        showToast(addedCount > 0 ? 'Photos added' : 'No auto-photos found — paste or upload one');
+                    } catch (err) {
+                        showToast('No auto-photos found — paste or upload one');
+                    } finally {
+                        if (iconEl) iconEl.className = 'fa-solid fa-wand-magic-sparkles';
+                        autoFetchSpotPhotosBtn.disabled = false;
+                    }
+                });
+            }
+
             function resetSpotForm() {
                 document.getElementById('editingSpotId').value = '';
                 const mapsUrlEl = document.getElementById('spotMapsUrlInput');
@@ -2642,6 +3333,9 @@
                 document.getElementById('spotLngInput').value = '';
                 document.getElementById('spotNotesInput').value = '';
                 document.getElementById('spotTagsInput').value = '';
+                if (spotPhotoInputEl) spotPhotoInputEl.value = '';
+                currentSpotPhotos = [];
+                renderSpotPhotoPreviewStrip();
                 selectedSpotCat = 'sight';
                 selectedSpotStarred = false;
                 updateSpotFormControls();
@@ -2713,7 +3407,11 @@
                 cObj.code = resolvedCode;
                 if (cObj.status === 'none') cObj.status = 'want';
 
+                const submittedPhotos = currentSpotPhotos.slice(0, 3);
                 const editingId = document.getElementById('editingSpotId').value;
+                let createdSpotIdForAutoFetch = null;
+                const savedCountryName = activeInspectorCountry;
+
                 if (editingId) {
                     const existing = cObj.spots.find(s => s.id === editingId);
                     if (existing) {
@@ -2725,6 +3423,7 @@
                         existing.notes = notes;
                         if (mapsUrlVal) existing.mapsUrl = mapsUrlVal;
                         existing.tags = tags;
+                        existing.photos = submittedPhotos;
                     }
                     showToast(`Updated ${name}`);
                 } else {
@@ -2736,10 +3435,14 @@
                         lat: !isNaN(latVal) ? latVal : null,
                         lng: !isNaN(lngVal) ? lngVal : null,
                         notes,
-                        tags
+                        tags,
+                        photos: submittedPhotos
                     };
                     if (mapsUrlVal) newSpot.mapsUrl = mapsUrlVal;
                     cObj.spots.push(newSpot);
+                    if (newSpot.photos.length === 0) {
+                        createdSpotIdForAutoFetch = newSpot.id;
+                    }
                     if (newSpot.lat !== null && newSpot.lng !== null) {
                         map.flyTo([newSpot.lat, newSpot.lng], 14, { duration: 1.0 });
                     }
@@ -2753,6 +3456,9 @@
 
                 resetSpotForm();
                 saveAppData();
+                if (createdSpotIdForAutoFetch) {
+                    backgroundAutoFetchPhotosForSpot(savedCountryName, createdSpotIdForAutoFetch);
+                }
                 switchInspectorTab('explore');
             });
 
@@ -3129,9 +3835,10 @@
                                     const lat = parseFloat(r.lat);
                                     const lng = parseFloat(r.lon);
                                     const guessedCat = guessCategoryFromText( `${title} ${r.type || ''} ${r.class || ''}` );
-                                    const cObj = appData.countries[activeInspectorCountry] || (appData.countries[activeInspectorCountry] = { code: '---', status: 'want', spots: [] });
+                                    const targetCountry = activeInspectorCountry;
+                                    const cObj = appData.countries[targetCountry] || (appData.countries[targetCountry] = { code: '---', status: 'want', spots: [] });
                                     if (cObj.status === 'none') cObj.status = 'want';
-                                    cObj.spots.push({
+                                    const newSpot = {
                                         id: 'sp_' + Date.now(),
                                         name: title,
                                         category: guessedCat,
@@ -3139,11 +3846,14 @@
                                         lat,
                                         lng,
                                         notes: '',
-                                        tags: []
-                                    });
+                                        tags: [],
+                                        photos: []
+                                    };
+                                    cObj.spots.push(newSpot);
                                     saveAppData();
+                                    backgroundAutoFetchPhotosForSpot(targetCountry, newSpot.id);
                                     map.flyTo([lat, lng], 15, { duration: 1.0 });
-                                    showToast(`Added ${title} to ${activeInspectorCountry}`);
+                                    showToast(`Added ${title} to ${targetCountry}`);
                                 });
                             });
                         });
@@ -3222,6 +3932,7 @@
 
                 let workingUrl = trimmed;
                 let extractedTitle = '';
+                let extractedMapsPhoto = '';
 
                 // Step A: Short link expansion via CORS proxy fallback chain
                 if (/maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/kgs/i.test(trimmed)) {
@@ -3233,6 +3944,7 @@
                                 workingUrl = data.status.url;
                             }
                             if (data.contents) {
+                                extractedMapsPhoto = extractMapsLinkImage(data.contents);
                                 const ogMatch = data.contents.match(/property=["']og:title["']\s+content=["']([^"']+)["']/i) ||
                                                 data.contents.match(/<title>([^<]+)<\/title>/i);
                                 if (ogMatch && ogMatch[1]) {
@@ -3356,8 +4068,30 @@
                 document.getElementById('spotLngInput').value = lng.toFixed(6);
                 document.getElementById('spotNotesInput').value = '';
                 document.getElementById('spotMapsUrlInput').value = trimmed;
+                if (spotPhotoInputEl) spotPhotoInputEl.value = '';
+                currentSpotPhotos = [];
+                if (extractedMapsPhoto) {
+                    addPhotoToCurrentSpot(extractedMapsPhoto);
+                } else {
+                    renderSpotPhotoPreviewStrip();
+                }
                 selectedSpotCat = detectedCat;
                 updateSpotFormControls();
+
+                // Auto-fetch up to 3 place photos for review before saving
+                const expectedImportedName = name;
+                fetchPlacePhotosAuto(name, lat, lng, detectedCountry || '', 3)
+                    .then(autoPhotos => {
+                        if (!Array.isArray(autoPhotos) || autoPhotos.length === 0) return;
+                        if (document.getElementById('editingSpotId').value) return;
+                        if (document.getElementById('spotNameInput').value.trim() !== expectedImportedName) return;
+                        autoPhotos.forEach(u => {
+                            if (currentSpotPhotos.length < 3) {
+                                addPhotoToCurrentSpot(u);
+                            }
+                        });
+                    })
+                    .catch(() => {});
 
                 // Show preview marker and fly to coordinates
                 if (previewSearchMarker) {
@@ -3447,7 +4181,7 @@
                     appData.countries[cName].status = 'want';
                 }
 
-                appData.countries[cName].spots.push({
+                const newSpot = {
                     id: 'sp_' + Date.now(),
                     name,
                     category: quickPinCat,
@@ -3455,11 +4189,14 @@
                     lat: quickPinCoords.lat,
                     lng: quickPinCoords.lng,
                     notes: '',
-                    tags: []
-                });
+                    tags: [],
+                    photos: []
+                };
+                appData.countries[cName].spots.push(newSpot);
 
                 quickPinPopover.classList.add('hidden');
                 saveAppData();
+                backgroundAutoFetchPhotosForSpot(cName, newSpot.id);
                 showToast(`Pinned ${name} in ${cName}`);
             });
 
@@ -3728,6 +4465,148 @@
             const qrContainer = document.getElementById('qrCodeContainer');
             const shareUrlOutput = document.getElementById('shareUrlOutputInput');
 
+            const SHARE_CATS = ['sight', 'cafe', 'food', 'nature', 'stay', 'other'];
+            const PREFERRED_ISO3_COUNTRY_NAMES = {
+                USA: 'United States of America',
+                GBR: 'United Kingdom',
+                KOR: 'South Korea',
+                RUS: 'Russia',
+                CZE: 'Czechia',
+                TLS: 'Timor-Leste',
+                VAT: 'Vatican City',
+                CIV: "Côte d'Ivoire"
+            };
+            const ISO3_TO_COUNTRY_NAME = (() => {
+                const rev = Object.assign({}, PREFERRED_ISO3_COUNTRY_NAMES);
+                Object.entries(COUNTRY_NAME_TO_ISO3).forEach(([cName, iso]) => {
+                    if (!rev[iso]) rev[iso] = cName;
+                });
+                return rev;
+            })();
+
+            const PHOTO_URL_PREFIX_MAP = [
+                ['i:', 'https://i.ibb.co/'],
+                ['w:', 'https://upload.wikimedia.org/wikipedia/commons/thumb/'],
+                ['c:', 'https://upload.wikimedia.org/wikipedia/commons/'],
+                ['g:', 'https://lh3.googleusercontent.com/']
+            ];
+
+            function tokenizePhotoUrl(url) {
+                const clean = String(url || '').trim();
+                for (const [prefix, base] of PHOTO_URL_PREFIX_MAP) {
+                    if (clean.startsWith(base)) {
+                        return prefix + clean.slice(base.length);
+                    }
+                }
+                return clean;
+            }
+
+            function expandPhotoUrl(tok) {
+                const clean = String(tok || '').trim();
+                for (const [prefix, base] of PHOTO_URL_PREFIX_MAP) {
+                    if (clean.startsWith(prefix)) {
+                        return base + clean.slice(prefix.length);
+                    }
+                }
+                return clean;
+            }
+
+            function uint8ToBase64Url(bytes) {
+                let binary = '';
+                for (let i = 0; i < bytes.length; i++) {
+                    binary += String.fromCharCode(bytes[i]);
+                }
+                return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+            }
+
+            function base64UrlToUint8(b64url) {
+                const base64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
+                const padLen = (4 - (base64.length % 4)) % 4;
+                const binary = atob(base64 + '='.repeat(padLen));
+                const bytes = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) {
+                    bytes[i] = binary.charCodeAt(i);
+                }
+                return bytes;
+            }
+
+            async function compressSharePayload(jsonStr) {
+                if (typeof CompressionStream === 'function' && typeof TextEncoder === 'function') {
+                    try {
+                        const inputBytes = new TextEncoder().encode(jsonStr);
+                        const stream = new Blob([inputBytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+                        const compressedBuffer = await new Response(stream).arrayBuffer();
+                        return 'z:' + uint8ToBase64Url(new Uint8Array(compressedBuffer));
+                    } catch (err) {}
+                }
+                return LZString.compressToEncodedURIComponent(jsonStr);
+            }
+
+            async function decompressSharePayload(token) {
+                if (!token || typeof token !== 'string') return null;
+                if (token.startsWith('z:')) {
+                    if (typeof DecompressionStream !== 'function' || typeof TextDecoder !== 'function') return null;
+                    const bytes = base64UrlToUint8(token.slice(2));
+                    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+                    const decompressedBuffer = await new Response(stream).arrayBuffer();
+                    return new TextDecoder().decode(decompressedBuffer);
+                }
+                return LZString.decompressFromEncodedURIComponent(token);
+            }
+
+            function normalizeSpotName(str) {
+                return String(str || '')
+                    .toLowerCase()
+                    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+            }
+
+            function getDistanceMeters(lat1, lng1, lat2, lng2) {
+                const toRad = (deg) => (deg * Math.PI) / 180;
+                const dLat = toRad(lat2 - lat1);
+                const dLng = toRad(lng2 - lng1);
+                const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+                    Math.sin(dLng / 2) * Math.sin(dLng / 2);
+                return 6371000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            }
+
+            function findDuplicateSpot(existingSpots, incomingSpot) {
+                if (!Array.isArray(existingSpots) || !incomingSpot) return null;
+                const inNorm = normalizeSpotName(incomingSpot.name);
+                const inHasCoords = typeof incomingSpot.lat === 'number' && !isNaN(incomingSpot.lat) &&
+                    typeof incomingSpot.lng === 'number' && !isNaN(incomingSpot.lng);
+
+                for (const existing of existingSpots) {
+                    if (!existing) continue;
+                    const exNorm = normalizeSpotName(existing.name);
+
+                    // 1. Exact normalized name match (non-empty)
+                    if (inNorm && exNorm && inNorm === exNorm) {
+                        return existing;
+                    }
+
+                    const exHasCoords = typeof existing.lat === 'number' && !isNaN(existing.lat) &&
+                        typeof existing.lng === 'number' && !isNaN(existing.lng);
+                    if (inHasCoords && exHasCoords) {
+                        const distM = getDistanceMeters(existing.lat, existing.lng, incomingSpot.lat, incomingSpot.lng);
+                        // 2. Within 50 meters
+                        if (distM <= 50) {
+                            return existing;
+                        }
+                        // 3. Within 150 meters and one normalized name contains the other (length >= 4)
+                        if (distM <= 150) {
+                            const shorterLen = Math.min(exNorm.length, inNorm.length);
+                            if (shorterLen >= 4 && (exNorm.includes(inNorm) || inNorm.includes(exNorm))) {
+                                return existing;
+                            }
+                        }
+                    }
+                }
+                return null;
+            }
+
             function createCompactSharePayload(payloadObj) {
                 const compactCountries = {};
                 Object.entries((payloadObj && payloadObj.countries) || {}).forEach(([cName, cData]) => {
@@ -3735,28 +4614,100 @@
                     const spots = Array.isArray(cData.spots) ? cData.spots : [];
                     if ((cData.status === 'none' || !cData.status) && spots.length === 0) return;
 
-                    const entry = {};
-                    if (cData.code && cData.code !== '---') entry.c = cData.code;
-                    if (cData.status && cData.status !== 'none') entry.s = cData.status;
-                    if (spots.length > 0) {
-                        entry.p = spots.map(sp => {
-                            const item = { n: sp.name || 'Spot' };
-                            if (sp.category && sp.category !== 'sight') item.k = sp.category;
-                            if (sp.starred) item.x = 1;
-                            if (typeof sp.lat === 'number' && !isNaN(sp.lat)) item.a = Number(sp.lat.toFixed(5));
-                            if (typeof sp.lng === 'number' && !isNaN(sp.lng)) item.o = Number(sp.lng.toFixed(5));
-                            if (sp.notes && sp.notes !== 'Imported from Maps link') item.m = sp.notes;
-                            if (Array.isArray(sp.tags) && sp.tags.length > 0) item.t = sp.tags;
-                            return item;
-                        });
-                    }
-                    compactCountries[cName] = entry;
+                    const candidateIso = resolveIso3Code(cName, cData.code);
+                    const countryKey = ISO3_TO_COUNTRY_NAME[candidateIso] === cName ? candidateIso : cName;
+                    const statusNum = cData.status === 'visited' ? 2 : (cData.status === 'want' ? 1 : 0);
+
+                    const spotTuples = spots.map(sp => {
+                        const rawCatIdx = SHARE_CATS.indexOf(sp.category || 'sight');
+                        const catIdx = rawCatIdx >= 0 ? rawCatIdx : SHARE_CATS.indexOf('other');
+                        const lat4 = (typeof sp.lat === 'number' && !isNaN(sp.lat)) ? Number(sp.lat.toFixed(4)) : null;
+                        const lng4 = (typeof sp.lng === 'number' && !isNaN(sp.lng)) ? Number(sp.lng.toFixed(4)) : null;
+                        const starredBit = sp.starred ? 1 : 0;
+                        const notes = (sp.notes && sp.notes !== 'Imported from Maps link') ? sp.notes : '';
+                        const tags = Array.isArray(sp.tags) && sp.tags.length > 0 ? sp.tags : [];
+                        const tokenizedHttpsPhotos = Array.isArray(sp.photos)
+                            ? sp.photos
+                                .filter(p => typeof p === 'string' && /^https:\/\//i.test(p))
+                                .slice(0, 3)
+                                .map(tokenizePhotoUrl)
+                            : [];
+
+                        const tuple = [
+                            sp.name || 'Spot',
+                            catIdx,
+                            lat4,
+                            lng4,
+                            starredBit,
+                            notes,
+                            tags,
+                            tokenizedHttpsPhotos
+                        ];
+
+                        while (tuple.length > 1) {
+                            const idx = tuple.length - 1;
+                            const last = tuple[idx];
+                            const isEmpty =
+                                last === null ||
+                                last === undefined ||
+                                last === '' ||
+                                (Array.isArray(last) && last.length === 0) ||
+                                (last === 0 && (idx === 1 || idx === 4));
+                            if (!isEmpty) break;
+                            tuple.pop();
+                        }
+                        return tuple;
+                    });
+
+                    compactCountries[countryKey] = [statusNum, spotTuples];
                 });
-                return { v: 2, countries: compactCountries };
+                return { v: 3, c: compactCountries };
             }
 
             function normalizeImportedSharePayload(parsed) {
-                if (!parsed || typeof parsed.countries !== 'object') return null;
+                if (!parsed || typeof parsed !== 'object') return null;
+
+                // v3 ultra-compact tuple format
+                if (parsed.v === 3 && parsed.c && typeof parsed.c === 'object') {
+                    const expandedCountries = {};
+                    Object.entries(parsed.c).forEach(([rawKey, cVal]) => {
+                        if (!Array.isArray(cVal)) return;
+                        const isIso3Key = /^[A-Z]{3}$/.test(rawKey) && Boolean(ISO3_TO_COUNTRY_NAME[rawKey]);
+                        const countryName = isIso3Key ? ISO3_TO_COUNTRY_NAME[rawKey] : rawKey;
+                        const code = resolveIso3Code(countryName, isIso3Key ? rawKey : '');
+                        const statusNum = cVal[0];
+                        const status = statusNum === 2 ? 'visited' : (statusNum === 1 ? 'want' : 'none');
+                        const rawTuples = Array.isArray(cVal[1]) ? cVal[1] : [];
+
+                        expandedCountries[countryName] = {
+                            code,
+                            status,
+                            spots: rawTuples.map((t, idx) => {
+                                const arr = Array.isArray(t) ? t : [];
+                                const catIdx = typeof arr[1] === 'number' ? arr[1] : 0;
+                                const rawPhotos = Array.isArray(arr[7]) ? arr[7] : [];
+                                return {
+                                    id: 'sp_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 5),
+                                    name: (typeof arr[0] === 'string' && arr[0]) ? arr[0] : 'Spot',
+                                    category: SHARE_CATS[catIdx] || 'sight',
+                                    lat: (typeof arr[2] === 'number' && !isNaN(arr[2])) ? arr[2] : null,
+                                    lng: (typeof arr[3] === 'number' && !isNaN(arr[3])) ? arr[3] : null,
+                                    starred: Boolean(arr[4]),
+                                    notes: typeof arr[5] === 'string' ? arr[5] : '',
+                                    tags: Array.isArray(arr[6]) ? arr[6] : [],
+                                    photos: rawPhotos
+                                        .map(expandPhotoUrl)
+                                        .filter(p => typeof p === 'string' && /^https:\/\//i.test(p))
+                                        .slice(0, 3)
+                                };
+                            })
+                        };
+                    });
+                    return { countries: expandedCountries };
+                }
+
+                // Backwards compatibility with v2 and v1 payloads
+                if (typeof parsed.countries !== 'object') return null;
                 if (parsed.v !== 2) return parsed;
                 const expandedCountries = {};
                 Object.entries(parsed.countries).forEach(([cName, cVal]) => {
@@ -3771,25 +4722,66 @@
                             lat: typeof sp.a === 'number' ? sp.a : null,
                             lng: typeof sp.o === 'number' ? sp.o : null,
                             notes: sp.m || '',
-                            tags: Array.isArray(sp.t) ? sp.t : []
+                            tags: Array.isArray(sp.t) ? sp.t : [],
+                            photos: Array.isArray(sp.i) ? sp.i.filter(p => typeof p === 'string' && /^https:\/\//i.test(p)).slice(0, 3) : []
                         })) : []
                     };
                 });
                 return { countries: expandedCountries };
             }
 
-            function openShareModalForPayload(payloadObj, titleText) {
+            async function openShareModalForPayload(payloadObj, titleText) {
                 document.getElementById('shareModalTitle').textContent = titleText;
+
+                // Automatically upload any existing local data:image/ photos to ImgBB before generating the share link
+                let hasLocalDataPhotos = false;
+                Object.values((payloadObj && payloadObj.countries) || {}).forEach(cData => {
+                    if (!cData || !Array.isArray(cData.spots)) return;
+                    cData.spots.forEach(sp => {
+                        if (Array.isArray(sp.photos) && sp.photos.some(p => typeof p === 'string' && p.startsWith('data:image/'))) {
+                            hasLocalDataPhotos = true;
+                        }
+                    });
+                });
+
+                if (hasLocalDataPhotos) {
+                    showToast('Uploading photo...');
+                    let uploadedAny = false;
+                    for (const [cName, cData] of Object.entries((payloadObj && payloadObj.countries) || {})) {
+                        if (!cData || !Array.isArray(cData.spots)) continue;
+                        for (const sp of cData.spots) {
+                            if (!Array.isArray(sp.photos)) continue;
+                            for (let i = 0; i < sp.photos.length; i++) {
+                                const src = sp.photos[i];
+                                if (typeof src === 'string' && src.startsWith('data:image/')) {
+                                    const cloudUrl = await uploadImageDataUrlToCloud(src);
+                                    if (cloudUrl !== src && /^https:\/\//i.test(cloudUrl)) {
+                                        sp.photos[i] = cloudUrl;
+                                        const liveSpot = appData.countries[cName]?.spots?.find(s => s.id === sp.id);
+                                        if (liveSpot && liveSpot !== sp && Array.isArray(liveSpot.photos)) {
+                                            liveSpot.photos[i] = cloudUrl;
+                                        }
+                                        uploadedAny = true;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (uploadedAny) {
+                        saveAppData();
+                    }
+                }
+
                 const compactPayload = createCompactSharePayload(payloadObj);
-                const compressed = LZString.compressToEncodedURIComponent(JSON.stringify(compactPayload));
+                const compressed = await compressSharePayload(JSON.stringify(compactPayload));
                 const baseHref = window.location.href.split('#')[0];
-                const shareUrl = `${baseHref}#share=${compressed}`;
+                const shareUrl = `${baseHref}#s=${compressed}`;
                 shareUrlOutput.value = shareUrl;
                 qrContainer.innerHTML = '';
                 shareQrModal.classList.remove('hidden');
 
                 try {
-                    const qrText = shareUrl.length <= 1200 ? shareUrl : `${window.location.origin}${window.location.pathname}#share=${compressed}`;
+                    const qrText = shareUrl.length <= 1200 ? shareUrl : `${window.location.origin}${window.location.pathname}#s=${compressed}`;
                     new QRCode(qrContainer, {
                         text: qrText,
                         width: 168,
@@ -3833,49 +4825,98 @@
                 showToast('Share link copied!');
             });
 
-            // Detect #share=... in URL on startup
-            function checkIncomingShareHash() {
+            // Detect #s=... or legacy #share=... in URL on startup
+            async function checkIncomingShareHash() {
                 const hash = window.location.hash || '';
-                if (hash.startsWith('#share=')) {
-                    try {
-                        const raw = LZString.decompressFromEncodedURIComponent(hash.slice(7));
-                        const parsed = normalizeImportedSharePayload(JSON.parse(raw));
-                        if (parsed && parsed.countries) {
-                            pendingSharedPayload = parsed;
-                            const count = Object.keys(parsed.countries).length;
-                            document.getElementById('sharedImportBannerText').textContent = `Shared travel list detected — Import ${count} ${count === 1 ? 'country' : 'countries'}?`;
-                            document.getElementById('sharedImportBanner').classList.remove('hidden');
-                        }
-                    } catch (e) {}
+                let encodedToken = '';
+                if (hash.startsWith('#s=')) {
+                    encodedToken = hash.slice(3);
+                } else if (hash.startsWith('#share=')) {
+                    encodedToken = hash.slice(7);
                 }
+                if (!encodedToken) return;
+
+                try {
+                    const raw = await decompressSharePayload(encodedToken);
+                    if (!raw) return;
+                    const parsed = normalizeImportedSharePayload(JSON.parse(raw));
+                    if (parsed && parsed.countries) {
+                        pendingSharedPayload = parsed;
+                        const count = Object.keys(parsed.countries).length;
+                        document.getElementById('sharedImportBannerText').textContent = `Shared travel list detected — Import ${count} ${count === 1 ? 'country' : 'countries'}?`;
+                        document.getElementById('sharedImportBanner').classList.remove('hidden');
+                    }
+                } catch (e) {}
             }
             checkIncomingShareHash();
 
             document.getElementById('sharedImportConfirmBtn').addEventListener('click', () => {
                 if (pendingSharedPayload && pendingSharedPayload.countries) {
+                    let addedCount = 0;
+                    let skippedCount = 0;
+
                     Object.entries(pendingSharedPayload.countries).forEach(([cName, cVal]) => {
+                        if (!cVal) return;
                         if (!appData.countries[cName]) {
-                            appData.countries[cName] = cVal;
+                            appData.countries[cName] = {
+                                code: resolveIso3Code(cName, cVal.code),
+                                status: cVal.status || 'none',
+                                spots: []
+                            };
                         } else {
-                            appData.countries[cName].status = cVal.status || appData.countries[cName].status;
-                            const existingIds = new Set((appData.countries[cName].spots || []).map(s => s.name));
-                            (cVal.spots || []).forEach(sp => {
-                                if (!existingIds.has(sp.name)) {
-                                    appData.countries[cName].spots.push(sp);
-                                }
-                            });
+                            if (cVal.status === 'visited') {
+                                appData.countries[cName].status = 'visited';
+                            } else if (cVal.status === 'want' && appData.countries[cName].status !== 'visited') {
+                                appData.countries[cName].status = 'want';
+                            }
+                            if (!Array.isArray(appData.countries[cName].spots)) {
+                                appData.countries[cName].spots = [];
+                            }
                         }
+
+                        const existingSpots = appData.countries[cName].spots;
+                        (cVal.spots || []).forEach(sp => {
+                            const duplicate = findDuplicateSpot(existingSpots, sp);
+                            if (duplicate) {
+                                skippedCount++;
+                                if ((!duplicate.notes || !duplicate.notes.trim()) && sp.notes && sp.notes.trim()) {
+                                    duplicate.notes = sp.notes;
+                                }
+                                if (Array.isArray(sp.photos) && sp.photos.length > 0) {
+                                    if (!Array.isArray(duplicate.photos)) duplicate.photos = [];
+                                    for (const photoUrl of sp.photos) {
+                                        if (duplicate.photos.length >= 3) break;
+                                        if (photoUrl && !duplicate.photos.includes(photoUrl)) {
+                                            duplicate.photos.push(photoUrl);
+                                        }
+                                    }
+                                }
+                            } else {
+                                existingSpots.push(sp);
+                                addedCount++;
+                            }
+                        });
                     });
+
                     saveAppData();
-                    showToast('Shared places merged!');
+
+                    if (addedCount > 0 && skippedCount > 0) {
+                        showToast(`Merged ${addedCount} ${addedCount === 1 ? 'spot' : 'spots'} (${skippedCount} ${skippedCount === 1 ? 'duplicate' : 'duplicates'} skipped)`);
+                    } else if (addedCount === 0 && skippedCount > 0) {
+                        showToast(`All ${skippedCount} ${skippedCount === 1 ? 'spot' : 'spots'} already saved`);
+                    } else if (addedCount > 0) {
+                        showToast(`Merged ${addedCount} ${addedCount === 1 ? 'spot' : 'spots'}!`);
+                    } else {
+                        showToast('Shared places merged!');
+                    }
                 }
                 document.getElementById('sharedImportBanner').classList.add('hidden');
-                history.replaceState(null, '', window.location.pathname);
+                try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
             });
 
             document.getElementById('sharedImportDismissBtn').addEventListener('click', () => {
                 document.getElementById('sharedImportBanner').classList.add('hidden');
-                history.replaceState(null, '', window.location.pathname);
+                try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
             });
 
             // JSON Export, Import & Demo Reset
