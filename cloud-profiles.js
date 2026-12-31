@@ -31,6 +31,7 @@
         target.spots.push(clone(spot));
       }
     }
+    if(window.PlacesCategories)out.customCategories=window.PlacesCategories.mergeCategories(base,incoming);
     return out;
   }
   window.PlacesCloud = {
@@ -290,7 +291,7 @@
         const title=panel.querySelector('[data-share-title]').value.trim()||'My places';
         try{
           setStatus('Sharing selected places…');
-          const safe=await stored(payload,user.id);
+          const safe=await stored(window.PlacesCategories?window.PlacesCategories.shareCategories(payload):payload,user.id);
           unwrap(await client.from('place_shares').insert({sender_id:user.id,recipient_id:recipient.value,title,payload:safe}));
           controller.sharePayload=null;panel.querySelector('[data-share-source]').textContent='Entire map';
           setStatus('Shared privately.');

@@ -1211,16 +1211,7 @@
             <!-- 2. Category Section -->
             <div class="space-y-1.5">
                 <div class="text-[10px] font-semibold uppercase tracking-wider text-[#dbdbdb]/55">Category</div>
-                <div class="flex flex-wrap gap-1.5">
-                    <button type="button" data-cat="all" class="cat-chip px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn tonal-pill-selected">All Spots</button>
-                    <button type="button" data-cat="starred" class="cat-chip px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn">★ Must-Visit</button>
-                    <button type="button" data-cat="cafe" class="cat-chip px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn">☕ Cafe & Bar</button>
-                    <button type="button" data-cat="sight" class="cat-chip px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn">🏛️ Sights</button>
-                    <button type="button" data-cat="food" class="cat-chip px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn">🍜 Food</button>
-                    <button type="button" data-cat="nature" class="cat-chip px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn">🌲 Nature</button>
-                    <button type="button" data-cat="stay" class="cat-chip px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn">🛏️ Stay</button>
-                    <button type="button" data-cat="other" class="cat-chip px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn">📍 Other</button>
-                </div>
+                <select id="filterCategorySelect" aria-label="Filter category" class="glass-input add-field"></select>
             </div>
         </div>
 
@@ -1309,11 +1300,11 @@
                 <div class="add-location-source">
                     <h3>Location</h3>
                     <div class="maps-link-row glass-input">
-                        <input id="pasteMapsLinkInput" type="text" aria-label="Google or Apple Maps link" placeholder="Paste a Maps link" autocomplete="off"/>
+                        <input id="pasteMapsLinkInput" type="text" aria-label="Google or Apple Maps link" placeholder="Paste Maps link" autocomplete="off"/>
                         <button id="resolveMapsLinkBtn" type="button" title="Import Maps Link" aria-label="Import Maps link"><svg id="mapsLinkArrowIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg><i id="mapsLinkSpinner" class="hidden fa-solid fa-circle-notch fa-spin"></i></button>
                     </div>
                     <p id="mapsLinkHelperMsg" class="hidden add-helper"></p>
-                    <button id="pickCoordsOnMapBtn" type="button" title="Drop Pin on Map" class="glass-btn add-map-pick"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="7"/></svg><span>Pick on map</span></button>
+                    <button id="pickCoordsOnMapBtn" type="button" title="Pick on map" aria-label="Pick on map" class="glass-btn add-map-pick"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="7"/></svg><span>Map</span></button>
                 </div>
                 <form id="addSpotForm" class="add-location-form">
                     <input type="hidden" id="editingSpotId" value="" />
@@ -1321,29 +1312,38 @@
                     <label class="add-field-label" for="spotNameInput">Place name</label>
                     <input id="spotNameInput" type="text" required placeholder="Name this place" class="glass-input add-field" />
                     <div class="add-field-label">Category</div>
-                    <div class="add-category-grid" aria-label="Place category">
-                        <button type="button" data-spot-cat="cafe" class="spot-cat-pill glass-btn" aria-pressed="false">☕ <span>Cafe &amp; Bar</span></button>
-                        <button type="button" data-spot-cat="sight" class="spot-cat-pill glass-btn tonal-pill-selected" aria-pressed="true">🏛️ <span>Sights</span></button>
-                        <button type="button" data-spot-cat="food" class="spot-cat-pill glass-btn" aria-pressed="false">🍜 <span>Food</span></button>
-                        <button type="button" data-spot-cat="nature" class="spot-cat-pill glass-btn" aria-pressed="false">🌲 <span>Nature</span></button>
-                        <button type="button" data-spot-cat="stay" class="spot-cat-pill glass-btn" aria-pressed="false">🛏️ <span>Stay</span></button>
-                        <button type="button" data-spot-cat="other" class="spot-cat-pill glass-btn" aria-pressed="false">📍 <span>Other</span></button>
-                    </div>
+                    <div class="category-compact-row">
+                    <button type="button" id="categoryPickerBtn" class="glass-btn category-picker-trigger" aria-controls="categoryPicker" aria-expanded="false"><span id="categorySelectedLabel">🏛️ Sights</span><span aria-hidden="true">⌄</span></button>
                     <button id="spotStarredToggleBtn" type="button" aria-pressed="false" class="glass-btn add-star"><span>★</span><span>Must-visit</span></button>
-                    <details id="addCoordinatesDetails" class="add-details"><summary>Coordinates <span>Optional</span></summary><div class="add-coordinates">
-                        <label>Latitude<input id="spotLatInput" type="number" step="any" placeholder="e.g. 48.8584" class="glass-input add-field"/></label>
-                        <label>Longitude<input id="spotLngInput" type="number" step="any" placeholder="e.g. 2.2945" class="glass-input add-field"/></label>
-                    </div></details>
+                    </div>
+                    <section id="categoryPicker" class="category-picker" hidden aria-label="Choose category">
+                        <div class="category-picker-tabs"><button id="builtinCategoryTab" type="button" class="glass-btn tonal-pill-selected" aria-pressed="true">Built-in</button><button id="customCategoryTab" type="button" class="glass-btn" aria-pressed="false">Custom</button></div>
+                        <input id="categorySearchInput" class="glass-input add-field" type="search" placeholder="Search categories…" aria-label="Search categories"/>
+                        <div id="categoryOptions" class="category-options" aria-label="Available categories"></div>
+                        <div id="newCategoryControls" hidden>
+                            <button type="button" class="glass-btn new-category-button" id="showCategoryCreateBtn">+ New category</button>
+                            <div id="newCategoryEditor" hidden class="category-create">
+                                <label>Name<input id="customCategoryName" type="text" maxlength="48" class="glass-input add-field" placeholder="e.g. Towers"/></label>
+                                <label>Icon<select id="customCategoryIcon" class="glass-input add-field" aria-label="Category icon"></select></label>
+                                <label>Match keywords <small>Optional; comma-separated</small><input id="customCategoryKeywords" type="text" maxlength="250" class="glass-input add-field" placeholder="tower, observation tower, man_made=tower"/></label>
+                                <button id="createCustomCategoryBtn" type="button" class="glass-btn new-category-button">Save category</button>
+                            </div>
+                        </div>
+                    </section>
+                    <section id="addPhotoDetails" class="add-photo-section">
+                        <div class="add-photo-heading"><h3 class="add-field-label">Photos</h3><span id="photoCountLabel">Auto photos on</span></div>
+                        <div id="spotPhotoPreviewStrip" class="hidden grid grid-cols-3 gap-1.5"></div><p id="photoLookupStatus" role="status" class="add-helper">Matching photos appear here before saving.</p>
+                        <div class="add-photo-actions"><button id="autoFetchSpotPhotosBtn" type="button" title="Find place photos" class="glass-btn"><i class="fa-solid fa-wand-magic-sparkles"></i> Find photos</button><label title="Upload Photo" class="glass-btn add-upload"><i class="fa-solid fa-arrow-up-from-bracket"></i> Upload<input id="spotPhotoFileInput" type="file" accept="image/*" multiple class="hidden"/></label></div>
+                        <details class="add-details photo-options"><summary>Photo options <span>Auto / image URL</span></summary><label class="add-auto-photo"><input id="autoFindPhotos" type="checkbox" checked/> Automatically find matching photos</label><div class="add-photo-link"><input id="spotPhotoInput" type="text" aria-label="Image URL" placeholder="Image URL or paste image" autocomplete="off" class="glass-input add-field"/><button id="addSpotPhotoUrlBtn" type="button" title="Add Image URL" class="glass-btn">Add</button></div><div id="spotPhotoCredits" class="photo-credits"></div><p class="add-helper">Made with Openverse; not endorsed by Openverse. Up to 3 photos.</p></details>
+                    </section>
                     <details id="addNotesDetails" class="add-details"><summary>Notes &amp; tags <span>Optional</span></summary>
                         <label class="add-field-label" for="spotNotesInput">Notes</label><textarea id="spotNotesInput" rows="3" placeholder="What do you want to remember?" class="glass-input add-field"></textarea>
                         <label class="add-field-label" for="spotTagsInput">Tags</label><input id="spotTagsInput" type="text" placeholder="#sunset #coffee" class="glass-input add-field"/>
                     </details>
-                    <details id="addPhotoDetails" class="add-details"><summary>Photos <span id="photoCountLabel">Auto photos on</span></summary>
-                        <label class="add-auto-photo"><input id="autoFindPhotos" type="checkbox" checked/> Automatically find matching photos</label><p class="add-helper">Find place photos through Openverse, or upload your own. Up to 3 photos. Made with Openverse; not endorsed by Openverse.</p>
-                        <div class="add-photo-actions"><button id="autoFetchSpotPhotosBtn" type="button" title="Find place photos" class="glass-btn"><i class="fa-solid fa-wand-magic-sparkles"></i> Find photos</button><label title="Upload Photo" class="glass-btn add-upload"><i class="fa-solid fa-arrow-up-from-bracket"></i> Upload<input id="spotPhotoFileInput" type="file" accept="image/*" multiple class="hidden"/></label></div>
-                        <div class="add-photo-link"><input id="spotPhotoInput" type="text" aria-label="Image URL" placeholder="Image URL or paste image" autocomplete="off" class="glass-input add-field"/><button id="addSpotPhotoUrlBtn" type="button" title="Add Image URL" class="glass-btn">Add</button></div>
-                        <div id="spotPhotoPreviewStrip" class="hidden grid grid-cols-3 gap-1.5"></div><div id="spotPhotoCredits" class="photo-credits"></div>
-                    </details>
+                    <details id="addCoordinatesDetails" class="add-details"><summary>Advanced <span>Coordinates</span></summary><div class="add-coordinates">
+                        <label>Latitude<input id="spotLatInput" type="number" step="any" placeholder="e.g. 48.8584" class="glass-input add-field"/></label>
+                        <label>Longitude<input id="spotLngInput" type="number" step="any" placeholder="e.g. 2.2945" class="glass-input add-field"/></label>
+                    </div></details>
                 </form>
             </div>
             <div id="inspectorSaveActions" hidden class="drawer-morph-fade shrink-0 px-4 pb-4 pt-2">
@@ -1380,14 +1380,7 @@
                 </button>
             </div>
             <input id="quickPinNameInput" type="text" placeholder="Place name..." class="w-full px-3 py-2 rounded-xl text-[13px] glass-input" />
-            <div class="grid grid-cols-3 gap-1">
-                <button type="button" data-qp-cat="cafe" class="qp-cat-btn py-1 rounded-lg text-[11px] glass-btn">☕ Cafe</button>
-                <button type="button" data-qp-cat="sight" class="qp-cat-btn py-1 rounded-lg text-[11px] glass-btn tonal-pill-selected">🏛️ Sight</button>
-                <button type="button" data-qp-cat="food" class="qp-cat-btn py-1 rounded-lg text-[11px] glass-btn">🍜 Food</button>
-                <button type="button" data-qp-cat="nature" class="qp-cat-btn py-1 rounded-lg text-[11px] glass-btn">🌲 Nature</button>
-                <button type="button" data-qp-cat="stay" class="qp-cat-btn py-1 rounded-lg text-[11px] glass-btn">🛏️ Stay</button>
-                <button type="button" data-qp-cat="other" class="qp-cat-btn py-1 rounded-lg text-[11px] glass-btn">📍 Other</button>
-            </div>
+            <label class="add-field-label">Category<select id="quickPinCategorySelect" class="glass-input add-field" aria-label="Quick pin category"></select></label>
             <div class="flex items-center justify-between gap-2 pt-1">
                 <button id="quickPinStarBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] glass-btn flex items-center gap-1">
                     <i class="fa-solid fa-star"></i><span>Must-Visit</span>
@@ -1473,6 +1466,7 @@
       #cloudProfilesPanel .cloud-share{display:grid;gap:6px;padding:8px;background:#ffffff0c;border-radius:10px;margin-bottom:5px}
     </style>
     <link rel="stylesheet" href="ui-refinements.css">
+    <script src="category-library.js"></script>
     <script src="cloud-config.js"></script>
     <script src="cloud-profiles.js"></script>
     <script>
@@ -1483,17 +1477,12 @@
             const CARTO_API_KEY = 'cb1_5fma_1_ff649e2ac5f25df048d47861';
             const IMGBB_API_KEY = 'bc947333c34736d718b72aad1178094f';
 
-            const CATEGORY_META = {
-                cafe:   { label: 'Cafe & Bar', emoji: '☕', color: '#b0d881' },
-                sight:  { label: 'Sights',     emoji: '🏛️', color: '#1cb60e' },
-                food:   { label: 'Food',       emoji: '🍜', color: '#adf08b' },
-                nature: { label: 'Nature',     emoji: '🌲', color: '#1cb60e' },
-                stay:   { label: 'Stay',       emoji: '🛏️', color: '#daffd6' },
-                other:  { label: 'Other',      emoji: '📍', color: '#dbdbdb' }
-            };
+            const categoryLibrary = window.PlacesCategories;
+            const CATEGORY_META = categoryLibrary.builtins;
+            function getCategoryMeta(id){return categoryLibrary.meta(id,appData);}
 
             const DEFAULT_EMPTY_DATA = {
-                countries: {}
+                countries: {}, customCategories: []
             };
 
             let appData = loadAppData();
@@ -1511,9 +1500,11 @@
             let activeSidebarContinentFilter = 'all';
             let expandedCountriesInDrawer = new Set();
             let selectedSpotCat = 'sight';
+            let categoryWasChosen = false;
             let selectedSpotStarred = false;
             let currentSpotPhotos = [];
             let currentSpotPhotoCredits = {};
+            let photoLookupGeneration=0, lastAutomaticPhotoQuery='';
             let isPickingCoordsOnMap = false;
             let townBoundaryLayer = null;
             let previewSearchMarker = null;
@@ -1593,6 +1584,7 @@
                 const count = currentSpotPhotos.length;
                 document.getElementById('photoCountLabel').textContent = count ? `${count} of 3` : (document.getElementById('autoFindPhotos').checked ? 'Auto photos on' : 'Auto photos off');
                 document.getElementById('spotPhotoCredits').innerHTML = photoCreditsHtml(currentSpotPhotos, photoCreditsFor(currentSpotPhotos,currentSpotPhotoCredits));
+                if(count) document.getElementById('photoLookupStatus').textContent='Review these photos before saving.';
                 if (!Array.isArray(currentSpotPhotos) || currentSpotPhotos.length === 0) {
                     strip.innerHTML = '';
                     strip.classList.add('hidden');
@@ -1685,7 +1677,7 @@
                         if(results.length>=limit)break;
                         const title=norm(item.title), titleWords=new Set(title.split(' '));
                         if(!words.every(w=>titleWords.has(w)) && !title.replace(/ /g,'').includes(compactName))continue;
-                        if(/\b(map|logo|illustration|drawing|diagram|replica)\b/.test(title))continue;
+                        if(/\b(map|logo|illustration|drawing|diagram|replica)\b|\b(view|taken|photographed) from\b/.test(title))continue;
                         const src=safePhotoUrl(item.thumbnail)||safePhotoUrl(item.url), source=safePhotoUrl(item.foreign_landing_url), licenseUrl=safePhotoUrl(item.license_url);
                         if(!src || !source || !licenseUrl || results.includes(src))continue;
                         if(!['cc0','pdm','by','by-sa'].includes(item.license)) continue;
@@ -2298,6 +2290,7 @@
             }
 
             function renderSavedData() {
+                refreshCategorySelectors();
                 updateCountersAndMarkers();
                 renderBucketListSidebar();
                 if (geoJsonLayer) geoJsonLayer.setStyle(styleCountryFeature);
@@ -2343,7 +2336,7 @@
                     spots.forEach(spot => {
                         totalPins++;
                         if (typeof spot.lat === 'number' && typeof spot.lng === 'number' && !isNaN(spot.lat) && !isNaN(spot.lng)) {
-                            const cat = CATEGORY_META[spot.category] || CATEGORY_META.other;
+                            const cat = getCategoryMeta(spot.category);
                             const starRing = spot.starred
                                 ? 'box-shadow: 0 0 0 2.5px #daffd6, 0 6px 16px rgba(28,182,14,0.55);'
                                 : 'box-shadow: 0 4px 12px rgba(0,0,0,0.45);';
@@ -2353,7 +2346,7 @@
 
                             const icon = L.divIcon({
                                 className: '',
-                                html: `<div style="position:relative;width:32px;height:32px;border-radius:50%;background:rgba(18,24,20,0.88);border:1.5px solid ${cat.color};display:flex;align-items:center;justify-content:center;font-size:15px;${starRing}">${cat.emoji}${starBadge}</div>`,
+                                html: `<div style="position:relative;width:32px;height:32px;border-radius:50%;background:rgba(18,24,20,0.88);border:1.5px solid ${cat.color};display:flex;align-items:center;justify-content:center;font-size:15px;${starRing}">${escapeHtml(cat.emoji)}${starBadge}</div>`,
                                 iconSize: [32, 32],
                                 iconAnchor: [16, 16],
                                 popupAnchor: [0, -16]
@@ -2385,7 +2378,7 @@
                                     <div class="spot-popup-body">
                                         <div class="photo-credits">${photoCreditsHtml(photos,spot.photoCredits || {})}</div>
                                         <div class="flex items-center justify-between gap-2">
-                                            <span class="text-[11px] font-medium text-[#adf08b]">${cat.emoji} ${cat.label}</span>
+                                            <span class="text-[11px] font-medium text-[#adf08b]">${escapeHtml(cat.emoji)} ${escapeHtml(cat.label)}</span>
                                             <span class="text-[10px] text-[#dbdbdb]/60">${escapeHtml(countryName)}</span>
                                         </div>
                                         <div class="text-[15px] font-semibold text-[#daffd6] leading-snug">
@@ -2531,7 +2524,7 @@
                         const spotsMatchingSearch = matchingSpots.filter(sp => {
                             const nameHit = (sp.name || '').toLowerCase().includes(searchQ);
                             const noteHit = (sp.notes || '').toLowerCase().includes(searchQ);
-                            const catMeta = CATEGORY_META[sp.category] || CATEGORY_META.other;
+                            const catMeta = getCategoryMeta(sp.category);
                             const catHit = (catMeta.label || '').toLowerCase().includes(searchQ);
                             const tagHit = Array.isArray(sp.tags) && sp.tags.some(t => t.toLowerCase().includes(searchQ));
                             return nameHit || noteHit || catHit || tagHit;
@@ -2575,11 +2568,11 @@
                         ? `
                             <div class="mt-2 pt-2 space-y-1" style="border-top: 1px solid rgba(255,255,255,0.06);">
                                 ${spots.map(sp => {
-                                    const cat = CATEGORY_META[sp.category] || CATEGORY_META.other;
+                                    const cat = getCategoryMeta(sp.category);
                                     return `
                                         <button type="button" data-sidebar-country="${escapeHtml(countryName)}" data-sidebar-spot="${escapeHtml(sp.id)}" class="w-full px-2.5 py-1.5 rounded-xl hover:bg-white/10 flex items-center justify-between gap-2 text-left transition">
                                             <span class="text-[12px] text-[#daffd6] truncate">
-                                                ${sp.starred ? '<span class="text-[#1cb60e] mr-1">★</span>' : ''}${cat.emoji} ${escapeHtml(sp.name)}
+                                                ${sp.starred ? '<span class="text-[#1cb60e] mr-1">★</span>' : ''}${escapeHtml(cat.emoji)} ${escapeHtml(sp.name)}
                                             </span>
                                             <span class="text-[10px] text-[#dbdbdb]/50 shrink-0">${escapeHtml(cat.label)}</span>
                                         </button>
@@ -2720,15 +2713,8 @@
                 }
             });
 
-            document.querySelectorAll('.cat-chip').forEach(chip => {
-                chip.addEventListener('click', () => {
-                    activeSidebarCatFilter = chip.dataset.cat;
-                    document.querySelectorAll('.cat-chip').forEach(c => {
-                        c.classList.toggle('tonal-pill-selected', c.dataset.cat === activeSidebarCatFilter);
-                    });
-                    updatePlacesFilterIndicatorUI();
-                    renderBucketListSidebar();
-                });
+            document.getElementById('filterCategorySelect').addEventListener('change', event => {
+                activeSidebarCatFilter=event.target.value; updatePlacesFilterIndicatorUI();renderBucketListSidebar();
             });
 
             document.querySelectorAll('.continent-chip').forEach(chip => {
@@ -2745,9 +2731,7 @@
             document.getElementById('resetPlacesFiltersBtn').addEventListener('click', () => {
                 activeSidebarCatFilter = 'all';
                 activeSidebarContinentFilter = 'all';
-                document.querySelectorAll('.cat-chip').forEach(c => {
-                    c.classList.toggle('tonal-pill-selected', c.dataset.cat === 'all');
-                });
+                document.getElementById('filterCategorySelect').value='all';
                 document.querySelectorAll('.continent-chip').forEach(c => {
                     c.classList.toggle('tonal-pill-selected', c.dataset.continent === 'all');
                 });
@@ -2974,7 +2958,7 @@
                 }
 
                 listEl.innerHTML = spots.map(spot => {
-                    const cat = CATEGORY_META[spot.category] || CATEGORY_META.other;
+                    const cat = getCategoryMeta(spot.category);
                     const tagsHtml = Array.isArray(spot.tags) && spot.tags.length
                         ? `<div class="flex flex-wrap gap-1 mt-1">${spot.tags.map(t => `<span class="px-2 py-0.5 rounded-full text-[10px] bg-white/10 text-[#adf08b]">${escapeHtml(t)}</span>`).join('')}</div>`
                         : '';
@@ -2983,7 +2967,7 @@
                             <div class="flex items-center justify-between gap-2.5">
                                 <div class="text-left min-w-0 flex-1">
                                     <div class="text-[13px] font-semibold text-[#daffd6] truncate">
-                                        ${spot.starred ? '<span class="text-[#1cb60e] mr-1">★</span>' : ''}${cat.emoji} ${escapeHtml(spot.name)}
+                                        ${spot.starred ? '<span class="text-[#1cb60e] mr-1">★</span>' : ''}${escapeHtml(cat.emoji)} ${escapeHtml(spot.name)}
                                     </div>
                                     ${spot.notes ? `<p class="text-[12px] text-[#dbdbdb]/70 line-clamp-2 mt-0.5">${escapeHtml(spot.notes)}</p>` : ''}
                                     ${tagsHtml}
@@ -3087,6 +3071,7 @@
                 document.getElementById('spotNotesInput').value = spot.notes || '';
                 document.getElementById('spotTagsInput').value = (spot.tags || []).join(' ');
                 selectedSpotCat = spot.category || 'sight';
+                categoryWasChosen = true;
                 selectedSpotStarred = !!spot.starred;
                 currentSpotPhotos = Array.isArray(spot.photos) ? spot.photos.slice(0, 3) : [];
                 currentSpotPhotoCredits = spot.photoCredits || {};
@@ -3097,26 +3082,50 @@
                 document.getElementById('saveSpotSubmitBtn').textContent = 'Save changes';
                 document.getElementById('addCoordinatesDetails').open = spot.lat != null && spot.lng != null;
                 document.getElementById('addNotesDetails').open = Boolean(spot.notes || spot.tags?.length);
-                document.getElementById('addPhotoDetails').open = Boolean(spot.photos?.length);
+
                 switchInspectorTab('add');
             }
 
-            function updateSpotFormControls() {
-                document.querySelectorAll('.spot-cat-pill').forEach(btn => {
-                    btn.classList.toggle('tonal-pill-selected', btn.dataset.spotCat === selectedSpotCat);
-                    btn.setAttribute('aria-pressed', String(btn.dataset.spotCat === selectedSpotCat));
-                });
-                const starBtn = document.getElementById('spotStarredToggleBtn');
-                starBtn.classList.toggle('tonal-pill-selected', selectedSpotStarred);
-                starBtn.setAttribute('aria-pressed', String(selectedSpotStarred));
+            let pickerCustom=false;
+            const categoryPicker=document.getElementById('categoryPicker'),categorySearch=document.getElementById('categorySearchInput');
+            function renderCategoryOptions(){
+                const q=categoryLibrary.norm(categorySearch.value);const items=categoryLibrary.registry(appData).filter(c=>(c.group==='Custom')===pickerCustom&&(!q||categoryLibrary.norm(c.label+' '+(c.keywords||[]).join(' ')).includes(q)));
+                const groups=[...new Set(items.map(c=>c.group))];
+                document.getElementById('categoryOptions').innerHTML=groups.map(g=>`<div class="category-option-group"><small>${escapeHtml(g)}</small>${items.filter(c=>c.group===g).map(c=>`<button type="button" data-choose-category="${escapeHtml(c.id)}" aria-pressed="${c.id===selectedSpotCat}" class="glass-btn category-option${c.id===selectedSpotCat?' tonal-pill-selected':''}">${escapeHtml(c.emoji)} <span>${escapeHtml(c.label)}</span>${c.id===selectedSpotCat?' <span aria-hidden="true">✓</span>':''}</button>`).join('')}</div>`).join('')||'<p class="add-helper">No categories found. Create one in Custom.</p>';
             }
-
-            document.querySelectorAll('.spot-cat-pill').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    selectedSpotCat = btn.dataset.spotCat;
-                    updateSpotFormControls();
-                });
+            function setCategoryScope(custom){pickerCustom=custom;categorySearch.value='';document.getElementById('builtinCategoryTab').classList.toggle('tonal-pill-selected',!custom);document.getElementById('customCategoryTab').classList.toggle('tonal-pill-selected',custom);document.getElementById('builtinCategoryTab').setAttribute('aria-pressed',String(!custom));document.getElementById('customCategoryTab').setAttribute('aria-pressed',String(custom));document.getElementById('newCategoryControls').hidden=!custom;renderCategoryOptions();}
+            function closeCategoryPicker(){categoryPicker.hidden=true;document.getElementById('categoryPickerBtn').setAttribute('aria-expanded','false');document.getElementById('newCategoryEditor').hidden=true;}
+            function refreshCategorySelectors(){
+                const registry=categoryLibrary.registry(appData);
+                for(const [id,mode] of [['filterCategorySelect','filter'],['quickPinCategorySelect','pin']]){
+                    const select=document.getElementById(id);if(!select)continue;
+                    select.replaceChildren();
+                    if(mode==='filter'){for(const [value,label] of [['all','All spots'],['starred','★ Must-visit']]){const o=document.createElement('option');o.value=value;o.textContent=label;select.append(o);}}
+                    for(const group of [...new Set(registry.map(c=>c.group))]){const g=document.createElement('optgroup');g.label=group;for(const c of registry.filter(c=>c.group===group)){const o=document.createElement('option');o.value=c.id;o.textContent=c.emoji+' '+c.label;g.append(o);}select.append(g);}
+                    select.value=mode==='filter'?activeSidebarCatFilter:quickPinCat;if(!select.value)select.value=mode==='filter'?'all':'sight';
+                }
+            }
+            document.getElementById('categoryPickerBtn').addEventListener('click',()=>{if(!categoryPicker.hidden){closeCategoryPicker();return;}categoryPicker.hidden=false;document.getElementById('categoryPickerBtn').setAttribute('aria-expanded','true');setCategoryScope(selectedSpotCat.startsWith('custom_'));});
+            document.getElementById('builtinCategoryTab').addEventListener('click',()=>setCategoryScope(false));
+            document.getElementById('customCategoryTab').addEventListener('click',()=>setCategoryScope(true));
+            categorySearch.addEventListener('input',renderCategoryOptions);
+            document.getElementById('categoryOptions').addEventListener('click',e=>{const btn=e.target.closest('[data-choose-category]');if(!btn)return;selectedSpotCat=btn.dataset.chooseCategory;categoryWasChosen=true;updateSpotFormControls();closeCategoryPicker();});
+            for(const icon of categoryLibrary.icons){const option=document.createElement('option');option.value=icon;option.textContent=icon;document.getElementById('customCategoryIcon').append(option);}
+            document.getElementById('showCategoryCreateBtn').addEventListener('click',()=>{document.getElementById('newCategoryEditor').hidden=false;document.getElementById('customCategoryName').focus();});
+            document.getElementById('createCustomCategoryBtn').addEventListener('click',()=>{
+                const input=document.getElementById('customCategoryName'),label=input.value.trim();if(!label){showToast('Enter a category name');return;}
+                const duplicate=categoryLibrary.registry(appData).find(c=>categoryLibrary.norm(c.label)===categoryLibrary.norm(label));
+                if(duplicate){selectedSpotCat=duplicate.id;categoryWasChosen=true;updateSpotFormControls();closeCategoryPicker();showToast('Existing category selected');return;}
+                const item=categoryLibrary.sanitize({id:'custom_'+crypto.randomUUID(),label,emoji:document.getElementById('customCategoryIcon').value,keywords:document.getElementById('customCategoryKeywords').value.split(',')});
+                if(!item)return;appData.customCategories=[...categoryLibrary.library(appData),item];selectedSpotCat=item.id;categoryWasChosen=true;
+                input.value='';document.getElementById('customCategoryKeywords').value='';updateSpotFormControls();closeCategoryPicker();saveAppData();showToast('Custom category saved');
             });
+            document.getElementById('spotNameInput').addEventListener('input',e=>{if(!categoryWasChosen){const detected=guessCategoryFromText(e.target.value);if(detected!=='other'){selectedSpotCat=detected;updateSpotFormControls();}}});
+            function updateSpotFormControls() {
+                const category=getCategoryMeta(selectedSpotCat);document.getElementById('categorySelectedLabel').textContent=category.emoji+' '+category.label;
+                if(!categoryPicker.hidden) renderCategoryOptions();
+                const starBtn=document.getElementById('spotStarredToggleBtn');starBtn.classList.toggle('tonal-pill-selected',selectedSpotStarred);starBtn.setAttribute('aria-pressed',String(selectedSpotStarred));
+            }
 
             document.getElementById('spotStarredToggleBtn').addEventListener('click', () => {
                 selectedSpotStarred = !selectedSpotStarred;
@@ -3222,6 +3231,8 @@
                     const latVal = parseFloat(document.getElementById('spotLatInput')?.value);
                     const lngVal = parseFloat(document.getElementById('spotLngInput')?.value);
                     const countryVal = !isDraftCountryName(activeInspectorCountry) ? activeInspectorCountry : '';
+                    const generation=photoLookupGeneration;
+                    const status=document.getElementById('photoLookupStatus');
 
                     if (!nameVal && (isNaN(latVal) || isNaN(lngVal))) {
                         showToast('Enter a spot name or coordinates first');
@@ -3231,17 +3242,20 @@
                     const iconEl = autoFetchSpotPhotosBtn.querySelector('i');
                     if (iconEl) iconEl.className = 'fa-solid fa-circle-notch fa-spin';
                     autoFetchSpotPhotosBtn.disabled = true;
+                    status.textContent='Finding matching photos…';
 
                     try {
                         const urls = await fetchPlacePhotosAuto(nameVal, latVal, lngVal, countryVal, 3);
+                        if(photoLookupGeneration!==generation||document.getElementById('spotNameInput').value.trim()!==nameVal)return;
                         let addedCount = 0;
                         for (const u of urls) {
                             if (currentSpotPhotos.length >= 3) break;
                             if (addPhotoToCurrentSpot(u)) addedCount++;
                         }
+                        status.textContent=addedCount>0?'Review these photos before saving.':'No matching photos found. Upload or add a link.';
                         showToast(addedCount > 0 ? 'Photos added' : 'No matching photos found. Upload or add a link.');
                     } catch (err) {
-                        showToast('No auto-photos found — paste or upload one');
+                        if(photoLookupGeneration===generation)status.textContent='No matching photos found. Upload or add a link.';
                     } finally {
                         if (iconEl) iconEl.className = 'fa-solid fa-wand-magic-sparkles';
                         autoFetchSpotPhotosBtn.disabled = false;
@@ -3249,7 +3263,17 @@
                 });
             }
 
+            function prefetchDraftPhotos(){
+                const name=document.getElementById('spotNameInput').value.trim();
+                if(!autoFindPhotos.checked||name.length<3||currentSpotPhotos.length||document.getElementById('editingSpotId').value||autoFetchSpotPhotosBtn.disabled)return;
+                const key=name+'|'+(activeInspectorCountry||'');if(key===lastAutomaticPhotoQuery)return;lastAutomaticPhotoQuery=key;
+                autoFetchSpotPhotosBtn.click();
+            }
+            document.getElementById('spotNameInput').addEventListener('change',prefetchDraftPhotos);
+
             function resetSpotForm() {
+                photoLookupGeneration++; lastAutomaticPhotoQuery='';
+                document.getElementById('photoLookupStatus').textContent='Matching photos appear here before saving.';
                 document.getElementById('editingSpotId').value = '';
                 const mapsUrlEl = document.getElementById('spotMapsUrlInput');
                 if (mapsUrlEl) mapsUrlEl.value = '';
@@ -3270,10 +3294,12 @@
                 currentSpotPhotoCredits = {};
                 renderSpotPhotoPreviewStrip();
                 selectedSpotCat = 'sight';
+                categoryWasChosen = false;
+                closeCategoryPicker();
                 selectedSpotStarred = false;
                 updateSpotFormControls();
                 document.getElementById('saveSpotSubmitBtn').textContent = 'Save place';
-                for (const id of ['addCoordinatesDetails','addNotesDetails','addPhotoDetails']) document.getElementById(id).open=false;
+                for (const id of ['addCoordinatesDetails','addNotesDetails']) document.getElementById(id).open=false;
                 if (isPickingCoordsOnMap) {
                     isPickingCoordsOnMap = false;
                     const pickBtn = document.getElementById('pickCoordsOnMapBtn');
@@ -3351,6 +3377,7 @@
                     if (existing) {
                         existing.name = name;
                         existing.category = selectedSpotCat;
+                        existing.categoryDefinition=categoryLibrary.library(appData).find(c=>c.id===selectedSpotCat)||null;
                         existing.starred = selectedSpotStarred;
                         existing.lat = !isNaN(latVal) ? latVal : existing.lat;
                         existing.lng = !isNaN(lngVal) ? lngVal : existing.lng;
@@ -3366,6 +3393,7 @@
                         id: 'sp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
                         name,
                         category: selectedSpotCat,
+                        categoryDefinition: categoryLibrary.library(appData).find(c=>c.id===selectedSpotCat)||null,
                         starred: selectedSpotStarred,
                         lat: !isNaN(latVal) ? latVal : null,
                         lng: !isNaN(lngVal) ? lngVal : null,
@@ -3414,7 +3442,6 @@
                 document.getElementById('spotLngInput').value = latlng.lng.toFixed(6);
                 isPickingCoordsOnMap = false;
                 pickCoordsBtn.classList.remove('tonal-pill-selected');
-                document.getElementById('addCoordinatesDetails').open = true;
                 document.getElementById('worldMap').style.cursor = '';
 
                 const nameInput = document.getElementById('spotNameInput');
@@ -3437,6 +3464,7 @@
                         }
                     }
                 } catch (e) {}
+                prefetchDraftPhotos();
                 showToast('Coordinates captured');
             }
 
@@ -3777,6 +3805,15 @@
             // Universal Google Maps & Apple Maps Link Resolver
             function guessCategoryFromText(text) {
                 const t = (text || '').toLowerCase();
+                const custom=categoryLibrary.matchCustom(t,appData); if(custom)return custom;
+                if (/\b(museum|gallery)\b/.test(t)) return 'museum';
+                if (/\b(railway|train station|airport|bus station|ferry terminal)\b/.test(t)) return 'transport';
+                if (/\b(shopping|market|mall|bookstore|boutique)\b/.test(t)) return 'shopping';
+                if (/\b(cinema|theater|theatre|amusement|arcade)\b/.test(t)) return 'entertainment';
+                if (/\b(viewpoint|observatory|observation deck)\b/.test(t)) return 'viewpoint';
+                if (/\b(beach|seashore)\b/.test(t)) return 'beach';
+                if (/\b(bakery|patisserie|boulangerie)\b/.test(t)) return 'bakery';
+                if (/\b(nightclub|dance club|music venue)\b/.test(t)) return 'nightlife';
                 if (/\b(cafe|coffee|espresso|roaster|roastery|bakery|patisserie|boulangerie|tearoom|tea_house|matcha|boba|bubble_tea|bar|pub|taproom|brewery|cocktail|wine_bar|lounge|nightclub|biergarten)\b|cafe|coffee|espresso|roaster|roastery|bakery|patisserie|boulangerie|matcha|boba|brewery|cocktail|biergarten/.test(t)) return 'cafe';
                 if (/\b(restaurant|fast_food|food_court|ramen|sushi|omakase|izakaya|tempura|udon|soba|yakitori|tonkatsu|yakiniku|teppanyaki|dim_sum|hawker|bistro|brasserie|trattoria|osteria|pizzeria|pizza|burger|steakhouse|bbq|grill|kitchen|dining|eatery|diner|noodle|dumpling|taco|taqueria|curry|pho|banh_mi|gelato|ice_cream|dessert)\b|restaurant|fast_food|food_court|ramen|sushi|omakase|izakaya|tempura|udon|soba|yakitori|tonkatsu|yakiniku|teppanyaki|tenharu|bistro|brasserie|trattoria|osteria|pizzeria|pizza|burger|steakhouse|grill|kitchen|dining|eatery|diner|noodle|dumpling|taqueria|gelato|dessert/.test(t)) return 'food';
                 if (/\b(park|national_park|nature_reserve|garden|botanical|forest|woods|beach|coast|bay|island|mountain|volcano|peak|hill|ridge|falls|waterfall|lake|river|canyon|gorge|cave|trail|viewpoint|scenic|natural|glacier|hot_spring|onsen)\b|national_park|nature_reserve|botanical|waterfall|viewpoint|glacier|hot_spring|onsen/.test(t)) return 'nature';
@@ -3973,7 +4010,6 @@
                 document.getElementById('spotNameInput').value = name;
                 document.getElementById('spotLatInput').value = lat.toFixed(6);
                 document.getElementById('spotLngInput').value = lng.toFixed(6);
-                document.getElementById('addCoordinatesDetails').open = true;
                 document.getElementById('spotNotesInput').value = '';
                 document.getElementById('spotMapsUrlInput').value = trimmed;
                 if (spotPhotoInputEl) spotPhotoInputEl.value = '';
@@ -4006,11 +4042,11 @@
                 if (previewSearchMarker) {
                     map.removeLayer(previewSearchMarker);
                 }
-                const catMeta = CATEGORY_META[detectedCat] || CATEGORY_META.other;
+                const catMeta = getCategoryMeta(detectedCat);
                 previewSearchMarker = L.marker([lat, lng], {
                     icon: L.divIcon({
                         className: '',
-                        html: `<div style="width:32px;height:32px;border-radius:50%;background:rgba(28,182,14,0.92);border:2px solid #daffd6;display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 0 0 4px rgba(28,182,14,0.28);">${catMeta.emoji}</div>`,
+                        html: `<div style="width:32px;height:32px;border-radius:50%;background:rgba(28,182,14,0.92);border:2px solid #daffd6;display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 0 0 4px rgba(28,182,14,0.28);">${escapeHtml(catMeta.emoji)}</div>`,
                         iconSize: [32, 32],
                         iconAnchor: [16, 16]
                     })
@@ -4038,6 +4074,7 @@
             map.on('contextmenu', async (e) => {
                 quickPinCoords = e.latlng;
                 quickPinCat = 'sight';
+                refreshCategorySelectors();
                 quickPinStarred = false;
                 document.getElementById('quickPinNameInput').value = '';
 
@@ -4068,14 +4105,7 @@
                 quickPinPopover.classList.add('hidden');
             });
 
-            document.querySelectorAll('.qp-cat-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    quickPinCat = btn.dataset.qpCat;
-                    document.querySelectorAll('.qp-cat-btn').forEach(b => {
-                        b.classList.toggle('tonal-pill-selected', b.dataset.qpCat === quickPinCat);
-                    });
-                });
-            });
+            document.getElementById('quickPinCategorySelect').addEventListener('change',e=>quickPinCat=e.target.value);
 
             document.getElementById('quickPinStarBtn').addEventListener('click', (e) => {
                 quickPinStarred = !quickPinStarred;
@@ -4096,6 +4126,7 @@
                     id: 'sp_' + Date.now(),
                     name,
                     category: quickPinCat,
+                    categoryDefinition: categoryLibrary.library(appData).find(c=>c.id===quickPinCat)||null,
                     starred: quickPinStarred,
                     lat: quickPinCoords.lat,
                     lng: quickPinCoords.lng,
@@ -4107,7 +4138,7 @@
 
                 quickPinPopover.classList.add('hidden');
                 saveAppData();
-                backgroundAutoFetchPhotosForSpot(cName, newSpot.id);
+                if(autoFindPhotos.checked) backgroundAutoFetchPhotosForSpot(cName, newSpot.id);
                 showToast(`Pinned ${name} in ${cName}`);
             });
 
@@ -4743,6 +4774,7 @@
             });
 
             // Initial Render
+            refreshCategorySelectors();
             updateCountersAndMarkers();
             renderBucketListSidebar();
             syncTopRightCountryToggleUI();
