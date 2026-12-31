@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Places Plus — Spatial World Travel Map</title>
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind utilities compiled locally; see UI_BUILD.md. -->
+    <link rel="stylesheet" href="./tailwind-static.css" />
 
     <!-- Inter Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3604,11 +3604,11 @@
                 if(isLikelyMapsUrl(raw)){closeGlobalSearch();resolveMapsUrl(raw);return;}
                 const generation=++mapSearchGeneration;
                 const local=matchingCountries(raw);
-                renderHybridTopSearchDropdown(local,[],true);
                 try {
                     const key=raw.toLowerCase();
                     let results=worldLookupCache.get(key);
                     if(!results){
+                        renderHybridTopSearchDropdown(local,[],true);
                         const delay=Math.max(0,1100-(Date.now()-lastMapLookup));
                         if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
                         if(generation!==mapSearchGeneration)return;

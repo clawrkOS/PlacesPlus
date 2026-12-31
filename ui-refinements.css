@@ -428,3 +428,7 @@ body.map-in-motion:not(.solid-mode) .glass-surface:not(#topCountrySearchWrapper)
   background-color:rgba(18,23,21,.94);
 }
 #worldMap {contain:layout paint;}
+
+/* Ensure the map and overlay paints remain isolated from each other. */
+#worldMap {transform:translateZ(0);}
+#unifiedTopLeftDock #topCountrySearchWrapper {contain:layout paint style;}
