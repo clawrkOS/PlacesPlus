@@ -1792,7 +1792,10 @@
             });
 
             const countryStatusPane=map.createPane('countryStatusPane');
-            countryStatusPane.style.zIndex='390';countryStatusPane.classList.add('country-status-overlay');
+            countryStatusPane.style.zIndex='410';countryStatusPane.classList.add('country-status-overlay');
+            const regionVisualPane=map.createPane('regionVisualPane');
+            regionVisualPane.style.zIndex='420';
+            regionVisualPane.classList.add('region-visual-overlay');
             const localSelectionZoom=8;
             let lastCountryOverlayFade=null;
             function updateCountryOverlay(){
@@ -2298,7 +2301,7 @@
                     activeMapRegion={name,latlng,zoom};
                     if(hasBoundary){
                         // A real administrative polygon only; no fabricated rectangle.
-                        townBoundaryLayer=L.geoJSON(result.geojson,{interactive:false,style:{color:'#a5be90',weight:1.5,opacity:0.8,fillColor:'#86a375',fillOpacity:0.035}}).addTo(map);
+                        townBoundaryLayer=L.geoJSON(result.geojson,{pane:'regionVisualPane',interactive:false,style:{color:'#a5be90',weight:1.5,opacity:0.8,fillColor:'#86a375',fillOpacity:0.035}}).addTo(map);
                     }
                     const type=String(result.addresstype||'region').replace(/_/g,' ');
                     setRegionBadge(name,hasBoundary?type:type+' · boundary unavailable');
@@ -4131,6 +4134,7 @@
                 const isDesktop = window.innerWidth >= 768;
                 if (place.geojson && (place.geojson.type === 'Polygon' || place.geojson.type === 'MultiPolygon')) {
                     townBoundaryLayer = L.geoJSON(place.geojson, {
+                        pane:'regionVisualPane',interactive:false,
                         style: {
                             color: '#b0d881',
                             weight: 2,

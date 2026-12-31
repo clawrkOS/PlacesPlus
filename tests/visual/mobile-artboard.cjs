@@ -28,7 +28,8 @@ await c.route('**/*',async r=>{
  else if(h==='fonts.gstatic.com')f=path.join(n,'@fontsource/inter/files/inter-latin-'+p.match(/(\d+)\.woff2/)?.[1]+'-normal.woff2');
  else if(h==='raw.githubusercontent.com')return r.fulfill({contentType:'application/json',body:JSON.stringify(world),headers:{'access-control-allow-origin':'*'}});
  else if(h==='nominatim.openstreetmap.org'&&p.includes('/reverse')&&u.searchParams.get('polygon_geojson')==='1'){
- const result={name:'Nagano',addresstype:'city',address:{country:'Japan',country_code:'jp',city:'Nagano'},geojson:{type:'Polygon',coordinates:[[[138.05,36.05],[138.4,36.05],[138.4,36.35],[138.05,36.35],[138.05,36.05]]]}};
+ const name=Number(u.searchParams.get('lat'))>36.18?'Suzaka':'Nagano';
+ const result={name,addresstype:'city',address:{country:'Japan',country_code:'jp',city:name},geojson:{type:'Polygon',coordinates:[[[138.05,36.05],[138.4,36.05],[138.4,36.35],[138.05,36.35],[138.05,36.05]]]}};
  return r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(result)});
  }
  else if(h==='nominatim.openstreetmap.org'&&p.includes('/reverse'))return r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({name:'QA map point',address:{country:'Japan',country_code:'jp'}})});
@@ -73,8 +74,15 @@ if(process.env.QA_REGION==='1'){
  if(await p.evaluate(()=>__qaMap.getZoom())!==10)throw Error('Local click changed map zoom');
  if(!(await p.locator('#activeRegionDetail').textContent()).includes('city'))throw Error('Region metadata missing');
  await snap('01a Selected local region');
+ const second=await p.evaluate(()=>{const pt=__qaMap.latLngToContainerPoint([36.21,138.25]);return [pt.x,pt.y]});
+ await p.mouse.click(second[0],second[1]);
+ await p.waitForFunction(()=>document.getElementById('activeRegionName').textContent==='Suzaka',{},{timeout:5000});
  await p.locator('#clearActiveRegionBtn').click();
  if(!(await p.locator('#activeRegionBadge').isHidden()))throw Error('Clear region did not clear badge');
+ await p.mouse.click(center[0],center[1]);
+ await p.waitForFunction(()=>document.getElementById('activeRegionName').textContent==='Nagano',{},{timeout:5000});
+ if(await p.evaluate(()=>__qaMap.getZoom())!==10)throw Error('Repeated region selection changed zoom');
+ await p.locator('#clearActiveRegionBtn').click();
  if(await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'))!==beforeData)throw Error('Selecting region changed saved data');
  await p.evaluate(()=>__qaMap.setView([24,14],3,{animate:false}));
  await p.waitForTimeout(350);

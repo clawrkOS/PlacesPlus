@@ -809,3 +809,6 @@ body.map-in-motion:not(.solid-mode) .leaflet-popup-content-wrapper{backdrop-filt
  .active-region-badge button{width:40px;height:40px;min-width:40px;}
 }
 @media(prefers-reduced-motion:reduce){.country-status-overlay{transition:none;}}
+
+/* Boundary renderers must never intercept clicks, even after their paths clear. */
+.region-visual-overlay,.region-visual-overlay *{pointer-events:none!important;}
