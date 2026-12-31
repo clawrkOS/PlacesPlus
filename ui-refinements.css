@@ -82,3 +82,42 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   #countryInspectorDrawer.mobile-sheet-peeking:not(.is-minimized) { max-height:min(170px,calc(100dvh - 70px))!important; }
 }
 @media (prefers-reduced-motion:reduce) { .glass-surface, .spatial-drawer-left, #countryInspectorDrawer, .drawer-morph-fade { transition-duration:1ms!important; } }
+
+/* Distinct account surface; dashboard remains a read-only travel profile. */
+#accountPopover > .overflow-y-auto { min-height:0; overscroll-behavior:contain; }
+#accountPopover [hidden], #legacyShareCard[hidden], #countryInspectorDrawer .hidden { display:none!important; }
+#closeAccountPopoverBtn { width:42px; height:42px; flex-shrink:0; }
+#toggleAccountBtn[aria-expanded=true] { color:var(--accent-soft); background:var(--surface-selected-bg); }
+.account-name-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:8px; }
+#cloudProfilesPanel .account-name-row button { padding-inline:16px; min-height:42px; }
+#cloudProfilesPanel [data-import] { background:var(--surface-elevated-bg); }
+#cloudProfilesPanel [data-requests] .cloud-share { grid-template-columns:1fr 1fr; }
+#cloudProfilesPanel [data-requests] .cloud-share span { grid-column:1/-1; }
+#cloudProfilesPanel [data-requests] .cloud-share button:first-of-type { color:var(--accent-soft); background:var(--surface-selected-bg); }
+#cloudProfilesPanel [data-requests] .cloud-share button:last-of-type { color:#f3b9b9; }
+#addSpotForm { min-width:0; }
+#addSpotForm > div:last-child { position:sticky; bottom:0; z-index:2; padding-top:8px; background:var(--surface-bg); border-radius:14px; }
+#pasteMapsLinkInput:focus-visible, #spotPhotoInput:focus-visible, #topCountrySearchInput:focus-visible { outline:none; }
+#tabPanelAddSpot .glass-input:focus-within, #topCountrySearchWrapper:focus-within { box-shadow:0 0 0 2px rgba(28,182,14,.45); }
+#bucketListContainer [data-sidebar-open-country], #bucketListContainer [data-sidebar-spot] { min-height:36px; }
+#bucketListContainer [data-sidebar-spot] > span:first-child { white-space:normal; overflow-wrap:anywhere; }
+#inspectorSpotsList [data-spot-card] > div > div:first-child > div:first-child { white-space:normal; overflow-wrap:anywhere; font-size:14px; }
+#inspectorSpotsList [data-spot-card] > div > div:first-child > p { line-height:1.45; }
+#inspectorSpotsList [data-spot-card] > div { flex-wrap:wrap; }
+#inspectorSpotsList [data-spot-card] > div > div:first-child { min-width:115px; }
+@media (min-width:768px) and (max-width:1050px) {
+  #topCountrySearchWrapper.expanded { width:clamp(160px,calc(100vw - 490px),340px); }
+}
+@media (max-width:767px) {
+  #accountPopover { left:var(--ui-left)!important; right:var(--ui-right)!important; bottom:var(--ui-bottom)!important; max-height:min(76dvh,calc(100dvh - var(--ui-top) - 62px))!important; }
+  body.mobile-search-open #toggleAccountBtn { opacity:0; pointer-events:none; }
+  #accountPopover input:not([type=file]), #accountPopover select { font-size:16px!important; }
+  #accountPopover input, #accountPopover select, #accountPopover button { min-height:44px; }
+  #addSpotForm .spot-cat-pill { min-height:42px; }
+  #saveSpotSubmitBtn, #inspectorFooterBar button, #bucketListContainer [data-sidebar-open-country], #bucketListContainer [data-sidebar-spot], #bucketListContainer [data-sidebar-toggle-country], #emptyStateJumpAddBtn { min-height:44px; }
+  #inspectorSpotsList [data-spot-card] > div > div:first-child { flex:1 1 100%; }
+  #inspectorSpotsList [data-spot-card] > div > div:last-child { margin-left:auto; }
+  #inspectorSpotsList [data-spot-card] button { width:40px!important; min-width:40px!important; height:40px!important; }
+}
+@media (max-width:465px) { #countryInspectorDrawer.is-minimized.has-active-country { top:calc(var(--ui-top) + 54px); } }
+@media (max-width:350px) { #countryInspectorDrawer.is-minimized { top:calc(var(--ui-top) + 54px); } }

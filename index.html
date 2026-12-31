@@ -972,8 +972,14 @@
                 </svg>
             </button>
 
+            <button id="toggleAccountBtn" type="button" title="Account" aria-label="Account" aria-controls="accountPopover" aria-expanded="false" class="glass-surface circle-glass-bubble">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="8" r="3.5"></circle><path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>
+                </svg>
+            </button>
+
             <!-- 3. World Exploration Summary Circle (🌍 Globe SVG) (50x50) -->
-            <button id="openWorldProgressModalBtn" type="button" title="World Exploration Summary" class="glass-surface circle-glass-bubble">
+            <button id="openWorldProgressModalBtn" type="button" title="Travel profile" aria-label="Travel profile" class="glass-surface circle-glass-bubble">
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10"></circle>
                     <line x1="2" y1="12" x2="22" y2="12"></line>
@@ -1027,44 +1033,13 @@
             <div class="md:hidden w-10 h-1 rounded-full bg-white/20 mx-auto mt-2.5 mb-1 shrink-0"></div>
 
             <div class="px-4 pt-4 pb-3 flex items-center justify-between gap-2 shrink-0">
-                <h2 class="text-[#daffd6] truncate" style="font-size: 24px; font-weight: 600; letter-spacing: -0.02em;">Appearance & Sync</h2>
+                <h2 class="text-[#daffd6] truncate" style="font-size: 24px; font-weight: 600; letter-spacing: -0.02em;">Settings</h2>
                 <button id="closeSettingsPopoverBtn" type="button" title="Close Settings" class="w-9 h-9 rounded-full glass-btn flex items-center justify-center text-xs">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
             <div class="flex-1 overflow-y-auto px-4 pb-4 space-y-3 no-scrollbar">
-                <section id="cloudProfilesPanel" class="p-3.5 rounded-2xl glass-card-inner space-y-2" aria-label="Private profile and sharing">
-                    <h3 class="text-[13px] font-semibold text-[#daffd6]">Your profile</h3>
-                    <p data-status role="status" class="text-[11px] text-[#dbdbdb]/80">Checking cloud connection…</p>
-                    <form data-login hidden>
-                        <label>Username<input name="username" type="text" minlength="3" maxlength="24" pattern="[a-zA-Z][a-zA-Z0-9_]{2,23}" autocomplete="username" autocapitalize="none" required></label>
-                        <label>Password<input name="password" type="password" minlength="10" autocomplete="current-password" required></label>
-                        <button type="submit">Sign in</button>
-                        <button type="button" data-signup>Request an account</button>
-                    </form>
-                    <button type="button" data-pending-logout hidden>Sign out</button>
-                    <div data-account hidden>
-                        <p data-email></p>
-                        <label>Display name<input data-name maxlength="80" required></label>
-                        <button type="button" data-rename>Save name</button>
-                        <button type="button" data-import>Copy local places into account</button>
-                        <hr>
-                        <h4>Share places</h4>
-                        <p data-share-source>Entire map</p>
-                        <label>Recipient<select data-recipient></select></label>
-                        <label>Collection title<input data-share-title maxlength="200" placeholder="My places"></label>
-                        <button type="button" data-send>Share privately</button>
-                        <hr>
-                        <h4>Shared with you</h4><div data-inbox>No shared places yet.</div>
-                        <button type="button" data-refresh>Check for updates</button>
-                        <section data-admin hidden>
-                            <hr><h4>Account approvals</h4>
-                            <div data-requests>No pending requests.</div>
-                        </section>
-                        <button type="button" data-logout>Sign out</button>
-                    </div>
-                </section>
                 <!-- Liquid Glass Mode Switch -->
                 <div class="p-3.5 rounded-2xl glass-card-inner flex items-center justify-between gap-3">
                     <div>
@@ -1086,16 +1061,6 @@
                     </div>
                 </div>
 
-                <!-- Zero-Account QR / Link Sync -->
-                <div class="p-3.5 rounded-2xl glass-card-inner space-y-2">
-                    <div class="text-[12px] font-semibold text-[#daffd6]">Share places</div>
-                    <p class="text-[11px] text-[#dbdbdb]/60 leading-relaxed">Share your map with a profile, or export a link when signed out.</p>
-                    <button id="shareAllQrBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#1cb60e] text-[#091408] font-semibold text-[12px] flex items-center justify-center gap-2 hover:brightness-110 transition">
-                        <i class="fa-solid fa-qrcode"></i>
-                        <span>Share via Link / QR</span>
-                    </button>
-                </div>
-
                 <!-- Backup & Data Management -->
                 <div class="p-3.5 rounded-2xl glass-card-inner space-y-2">
                     <div class="text-[12px] font-semibold text-[#daffd6]">Local Data Backup</div>
@@ -1114,6 +1079,57 @@
                         Clear All Saved Data
                     </button>
                 </div>
+            </div>
+        </aside>
+
+        <!-- Account: identity, private sharing and registration approvals. -->
+        <aside id="accountPopover" aria-label="Account" class="drawer-minimized fixed spatial-drawer-left glass-surface flex flex-col overflow-hidden" style="z-index:999;">
+            <div class="md:hidden w-10 h-1 rounded-full bg-white/20 mx-auto mt-2.5 mb-1 shrink-0"></div>
+            <div class="px-4 pt-4 pb-3 flex items-center justify-between gap-2 shrink-0">
+                <h2 class="text-[#daffd6] text-2xl font-semibold">Account</h2>
+                <button id="closeAccountPopoverBtn" type="button" title="Close Account" aria-label="Close Account" class="glass-btn w-10 h-10 rounded-full flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="flex-1 overflow-y-auto px-4 pb-4 space-y-3 no-scrollbar">
+                <section id="cloudProfilesPanel" class="p-3.5 rounded-2xl glass-card-inner space-y-2" aria-label="Private profile and sharing">
+                    <h3 class="text-[13px] font-semibold text-[#daffd6]">Your profile</h3>
+                    <p data-status role="status" class="text-[11px] text-[#dbdbdb]/80">Checking cloud connection…</p>
+                    <form data-login hidden>
+                        <label>Username<input name="username" type="text" minlength="3" maxlength="24" pattern="[a-zA-Z][a-zA-Z0-9_]{2,23}" autocomplete="username" autocapitalize="none" required></label>
+                        <label>Password<input name="password" type="password" minlength="10" autocomplete="current-password" required></label>
+                        <button type="submit">Sign in</button>
+                        <button type="button" data-signup>Request an account</button>
+                    </form>
+                    <button type="button" data-pending-logout hidden>Sign out</button>
+                    <div data-account hidden>
+                        <p data-email></p>
+                        <div class="account-name-row"><label>Display name<input data-name maxlength="80" required></label><button type="button" data-rename>Save</button></div>
+                        <button type="button" data-import>Copy local places into account</button>
+                        <hr>
+                        <h4>Share places</h4>
+                        <p data-share-source>Entire map</p>
+                        <label>Recipient<select data-recipient></select></label>
+                        <label>Collection title<input data-share-title maxlength="200" placeholder="My places"></label>
+                        <button type="button" data-send>Share privately</button>
+                        <hr>
+                        <h4>Shared with you</h4><div data-inbox>No shared places yet.</div>
+                        <button type="button" data-refresh>Check for updates</button>
+                        <section data-admin hidden>
+                            <hr><h4>Account approvals</h4>
+                            <div data-requests>No pending requests.</div>
+                        </section>
+                        <button type="button" data-logout>Sign out</button>
+                    </div>
+                </section>
+                <!-- Zero-Account QR / Link Sync -->
+                <div id="legacyShareCard" class="p-3.5 rounded-2xl glass-card-inner space-y-2">
+                    <div class="text-[12px] font-semibold text-[#daffd6]">Share places</div>
+                    <p class="text-[11px] text-[#dbdbdb]/60 leading-relaxed">Share your map with a profile, or export a link when signed out.</p>
+                    <button id="shareAllQrBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#1cb60e] text-[#091408] font-semibold text-[12px] flex items-center justify-center gap-2 hover:brightness-110 transition">
+                        <i class="fa-solid fa-qrcode"></i>
+                        <span>Share via Link / QR</span>
+                    </button>
+                </div>
+
             </div>
         </aside>
 
@@ -1468,7 +1484,7 @@
             <div class="w-full max-w-md glass-surface rounded-[24px] p-5 space-y-4 max-h-[90vh] flex flex-col overflow-hidden">
                 <div class="flex items-center justify-between shrink-0">
                     <div>
-                        <h3 class="text-[16px] font-semibold text-[#daffd6]">World Exploration Summary</h3>
+                        <h3 class="text-[16px] font-semibold text-[#daffd6]">Travel profile</h3>
                         <p class="text-[12px] text-[#dbdbdb]/65">Your personal travel footprint across 195 countries</p>
                     </div>
                     <button id="closeWorldProgressModalBtn" class="w-8 h-8 rounded-full glass-btn flex items-center justify-center text-xs">
@@ -3006,6 +3022,8 @@
                 // On mobile, close left sidebar so bottom sheets don't stack
                 if (window.innerWidth < 768) {
                     document.getElementById('bucketListSidebar').classList.add('drawer-minimized');
+                    document.getElementById('settingsPopover').classList.add('drawer-minimized');
+                    closeAccountPopover();
                 }
             }
 
@@ -3020,6 +3038,8 @@
                 inspectorDrawer.classList.remove('is-minimized', 'mobile-sheet-peeking');
                 if (window.innerWidth < 768) {
                     document.getElementById('bucketListSidebar').classList.add('drawer-minimized');
+                    document.getElementById('settingsPopover').classList.add('drawer-minimized');
+                    closeAccountPopover();
                 }
                 setTimeout(() => {
                     const pasteInput = document.getElementById('pasteMapsLinkInput');
@@ -3597,7 +3617,7 @@
                 } else {
                     const rect = topSearchWrapper.getBoundingClientRect();
                     topSearchResults.style.left = `${Math.max(16, Math.round(rect.left))}px`;
-                    topSearchResults.style.width = '340px';
+                    topSearchResults.style.width = `${Math.round(rect.width)}px`;
                     topSearchResults.style.top = `${Math.round(rect.bottom + 8)}px`;
                 }
             }
@@ -4274,6 +4294,9 @@
             // Floating Top-Left Sidebar & Settings Toggles (Mutually Exclusive Left Panels)
             const sidebar = document.getElementById('bucketListSidebar');
             const settingsPopover = document.getElementById('settingsPopover');
+            const accountPopover = document.getElementById('accountPopover');
+            const toggleAccountBtn = document.getElementById('toggleAccountBtn');
+            function closeAccountPopover() { accountPopover.classList.add('drawer-minimized'); toggleAccountBtn.setAttribute('aria-expanded','false'); }
             const toggleSidebarBtnEl = document.getElementById('toggleSidebarBtn');
             const toggleSettingsBtnEl = document.getElementById('toggleSettingsBtn');
 
@@ -4281,6 +4304,7 @@
                 if (window.innerWidth < 768) {
                     if (sidebar) sidebar.style.transformOrigin = 'bottom center';
                     if (settingsPopover) settingsPopover.style.transformOrigin = 'bottom center';
+                    accountPopover.style.transformOrigin = 'bottom center';
                     return;
                 }
                 if (sidebar && toggleSidebarBtnEl) {
@@ -4291,6 +4315,7 @@
                     const originX = Math.round(toggleSettingsBtnEl.offsetLeft + toggleSettingsBtnEl.offsetWidth / 2);
                     settingsPopover.style.transformOrigin = `${originX}px -41px`;
                 }
+                accountPopover.style.transformOrigin = `${Math.round(toggleAccountBtn.offsetLeft + toggleAccountBtn.offsetWidth / 2)}px -41px`;
             }
 
             syncLeftDrawersTransformOrigin();
@@ -4303,6 +4328,7 @@
             toggleSidebarBtnEl.addEventListener('click', () => {
                 syncLeftDrawersTransformOrigin();
                 const willOpen = sidebar.classList.contains('drawer-minimized');
+                closeAccountPopover();
                 settingsPopover.classList.add('drawer-minimized');
                 if (willOpen) {
                     sidebar.classList.remove('drawer-minimized');
@@ -4325,6 +4351,7 @@
             toggleSettingsBtnEl.addEventListener('click', () => {
                 syncLeftDrawersTransformOrigin();
                 const willOpen = settingsPopover.classList.contains('drawer-minimized');
+                closeAccountPopover();
                 sidebar.classList.add('drawer-minimized');
                 placesFilterPopover.classList.add('hidden');
                 if (willOpen) {
@@ -4337,6 +4364,22 @@
                     settingsPopover.classList.add('drawer-minimized');
                 }
             });
+
+            toggleAccountBtn.addEventListener('click', () => {
+                syncLeftDrawersTransformOrigin();
+                const willOpen = accountPopover.classList.contains('drawer-minimized');
+                sidebar.classList.add('drawer-minimized');
+                settingsPopover.classList.add('drawer-minimized');
+                placesFilterPopover.classList.add('hidden');
+                if (!willOpen) { closeAccountPopover(); return; }
+                if (window.innerWidth < 768) {
+                    inspectorDrawer.classList.add('is-minimized');
+                    syncTopRightCountryToggleUI();
+                }
+                accountPopover.classList.remove('drawer-minimized');
+                toggleAccountBtn.setAttribute('aria-expanded','true');
+            });
+            document.getElementById('closeAccountPopoverBtn').addEventListener('click', closeAccountPopover);
 
             document.getElementById('closeSettingsPopoverBtn').addEventListener('click', () => {
                 syncLeftDrawersTransformOrigin();
@@ -4876,7 +4919,7 @@
             }
 
             document.getElementById('shareAllQrBtn').addEventListener('click', () => {
-                settingsPopover.classList.add('drawer-minimized');
+                closeAccountPopover();
                 openShareModalForPayload(appData, 'Share Entire Bucket List');
             });
 
@@ -5044,11 +5087,12 @@
                 current: () => appData,
                 replace: data => { appData = data; resetSpotForm(); renderSavedData(); },
                 mode: active => {
+                    document.getElementById('legacyShareCard').hidden = active;
                     document.getElementById('shareAllQrBtn').querySelector('span').textContent = active ? 'Share with a profile' : 'Share via Link / QR';
                     document.querySelector('#resetDemoOrClearBtn').disabled = active;
                 },
                 openSettings: () => {
-                    if (settingsPopover.classList.contains('drawer-minimized')) document.getElementById('toggleSettingsBtn').click();
+                    if (accountPopover.classList.contains('drawer-minimized')) toggleAccountBtn.click();
                 }
             }) || null;
         });
