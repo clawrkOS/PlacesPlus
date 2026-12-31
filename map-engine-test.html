@@ -14,7 +14,7 @@ h1{font-size:17px;margin:0 0 4px;letter-spacing:-.02em}small{display:block;color
 </head>
 <body>
 <div id="map" aria-label="Map comparison"></div>
-<aside id="controls"><h1>Map engine comparison</h1><small>Compare smooth zoom and tile detail. Satellite can be compared directly between engines. <a href="/">Current PlacesPlus map</a>. No saved data is accessed here.</small>
+<aside id="controls"><h1>Map engine comparison</h1><small>One street-map layout, consistent label sizes across light and dark. Satellite uses the same vector label hierarchy. <a href="/">Current PlacesPlus map</a>. No saved data is accessed here.</small>
 <fieldset id="engines"><legend>Engine</legend><button data-engine="gl" aria-pressed="true">MapLibre · GPU</button><button data-engine="leaflet" aria-pressed="false">Leaflet · satellite</button></fieldset>
 <fieldset id="styles"><legend>Map style</legend><button data-style="dark" aria-pressed="true">Dark</button><button data-style="light" aria-pressed="false">Light</button><button data-style="satellite" aria-pressed="false">Satellite</button></fieldset>
 <fieldset><legend>Jump to</legend><button data-jump="world">World</button><button data-jump="japan">Japan</button><button data-jump="tokyo">Tokyo</button></fieldset><div id="status" role="status">Loading MapLibre…</div></aside>
@@ -24,13 +24,61 @@ h1{font-size:17px;margin:0 0 4px;letter-spacing:-.02em}small{display:block;color
 const status=document.querySelector('#status'),credits=document.querySelector('#credits');
 const imagery='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 const boundaries='https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}';
-const glStyles={dark:'https://tiles.openfreemap.org/styles/dark',light:'https://tiles.openfreemap.org/styles/positron'};
+const styleUrl='https://tiles.openfreemap.org/styles/positron';
+let baseStylePromise=null;
+async function baseStyle(){
+ if(!baseStylePromise)baseStylePromise=fetch(styleUrl).then(r=>{if(!r.ok)throw Error('Street style unavailable: '+r.status);return r.json()}).catch(e=>{baseStylePromise=null;throw e});
+ return structuredClone(await baseStylePromise);
+}
+const paintCanvas=document.createElement('canvas').getContext('2d');
+function darkColor(value,layerId,key){
+ if(typeof value!=='string'||!/^\s*(#|rgba?\(|hsla?\()/i.test(value)||!CSS.supports('color',value))return value;
+ paintCanvas.fillStyle='#000000';paintCanvas.fillStyle=value;
+ const normalized=paintCanvas.fillStyle;
+ let rgb,alpha=1;
+ if(/^#[0-9a-f]{6}$/i.test(normalized)){rgb=normalized.slice(1).match(/../g).map(n=>parseInt(n,16))}
+ else {const m=normalized.match(/^rgba?\(([^)]+)\)$/);if(!m)return value;const a=m[1].split(/[, ]+/).map(Number);rgb=a.slice(0,3);alpha=a[3]??1;}
+ if(rgb.some(n=>!Number.isFinite(n))||alpha===0)return value;
+ const lum=(rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722)/255;
+ let target=0,palette=[0,2,1];
+ if(key==='text-color'||key==='icon-color'){target=92+145*(1-lum);palette=[-6,2,-4]}
+ else if(key.includes('halo')){target=18+18*(1-lum);palette=[0,3,1]}
+ else if(/water|ocean|river/i.test(layerId)){target=24+20*(1-lum);palette=[-6,1,8]}
+ else if(/park|forest|grass|wood|landcover|landuse/i.test(layerId)){target=24+28*(1-lum);palette=[-4,7,-3]}
+ else if(/road|highway|bridge|tunnel|rail|transport/i.test(layerId)){target=32+118*(1-lum);palette=[2,4,0]}
+ else if(/boundary|admin/i.test(layerId)){target=38+100*(1-lum);palette=[-3,3,-2]}
+ else {target=20+100*(1-lum)}
+ const dark=palette.map(offset=>Math.max(0,Math.min(255,Math.round(target+offset))));
+ return 'rgba('+dark.join(',')+','+alpha+')';
+}
+function colorExpression(value,id,key){
+ if(typeof value==='string')return darkColor(value,id,key);
+ if(Array.isArray(value))return value.map(v=>colorExpression(v,id,key));
+ if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,colorExpression(v,id,key)]));
+ return value;
+}
+function recolor(style,labelsOnly=false){
+ style.layers=style.layers.map(layer=>{
+   if(labelsOnly&&layer.type!=='symbol')return layer;
+   const paint={...layer.paint};
+   for(const [key,value] of Object.entries(paint))if(key.endsWith('-color'))paint[key]=colorExpression(value,layer.id,key);
+   return {...layer,paint};
+ });
+ return style;
+}
+async function styledMap(mode){
+ const style=await baseStyle();
+ if(mode==='light')return style;
+ if(mode==='dark')return recolor(style);
+ const shared=recolor(style,true);
+ const imagerySource={type:'raster',tiles:[imagery],tileSize:256,maxzoom:18};
+ return {...shared,sources:{...shared.sources,placesplusSatellite:imagerySource},layers:[{id:'satellite-imagery',type:'raster',source:'placesplusSatellite',paint:{'raster-fade-duration':150}},...shared.layers.filter(layer=>layer.type==='symbol')]};
+}
 let engine='gl',theme='dark',map=null,mapKind=null,GL=null,generation=0,camera={lat:35.68,lng:139.76,zoom:10},failed=0;
 const setStatus=(msg,error=false)=>{status.textContent=msg;status.classList.toggle('error',error)};
-const creditsHtml=()=>theme==='satellite'?'<a href="https://goto.arcgisonline.com/maps/World_Imagery">Esri World Imagery</a> · Esri and contributors':engine==='gl'?'<a href="https://openfreemap.org/">OpenFreeMap</a> · © <a href="https://openmaptiles.org/">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>' : '';
+const creditsHtml=()=>theme==='satellite'?'<a href="https://goto.arcgisonline.com/maps/World_Imagery">Esri World Imagery</a> · Esri and contributors'+(engine==='gl'?' · <a href="https://openfreemap.org/">OpenFreeMap</a> · © <a href="https://openmaptiles.org/">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>':''):engine==='gl'?'<a href="https://openfreemap.org/">OpenFreeMap</a> · © <a href="https://openmaptiles.org/">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>' : '';
 function readCamera(){if(!map)return camera;const c=map.getCenter();return {lat:c.lat,lng:c.lng,zoom:map.getZoom()+(mapKind==='gl'?1:0)}}
 function showSelection(){document.querySelectorAll('[data-engine]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.engine===engine)));document.querySelectorAll('[data-style]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.style===theme)));credits.innerHTML=creditsHtml()}
-function satelliteStyle(){return {version:8,sources:{imagery:{type:'raster',tiles:[imagery],tileSize:256,maxzoom:18},labels:{type:'raster',tiles:[boundaries],tileSize:256,maxzoom:18}},layers:[{id:'imagery',type:'raster',source:'imagery',paint:{'raster-fade-duration':150}},{id:'labels',type:'raster',source:'labels',paint:{'raster-opacity':.8,'raster-fade-duration':150}}]}}
 let settle=null;
 async function create(){
  const id=++generation;clearTimeout(settle);camera=readCamera();if(map){map.remove();map=null;}showSelection();failed=0;setStatus('Loading '+(engine==='gl'?'MapLibre':'Leaflet')+'…');
@@ -38,7 +86,8 @@ async function create(){
  if(engine==='gl'){
   GL=GL||await import('https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.mjs');if(id!==generation)return;
   if(typeof GL.Map!=='function')throw Error('MapLibre could not initialize');
-  map=new GL.Map({container:'map',style:theme==='satellite'?satelliteStyle():glStyles[theme],center:[camera.lng,camera.lat],zoom:camera.zoom-1,minZoom:0,maxZoom:18,attributionControl:false,pitchWithRotate:false,dragRotate:false,touchPitch:false,maxPitch:0});
+  const style=await styledMap(theme);if(id!==generation)return;
+  map=new GL.Map({container:'map',style,center:[camera.lng,camera.lat],zoom:camera.zoom-1,minZoom:0,maxZoom:18,attributionControl:false,pitchWithRotate:false,dragRotate:false,touchPitch:false,maxPitch:0});
   mapKind='gl';map.touchZoomRotate.disableRotation();
   map.on('error',e=>{if(id!==generation)return;failed++;setStatus('Map request failed: '+String(e.error?.message||'tile unavailable').slice(0,110),true);});
   map.on('idle',()=>{if(id!==generation)return;setStatus(failed?'Loaded with '+failed+' request error(s)':'Ready · GPU rendering',failed>0)});
