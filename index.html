@@ -1783,6 +1783,17 @@
             function moveMapBounds(bounds,options={}){
                 return reduceMapMotion.matches?map.fitBounds(bounds,{...options,animate:false}):map.flyToBounds(bounds,options);
             }
+            function moveToVisiblePin(center,zoom,options={}){
+                if(window.innerWidth>=768||inspectorDrawer.classList.contains('is-minimized'))return moveMapTo(center,zoom,options);
+                // Keep a selected pin above an open phone sheet rather than hidden under it.
+                // Read geometry after the caller's deferred frame, not within the click.
+                const size=map.getSize(),sheetTop=inspectorDrawer.getBoundingClientRect().top,headerBottom=78;
+                if(sheetTop-headerBottom<65)return moveMapTo(center,zoom,options);
+                const targetY=(sheetTop+headerBottom)/2;
+                const offset=L.point(0,size.y/2-targetY);
+                const adjusted=map.unproject(map.project(center,zoom).add(offset),zoom);
+                return moveMapTo(adjusted,zoom,options);
+            }
             map.attributionControl.setPrefix(false);
 
             // Avoid repeated backdrop recomposition while the map is flying or being dragged.
@@ -2741,18 +2752,12 @@
                                 inspectorDrawer.classList.add('mobile-sheet-peeking');
                             }
                             const marker = spotMarkerMap.get(spot.id);
-                            moveMapTo([spot.lat, spot.lng], 15, { duration: 1.1 });
-                            if (marker) {
-                                map.once('moveend', () => {
-                                    if (markerClusterGroup.hasLayer(marker)) {
-                                        markerClusterGroup.zoomToShowLayer(marker, () => {
-                                            marker.openPopup();
-                                        });
-                                    } else {
-                                        marker.openPopup();
-                                    }
-                                });
-                            }
+                            requestAnimationFrame(()=>{
+                                const showPopup=()=>{if(!marker)return;if(markerClusterGroup.hasLayer(marker))markerClusterGroup.zoomToShowLayer(marker,()=>marker.openPopup());else marker.openPopup();};
+                                if(marker&&!reduceMapMotion.matches)map.once('moveend',showPopup);
+                                moveToVisiblePin([spot.lat,spot.lng],15,{duration:1.1});
+                                if(reduceMapMotion.matches)showPopup();
+                            });
                         } else {
                             showToast('No coordinates set for this spot yet');
                         }
@@ -3121,18 +3126,12 @@
                                 inspectorDrawer.classList.add('mobile-sheet-peeking');
                             }
                             const marker = spotMarkerMap.get(spot.id);
-                            moveMapTo([spot.lat, spot.lng], 15, { duration: 1.1 });
-                            if (marker) {
-                                map.once('moveend', () => {
-                                    if (markerClusterGroup.hasLayer(marker)) {
-                                        markerClusterGroup.zoomToShowLayer(marker, () => {
-                                            marker.openPopup();
-                                        });
-                                    } else {
-                                        marker.openPopup();
-                                    }
-                                });
-                            }
+                            requestAnimationFrame(()=>{
+                                const showPopup=()=>{if(!marker)return;if(markerClusterGroup.hasLayer(marker))markerClusterGroup.zoomToShowLayer(marker,()=>marker.openPopup());else marker.openPopup();};
+                                if(marker&&!reduceMapMotion.matches)map.once('moveend',showPopup);
+                                moveToVisiblePin([spot.lat,spot.lng],15,{duration:1.1});
+                                if(reduceMapMotion.matches)showPopup();
+                            });
                         } else {
                             showToast('No coordinates set for this spot yet');
                         }
@@ -4222,9 +4221,9 @@
                 if (previewSearchMarker) {
                     map.removeLayer(previewSearchMarker);
                 }
-                previewSearchMarker=L.marker([lat,lng],{icon:placePinIcon(detectedCat,{draft:true,starred:selectedSpotStarred,visited:selectedSpotVisited}),interactive:false,keyboard:false,isPlaceDraft:true,draftCategory:detectedCat,draftStarred:selectedSpotStarred,draftVisited:selectedSpotVisited}).addTo(map);
+                previewSearchMarker=L.marker([lat,lng],{icon:placePinIcon(detectedCat,{draft:true,starred:selectedSpotStarred,visited:selectedSpotVisited}),interactive:false,keyboard:false,zIndexOffset:1000,isPlaceDraft:true,draftCategory:detectedCat,draftStarred:selectedSpotStarred,draftVisited:selectedSpotVisited}).addTo(map);
 
-                moveMapTo([lat, lng], 15, { duration: 1.0 });
+                requestAnimationFrame(()=>moveToVisiblePin([lat,lng],15,{duration:1}));
                 showToast('Details imported — review & save');
             }
 
@@ -4289,15 +4288,15 @@
                 if(!categoryWasChosen) selectedSpotCat = guessCategoryFromText(signals);
                 updateSpotFormControls();
                 if (previewSearchMarker) map.removeLayer(previewSearchMarker);
-                previewSearchMarker=L.marker([lat,lng],{icon:placePinIcon(selectedSpotCat,{draft:true,starred:selectedSpotStarred,visited:selectedSpotVisited}),interactive:false,keyboard:false,isPlaceDraft:true,draftCategory:selectedSpotCat,draftStarred:selectedSpotStarred,draftVisited:selectedSpotVisited}).addTo(map);
+                previewSearchMarker=L.marker([lat,lng],{icon:placePinIcon(selectedSpotCat,{draft:true,starred:selectedSpotStarred,visited:selectedSpotVisited}),interactive:false,keyboard:false,zIndexOffset:1000,isPlaceDraft:true,draftCategory:selectedSpotCat,draftStarred:selectedSpotStarred,draftVisited:selectedSpotVisited}).addTo(map);
                 const flyToDraft=()=>{
                     if(currentInspectorTab!=='add' || inspectorDrawer.classList.contains('is-minimized') ||
                         document.getElementById('spotLatInput').value!==lat.toFixed(6) ||
                         document.getElementById('spotLngInput').value!==lng.toFixed(6))return;
-                    moveMapTo([lat,lng],15,{duration:1});
+                    moveToVisiblePin([lat,lng],15,{duration:1});
                 };
                 if(deferFlight)setTimeout(flyToDraft,340);
-                else flyToDraft();
+                else requestAnimationFrame(flyToDraft);
                 prefetchDraftPhotos();
                 // The populated form itself provides feedback; no toast over Save.
             }
@@ -4410,7 +4409,7 @@
                 document.getElementById('spotLngInput').value=coords.lng.toFixed(6);
                 selectedSpotCat=category;categoryWasChosen=true;selectedSpotStarred=starred;
                 updateSpotFormControls();
-                previewSearchMarker=L.marker([coords.lat,coords.lng],{icon:placePinIcon(category,{draft:true,starred}),interactive:false,keyboard:false,isPlaceDraft:true,draftCategory:category,draftStarred:starred,draftVisited:false}).addTo(map);
+                previewSearchMarker=L.marker([coords.lat,coords.lng],{icon:placePinIcon(category,{draft:true,starred}),interactive:false,keyboard:false,zIndexOffset:1000,isPlaceDraft:true,draftCategory:category,draftStarred:starred,draftVisited:false}).addTo(map);
                 prefetchDraftPhotos();
             });
 
