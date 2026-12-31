@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Places Plus — Spatial World Travel Map</title>
 
     <!-- Tailwind CSS -->
@@ -1088,8 +1088,8 @@
 
                 <!-- Zero-Account QR / Link Sync -->
                 <div class="p-3.5 rounded-2xl glass-card-inner space-y-2">
-                    <div class="text-[12px] font-semibold text-[#daffd6]">Cross-Device Sync</div>
-                    <p class="text-[11px] text-[#dbdbdb]/60 leading-relaxed">Generate a compressed link or QR code to open your entire bucket list on another device.</p>
+                    <div class="text-[12px] font-semibold text-[#daffd6]">Share places</div>
+                    <p class="text-[11px] text-[#dbdbdb]/60 leading-relaxed">Share your map with a profile, or export a link when signed out.</p>
                     <button id="shareAllQrBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#1cb60e] text-[#091408] font-semibold text-[12px] flex items-center justify-center gap-2 hover:brightness-110 transition">
                         <i class="fa-solid fa-qrcode"></i>
                         <span>Share via Link / QR</span>
@@ -1557,6 +1557,7 @@
       #cloudProfilesPanel [data-inbox],#cloudProfilesPanel p{font-size:11px;overflow-wrap:anywhere}
       #cloudProfilesPanel .cloud-share{display:grid;gap:6px;padding:8px;background:#ffffff0c;border-radius:10px;margin-bottom:5px}
     </style>
+    <link rel="stylesheet" href="ui-refinements.css">
     <script src="cloud-config.js"></script>
     <script src="cloud-profiles.js"></script>
     <script>
@@ -4200,11 +4201,13 @@
                 quickPinStarred = false;
                 document.getElementById('quickPinNameInput').value = '';
 
-                const px = Math.min(window.innerWidth - 300, Math.max(16, e.containerPoint.x));
-                const py = Math.min(window.innerHeight - 220, Math.max(16, e.containerPoint.y));
+                quickPinPopover.classList.remove('hidden');
+                const bounds = quickPinPopover.getBoundingClientRect();
+                const gap = 12;
+                const px = Math.max(gap, Math.min(window.innerWidth - bounds.width - gap, e.containerPoint.x));
+                const py = Math.max(gap, Math.min(window.innerHeight - bounds.height - gap, e.containerPoint.y));
                 quickPinPopover.style.left = `${px}px`;
                 quickPinPopover.style.top = `${py}px`;
-                quickPinPopover.classList.remove('hidden');
                 document.getElementById('quickPinCountryLabel').textContent = 'Locating...';
 
                 try {

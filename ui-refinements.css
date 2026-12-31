@@ -1,0 +1,84 @@
+/* PlacesPlus: responsive interface polish. Map and cloud state are intentionally untouched. */
+:root {
+  --ui-inset: 16px;
+  --ui-top: max(var(--ui-inset), env(safe-area-inset-top, 0px));
+  --ui-left: max(var(--ui-inset), env(safe-area-inset-left, 0px));
+  --ui-right: max(var(--ui-inset), env(safe-area-inset-right, 0px));
+  --ui-bottom: max(var(--ui-inset), env(safe-area-inset-bottom, 0px));
+  --ui-panel-width: clamp(304px, 28vw, 356px);
+  --surface-bg: rgba(18, 23, 21, .76);
+  --surface-blur: blur(22px) saturate(155%);
+  --text-muted: rgba(219,219,219,.75);
+}
+body.solid-mode { --surface-bg: #121513; --surface-blur: none; }
+body, body > main, #worldMap { height: 100vh; height: 100dvh; }
+#unifiedTopLeftDock { top: var(--ui-top); left: var(--ui-left); }
+.spatial-drawer-left { top: calc(var(--ui-top) + 66px); left: var(--ui-left); bottom: var(--ui-bottom); width: var(--ui-panel-width); }
+#countryInspectorDrawer { top: var(--ui-top); right: var(--ui-right); width: var(--ui-panel-width); height: calc(100dvh - var(--ui-top) - var(--ui-bottom)); }
+#placesFilterPopover { left: calc(var(--ui-left) + var(--ui-panel-width) + 12px); max-height: calc(100dvh - 165px); overflow-y:auto; }
+#topCountrySearchWrapper.expanded { width: min(340px, calc(100vw - 435px)); }
+#topCountrySearchResults { max-height: min(320px, calc(100dvh - 100px)); max-width: calc(100vw - 24px); overscroll-behavior: contain; }
+#settingsPopover > .overflow-y-auto, #bucketListContainer, #tabPanelAddSpot, #inspectorSpotsList, #tabPanelExploreSaved, #worldProgressModal .overflow-y-auto { min-height: 0; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+#settingsPopover h2, #bucketListSidebar h2 { line-height: 1.15; }
+#closeSettingsPopoverBtn { width:42px; height:42px; flex-shrink:0; }
+#cloudProfilesPanel { padding: 14px; }
+#cloudProfilesPanel h3 { font-size:16px; font-weight:600; letter-spacing:-.02em; }
+#cloudProfilesPanel [data-status] { font-size:12px; line-height:1.4; color:#bde9b5; }
+#cloudProfilesPanel [data-email] { font-size:14px; font-weight:600; color:#e6f9e2; }
+#cloudProfilesPanel h4 { font-size:13px; margin-top:2px; }
+#cloudProfilesPanel label { font-size:13px; }
+#cloudProfilesPanel input, #cloudProfilesPanel select { min-height:42px; font:inherit; background:rgba(255,255,255,.08); }
+#cloudProfilesPanel button { min-height:40px; font-size:13px; line-height:1.25; text-align:center; }
+#cloudProfilesPanel form [data-signup] { background:rgba(255,255,255,.09); color:var(--accent-soft); font-weight:500; }
+#cloudProfilesPanel [data-logout] { color:#f3b9b9; }
+#cloudProfilesPanel [data-inbox], #cloudProfilesPanel p { font-size:12px; line-height:1.45; }
+#cloudProfilesPanel hr { margin:4px 0; }
+#cloudProfilesPanel [data-requests] { overflow-wrap:anywhere; font-size:12px; }
+#settingsPopover .glass-card-inner > p, #settingsPopover .glass-card-inner > div > div:nth-child(2) { line-height:1.5; }
+#quickPinPopover { width:min(288px, calc(100vw - 24px)); max-height:calc(100dvh - 24px); overflow:auto; }
+#worldProgressModal, #shareQrModal { padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
+#worldProgressModal > div, #shareQrModal > div { max-height:calc(100dvh - var(--ui-top) - var(--ui-bottom)); overflow-y:auto; }
+#shareUrlOutputInput { min-width:0; }
+#sharedImportBanner { max-width:calc(100vw - 24px); flex-wrap:wrap; justify-content:center; border-radius:18px; }
+#toastNotification { max-width:calc(100vw - 24px); bottom:calc(var(--ui-bottom) + 8px)!important; text-align:center; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:2px solid #adf08b; outline-offset:2px; }
+@media (min-width:768px) and (max-width:1050px) {
+  #brandLogoWordmark { display:none!important; }
+  #brandLogoCapsule { width:50px; min-width:50px; padding:0; }
+  #topCountrySearchWrapper.expanded { width: clamp(180px, calc(100vw - 425px), 340px); }
+}
+@media (max-width:767px) {
+  :root { --ui-inset:12px; }
+  #brandLogoWordmark { display:none!important; }
+  #brandLogoCapsule, .circle-glass-bubble, #topCountrySearchWrapper:not(.expanded), #topCountrySearchTriggerBtn { width:44px; min-width:44px; height:44px; padding:0; }
+  #brandLogoIconWrap, #brandLogoIconSvg { width:25px; height:25px; }
+  #unifiedTopLeftDock { gap:6px; }
+  #countryInspectorDrawer.is-minimized { top:var(--ui-top); right:var(--ui-right); width:min(360px,calc(100vw - 24px)); }
+  #topCountrySearchWrapper.expanded { top:var(--ui-top)!important; left:var(--ui-left)!important; right:var(--ui-right)!important; width:auto!important; height:44px!important; }
+  #topCountrySearchResults { top:calc(var(--ui-top) + 54px)!important; left:var(--ui-left)!important; right:var(--ui-right)!important; width:auto!important; }
+  .spatial-drawer-left, #bucketListSidebar, #settingsPopover, #countryInspectorDrawer:not(.is-minimized) { left:var(--ui-left)!important; right:var(--ui-right)!important; bottom:var(--ui-bottom)!important; max-height:min(76dvh,calc(100dvh - var(--ui-top) - 62px))!important; }
+  #countryInspectorDrawer.mobile-sheet-peeking:not(.is-minimized) { max-height:32dvh!important; }
+  #placesFilterPopover { left:var(--ui-left)!important; right:var(--ui-right)!important; bottom:calc(var(--ui-bottom) + 92px)!important; max-height:calc(100dvh - 165px); }
+  #settingsPopover h2, #bucketListSidebar h2, #inspectorCountryName { font-size:22px!important; }
+  #settingsPopover input:not([type=file]), #settingsPopover select, #topCountrySearchInput, #sidebarSearchInput, #countryInspectorDrawer input:not([type=file]), #countryInspectorDrawer textarea, #quickPinNameInput { font-size:16px!important; }
+  #cloudProfilesPanel button, #settingsPopover .map-style-btn, #shareAllQrBtn, #exportDataBtn, #settingsPopover label:has(input[type=file]), #downloadMapSnapshotBtn { min-height:44px; }
+  #cloudProfilesPanel label { line-height:1.4; }
+  #cloudProfilesPanel input, #cloudProfilesPanel select { min-height:44px; }
+  #inspectorFooterBar { padding-top:8px!important; }
+  #worldProgressModal > div, #shareQrModal > div { padding:16px; }
+  #sharedImportBanner { width:calc(100vw - 24px); top:calc(var(--ui-top) + 58px)!important; }
+}
+/* On small phones a selected-country pill has its own row, never an overlapping hit target. */
+@media (max-width:415px) {
+  #countryInspectorDrawer.is-minimized.has-active-country { top:calc(var(--ui-top) + 54px); }
+}
+@media (max-width:340px) {
+  :root { --ui-inset:8px; }
+  #unifiedTopLeftDock { gap:4px; }
+  #inspectorFooterBar button { padding-inline:10px; }
+}
+@media (max-height:480px) and (max-width:767px) {
+  .spatial-drawer-left, #bucketListSidebar, #settingsPopover, #countryInspectorDrawer:not(.is-minimized) { max-height:calc(100dvh - var(--ui-top) - 58px)!important; }
+  #countryInspectorDrawer.mobile-sheet-peeking:not(.is-minimized) { max-height:min(170px,calc(100dvh - 70px))!important; }
+}
+@media (prefers-reduced-motion:reduce) { .glass-surface, .spatial-drawer-left, #countryInspectorDrawer, .drawer-morph-fade { transition-duration:1ms!important; } }
