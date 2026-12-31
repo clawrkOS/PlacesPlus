@@ -45,8 +45,9 @@
       const recipient=panel.querySelector('[data-recipient]');
       const inbox=panel.querySelector('[data-inbox]');
       let client=null, user=null, revision=0, epoch=0, pending=null, timer=null, busy=false, conflict=false;
-      let legacy=null, base=null, photoRefs=new Map(), inboxRows=[];
-      let pendingSession=null, requestMode=false;
+      let legacy=null, base=null, photoRefs=new Map(), inboxSignature=null, inboxLoading=null, requestsSignature=null,requestsGeneration=0;
+      const importingShares=new Set();
+      let pendingSession=null, requestMode=false, deferredRemoteRevision=null;
       const setStatus = text => {msg.textContent=text;};
       let canReviewAccounts=false, accountSection='identity';
       function showAccountSection(section){
@@ -67,9 +68,9 @@
         'Another device changed your map. Your edits are retained. Export a backup, then reload or merge.' :
         'Cloud: '+(error?.message || String(error)));
       const keepDraft = () => {
-        if(!user || !pending) return;
-        try { localStorage.setItem(draftKey(),JSON.stringify({revision,data:canonical(pending)})); }
-        catch { setStatus('Local backup is full. Export JSON before closing this tab.'); }
+        if(!user || !pending) return false;
+        try { localStorage.setItem(draftKey(),JSON.stringify({revision,data:canonical(pending)}));return true; }
+        catch { setStatus('Local backup is full. Export JSON before closing this tab.');return false; }
       };
       function clearDraft() {try{localStorage.removeItem(draftKey());}catch{}}
       async function uploadPhoto(src, owner) {
@@ -130,21 +131,38 @@
           if(pending===snapshot){pending=null;clearDraft();setStatus('All changes synced');}
           else {keepDraft();setStatus('More changes waiting…');}
         } catch(error) {
-          if(epoch===sessionEpoch){conflict=(error.message||'').includes('SYNC_CONFLICT');keepDraft();fail(error);}
+          if(epoch===sessionEpoch){
+            conflict=(error.message||'').includes('SYNC_CONFLICT');
+            if(keepDraft()){
+              fail(error);hooks.notify?.(conflict?'Cloud changed on another device. Your edits are kept locally.':'Cloud save failed. Your edits are kept locally. Open Account.');
+            }else{
+              setStatus('Cloud save failed and the local backup is full. Export JSON before closing.');
+              hooks.notify?.('Cloud save failed. Export JSON before closing.');
+            }
+          }
         } finally {busy=false;if(pending && pending!==snapshot && !conflict && epoch===sessionEpoch) schedule();}
       }
       function schedule(){clearTimeout(timer);timer=setTimeout(flush,500);}
       async function readRemote(owner=user.id){
         return unwrap(await client.from('travel_data').select('data,revision').eq('owner_id',owner).maybeSingle());
       }
+      function holdRemoteForDraft(remote){
+        if(!hooks.hasDraft?.())return false;
+        const incoming=Number(remote.revision);
+        setStatus('New cloud changes are waiting. Finish or cancel your place draft before refreshing.');
+        if(deferredRemoteRevision===null||incoming>deferredRemoteRevision){deferredRemoteRevision=incoming;hooks.notify?.('Cloud updates waiting. Your place draft is unchanged.');}
+        return true;
+      }
       async function refreshRemote(){
         if(!user||busy||pending||conflict)return;
         const e=epoch, remote=await readRemote();
         if(epoch!==e||busy||pending||!remote)return;
-        if(Number(remote.revision)!==revision){
+        if(Number(remote.revision)>revision){
+          if(holdRemoteForDraft(remote))return;
           const hydrated=await hydrate(remote.data);
-          if(epoch!==e||busy||pending)return;
-          revision=Number(remote.revision);base=remote.data;
+          if(epoch!==e||busy||pending||Number(remote.revision)<=revision)return;
+          if(holdRemoteForDraft(remote))return;
+          revision=Number(remote.revision);base=remote.data;deferredRemoteRevision=null;
           hooks.replace(hydrated);setStatus('Synced from another device');
         }
       }
@@ -159,9 +177,24 @@
       }
       async function refreshInbox(){
         if(!user)return;
-        const rows=unwrap(await client.from('place_shares').select('id,title,sender_id,payload,created_at').eq('recipient_id',user.id).order('created_at',{ascending:false}));
-        const people=unwrap(await client.from('profiles').select('id,display_name'));
-        inboxRows=rows;
+        if(inboxLoading)return inboxLoading;
+        const load=loadInbox();inboxLoading=load;
+        try{return await load;}finally{if(inboxLoading===load)inboxLoading=null;}
+      }
+      async function loadInbox(){
+        const owner=user.id,sessionEpoch=epoch;
+        const [shares,profiles]=await Promise.all([
+          client.from('place_shares').select('id,title,sender_id,payload,created_at').eq('recipient_id',owner).order('created_at',{ascending:false}),
+          client.from('profiles').select('id,display_name')
+        ]);
+        if(epoch!==sessionEpoch||user?.id!==owner)return;
+        const rows=unwrap(shares),people=unwrap(profiles);
+        const signature=JSON.stringify(rows.map(row=>[
+          row.id,row.title,row.sender_id,row.created_at,people.find(p=>p.id===row.sender_id)?.display_name,
+          Object.entries(row.payload?.countries||{}).map(([name,country])=>[name,country?.status,(Array.isArray(country?.spots)?country.spots:[]).filter(Boolean).map(spot=>[spot.id,spot.name])])
+        ]));
+        if(signature===inboxSignature)return;
+        inboxSignature=signature;
         const previouslyOpen=new Set([...inbox.querySelectorAll('details[open]')].map(el=>el.dataset.shareId));
         const countBadge=panel.querySelector('[data-inbox-count]');if(countBadge)countBadge.textContent=String(rows.length);const tabCount=panel.querySelector('[data-inbox-tab-count]');if(tabCount){tabCount.hidden=!rows.length;tabCount.textContent=String(rows.length);}
         inbox.replaceChildren();
@@ -181,31 +214,44 @@
           if(places.length>6){const li=document.createElement('li');li.textContent='+'+(places.length-6)+' more';contents.append(li);}
           if(!places.length){const li=document.createElement('li');li.textContent='Country travel statuses';contents.append(li);}
           preview.append(contents);
-          const add=document.createElement('button');add.type='button';add.textContent='Add to my map';
+          const add=document.createElement('button');add.type='button';add.textContent='Add to my map';add.dataset.importShare=row.id;add.disabled=importingShares.has(row.id);
           add.addEventListener('click',async()=>{
-            add.disabled=true;
+            if(hooks.hasDraft?.()){setStatus('Save or cancel your current place draft before importing.');return;}
+            if(!user||importingShares.has(row.id))return;
+            const owner=user.id,sessionEpoch=epoch;
+            importingShares.add(row.id);add.disabled=true;
             try{
-              const copied=await stored(row.payload,user.id);
+              const copied=await stored(row.payload,owner);
               const imported=await hydrate(copied);
+              if(epoch!==sessionEpoch||user?.id!==owner)return;
+              if(hooks.hasDraft?.()){setStatus('Save or cancel your current place draft, then import again.');return;}
               hooks.replace(mergePlaces(hooks.current(),imported));
               controller.changed(hooks.current());
               setStatus('Places added; original shared record preserved.');
-            }catch(e){fail(e);}finally{add.disabled=false;}
+            }catch(e){if(epoch===sessionEpoch)fail(e);}finally{
+              importingShares.delete(row.id);
+              if(epoch===sessionEpoch)for(const button of inbox.querySelectorAll('[data-import-share]'))if(button.dataset.importShare===row.id)button.disabled=false;
+            }
           });
           card.append(label,preview,add);inbox.append(card);
         }
       }
       async function refreshRequests(){
         if(!user)return;
+        const owner=user.id,sessionEpoch=epoch,generation=++requestsGeneration;
         const admin=unwrap(await client.rpc('is_places_admin'));
+        if(epoch!==sessionEpoch||user?.id!==owner||generation!==requestsGeneration)return;
         const section=panel.querySelector('[data-admin]');
         canReviewAccounts=!!admin;
         const adminTab=panel.querySelector('[data-account-tab="admin"]');if(adminTab)adminTab.hidden=!admin;
-        if(!admin){if(accountSection==='admin')showAccountSection('identity');return;}
+        if(!admin){requestsSignature=null;if(accountSection==='admin')showAccountSection('identity');return;}
         section.hidden=accountSection!=='admin';
         const list=panel.querySelector('[data-requests]');
         const rows=unwrap(await client.from('account_requests').select('user_id,display_name,username,requested_at').eq('state','pending').order('requested_at'));
-        list.replaceChildren();
+        if(epoch!==sessionEpoch||user?.id!==owner||generation!==requestsGeneration)return;
+        const signature=JSON.stringify(rows.map(row=>[row.user_id,row.display_name,row.username,row.requested_at]));
+        if(signature===requestsSignature)return;
+        requestsSignature=signature;list.replaceChildren();
         if(!rows.length){list.textContent='No pending requests.';return;}
         for(const row of rows){
           const card=document.createElement('div');card.className='cloud-share';
@@ -236,7 +282,7 @@
         const remote=await readRemote(sessionUser.id);
         const restored=await hydrate(remote?.data||empty());
         legacy=clone(hooks.current());
-        user=sessionUser;epoch++;revision=Number(remote?.revision||0);base=remote?.data||empty();
+        user=sessionUser;epoch++;deferredRemoteRevision=null;inboxSignature=null;inboxLoading=null;requestsSignature=null;importingShares.clear();revision=Number(remote?.revision||0);base=remote?.data||empty();
         try{
           hooks.mode(true);
           hooks.replace(restored);
@@ -287,6 +333,7 @@
       };
       login.addEventListener('submit',async e=>{
         e.preventDefault();if(!client)return;
+        if(hooks.hasDraft?.()){setStatus('Save or cancel your current place draft before signing in.');return;}
         try{
           setStatus(requestMode?'Requesting account…':'Signing in…');
           if(requestMode){
@@ -317,6 +364,7 @@
       });
       panel.querySelector('[data-import]').addEventListener('click',()=>{
         if(!user||!legacy)return;
+        if(hooks.hasDraft?.()){setStatus('Save or cancel your current place draft before importing.');return;}
         if(!confirm('Copy existing browser places into your private account? The original local data will remain unchanged.'))return;
         hooks.replace(mergePlaces(hooks.current(),legacy));controller.changed(hooks.current());
       });
@@ -343,12 +391,14 @@
       panel.querySelector('[data-refresh]').addEventListener('click',()=>Promise.all([refreshInbox(),refreshRemote()]).catch(fail));
       panel.querySelector('[data-logout]').addEventListener('click',async()=>{
         if(!user)return;
-        if(busy){setStatus('Wait for the current save to finish.');return;}
+        if(hooks.hasDraft?.()){setStatus('Save or cancel your current place draft before signing out.');return;}
+        if(busy||importingShares.size){setStatus('Wait for the current save or import to finish.');return;}
         await flush();
+        if(hooks.hasDraft?.()){setStatus('Save or cancel your current place draft before signing out.');return;}
         if(pending){setStatus('Unsynced edits remain. Export JSON before signing out.');return;}
         try{
           unwrap(await client.auth.signOut());
-          epoch++;clearTimeout(timer);user=null;photoRefs.clear();
+          epoch++;clearTimeout(timer);user=null;deferredRemoteRevision=null;inboxSignature=null;inboxLoading=null;requestsSignature=null;importingShares.clear();photoRefs.clear();
           hooks.mode(false);hooks.replace(legacy||empty());legacy=null;
           login.hidden=false;panel.querySelector('[data-account-heading]').textContent='Sign in';account.hidden=true;inbox.replaceChildren();canReviewAccounts=false;panel.querySelector('[data-account-tab="admin"]').hidden=true;showAccountSection('identity');controller.sharePayload=null;panel.querySelector('[data-share-source]').textContent='Entire map';panel.querySelector('[data-share-title]').value='';
           setStatus('Signed out. Local map restored.');
@@ -363,7 +413,13 @@
           const {session}=unwrap(await client.auth.getSession());
           if(session)await connect(session.user);
           else setStatus('Sign in or request an account. Your local places stay unchanged.');
-          setInterval(()=>{if(user)Promise.all([refreshRemote(),refreshInbox(),refreshRequests()]).catch(fail);else if(pendingSession)connect(pendingSession).catch(fail);},15000);
+          function refreshVisibleAccount(){
+            if(document.hidden)return;
+            if(user)Promise.all([refreshRemote(),refreshInbox(),refreshRequests()]).catch(fail);
+            else if(pendingSession)connect(pendingSession).catch(fail);
+          }
+          setInterval(refreshVisibleAccount,15000);
+          document.addEventListener('visibilitychange',refreshVisibleAccount);
           window.addEventListener('online',()=>{if(user){flush();refreshRemote().catch(fail);}});
         }catch(e){fail(e);}
       }

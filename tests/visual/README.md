@@ -32,3 +32,6 @@ Set QA_KEYBOARD=1 to simulate a shorter visual viewport while the layout viewpor
 The map focus checks isolate collection and filtered pins, verify the rendered marker/cluster counts, and clear scope without changing saved data.
 
 Saved place, map-popup and Add Location photos share an accessible photo gallery; the fixture test checks thumbnail opening, navigation and focus restoration.
+
+QA_DRAFT_SYNC=1 exercises simulated cross-device revision changes while an unsaved editor draft is minimized or Account is open, then verifies the remote update only loads after cancelling. QA_INTERRUPTION=1 checks that a rapid navigation during the phone search-to-add transition never opens a late draft.
+The draft-sync fixture also simulates a server revision conflict and verifies the edited note, both photo links, and all existing places remain in the account's local recovery draft. It uses mock responses and intercepts all network requests. An unchanged inbox refresh must retain the same card element rather than re-render the list.

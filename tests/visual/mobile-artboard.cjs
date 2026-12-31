@@ -74,7 +74,21 @@ if(process.env.QA_KEYBOARD==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('mobile-keyboard-open'));
 }
 await p.getByRole('button',{name:'Search for “Tokyo Tower”'}).click();await p.locator('[data-search-add]').first().waitFor({state:'visible'});await snap('05 Search results');
+if(process.env.QA_INTERRUPTION==='1'&&Number(process.env.PHONE_W||390)<768){
+ await p.locator('[data-search-add]').first().click();
+ await p.locator('#toggleSidebarBtn').click();
+ await p.waitForTimeout(400);
+ if(!(await p.locator('#tabPanelAddSpot').isHidden())||await p.locator('#bucketListSidebar').evaluate(el=>el.classList.contains('drawer-minimized')))throw Error('Interrupted search-to-add opened a late draft');
+ await click('#toggleSidebarBtn');await click('#topCountrySearchTriggerBtn');await p.locator('#topCountrySearchInput').fill('Tokyo Tower');await p.getByRole('button',{name:'Search for “Tokyo Tower”'}).click();await p.locator('[data-search-add]').first().waitFor({state:'visible'});
+}
 await p.locator('[data-search-add]').first().click();await p.locator('#spotNameInput').waitFor({state:'visible'});await p.waitForTimeout(1450);if(Number(process.env.PHONE_W||390)>=375&&Number(process.env.PHONE_W||390)<768){const visible=await p.evaluate(()=>{const pin=document.querySelector('.place-pin-draft'),sheet=document.getElementById('countryInspectorDrawer');return pin&&pin.getBoundingClientRect().bottom<sheet.getBoundingClientRect().top;});if(!visible)throw Error('Draft pin is hidden behind the sheet');}await snap('06 Add location draft');
+if(process.env.QA_INTERRUPTION==='1'&&Number(process.env.PHONE_W||390)<768){
+ await click('#closeInspectorBtn');await click('#topRightCountryToggleBtn');
+ if(await p.locator('#spotNameInput').inputValue()!=='Tokyo Tower')throw Error('Minimizing a populated draft discarded it');
+ await click('#toggleSidebarBtn');await click('[data-sidebar-open-country="France"]');
+ if(await p.locator('#spotNameInput').inputValue()!=='Tokyo Tower'||await p.locator('#inspectorCountryName').textContent()!=='Japan')throw Error('Country navigation silently replaced draft');
+}
+
 if(process.env.QA_KEYBOARD==='1'){
  const keyboardTop=Number(process.env.PHONE_H||844)-300;
  await p.locator('#spotNameInput').focus();

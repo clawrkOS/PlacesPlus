@@ -2191,6 +2191,7 @@
             }
 
             function activateCountryFocus(countryName, countryCode = '---', layer = null, shouldZoom = true) {
+                if(blockDraftReplacement())return false;
                 focusedCountryName = countryName;
                 activeInspectorCountry = countryName;
 
@@ -2205,7 +2206,7 @@
                     focusCountryBounds(layer);
                 }
 
-                openCountryInspector(countryName, countryCode);
+                openCountryInspector(countryName, countryCode);return true;
             }
 
             function clearTownBoundaryAndPreview() {
@@ -2273,6 +2274,9 @@
             });
 
             function minimizeCountryInspector() {
+                if(hasUnsavedPlaceDraft()){
+                    inspectorDrawer.classList.add('is-minimized');syncTopRightCountryToggleUI();updateIsoBadgeMorphVector();return;
+                }
                 const currentCountry = activeInspectorCountry;
                 isQuickImportDraftMode = false;
                 if (!isDraftCountryName(currentCountry)) {
@@ -2301,7 +2305,7 @@
             map.on('zoomend', () => {
                 if (map.getZoom() <= 4 && (focusedCountryName || townBoundaryLayer)) {
                     focusedCountryName = null;
-                    clearTownBoundaryAndPreview();
+                    if(!hasUnsavedPlaceDraft())clearTownBoundaryAndPreview();
                     if (geoJsonLayer) geoJsonLayer.setStyle(styleCountryFeature);
                 }
             });
@@ -2398,7 +2402,7 @@
                 if(!valid.length){showToast('These places have no map coordinates');return;}
                 mapPinScope={ids:new Set(valid.map(({spot})=>spot.id)),label};
                 map.closePopup();syncMapPinMembership();
-                const hasOpenDraft=currentInspectorTab==='add'&&['spotNameInput','spotNotesInput','spotTagsInput','editingSpotId'].some(id=>document.getElementById(id).value.trim());
+                const hasOpenDraft=hasUnsavedPlaceDraft();
                 if(!hasOpenDraft)exitCountryFocusMode();
                 const phone=window.innerWidth<768;
                 if(phone&&!document.getElementById('bucketListSidebar').classList.contains('drawer-minimized'))document.getElementById('toggleSidebarBtn').click();
@@ -2812,7 +2816,7 @@
                         if (!spot) return;
 
                         const code = resolveIso3Code(cName, appData.countries[cName]?.code);
-                        activateCountryFocus(cName, code, null, false);
+                        if(!activateCountryFocus(cName, code, null, false))return;
 
                         if (typeof spot.lat === 'number' && typeof spot.lng === 'number' && !isNaN(spot.lat) && !isNaN(spot.lng)) {
                             if (window.innerWidth < 768) {
@@ -3114,6 +3118,7 @@
 
             if (topRightCountryToggleBtn) {
                 topRightCountryToggleBtn.addEventListener('click', () => {
+                    if(hasUnsavedPlaceDraft()){resumePlaceDraft();return;}
                     const targetCountry = !isDraftCountryName(activeInspectorCountry)
                         ? activeInspectorCountry
                         : (!isDraftCountryName(lastActiveCountry) ? lastActiveCountry : null);
@@ -3260,6 +3265,11 @@
             // Manual Spot Form Controls
             function openEditSpotInInspector(countryName, spotId) {
                 if (!countryName || !spotId) return;
+                if(hasUnsavedPlaceDraft()){
+                    if(document.getElementById('editingSpotId').value===spotId)resumePlaceDraft();
+                    else blockDraftReplacement();
+                    return;
+                }
                 const spot = (appData.countries[countryName]?.spots || []).find(s => s.id === spotId);
                 if (!spot) return;
 
@@ -3536,6 +3546,22 @@
             }
             document.getElementById('spotNameInput').addEventListener('change',prefetchDraftPhotos);
 
+            function hasUnsavedPlaceDraft(){
+                return currentInspectorTab==='add'&&(
+                    ['spotNameInput','spotNotesInput','spotTagsInput','spotLatInput','spotLngInput','spotMapsUrlInput','pasteMapsLinkInput','editingSpotId','spotPhotoInput'].some(id=>document.getElementById(id)?.value?.trim())||
+                    currentSpotPhotos.length>0||categoryWasChosen||selectedSpotStarred||selectedSpotVisited
+                );
+            }
+            function resumePlaceDraft(){
+                closeGlobalSearch();
+                inspectorDrawer.classList.remove('is-minimized','mobile-sheet-peeking');
+                if(window.innerWidth<768){sidebar.classList.add('drawer-minimized');settingsPopover.classList.add('drawer-minimized');closeAccountPopover();}
+                syncTopRightCountryToggleUI();
+            }
+            function blockDraftReplacement(){
+                if(!hasUnsavedPlaceDraft())return false;
+                resumePlaceDraft();showToast('Save or cancel your current place draft first.');return true;
+            }
             function resetSpotForm() {
                 photoLookupGeneration++; lastAutomaticPhotoQuery='';
                 setPhotoLinkOpen(false); document.getElementById('photoCreditMenu').open=false;
@@ -3971,8 +3997,8 @@
                         const cName = btn.getAttribute('data-country-name');
                         const entry = countryLayerMap.get(cName);
                         if (entry) {
+                            if(!activateCountryFocus(entry.name, entry.code, entry.layer, true))return;
                             clearTownBoundaryAndPreview();
-                            activateCountryFocus(entry.name, entry.code, entry.layer, true);
                         }
                         closeGlobalSearch();
                     });
@@ -4015,9 +4041,9 @@
             }
 
             function selectNominatimPlaceAndOutline(place) {
-                clearTownBoundaryAndPreview();
                 const parentEntry = findParentCountryEntry(place);
-                activateCountryFocus(parentEntry.name, parentEntry.code, parentEntry.layer, false);
+                if(!activateCountryFocus(parentEntry.name,parentEntry.code,parentEntry.layer,false))return;
+                clearTownBoundaryAndPreview();
 
                 const isDesktop = window.innerWidth >= 768;
                 if (place.geojson && (place.geojson.type === 'Polygon' || place.geojson.type === 'MultiPolygon')) {
@@ -4366,15 +4392,25 @@
                 addPlaceResults.hidden = false;
                 addPlaceResults.innerHTML = '<p class="add-helper">' + escapeHtml(message) + '</p>';
             }
+            let draftNavigationToken=0,draftNavigationPending=false;
+            function interruptDraftNavigation(){
+                if(draftNavigationPending){draftNavigationPending=false;draftNavigationToken++;}
+            }
+            document.addEventListener('pointerdown',interruptDraftNavigation,true);
+            document.addEventListener('keydown',e=>{if(e.key==='Escape')interruptDraftNavigation();},true);
+
             function openPlaceDraftFromSearch(place) {
                 const country=findParentCountryEntry(place);
                 if(isDraftCountryName(country.name) || !Number.isFinite(Number(place.lat)) || !Number.isFinite(Number(place.lon)))return;
                 // Preserve drafts when switching from search; never persist until Save.
-                const hasDraft=['spotNameInput','spotNotesInput','spotTagsInput','editingSpotId'].some(id=>document.getElementById(id).value.trim()) || currentSpotPhotos.length;
+                const hasDraft=hasUnsavedPlaceDraft();
                 if(hasDraft && !confirm('Replace the current unsaved place draft?'))return;
                 const fromMobileMapSearch=mapSearchActive && window.innerWidth<768 && !matchMedia('(prefers-reduced-motion: reduce)').matches;
                 closeGlobalSearch();
+                const token=++draftNavigationToken;draftNavigationPending=true;
                 const openDraft=()=>{
+                    if(token!==draftNavigationToken)return;
+                    draftNavigationPending=false;
                     if(mapSearchActive)return;
                     clearTownBoundaryAndPreview();
                     openQuickAddSpotInspector(false);
@@ -4520,7 +4556,7 @@
 
             document.getElementById('quickPinSaveBtn').addEventListener('click', () => {
                 if(!quickPinCoords)return;
-                const hasDraft=['spotNameInput','spotNotesInput','spotTagsInput','editingSpotId'].some(id=>document.getElementById(id).value.trim())||currentSpotPhotos.length;
+                const hasDraft=hasUnsavedPlaceDraft();
                 if(hasDraft&&!confirm('Replace the current unsaved place draft?'))return;
                 const coords=quickPinCoords,name=document.getElementById('quickPinNameInput').value.trim()||'Pinned place';
                 const country=quickPinCountry,category=quickPinCat,starred=quickPinStarred;
@@ -5208,6 +5244,8 @@
             syncTopRightCountryToggleUI();
             cloudController = window.PlacesCloud?.install({
                 current: () => appData,
+                hasDraft: hasUnsavedPlaceDraft,
+                notify: showToast,
                 replace: data => { appData = data; resetSpotForm(); renderSavedData(); },
                 mode: active => {
                     document.querySelector('#resetDemoOrClearBtn').disabled = active;
