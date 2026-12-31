@@ -53,6 +53,23 @@ if(process.env.AXE_AUDIT==='1' && /^(01 |02 |04 |06 |11a |11b |11d |13 |15 |16 |
 }
 const file=label.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png';await p.screenshot({path:path.join(out,file)});shots.push({label,file});}
 await p.goto('http://placesplus.test/',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container');await p.waitForTimeout(700);await snap('01 Map and pins');
+if(process.env.QA_SAVED_RAIL==='1'){
+ const desktop=Number(process.env.PHONE_W||390)>=768;
+ await p.locator('#toggleSidebarBtn').click();await p.waitForTimeout(350);
+ const rects=()=>p.evaluate(()=>Object.fromEntries(['unifiedTopLeftDock','brandLogoCapsule','toggleSidebarBtn','topCountrySearchWrapper','bucketListSidebar'].map(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect();return [id,{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width}]})));
+ const a=await rects(),d=a.bucketListSidebar;
+ if(desktop&&(Math.abs(d.left-a.brandLogoCapsule.left)>1||Math.abs(d.right-a.topCountrySearchWrapper.right)>1||Math.abs(d.top-a.brandLogoCapsule.bottom-8)>1))throw Error('Desktop rail not aligned: '+JSON.stringify(a));
+ if(!desktop&&(d.left<0||d.right>Number(process.env.PHONE_W||390)))throw Error('Phone drawer overflows');
+ await snap('02 Aligned saved rail');
+ if(desktop){
+  await p.locator('#topCountrySearchTriggerBtn').click();await p.waitForTimeout(350);
+  await p.locator('#topCountrySearchClearBtn').click();await p.waitForTimeout(350);
+  await p.locator('#toggleSidebarBtn').click();await p.waitForTimeout(350);
+  const r=await rects();if(Math.abs(r.bucketListSidebar.right-r.topCountrySearchWrapper.right)>1)throw Error('Rail shifted after search');
+ }
+ if(errors.length)throw Error(errors.join(';'));
+ console.log('PASS: '+JSON.stringify(a));await b.close();return;
+}
 if(process.env.QA_PIN_STROKES_ONLY==='1'){
  const rims=await p.locator('.place-pin-disc,.place-cluster').evaluateAll(els=>els.map(el=>({className:el.className,border:getComputedStyle(el).borderTopWidth})));
  if(!rims.length)throw Error('No pin rims visible');

@@ -823,3 +823,21 @@ body.map-in-motion:not(.solid-mode) .leaflet-popup-content-wrapper{backdrop-filt
 .region-visual-overlay,.active-region-badge{transition:opacity 180ms ease-out;}
 .active-region-badge.is-fading{opacity:0;}
 @media(prefers-reduced-motion:reduce){.region-visual-overlay,.active-region-badge{transition:none;}}
+
+
+/* The desktop saved drawer and resting toolbar share one rail. Search can
+   expand independently without resizing the saved collection. */
+@media(min-width:768px){
+ :root{--saved-rail-width:400px;--saved-dock-gap:8px;--saved-dock-places-width:114px;--saved-dock-search-width:50px;}
+ #unifiedTopLeftDock{gap:var(--saved-dock-gap);}
+ #brandLogoCapsule{width:calc(var(--saved-rail-width) - var(--saved-dock-places-width) - var(--saved-dock-search-width) - 2 * var(--saved-dock-gap));min-width:0;padding-inline:12px;}
+ #toggleSidebarBtn{width:var(--saved-dock-places-width);padding-inline:12px;}
+ #unifiedTopLeftDock #topCountrySearchWrapper:not(.expanded){width:var(--saved-dock-search-width);}
+ #bucketListSidebar{width:var(--saved-rail-width);top:calc(var(--ui-top) + 50px + var(--saved-dock-gap));}
+}
+@media(min-width:768px) and (max-width:1050px){
+ :root{--saved-rail-width:360px;--saved-dock-places-width:104px;}
+ #brandLogoWordmark{display:block!important;font-size:19px;}
+ #brandLogoCapsule{gap:7px;padding-inline:8px;}
+ #brandLogoCapsule .brand-menu-chevron{position:static;width:10px;height:10px;}
+}
