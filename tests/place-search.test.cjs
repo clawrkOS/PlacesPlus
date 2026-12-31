@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict'),search=require('../place-search.js');
+const road={name:'Colosseum',class:'highway',type:'pedestrian',osm_type:'way',osm_id:1,lat:'41.8902',lon:'12.4922',address:{city:'Rome',state:'Lazio',country:'Italy',country_code:'it'}};
+const landmark={...road,class:'historic',type:'archaeological_site',osm_id:2,lat:'41.8903',lon:'12.4923'};
+const unrelated={name:'Colosseum Café',class:'amenity',type:'cafe',lat:'41.9',lon:'12.5',address:road.address};
+const sameNameElsewhere={...road,address:{country:'United States',country_code:'us'},lat:'37.5',lon:'-122.1',osm_id:3};
+const input=[road,unrelated,landmark,sameNameElsewhere,landmark];
+assert.deepEqual(search.rank(input,'Colosseum Rome'),[landmark,unrelated,road,sameNameElsewhere]);
+assert.equal(input[0],road,'ranking must not mutate geocoder input');
+assert.deepEqual(search.rank([road,landmark],'Colosseum pedestrian street'),[road,landmark]);
+const chain1={name:'Coffee shop',class:'amenity',type:'cafe',lat:'41.89',lon:'12.49',address:road.address};
+const chain2={...chain1,lat:'41.892'};
+assert.equal(search.rank([chain1,chain2],'Coffee shop').length,2,'distinct locations with same name must remain');
+assert.equal(search.typeLabel(landmark),'Archaeological site');
+assert.equal(search.typeLabel(road),'Pedestrian area');
+assert.equal(search.locationLabel(landmark),'Rome, Lazio, Italy');
+console.log('PASS: nearby landmark ranking, explicit road intent, stable unrelated order, exact duplicates only, readable locality and type.');

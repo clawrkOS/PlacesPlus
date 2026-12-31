@@ -35,3 +35,5 @@ Saved place, map-popup and Add Location photos share an accessible photo gallery
 
 QA_DRAFT_SYNC=1 exercises simulated cross-device revision changes while an unsaved editor draft is minimized or Account is open, then verifies the remote update only loads after cancelling. QA_INTERRUPTION=1 checks that a rapid navigation during the phone search-to-add transition never opens a late draft.
 The draft-sync fixture also simulates a server revision conflict and verifies the edited note, both photo links, and all existing places remain in the account's local recovery draft. It uses mock responses and intercepts all network requests. An unchanged inbox refresh must retain the same card element rather than re-render the list.
+
+QA_RANKING=1 checks a real-world ambiguity fixture (historic Colosseum and adjacent pedestrian area) in global, Add Location and country search. It verifies the landmark comes first and the selected coordinates are accurate without saving.

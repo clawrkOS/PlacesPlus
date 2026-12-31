@@ -26,6 +26,10 @@ await c.route('**/*',async r=>{
  else if(h==='fonts.gstatic.com')f=path.join(n,'@fontsource/inter/files/inter-latin-'+p.match(/(\d+)\.woff2/)?.[1]+'-normal.woff2');
  else if(h==='raw.githubusercontent.com')return r.fulfill({contentType:'application/json',body:JSON.stringify(world),headers:{'access-control-allow-origin':'*'}});
  else if(h==='nominatim.openstreetmap.org'&&p.includes('/reverse'))return r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({name:'QA map point',address:{country:'Japan',country_code:'jp'}})});
+ else if(h==='nominatim.openstreetmap.org'&&/colosseum/i.test(u.searchParams.get('q')||'')){
+ const base={name:'Colosseum',display_name:'Colosseum, Rome, Lazio, Italy',address:{country:'Italy',country_code:'it',city:'Rome',state:'Lazio'},osm_type:'way'};
+ return r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify([{...base,osm_id:1,lat:'41.8902',lon:'12.4922',class:'highway',type:'pedestrian',addresstype:'road'},{...base,osm_id:2,lat:'41.8903',lon:'12.4923',class:'historic',type:'archaeological_site',addresstype:'historic'}])});
+ }
  else if(h==='nominatim.openstreetmap.org')return r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify([{name:'Tokyo Tower',display_name:'Tokyo Tower, Minato, Tokyo, Japan',lat:'35.6584',lon:'139.7454',class:'man_made',type:'tower',addresstype:'man_made',address:{country:'Japan',country_code:'jp',state:'Tokyo'},extratags:{'man_made':'tower'}}])});
  else if(h==='api.openverse.org')return r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{"results":[]}'});
  else if(h.includes('cartocdn.com')||h.includes('arcgisonline.com'))return r.fulfill({contentType:'image/png',body:emptyTile});
@@ -63,6 +67,18 @@ await click('#clearMapFocusBtn');
 if(Number(process.env.PHONE_W||390)<768)await click('#toggleSidebarBtn');
 await click('#togglePlacesFilterPopoverBtn');await click('#resetPlacesFiltersBtn');await click('#closePlacesFiltersBtn');await click('#toggleSidebarBtn');
 await click('#topCountrySearchTriggerBtn');await snap('04 Search open');
+if(process.env.QA_RANKING==='1'){
+ await p.locator('#topCountrySearchInput').fill('Colosseum Rome');await p.getByRole('button',{name:'Search for “Colosseum Rome”'}).click();await p.locator('[data-search-add]').first().waitFor({state:'visible'});
+ if(!(await p.locator('[data-search-item=city]').first().textContent()).includes('Archaeological site'))throw Error('Landmark did not rank above adjacent pedestrian area');
+ await p.locator('[data-search-add]').first().click();await p.locator('#spotNameInput').waitFor({state:'visible'});
+ if(await p.locator('#spotLatInput').inputValue()!=='41.890300')throw Error('Ranked result populated the wrong coordinates');
+ await p.locator('#pasteMapsLinkInput').fill('Colosseum Rome');await click('#resolveMapsLinkBtn');await p.locator('[data-place-result]').first().waitFor({state:'visible'});
+ if(!(await p.locator('[data-place-result]').first().textContent()).includes('Archaeological site'))throw Error('Add Location did not rank landmark first');
+ await p.locator('[data-place-result]').first().click();await click('#cancelEditSpotBtn');
+ await p.locator('#countryLocalSearchInput').fill('Colosseum');await click('#submitCountryLocalSearchBtn');await p.locator('[data-local-view]').first().waitFor({state:'visible'});
+ if(!(await p.locator('[data-local-view]').first().textContent()).includes('Archaeological site'))throw Error('Country search did not rank landmark first');
+ await click('#clearCountryLocalSearchBtn');await click('#closeInspectorBtn');await click('#topCountrySearchTriggerBtn');
+}
 await p.locator('#topCountrySearchInput').fill('Tokyo Tower');
 if(process.env.QA_KEYBOARD==='1'){
  const keyboardTop=Number(process.env.PHONE_H||844)-300;

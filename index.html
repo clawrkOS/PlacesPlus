@@ -1487,6 +1487,7 @@
     <link rel="stylesheet" href="ui-refinements.css">
     <script src="category-library.js"></script>
     <script src="saved-discovery.js"></script>
+    <script src="place-search.js"></script>
     <script src="cloud-config.js"></script>
     <script src="cloud-profiles.js"></script>
     <script>
@@ -3934,6 +3935,7 @@
                         if(!res.ok)throw new Error('Search unavailable');
                         results=await res.json();
                         if(!Array.isArray(results))throw new Error('Invalid results');
+                        results=window.PlacesSearch.rank(results,raw);
                         if(worldLookupCache.size>=40)worldLookupCache.delete(worldLookupCache.keys().next().value);
                         worldLookupCache.set(key,results);
                     }
@@ -3958,21 +3960,15 @@
                     `);
                 });
 
-                const shownPlaces=new Set();
                 nominatimResults.forEach((place, idx) => {
-                    const title = (place.display_name || '').split(',')[0] || place.name || 'Location';
-                    const addr=place.address||{};
-                    const countrySub=[addr.state||addr.region,addr.country].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i && x!==title).join(', ');
-                    const kind=String(place.addresstype==='man_made' ? (place.type||'landmark') : (place.addresstype||place.type||'place')).replace(/_/g,' ');
-                    const label=/^(city|town|village|municipality)$/.test(kind)?'CITY / TOWN':kind.toUpperCase();
-                    const key=[title,countrySub, label].join('|').toLowerCase();
-                    if(shownPlaces.has(key))return;shownPlaces.add(key);
+                    const title=window.PlacesSearch.name(place),addr=place.address||{};
+                    const countrySub=window.PlacesSearch.locationLabel(place),label=window.PlacesSearch.typeLabel(place);
                     const savedMatch=window.PlacesDiscovery.findDuplicate(appData,{name:title,lat:Number(place.lat),lng:Number(place.lon)});
                     itemsHtml.push(`
                         <div class="map-search-result-row">
                             <button type="button" data-search-item="city" data-city-idx="${idx}" class="map-search-view">
                                 <span class="map-search-result-title">${escapeHtml(title)}</span>
-                                <span class="map-search-result-meta">${escapeHtml([countrySub,label.toLowerCase(),savedMatch?'Saved':''].filter(Boolean).join(' · '))}</span>
+                                <span class="map-search-result-meta">${escapeHtml([savedMatch?'Saved':'',label,countrySub].filter(Boolean).join(' · '))}</span>
                             </button>
                             ${!isDraftCountryName(addr.country) && Number.isFinite(Number(place.lat)) && Number.isFinite(Number(place.lon)) ? `<button type="button" class="glass-btn map-search-add" data-search-add="${idx}" aria-label="Add ${escapeHtml(title)}" title="Add this place"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>` : ''}
                         </div>
@@ -4113,13 +4109,14 @@
                         const response=await nominatimFetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(fullQuery)}&polygon_geojson=1&addressdetails=1&extratags=1&accept-language=en&limit=6`);
                         if(!response.ok)throw Error('Search unavailable');
                         results=await response.json();if(!Array.isArray(results))throw Error('Invalid results');
+                        results=window.PlacesSearch.rank(results,q);
                         if(localSearchCache.size>=40)localSearchCache.delete(localSearchCache.keys().next().value);localSearchCache.set(key,results);
                     }
                     if(generation!==localSearchGeneration||activeInspectorCountry!==country||localSearchInput.value.trim()!==q)return;
                     if(!results.length){localSearchResults.innerHTML='<p class="add-helper px-2 py-2">No matching places in '+escapeHtml(country)+'.</p>';return;}
                     localSearchResults.innerHTML=results.map((r,idx)=>{
-                        const title=r.name||(r.display_name||'').split(',')[0]||'Place';
-                        return `<div class="map-search-result-row"><button type="button" data-local-view="${idx}" class="map-search-view"><span class="map-search-result-title">${escapeHtml(title)}</span><span class="map-search-result-meta">${escapeHtml(r.type||'Place')}</span></button><button type="button" data-local-save="${idx}" class="glass-btn map-search-add" aria-label="Review ${escapeHtml(title)}">+</button></div>`;
+                        const title=window.PlacesSearch.name(r);
+                        return `<div class="map-search-result-row"><button type="button" data-local-view="${idx}" class="map-search-view"><span class="map-search-result-title">${escapeHtml(title)}</span><span class="map-search-result-meta">${escapeHtml([window.PlacesSearch.typeLabel(r),window.PlacesSearch.locationLabel(r)].filter(Boolean).join(' · '))}</span></button><button type="button" data-local-save="${idx}" class="glass-btn map-search-add" aria-label="Review ${escapeHtml(title)}">+</button></div>`;
                     }).join('');
                     localSearchResults.querySelectorAll('[data-local-view]').forEach(btn=>btn.addEventListener('click',()=>selectNominatimPlaceAndOutline(results[Number(btn.dataset.localView)])));
                     localSearchResults.querySelectorAll('[data-local-save]').forEach(btn=>btn.addEventListener('click',()=>openPlaceDraftFromSearch(results[Number(btn.dataset.localSave)])));
@@ -4478,14 +4475,15 @@
                         if(!response.ok)throw new Error('Search unavailable');
                         results=await response.json();
                         if(!Array.isArray(results))throw new Error('Invalid search results');
+                        results=window.PlacesSearch.rank(results,query);
                         if(addPlaceSearchCache.size>=40)addPlaceSearchCache.delete(addPlaceSearchCache.keys().next().value);
                         addPlaceSearchCache.set(key,results);
                     }
                     if(generation!==addPlaceSearchRequest || addPlaceQuery.value.trim()!==query || currentInspectorTab!=='add')return;
                     if(!results.length){showAddPlaceSearchMessage('No matching places. Try the city or country, or pick on the map.');return;}
                     addPlaceResults.innerHTML=results.map((place,i)=>{
-                        const name=place.name || (place.display_name||'').split(',')[0] || 'Place';
-                        const address=(place.display_name||'').split(',').slice(1).join(',').trim() || place.address?.country || '';
+                        const name=window.PlacesSearch.name(place);
+                        const address=[window.PlacesSearch.typeLabel(place),(place.display_name||'').split(',').slice(1).join(',').trim()||window.PlacesSearch.locationLabel(place)].filter(Boolean).join(' · ');
                         return `<button type="button" class="glass-btn add-place-result" data-place-result="${i}"><span><strong>${escapeHtml(name)}</strong><small>${escapeHtml(address)}</small></span><i class="fa-solid fa-plus" aria-hidden="true"></i></button>`;
                     }).join('')+'<small class="add-helper">Search data © OpenStreetMap contributors</small>';
                     addPlaceResults.querySelectorAll('[data-place-result]').forEach(btn=>btn.addEventListener('click',()=>chooseAddPlace(results[Number(btn.dataset.placeResult)])));
