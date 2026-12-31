@@ -383,3 +383,20 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
  .map-search-results .map-search-add {height:44px!important;min-height:44px!important;}
 }
 @media(prefers-reduced-motion:reduce) {.map-search-add:active{transform:none;}}
+
+/* Photo editor: photos remain visible; actions have a clear hierarchy. */
+.add-photo-section {gap:8px;}
+.add-photo-heading {min-height:36px;}
+.photo-heading-tools .add-auto-photo,.photo-credit-menu summary {min-height:36px;height:36px;}
+#spotPhotoPreviewStrip .spot-photo-thumb {border-radius:12px;aspect-ratio:4/3;}
+#spotPhotoPreviewStrip .photo-preview-open {position:absolute;inset:0;padding:0;display:block;width:100%;height:100%;border-radius:inherit;overflow:hidden;}
+#spotPhotoPreviewStrip .spot-photo-empty {display:grid;place-items:center;width:100%;color:var(--text-muted);border:1px dashed rgba(255,255,255,.23);background:rgba(255,255,255,.035);}
+#spotPhotoPreviewStrip .spot-photo-empty:hover {background:rgba(255,255,255,.08);color:var(--accent-soft);}
+#spotPhotoPreviewStrip .spot-photo-remove-btn {width:28px;height:28px;top:5px;right:5px;font-size:19px;background:rgba(12,16,14,.83);}
+.add-photo-actions {grid-template-columns:1.5fr 1fr .8fr;gap:5px;}
+.add-photo-actions button,.add-photo-actions label {border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04);min-height:44px;border-radius:12px;white-space:nowrap;line-height:1;}
+#autoFetchSpotPhotosBtn {background:rgba(28,182,14,.13);border-color:rgba(28,182,14,.20);color:var(--accent-soft);font-weight:600;}
+#autoFetchSpotPhotosBtn:disabled {opacity:.68;}
+#photoLookupStatus:empty {display:none;min-height:0;}
+#photoLookupStatus:not(:empty) {padding:4px 2px;line-height:1.4;}
+@media(max-width:340px){.add-photo-actions {gap:3px;}.add-photo-actions button,.add-photo-actions label {font-size:11px;padding:5px 3px;}}

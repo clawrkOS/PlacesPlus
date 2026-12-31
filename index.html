@@ -1335,12 +1335,12 @@
                         </div>
                         <div id="spotPhotoPreviewStrip" class="grid grid-cols-3 gap-1.5" aria-label="Place photo gallery"></div>
                         <div class="add-photo-actions">
-                            <button id="autoFetchSpotPhotosBtn" type="button" title="Find place photos" class="glass-btn"><i class="fa-solid fa-wand-magic-sparkles"></i> Find photos</button>
+                            <button id="autoFetchSpotPhotosBtn" type="button" title="Find place photos" class="glass-btn"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span id="photoFindLabel">Find photos</span></button>
                             <label title="Upload Photo" class="glass-btn add-upload"><i class="fa-solid fa-arrow-up-from-bracket"></i> Upload<input id="spotPhotoFileInput" type="file" accept="image/*" multiple class="hidden"/></label>
                             <button type="button" id="togglePhotoLinkBtn" class="glass-btn" aria-controls="addPhotoLinkRow" aria-expanded="false"><i class="fa-solid fa-link"></i> Link</button>
                         </div>
                         <div id="addPhotoLinkRow" class="add-photo-link" hidden><input id="spotPhotoInput" type="text" aria-label="Image URL" placeholder="Image URL or paste image" autocomplete="off" class="glass-input add-field"/><button id="addSpotPhotoUrlBtn" type="button" title="Add Image URL" class="glass-btn">Add</button></div>
-                        <p id="photoLookupStatus" role="status" class="add-helper">Find or upload up to 3 photos.</p>
+                        <p id="photoLookupStatus" role="status" class="add-helper"></p>
                     </section>
                     <details id="addNotesDetails" class="add-details"><summary>Notes &amp; tags <span>Optional</span></summary>
                         <label class="add-field-label" for="spotNotesInput">Notes</label><textarea id="spotNotesInput" rows="3" placeholder="What do you want to remember?" class="glass-input add-field"></textarea>
@@ -1564,18 +1564,18 @@
                 const count = currentSpotPhotos.length;
                 document.getElementById('photoCountLabel').textContent = `${count} of 3`;
                 document.getElementById('spotPhotoCredits').innerHTML = photoCreditsHtml(currentSpotPhotos, photoCreditsFor(currentSpotPhotos,currentSpotPhotoCredits));
-                if(count) document.getElementById('photoLookupStatus').textContent='Review before saving.';
-                else if(document.getElementById('photoLookupStatus').textContent==='Review before saving.')
-                    document.getElementById('photoLookupStatus').textContent='Find or upload up to 3 photos.';
+                if(count && !document.getElementById('autoFetchSpotPhotosBtn').disabled) document.getElementById('photoLookupStatus').textContent='';
                 strip.classList.remove('hidden');
                 strip.innerHTML = currentSpotPhotos.slice(0, 3).map((src, idx) => `
                     <div class="spot-photo-thumb">
-                        <img src="${escapeHtml(src)}" alt="Spot photo ${idx + 1}" />
+                        <button type="button" class="photo-preview-open" data-preview-photo-idx="${idx}" aria-label="View photo ${idx + 1}"><img src="${escapeHtml(src)}" alt="Spot photo ${idx + 1}" /></button>
                         <button type="button" class="spot-photo-remove-btn" data-remove-photo-idx="${idx}" aria-label="Remove photo ${idx + 1}" title="Remove photo">&times;</button>
                     </div>
                 `).join('') + Array.from({length: Math.max(0, 3-count)}, () =>
-                    '<div class="spot-photo-thumb spot-photo-empty" aria-hidden="true"><i class="fa-regular fa-image"></i></div>'
+                    '<button type="button" class="spot-photo-thumb spot-photo-empty" aria-label="Upload a photo"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>'
                 ).join('');
+                strip.querySelectorAll('[data-preview-photo-idx]').forEach(btn=>btn.addEventListener('click',()=>openPhotoLightbox(currentSpotPhotos[Number(btn.dataset.previewPhotoIdx)])));
+                strip.querySelectorAll('.spot-photo-empty').forEach(btn=>btn.addEventListener('click',()=>document.getElementById('spotPhotoFileInput').click()));
                 strip.querySelectorAll('[data-remove-photo-idx]').forEach(btn => {
                     btn.addEventListener('click', (e) => {
                         e.preventDefault();
@@ -3248,7 +3248,9 @@
                     const iconEl = autoFetchSpotPhotosBtn.querySelector('i');
                     if (iconEl) iconEl.className = 'fa-solid fa-circle-notch fa-spin';
                     autoFetchSpotPhotosBtn.disabled = true;
-                    status.textContent='Finding matching photos…';
+                    document.getElementById('photoFindLabel').textContent='Finding…';
+                    autoFetchSpotPhotosBtn.setAttribute('aria-busy','true');
+                    status.textContent='Searching for matching photos…';
 
                     try {
                         const urls = await fetchPlacePhotosAuto(nameVal, latVal, lngVal, countryVal, 3);
@@ -3258,13 +3260,14 @@
                             if (currentSpotPhotos.length >= 3) break;
                             if (addPhotoToCurrentSpot(u)) addedCount++;
                         }
-                        status.textContent=addedCount>0?'Review before saving.':'No matching photos found. Upload or add a link.';
-                        showToast(addedCount > 0 ? 'Photos added' : 'No matching photos found. Upload or add a link.');
+                        status.textContent=addedCount>0?'':(currentSpotPhotos.length?'No additional matches. Try an upload or link.':'No matching photos. Upload or add a link.');
                     } catch (err) {
                         if(photoLookupGeneration===generation)status.textContent='No matching photos found. Upload or add a link.';
                     } finally {
                         if (iconEl) iconEl.className = 'fa-solid fa-wand-magic-sparkles';
                         autoFetchSpotPhotosBtn.disabled = false;
+                        autoFetchSpotPhotosBtn.setAttribute('aria-busy','false');
+                        document.getElementById('photoFindLabel').textContent='Find photos';
                     }
                 });
             }
@@ -3280,7 +3283,7 @@
             function resetSpotForm() {
                 photoLookupGeneration++; lastAutomaticPhotoQuery='';
                 setPhotoLinkOpen(false); document.getElementById('photoCreditMenu').open=false;
-                document.getElementById('photoLookupStatus').textContent='Find or upload up to 3 photos.';
+                document.getElementById('photoLookupStatus').textContent='';
                 document.getElementById('editingSpotId').value = '';
                 const mapsUrlEl = document.getElementById('spotMapsUrlInput');
                 if (mapsUrlEl) mapsUrlEl.value = '';
@@ -3638,7 +3641,7 @@
                     const title = (place.display_name || '').split(',')[0] || place.name || 'Location';
                     const addr=place.address||{};
                     const countrySub=[addr.state||addr.region,addr.country].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i && x!==title).join(', ');
-                    const kind=String(place.addresstype||place.type||'place').replace(/_/g,' ');
+                    const kind=String(place.addresstype==='man_made' ? (place.type||'landmark') : (place.addresstype||place.type||'place')).replace(/_/g,' ');
                     const label=/^(city|town|village|municipality)$/.test(kind)?'CITY / TOWN':kind.toUpperCase();
                     const key=[title,countrySub, label].join('|').toLowerCase();
                     if(shownPlaces.has(key))return;shownPlaces.add(key);
@@ -4096,10 +4099,18 @@
                 // Preserve drafts when switching from search; never persist until Save.
                 const hasDraft=['spotNameInput','spotNotesInput','spotTagsInput','editingSpotId'].some(id=>document.getElementById(id).value.trim()) || currentSpotPhotos.length;
                 if(hasDraft && !confirm('Replace the current unsaved place draft?'))return;
+                const fromMobileMapSearch=mapSearchActive && window.innerWidth<768 && !matchMedia('(prefers-reduced-motion: reduce)').matches;
                 closeGlobalSearch();
-                clearTownBoundaryAndPreview();
-                openQuickAddSpotInspector(false);
-                chooseAddPlace(place);
+                const openDraft=()=>{
+                    if(mapSearchActive)return;
+                    clearTownBoundaryAndPreview();
+                    openQuickAddSpotInspector(false);
+                    chooseAddPlace(place);
+                };
+                if(fromMobileMapSearch) {
+                    // Let the search shell almost complete its collapse before opening the sheet.
+                    setTimeout(openDraft,220);
+                } else openDraft();
             }
 
             function chooseAddPlace(place) {
