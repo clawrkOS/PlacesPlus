@@ -1332,9 +1332,9 @@
                     </section>
                     <section id="addPhotoDetails" class="add-photo-section">
                         <div class="add-photo-heading"><h3 class="add-field-label">Photos</h3><span id="photoCountLabel">Auto photos on</span></div>
-                        <div id="spotPhotoPreviewStrip" class="hidden grid grid-cols-3 gap-1.5"></div><p id="photoLookupStatus" role="status" class="add-helper">Matching photos appear here before saving.</p>
+                        <div id="spotPhotoPreviewStrip" class="grid grid-cols-3 gap-1.5" aria-label="Place photo gallery"></div><p id="photoLookupStatus" role="status" class="add-helper">Matching photos appear here before saving.</p>
                         <div class="add-photo-actions"><button id="autoFetchSpotPhotosBtn" type="button" title="Find place photos" class="glass-btn"><i class="fa-solid fa-wand-magic-sparkles"></i> Find photos</button><label title="Upload Photo" class="glass-btn add-upload"><i class="fa-solid fa-arrow-up-from-bracket"></i> Upload<input id="spotPhotoFileInput" type="file" accept="image/*" multiple class="hidden"/></label></div>
-                        <details class="add-details photo-options"><summary>Photo options <span>Auto / image URL</span></summary><label class="add-auto-photo"><input id="autoFindPhotos" type="checkbox" checked/> Automatically find matching photos</label><div class="add-photo-link"><input id="spotPhotoInput" type="text" aria-label="Image URL" placeholder="Image URL or paste image" autocomplete="off" class="glass-input add-field"/><button id="addSpotPhotoUrlBtn" type="button" title="Add Image URL" class="glass-btn">Add</button></div><div id="spotPhotoCredits" class="photo-credits"></div><p class="add-helper">Made with Openverse; not endorsed by Openverse. Up to 3 photos.</p></details>
+                        <div class="photo-options"><label class="add-auto-photo"><input id="autoFindPhotos" type="checkbox" checked/> Automatically find matching photos</label><div class="add-photo-link"><input id="spotPhotoInput" type="text" aria-label="Image URL" placeholder="Image URL or paste image" autocomplete="off" class="glass-input add-field"/><button id="addSpotPhotoUrlBtn" type="button" title="Add Image URL" class="glass-btn">Add</button></div><div id="spotPhotoCredits" class="photo-credits"></div><p class="add-helper">Made with Openverse; not endorsed by Openverse. Up to 3 photos.</p></div>
                     </section>
                     <details id="addNotesDetails" class="add-details"><summary>Notes &amp; tags <span>Optional</span></summary>
                         <label class="add-field-label" for="spotNotesInput">Notes</label><textarea id="spotNotesInput" rows="3" placeholder="What do you want to remember?" class="glass-input add-field"></textarea>
@@ -1585,18 +1585,17 @@
                 document.getElementById('photoCountLabel').textContent = count ? `${count} of 3` : (document.getElementById('autoFindPhotos').checked ? 'Auto photos on' : 'Auto photos off');
                 document.getElementById('spotPhotoCredits').innerHTML = photoCreditsHtml(currentSpotPhotos, photoCreditsFor(currentSpotPhotos,currentSpotPhotoCredits));
                 if(count) document.getElementById('photoLookupStatus').textContent='Review these photos before saving.';
-                if (!Array.isArray(currentSpotPhotos) || currentSpotPhotos.length === 0) {
-                    strip.innerHTML = '';
-                    strip.classList.add('hidden');
-                    return;
-                }
+                else if(document.getElementById('photoLookupStatus').textContent==='Review these photos before saving.')
+                    document.getElementById('photoLookupStatus').textContent='Find or upload photos before saving.';
                 strip.classList.remove('hidden');
                 strip.innerHTML = currentSpotPhotos.slice(0, 3).map((src, idx) => `
                     <div class="spot-photo-thumb">
                         <img src="${escapeHtml(src)}" alt="Spot photo ${idx + 1}" />
-                        <button type="button" class="spot-photo-remove-btn" data-remove-photo-idx="${idx}" title="Remove photo">&times;</button>
+                        <button type="button" class="spot-photo-remove-btn" data-remove-photo-idx="${idx}" aria-label="Remove photo ${idx + 1}" title="Remove photo">&times;</button>
                     </div>
-                `).join('');
+                `).join('') + Array.from({length: Math.max(0, 3-count)}, () =>
+                    '<div class="spot-photo-thumb spot-photo-empty" aria-hidden="true"><i class="fa-regular fa-image"></i></div>'
+                ).join('');
                 strip.querySelectorAll('[data-remove-photo-idx]').forEach(btn => {
                     btn.addEventListener('click', (e) => {
                         e.preventDefault();

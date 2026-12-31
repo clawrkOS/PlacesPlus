@@ -240,7 +240,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .add-photo-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .add-photo-heading span { font-size:11px; color:var(--text-muted); }
 .add-photo-actions button,.add-photo-actions label,.add-photo-link button { border-radius:999px; min-height:42px; }
-.photo-options summary { min-height:37px; font-weight:500; }
+.photo-options { display:grid; gap:7px; }
+.photo-options .add-auto-photo { min-height:32px; font-size:12px; }
+.spot-photo-empty { display:grid; place-items:center; border:1px dashed rgba(255,255,255,.18); color:var(--text-muted); font-size:18px; background:rgba(255,255,255,.035); }
+#spotPhotoPreviewStrip .spot-photo-remove-btn { width:30px; height:30px; font-size:21px; }
 #inspectorSaveActions button { border-radius:999px; }
 #tabPanelAddSpot { gap:8px; }
 .add-location-form { gap:7px; }
