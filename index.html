@@ -1267,6 +1267,10 @@
                     </div>
                 </div>
 
+                <div id="activeRegionBadge" class="active-region-badge" hidden>
+                    <div aria-live="polite"><strong id="activeRegionName"></strong><small id="activeRegionDetail"></small></div>
+                    <button type="button" id="clearActiveRegionBtn" class="glass-btn" aria-label="Clear selected region">×</button>
+                </div>
                 <!-- 42px Pill-Shaped Liquid Glass Sliding Status Switch (Unmarked / Want to Go / Visited) -->
                 <div id="inspectorStatusSwitchTrack" class="drawer-morph-fade liquid-segmented-track">
                     <div id="inspectorStatusThumb" class="liquid-segmented-thumb" style="transform: translateX(0%);"></div>
@@ -1550,6 +1554,8 @@
             let photoLookupGeneration=0, lastAutomaticPhotoQuery='';
             let isPickingCoordsOnMap = false;
             let townBoundaryLayer = null;
+            let activeMapRegion=null,regionLookupController=null,regionLookupGeneration=0;
+            const regionLookupCache=new Map();
             let previewSearchMarker = null;
             let quickPinCoords = null;
             let quickPinCountry = null;
@@ -1785,6 +1791,19 @@
                 worldCopyJump: true
             });
 
+            const countryStatusPane=map.createPane('countryStatusPane');
+            countryStatusPane.style.zIndex='390';countryStatusPane.classList.add('country-status-overlay');
+            const localSelectionZoom=8;
+            let lastCountryOverlayFade=null;
+            function updateCountryOverlay(){
+                const fade=Math.max(0,Math.min(1,(localSelectionZoom-map.getZoom())/3));
+                if(fade===lastCountryOverlayFade)return;
+                lastCountryOverlayFade=fade;
+                countryStatusPane.style.opacity=String(fade);
+                if(fade===0&&geoJsonLayer)geoJsonLayer.eachLayer(layer=>layer.closeTooltip());
+            }
+            updateCountryOverlay();
+            map.on('zoom',updateCountryOverlay);
             const reduceMapMotion=matchMedia('(prefers-reduced-motion: reduce)');
             function moveMapTo(center,zoom,options={}){
                 return reduceMapMotion.matches?map.setView(center,zoom,{...options,animate:false}):map.flyTo(center,zoom,options);
@@ -2092,9 +2111,9 @@
                 if (focusedCountryName) {
                     if (name === focusedCountryName) {
                         return {
-                            color: '#daffd6',
-                            weight: 1.35,
-                            opacity: 0.52,
+                            color: '#a0b891',
+                            weight: 1.1,
+                            opacity: 0.58,
                             fillColor: '#1cb60e',
                             fillOpacity: 0
                         };
@@ -2109,20 +2128,20 @@
 
                 if (status === 'visited') {
                     return {
-                        color: '#adf08b',
-                        weight: 1.2,
-                        opacity: 0.75,
-                        fillColor: '#adf08b',
-                        fillOpacity: 0.24
+                        color: '#a0bc8b',
+                        weight: 1.1,
+                        opacity: 0.66,
+                        fillColor: '#a0bc8b',
+                        fillOpacity: 0.13
                     };
                 }
                 if (status === 'want') {
                     return {
-                        color: '#b0d881',
-                        weight: 1.2,
-                        opacity: 0.75,
-                        fillColor: '#1cb60e',
-                        fillOpacity: 0.20
+                        color: '#9bb980',
+                        weight: 1.1,
+                        opacity: 0.65,
+                        fillColor: '#739b59',
+                        fillOpacity: 0.12
                     };
                 }
                 return {
@@ -2140,6 +2159,7 @@
                 countryLayerMap.clear();
 
                 geoJsonLayer = L.geoJSON(worldGeoJsonData, {
+                    pane:'countryStatusPane',
                     style: styleCountryFeature,
                     onEachFeature: (feature, layer) => {
                         const name = getFeatureCountryName(feature);
@@ -2153,12 +2173,13 @@
                         });
 
                         layer.on('mouseover', () => {
+                            if(map.getZoom()>=localSelectionZoom){layer.closeTooltip();return;}
                             if (focusedCountryName && focusedCountryName !== name) return;
                             if (!focusedCountryName) {
                                 layer.setStyle({
-                                    weight: 1.6,
-                                    color: '#daffd6',
-                                    fillOpacity: appData.countries[name]?.status ? 0.32 : 0.07
+                                    weight: 1.35,
+                                    color: '#b0c79e',
+                                    fillOpacity: ['want','visited'].includes(appData.countries[name]?.status) ? 0.16 : 0.045
                                 });
                             }
                         });
@@ -2173,6 +2194,10 @@
                                 return;
                             }
                             L.DomEvent.stopPropagation(e);
+                            if(map.getZoom()>=localSelectionZoom){
+                                selectRegionAtPoint(e.latlng,name,code,layer);
+                                return;
+                            }
                             if (focusedCountryName === name) {
                                 map.closePopup();
                                 document.getElementById('quickPinPopover').classList.add('hidden');
@@ -2199,6 +2224,7 @@
 
             function activateCountryFocus(countryName, countryCode = '---', layer = null, shouldZoom = true) {
                 if(blockDraftReplacement())return false;
+                if(shouldZoom||activeInspectorCountry!==countryName)clearTownBoundaryAndPreview();
                 focusedCountryName = countryName;
                 activeInspectorCountry = countryName;
 
@@ -2216,7 +2242,17 @@
                 openCountryInspector(countryName, countryCode);return true;
             }
 
+            function setRegionBadge(name,detail=''){
+                const badge=document.getElementById('activeRegionBadge');
+                badge.hidden=!name;
+                document.getElementById('activeRegionName').textContent=name||'';
+                document.getElementById('activeRegionDetail').textContent=detail;
+                document.getElementById('inspectorFooterFocusMapBtn').querySelector('span').textContent=activeMapRegion?'Focus region':'Focus on Map';
+            }
             function clearTownBoundaryAndPreview() {
+                regionLookupGeneration++;
+                regionLookupController?.abort();
+                regionLookupController=null;activeMapRegion=null;setRegionBadge('');
                 if (townBoundaryLayer) {
                     map.removeLayer(townBoundaryLayer);
                     townBoundaryLayer = null;
@@ -2226,6 +2262,51 @@
                     previewSearchMarker = null;
                 }
             }
+
+            document.getElementById('clearActiveRegionBtn').addEventListener('click',clearTownBoundaryAndPreview);
+            async function selectRegionAtPoint(latlng,country,code,layer){
+                if(!activateCountryFocus(country,code,layer,false))return;
+                clearTownBoundaryAndPreview();
+                if(window.innerWidth<768)inspectorDrawer.classList.add('mobile-sheet-peeking');
+                setRegionBadge('Finding region…','Searching this area');
+                const generation=++regionLookupGeneration;
+                const controller=regionLookupController=new AbortController();
+                const zoom=map.getZoom();
+                const detailZoom=zoom>=14?14:zoom>=12?12:zoom>=10?10:8;
+                const cacheKey=detailZoom+':'+latlng.lat.toFixed(4)+','+latlng.lng.toFixed(4);
+                const requestUrl=new URL('https://nominatim.openstreetmap.org/reverse');
+                requestUrl.search=new URLSearchParams({format:'jsonv2',lat:latlng.lat.toFixed(6),lon:latlng.lng.toFixed(6),zoom:detailZoom,addressdetails:1,polygon_geojson:1,polygon_threshold:0.001,'accept-language':'en'});
+                try{
+                    let result=regionLookupCache.get(cacheKey);
+                    if(!result){
+                        const timeout=setTimeout(()=>controller.abort(),15000);
+                        try{
+                            const response=await nominatimFetch(requestUrl.toString(),{signal:controller.signal});
+                            if(!response.ok)throw Error('Region lookup failed');
+                            result=await response.json();
+                        }finally{clearTimeout(timeout);}
+                        if(!result.error){if(regionLookupCache.size>=64)regionLookupCache.delete(regionLookupCache.keys().next().value);regionLookupCache.set(cacheKey,result);}
+                    }
+                    if(generation!==regionLookupGeneration||controller.signal.aborted||activeInspectorCountry!==country)return;
+                    const parent=findParentCountryEntry(result);
+                    const a=result.address||{};
+                    const name=result.name||a.city||a.town||a.village||a.county||a.state||a.suburb;
+                    if(result.error||!name||parent.name!==country||name.toLowerCase()===country.toLowerCase()||result.addresstype==='country'){
+                        setRegionBadge('Local area','No defined region found');return;
+                    }
+                    const hasBoundary=['Polygon','MultiPolygon'].includes(result.geojson?.type);
+                    activeMapRegion={name,latlng,zoom};
+                    if(hasBoundary){
+                        // A real administrative polygon only; no fabricated rectangle.
+                        townBoundaryLayer=L.geoJSON(result.geojson,{interactive:false,style:{color:'#a5be90',weight:1.5,opacity:0.8,fillColor:'#86a375',fillOpacity:0.035}}).addTo(map);
+                    }
+                    const type=String(result.addresstype||'region').replace(/_/g,' ');
+                    setRegionBadge(name,hasBoundary?type:type+' · boundary unavailable');
+                }catch(error){
+                    if(generation===regionLookupGeneration)setRegionBadge('Local area','Region lookup unavailable');
+                }finally{if(regionLookupController===controller)regionLookupController=null;}
+            }
+            map.on('movestart',()=>{if(regionLookupController){regionLookupGeneration++;regionLookupController.abort();regionLookupController=null;setRegionBadge('');}});
 
             const topRightCountryToggleBtn = document.getElementById('topRightCountryToggleBtn');
             const mobileInspectorTrigger=document.getElementById('mobileInspectorTrigger'),mobileInspectorBadge=document.getElementById('mobileInspectorBadge');
@@ -2977,6 +3058,11 @@
 
             document.getElementById('inspectorFooterFocusMapBtn').addEventListener('click', () => {
                 if (!activeInspectorCountry || isDraftCountryName(activeInspectorCountry)) return;
+                if(activeMapRegion){
+                    if(townBoundaryLayer&&townBoundaryLayer.getBounds().isValid())moveMapBounds(townBoundaryLayer.getBounds(),{maxZoom:15,duration:0.8,padding:[40,80]});
+                    else moveMapTo(activeMapRegion.latlng,activeMapRegion.zoom,{duration:0.8});
+                    return;
+                }
                 const entry = countryLayerMap.get(activeInspectorCountry);
                 if (entry && entry.layer) {
                     focusCountryBounds(entry.layer);

@@ -18,6 +18,8 @@ await c.route('**/*',async r=>{
  if(h==='nominatim.openstreetmap.org'&&p.includes('/search')&&u.searchParams.get('q')==='Tokyo Tower, Japan')countryLookups++;
  if(h==='placesplus.test')f=path.join(root,p==='/'?'index.html':p.slice(1));
  else if(h==='unpkg.com')f=path.join(n,p.replace(/@\d+(?:\.\d+)+/,'').slice(1));
+ if(process.env.QA_REGION==='1'&&h==='unpkg.com'&&p.endsWith('/leaflet.js')&&f&&fs.existsSync(f))return r.fulfill({contentType:'application/javascript',body:fs.readFileSync(f,'utf8')+'\n;(()=>{const orig=L.map;L.map=(...args)=>window.__qaMap=orig(...args);})();'});
+
  else if(h==='cdnjs.cloudflare.com'){
    if(p.includes('/font-awesome/')) f=path.join(n,'@fortawesome/fontawesome-free',p.includes('/webfonts/')?'webfonts/'+p.split('/').pop():'css/all.min.css');
    else if(p.includes('/lz-string/'))f=path.join(n,'lz-string/libs/lz-string.min.js');
@@ -25,6 +27,10 @@ await c.route('**/*',async r=>{
  }else if(h==='fonts.googleapis.com')return r.fulfill({contentType:'text/css',body:[400,500,600,700].map(w=>`@font-face{font-family:Inter;font-style:normal;font-weight:${w};src:url('https://fonts.gstatic.com/test-inter-${w}.woff2') format('woff2')}`).join('')});
  else if(h==='fonts.gstatic.com')f=path.join(n,'@fontsource/inter/files/inter-latin-'+p.match(/(\d+)\.woff2/)?.[1]+'-normal.woff2');
  else if(h==='raw.githubusercontent.com')return r.fulfill({contentType:'application/json',body:JSON.stringify(world),headers:{'access-control-allow-origin':'*'}});
+ else if(h==='nominatim.openstreetmap.org'&&p.includes('/reverse')&&u.searchParams.get('polygon_geojson')==='1'){
+ const result={name:'Nagano',addresstype:'city',address:{country:'Japan',country_code:'jp',city:'Nagano'},geojson:{type:'Polygon',coordinates:[[[138.05,36.05],[138.4,36.05],[138.4,36.35],[138.05,36.35],[138.05,36.05]]]}};
+ return r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(result)});
+ }
  else if(h==='nominatim.openstreetmap.org'&&p.includes('/reverse'))return r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({name:'QA map point',address:{country:'Japan',country_code:'jp'}})});
  else if(h==='nominatim.openstreetmap.org'&&/colosseum/i.test(u.searchParams.get('q')||'')){
  const base={name:'Colosseum',display_name:'Colosseum, Rome, Lazio, Italy',address:{country:'Italy',country_code:'it',city:'Rome',state:'Lazio'},osm_type:'way'};
@@ -51,6 +57,29 @@ if(process.env.QA_PIN_STROKES_ONLY==='1'){
  if(!rims.length)throw Error('No pin rims visible');
  if(Number(process.env.PHONE_W||390)>=768&&Number(process.env.QA_DPR||1)<1.5&&rims.some(r=>r.border!=='2px'))throw Error('Desktop rim still rounds down');
  console.log(JSON.stringify({dpr:Number(process.env.QA_DPR||1),rims,errors}));await b.close();return;
+}
+if(process.env.QA_REGION==='1'){
+ const beforeData=await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'));
+ await p.evaluate(()=>__qaMap.setView([36.15,138.2],6,{animate:false}));
+ await p.waitForTimeout(350);
+ const faded=await p.locator('.country-status-overlay').evaluate(el=>parseFloat(getComputedStyle(el).opacity));
+ if(!(faded>0&&faded<1))throw Error('Country overlay did not fade at regional scale');
+ await p.evaluate(()=>__qaMap.setView([36.15,138.2],10,{animate:false}));
+ await p.waitForTimeout(350);
+ if(await p.locator('.country-status-overlay').evaluate(el=>getComputedStyle(el).opacity)!=='0')throw Error('Country overlay still covers local map detail');
+ const center=await p.evaluate(()=>{const pt=__qaMap.latLngToContainerPoint([36.15,138.2]);return [pt.x,pt.y]});
+ await p.mouse.click(center[0],center[1]);
+ await p.waitForFunction(()=>document.getElementById('activeRegionName').textContent==='Nagano',{},{timeout:5000});
+ if(await p.evaluate(()=>__qaMap.getZoom())!==10)throw Error('Local click changed map zoom');
+ if(!(await p.locator('#activeRegionDetail').textContent()).includes('city'))throw Error('Region metadata missing');
+ await snap('01a Selected local region');
+ await p.locator('#clearActiveRegionBtn').click();
+ if(!(await p.locator('#activeRegionBadge').isHidden()))throw Error('Clear region did not clear badge');
+ if(await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'))!==beforeData)throw Error('Selecting region changed saved data');
+ await p.evaluate(()=>__qaMap.setView([24,14],3,{animate:false}));
+ await p.waitForTimeout(350);
+ if(await p.locator('.country-status-overlay').evaluate(el=>getComputedStyle(el).opacity)!=='1')throw Error('Overview lost country markings');
+ console.log('PASS: regional fade, click preserves zoom, real polygon scope, clear, no data changes.');await b.close();return;
 }
 const phoneCredits=Number(process.env.PHONE_W||390)<768;
 const creditBounds=()=>p.locator('#worldMap .leaflet-control-attribution').evaluate(el=>{const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,right:r.right,text:el.textContent};});

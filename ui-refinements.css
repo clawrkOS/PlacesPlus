@@ -795,3 +795,17 @@ body.map-in-motion:not(.solid-mode) .leaflet-popup-content-wrapper{backdrop-filt
 @media(max-width:767px) and (prefers-reduced-motion:reduce){
  #countryInspectorDrawer,#countryInspectorDrawer.is-minimized,#mobileInspectorTrigger{transition:none!important;transform:none!important;}
 }
+
+/* Country markings dissolve as local map detail becomes more informative. */
+.country-status-overlay {transition:opacity 180ms ease-out;}
+.active-region-badge {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px 7px 12px;border:1px solid rgba(154,177,142,.22);border-radius:13px;background:#25302a;color:#d5e0cf;}
+.active-region-badge[hidden],#countryInspectorDrawer.is-place-editor .active-region-badge{display:none!important;}
+.active-region-badge>div{display:grid;min-width:0;gap:2px;}
+.active-region-badge strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.active-region-badge small{font-size:10px;color:#b3beb0;text-transform:capitalize;}
+.active-region-badge button{width:32px;height:32px;min-width:32px;border-radius:50%;font-size:18px;}
+@media(max-width:767px){
+ #countryInspectorDrawer.mobile-sheet-peeking:not(.is-minimized):has(.active-region-badge:not([hidden])){max-height:170px!important;}
+ .active-region-badge button{width:40px;height:40px;min-width:40px;}
+}
+@media(prefers-reduced-motion:reduce){.country-status-overlay{transition:none;}}
