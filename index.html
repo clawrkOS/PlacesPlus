@@ -103,14 +103,14 @@
         .glass-card-inner {
             background: var(--surface-elevated-bg);
             border: none !important;
-            transition: all var(--ease-spring);
+            transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 150ms ease, opacity 150ms ease;
         }
 
         .glass-input {
             background: var(--surface-input-bg);
             border: none !important;
             color: #daffd6;
-            transition: all var(--ease-spring);
+            transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 150ms ease, opacity 150ms ease;
         }
         .glass-input::placeholder {
             color: var(--text-muted);
@@ -128,7 +128,7 @@
             background: var(--surface-elevated-bg);
             border: none !important;
             color: var(--text-neutral);
-            transition: all var(--ease-spring);
+            transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 150ms ease, opacity 150ms ease;
         }
         .glass-btn:hover {
             background: var(--surface-hover-bg);
@@ -991,7 +991,7 @@
                     <circle cx="12" cy="8" r="3.5"></circle><path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>
                 </svg><span><strong>Account</strong><small>Sign-in, sharing and approvals</small></span>
             </button>
-<button id="toggleSettingsBtn" type="button" title="Settings & Data" class="main-nav-item glass-btn">
+<button id="toggleSettingsBtn" type="button" aria-controls="settingsPopover" aria-expanded="false" title="Settings & Data" class="main-nav-item glass-btn">
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="3"></circle>
                     <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -1011,7 +1011,7 @@
         </div>
 
         <!-- Left Floating Settings Drawer (Appearance & Sync — Same Size & Mutually Exclusive with Places Drawer) -->
-        <aside id="settingsPopover" style="z-index: 999;" class="drawer-minimized fixed spatial-drawer-left glass-surface flex flex-col overflow-hidden">
+        <aside id="settingsPopover" inert aria-label="Settings" style="z-index: 999;" class="drawer-minimized fixed spatial-drawer-left glass-surface flex flex-col overflow-hidden">
             <!-- Mobile Drag Handle -->
             <div class="md:hidden w-10 h-1 rounded-full bg-white/20 mx-auto mt-2.5 mb-1 shrink-0"></div>
 
@@ -1029,7 +1029,7 @@
                         <div class="text-[13px] font-semibold text-[#daffd6]">Liquid Glass UI</div>
                         <div class="text-[11px] text-[#dbdbdb]/60">Optical frosted blur vs. solid slate</div>
                     </div>
-                    <button id="liquidGlassToggleBtn" type="button" role="switch" aria-checked="true" class="ios-switch active shrink-0">
+                    <button id="liquidGlassToggleBtn" type="button" aria-label="Liquid Glass interface" role="switch" aria-checked="true" class="ios-switch active shrink-0">
                         <span class="ios-switch-thumb"></span>
                     </button>
                 </div>
@@ -1067,7 +1067,7 @@
         </aside>
 
         <!-- Account: identity, private sharing and registration approvals. -->
-        <aside id="accountPopover" aria-label="Account" class="drawer-minimized fixed spatial-drawer-left glass-surface flex flex-col overflow-hidden" style="z-index:999;">
+        <aside id="accountPopover" inert aria-label="Account" class="drawer-minimized fixed spatial-drawer-left glass-surface flex flex-col overflow-hidden" style="z-index:999;">
             <div class="md:hidden w-10 h-1 rounded-full bg-white/20 mx-auto mt-2.5 mb-1 shrink-0"></div>
             <div class="px-4 pt-4 pb-3 flex items-center justify-between gap-2 shrink-0">
                 <h2 class="text-[#daffd6] text-2xl font-semibold">Account</h2>
@@ -1409,11 +1409,11 @@
         </div>
 
         <!-- World Exploration Progress Modal -->
-        <div id="worldProgressModal" style="z-index: 1500;" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div id="worldProgressModal" role="dialog" aria-modal="true" aria-labelledby="travelProfileTitle" style="z-index: 1500;" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
             <div class="w-full max-w-md glass-surface rounded-[24px] p-5 space-y-4 max-h-[90vh] flex flex-col overflow-hidden">
                 <div class="flex items-center justify-between shrink-0">
                     <div>
-                        <h3 class="text-[16px] font-semibold text-[#daffd6]">Travel profile</h3>
+                        <h3 id="travelProfileTitle" class="text-[16px] font-semibold text-[#daffd6]">Travel profile</h3>
                         <p class="text-[12px] text-[#dbdbdb]/65">Your personal travel footprint across 195 countries</p>
                     </div>
                     <button id="closeWorldProgressModalBtn" type="button" aria-label="Close travel profile" class="w-8 h-8 rounded-full glass-btn flex items-center justify-center text-xs">
@@ -1463,7 +1463,7 @@
         </div>
 
         <!-- Full-Screen Uncropped Photo Lightbox Overlay -->
-        <div id="photoLightboxOverlay" role="dialog" aria-modal="true" aria-label="Full photo preview">
+        <div id="photoLightboxOverlay" inert role="dialog" aria-modal="true" aria-label="Full photo preview">
             <img id="photoLightboxImg" src="" alt="Place photo" /><button type="button" id="closePhotoLightboxBtn" class="glass-btn" aria-label="Close photo">×</button>
         </div>
     </main>
@@ -1776,6 +1776,13 @@
                 worldCopyJump: true
             });
 
+            const reduceMapMotion=matchMedia('(prefers-reduced-motion: reduce)');
+            function moveMapTo(center,zoom,options={}){
+                return reduceMapMotion.matches?map.setView(center,zoom,{...options,animate:false}):map.flyTo(center,zoom,options);
+            }
+            function moveMapBounds(bounds,options={}){
+                return reduceMapMotion.matches?map.fitBounds(bounds,{...options,animate:false}):map.flyToBounds(bounds,options);
+            }
             map.attributionControl.setPrefix(false);
 
             // Avoid repeated backdrop recomposition while the map is flying or being dragged.
@@ -2158,7 +2165,7 @@
                 const bounds = layer.getBounds();
                 if (!bounds.isValid()) return;
                 const isDesktop = window.innerWidth >= 768;
-                map.flyToBounds(bounds, {
+                moveMapBounds(bounds, {
                     paddingTopLeft: isDesktop ? [60, 80] : [24, 76],
                     paddingBottomRight: isDesktop ? [396, 40] : [24, 280],
                     maxZoom: 12,
@@ -2443,15 +2450,42 @@
             const photoLightboxOverlay = document.getElementById('photoLightboxOverlay');
             const photoLightboxImg = document.getElementById('photoLightboxImg');
 
+            let activeDialog=null,returnDialogFocus=null;
+            function activateDialog(dialog,close,trigger){
+                returnDialogFocus=trigger||document.activeElement;activeDialog={dialog,close};
+                dialog.inert=false;
+                const focus=dialog.querySelector('button:not([disabled])');
+                focus?.focus({preventScroll:true});
+            }
+            function deactivateDialog(dialog){
+                if(activeDialog?.dialog!==dialog)return;
+                const target=returnDialogFocus;activeDialog=null;returnDialogFocus=null;
+                if(target?.isConnected&&!target.closest('[hidden],[inert]')&&target.getClientRects().length)target.focus({preventScroll:true});
+                else document.getElementById('brandLogoCapsule').focus({preventScroll:true});
+            }
+            document.addEventListener('keydown',event=>{
+                if(!activeDialog)return;
+                if(event.key==='Escape'){event.preventDefault();event.stopPropagation();activeDialog.close();return;}
+                if(event.key!=='Tab')return;
+                const controls=[...activeDialog.dialog.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]')].filter(el=>el.getClientRects().length&&!el.closest('[hidden],[inert]'));
+                if(!controls.length){event.preventDefault();return;}
+                const first=controls[0],last=controls.at(-1),current=document.activeElement;
+                if(!activeDialog.dialog.contains(current)||(event.shiftKey&&current===first)||(!event.shiftKey&&current===last)){
+                    event.preventDefault();(event.shiftKey?last:first).focus({preventScroll:true});
+                }
+            },true);
+
             function openPhotoLightbox(src) {
                 if (!photoLightboxOverlay || !photoLightboxImg || !src) return;
                 photoLightboxImg.src = src;
                 photoLightboxOverlay.classList.add('is-open');
+                activateDialog(photoLightboxOverlay,closePhotoLightbox);
             }
 
             function closePhotoLightbox() {
                 if (!photoLightboxOverlay) return;
                 photoLightboxOverlay.classList.remove('is-open');
+                photoLightboxOverlay.inert=true;deactivateDialog(photoLightboxOverlay);
             }
 
             if (photoLightboxOverlay) {
@@ -2618,8 +2652,7 @@
                         if(phone&&!document.getElementById('bucketListSidebar').classList.contains('drawer-minimized'))document.getElementById('toggleSidebarBtn').click();
                         const bounds=L.latLngBounds(coordinates);
                         const options={paddingTopLeft:L.point(phone?30:380,90),paddingBottomRight:L.point(45,45),maxZoom:14,duration:.85};
-                        if(matchMedia('(prefers-reduced-motion: reduce)').matches)map.fitBounds(bounds,{...options,animate:false});
-                        else map.flyToBounds(bounds,options);
+                        moveMapBounds(bounds,options);
                     }));
                     container.querySelectorAll('[data-share-collection]').forEach(btn=>btn.addEventListener('click',()=>{
                         const group=groups.find(g=>g.key===btn.dataset.shareCollection);
@@ -2708,7 +2741,7 @@
                                 inspectorDrawer.classList.add('mobile-sheet-peeking');
                             }
                             const marker = spotMarkerMap.get(spot.id);
-                            map.flyTo([spot.lat, spot.lng], 15, { duration: 1.1 });
+                            moveMapTo([spot.lat, spot.lng], 15, { duration: 1.1 });
                             if (marker) {
                                 map.once('moveend', () => {
                                     if (markerClusterGroup.hasLayer(marker)) {
@@ -2861,7 +2894,7 @@
                     const spots = appData.countries[activeInspectorCountry]?.spots || [];
                     const firstWithCoords = spots.find(s => typeof s.lat === 'number' && typeof s.lng === 'number');
                     if (firstWithCoords) {
-                        map.flyTo([firstWithCoords.lat, firstWithCoords.lng], 8, { duration: 1.1 });
+                        moveMapTo([firstWithCoords.lat, firstWithCoords.lng], 8, { duration: 1.1 });
                     }
                 }
             });
@@ -3088,7 +3121,7 @@
                                 inspectorDrawer.classList.add('mobile-sheet-peeking');
                             }
                             const marker = spotMarkerMap.get(spot.id);
-                            map.flyTo([spot.lat, spot.lng], 15, { duration: 1.1 });
+                            moveMapTo([spot.lat, spot.lng], 15, { duration: 1.1 });
                             if (marker) {
                                 map.once('moveend', () => {
                                     if (markerClusterGroup.hasLayer(marker)) {
@@ -3564,7 +3597,7 @@
                         createdSpotIdForAutoFetch = newSpot.id;
                     }
                     if (newSpot.lat !== null && newSpot.lng !== null) {
-                        map.flyTo([newSpot.lat, newSpot.lng], 14, { duration: 1.0 });
+                        moveMapTo([newSpot.lat, newSpot.lng], 14, { duration: 1.0 });
                     }
                     showToast(`Added ${name} to ${activeInspectorCountry}`);
                 }
@@ -3873,7 +3906,7 @@
                             fillOpacity: 0.06
                         }
                     }).addTo(map);
-                    map.flyToBounds(townBoundaryLayer.getBounds(), {
+                    moveMapBounds(townBoundaryLayer.getBounds(), {
                         paddingTopLeft: isDesktop ? [60, 80] : [24, 76],
                         paddingBottomRight: isDesktop ? [390, 40] : [24, 280],
                         maxZoom: 14,
@@ -3884,14 +3917,14 @@
                         [parseFloat(place.boundingbox[0]), parseFloat(place.boundingbox[2])],
                         [parseFloat(place.boundingbox[1]), parseFloat(place.boundingbox[3])]
                     ];
-                    map.flyToBounds(b, {
+                    moveMapBounds(b, {
                         paddingTopLeft: isDesktop ? [60, 80] : [24, 76],
                         paddingBottomRight: isDesktop ? [390, 40] : [24, 280],
                         maxZoom: 15,
                         duration: 1.1
                     });
                 } else if (place.lat && place.lon) {
-                    map.flyTo([parseFloat(place.lat), parseFloat(place.lon)], 14, { duration: 1.1 });
+                    moveMapTo([parseFloat(place.lat), parseFloat(place.lon)], 14, { duration: 1.1 });
                 }
             }
 
@@ -4191,7 +4224,7 @@
                 }
                 previewSearchMarker=L.marker([lat,lng],{icon:placePinIcon(detectedCat,{draft:true,starred:selectedSpotStarred,visited:selectedSpotVisited}),interactive:false,keyboard:false,isPlaceDraft:true,draftCategory:detectedCat,draftStarred:selectedSpotStarred,draftVisited:selectedSpotVisited}).addTo(map);
 
-                map.flyTo([lat, lng], 15, { duration: 1.0 });
+                moveMapTo([lat, lng], 15, { duration: 1.0 });
                 showToast('Details imported — review & save');
             }
 
@@ -4261,8 +4294,7 @@
                     if(currentInspectorTab!=='add' || inspectorDrawer.classList.contains('is-minimized') ||
                         document.getElementById('spotLatInput').value!==lat.toFixed(6) ||
                         document.getElementById('spotLngInput').value!==lng.toFixed(6))return;
-                    if(matchMedia('(prefers-reduced-motion: reduce)').matches)map.setView([lat,lng],15,{animate:false});
-                    else map.flyTo([lat,lng],15,{duration:1});
+                    moveMapTo([lat,lng],15,{duration:1});
                 };
                 if(deferFlight)setTimeout(flyToDraft,340);
                 else flyToDraft();
@@ -4448,6 +4480,25 @@
             });
             new MutationObserver(syncExploreControls).observe(sidebar,{attributes:true,attributeFilter:['class']});
             syncExploreControls();
+
+            // Collapsing a panel must remove its invisible controls from keyboard navigation.
+            function syncPanelAccessibility(){
+                [settingsPopover,accountPopover].forEach(panel=>{
+                    const closed=panel.classList.contains('drawer-minimized');
+                    const needsRestore=closed&&panel.contains(document.activeElement);
+                    panel.inert=closed;
+                    if(needsRestore)brandMenuButton.focus({preventScroll:true});
+                });
+                const minimized=inspectorDrawer.classList.contains('is-minimized');
+                const needsRestore=minimized&&inspectorDrawer.contains(document.activeElement)&&document.activeElement!==topRightCountryToggleBtn;
+                for(const child of inspectorDrawer.children)if(child!==topRightCountryToggleBtn)child.inert=minimized;
+                topRightCountryToggleBtn.inert=!minimized;
+                if(needsRestore)topRightCountryToggleBtn.focus({preventScroll:true});
+                document.getElementById('toggleSettingsBtn')?.setAttribute('aria-expanded',String(!settingsPopover.inert));
+            }
+            const panelObserver=new MutationObserver(syncPanelAccessibility);
+            [settingsPopover,accountPopover,inspectorDrawer].forEach(panel=>panelObserver.observe(panel,{attributes:true,attributeFilter:['class']}));
+            syncPanelAccessibility();
 
             document.getElementById('closeSidebarMobileBtn').addEventListener('click', () => {
                 syncLeftDrawersTransformOrigin();
@@ -4668,14 +4719,15 @@
                 }).join('');
 
                 worldProgressModal.classList.remove('hidden');
+                activateDialog(worldProgressModal,closeWorldProgress,document.getElementById('brandLogoCapsule'));
             });
 
-            document.getElementById('closeWorldProgressModalBtn').addEventListener('click', () => {
-                worldProgressModal.classList.add('hidden');
-            });
+            function closeWorldProgress(){worldProgressModal.classList.add('hidden');deactivateDialog(worldProgressModal);}
+            document.getElementById('closeWorldProgressModalBtn').addEventListener('click',closeWorldProgress);
+            worldProgressModal.addEventListener('click',event=>{if(event.target===worldProgressModal)closeWorldProgress();});
 
             document.getElementById('downloadMapSnapshotBtn').addEventListener('click', () => {
-                worldProgressModal.classList.add('hidden');
+                closeWorldProgress();
                 showToast('Rendering map snapshot...');
                 setTimeout(() => {
                     html2canvas(document.body, { useCORS: true, logging: false }).then(canvas => {

@@ -570,3 +570,10 @@ body.map-in-motion:not(.solid-mode) .glass-surface:not(#topCountrySearchWrapper)
 .country-local-clear {font-size:21px;background:transparent;}
 #countryLocalSearchResults .map-search-view {min-height:42px;}
 #countryLocalSearchResults .map-search-add {width:38px;height:38px;flex:0 0 38px;border-radius:50%;display:grid;place-items:center;font-size:19px;}
+/* Keyboard focus and reduced motion apply to secondary overlays too. */
+#photoLightboxOverlay:not(.is-open){visibility:hidden;transition:opacity 220ms cubic-bezier(.16,1,.3,1),visibility 0s linear 220ms;}
+#photoLightboxOverlay.is-open{visibility:visible;transition:opacity 220ms cubic-bezier(.16,1,.3,1);}
+.country-local-search-row:focus-within{box-shadow:0 0 0 2px #adf08b80;}
+@media(prefers-reduced-motion:reduce){
+ #photoLightboxOverlay,#photoLightboxImg,#worldProgressModal .glass-surface,.glass-btn,.glass-card-inner,.glass-input,.tonal-pill-selected{transition:none!important;animation:none!important;}
+}

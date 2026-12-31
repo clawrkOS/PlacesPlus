@@ -9,7 +9,7 @@ const emptyTile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0l
 (async()=>{
 const chromium=process.env.QA_SERVERLESS_CHROME==='1'?(await import(require('url').pathToFileURL(require.resolve('@sparticuz/chromium')).href)).default:null;
 const b=await pw.launch(chromium?{executablePath:await chromium.executablePath(),args:chromium.args,headless:true}:{headless:true});
-const c=await b.newContext({viewport:{width:Number(process.env.PHONE_W||390),height:Number(process.env.PHONE_H||844)},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+const c=await b.newContext({viewport:{width:Number(process.env.PHONE_W||390),height:Number(process.env.PHONE_H||844)},deviceScaleFactor:1,isMobile:true,hasTouch:true,reducedMotion:process.env.QA_REDUCED_MOTION==='1'?'reduce':'no-preference'});
 await c.addInitScript(data=>{if(location.hostname==='placesplus.test')localStorage.setItem('places_plus_travel_data_v4',JSON.stringify(data));},fixture);
 let countryLookups=0;
 await c.route('**/*',async r=>{
@@ -33,9 +33,16 @@ await c.route('**/*',async r=>{
  if(f&&fs.existsSync(f)&&fs.statSync(f).isFile())return r.fulfill({path:f,contentType:type(f),headers:{'access-control-allow-origin':'*'}});
  return r.abort();
 });
-const p=await c.newPage(),errors=[],shots=[];p.on('pageerror',e=>errors.push(e.message));
-async function snap(label){await p.waitForTimeout(400);const file=label.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png';await p.screenshot({path:path.join(out,file)});shots.push({label,file});}
+const p=await c.newPage(),errors=[],shots=[],accessibility=[];p.on('pageerror',e=>errors.push(e.message));
+async function snap(label){await p.waitForTimeout(400);
+if(process.env.AXE_AUDIT==='1' && /^(01 |02 |04 |06 |13 |15 |16 |17 )/.test(label)){
+ if(!(await p.evaluate(()=>!!window.axe)))await p.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+ const report=await p.evaluate(async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}));
+ accessibility.push({label,violations:report.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))});
+}
+const file=label.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png';await p.screenshot({path:path.join(out,file)});shots.push({label,file});}
 await p.goto('http://placesplus.test/',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container');await p.waitForTimeout(700);await snap('01 Map and pins');
+if(!(await p.evaluate(()=>document.getElementById('settingsPopover').inert&&document.getElementById('accountPopover').inert&&document.getElementById('photoLightboxOverlay').inert)))throw Error('Closed panels must not be focusable');
 const click=sel=>p.locator(sel).click({timeout:4000});
 await click('#toggleSidebarBtn');await snap('02 Saved places');await click('[data-saved-mode=nearby]');await snap('02a Nearby saved places');if(await p.locator('.saved-discovery-row').count()!==4)throw Error('Nearby fixture missing');await click('[data-saved-mode=collections]');await snap('02b Collections');await p.locator('[data-saved-collection="tag:architecture"]').click();await snap('02c Tag collection expanded');if(await p.locator('.saved-collection-list .saved-discovery-row').count()!==3)throw Error('Collection fixture wrong');await click('[data-map-collection="tag:architecture"]');await p.waitForTimeout(1000);await snap('02d View collection on map');if(Number(process.env.PHONE_W||390)<768){if(!(await p.locator('#bucketListSidebar').getAttribute('class')).includes('drawer-minimized'))throw Error('Mobile drawer did not collapse');await click('#toggleSidebarBtn');}await click('[data-saved-mode=countries]');
 await click('#togglePlacesFilterPopoverBtn');await snap('03 Saved filters');
@@ -47,11 +54,12 @@ await click('#categoryPickerBtn');await snap('07 Category picker');await click('
 await p.locator('#addNotesDetails summary').click();await snap('10 Notes and tags');await p.locator('#addNotesDetails summary').click();
 await click('#cancelEditSpotBtn');await snap('11 Country places');
 await p.locator('#countryLocalSearchInput').fill('Tokyo Tower');await p.waitForTimeout(600);if(countryLookups!==0)throw Error('Country search must not request on typing');await click('#submitCountryLocalSearchBtn');await p.locator('[data-local-save]').first().waitFor({state:'visible'});if(countryLookups!==1)throw Error('Explicit country search did not run');await snap('11a Country search results');await p.locator('#clearCountryLocalSearchBtn').click();
-await p.locator('[data-edit-spot]').first().click();await snap('12 Edit saved place');if(await p.locator('[data-preview-photo-idx]').count()){await p.locator('[data-preview-photo-idx]').first().click();await snap('13 Photo preview');await click('#closePhotoLightboxBtn');}await click('#cancelEditSpotBtn');await click('#closeInspectorBtn');
+await p.locator('[data-edit-spot]').first().click();await snap('12 Edit saved place');if(await p.locator('[data-preview-photo-idx]').count()){await p.locator('[data-preview-photo-idx]').first().click();await snap('13 Photo preview');if(await p.evaluate(()=>document.activeElement.id)!=='closePhotoLightboxBtn')throw Error('Photo dialog should receive focus');await p.keyboard.press('Tab');if(await p.evaluate(()=>document.activeElement.id)!=='closePhotoLightboxBtn')throw Error('Photo dialog focus escaped');await p.keyboard.press('Escape');if(!(await p.locator('[data-preview-photo-idx]').first().evaluate(el=>document.activeElement===el)))throw Error('Photo focus did not return');}await click('#cancelEditSpotBtn');await click('#closeInspectorBtn');
 await click('#brandLogoCapsule');await snap('14 Main menu');await click('#toggleAccountBtn');await snap('15 Account sign in');await click('#closeAccountPopoverBtn');
-await click('#brandLogoCapsule');const profile=p.getByRole('button',{name:'Travel Profile'});if(await profile.count()){await profile.click();await snap('16 Travel profile');await click('#closeWorldProgressModalBtn');}
+await click('#brandLogoCapsule');const profile=p.getByRole('button',{name:'Travel Profile'});if(await profile.count()){await profile.click();await snap('16 Travel profile');if(await p.evaluate(()=>document.activeElement.id)!=='closeWorldProgressModalBtn')throw Error('Travel profile focus did not enter');await p.keyboard.press('Escape');if(await p.evaluate(()=>document.activeElement.id)!=='brandLogoCapsule')throw Error('Travel profile focus did not return');}
 await click('#brandLogoCapsule');await click('#toggleSettingsBtn');await snap('17 Settings');await click('#closeSettingsPopoverBtn');
 // Quick context pin enters the same unsaved review form, never saves immediately.
 await p.locator('#worldMap').click({button:'right',position:{x:Math.min(180,Number(process.env.PHONE_W||390)-40),y:110}});await p.locator('#quickPinPopover').waitFor({state:'visible'});await snap('25 Quick pin');await p.locator('#quickPinNameInput').fill('QA quick pin');await click('#quickPinSaveBtn');await p.locator('#spotNameInput').waitFor({state:'visible'});if(await p.locator('#spotNameInput').inputValue()!=='QA quick pin'||await p.locator('#statTotalPinsCount').textContent()!=='4')throw Error('Quick pin should review without saving');await snap('26 Quick pin review');await click('#cancelEditSpotBtn');
+if(accessibility.length)fs.writeFileSync(path.join(out,'accessibility.json'),JSON.stringify(accessibility,null,2));
 fs.writeFileSync(path.join(out,'shots.json'),JSON.stringify({errors,shots},null,2));console.log(JSON.stringify({shots:shots.length,errors}));await b.close();
 })().catch(e=>{console.error(e);process.exit(1)});

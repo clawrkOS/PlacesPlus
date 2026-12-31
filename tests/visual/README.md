@@ -17,10 +17,12 @@ node tests/visual/signed-in-artboard.cjs
 node tests/visual/marker-stress.cjs
 ```
 
-The first two scripts capture 28 screens at 390×844 by default. They cover search, Add Location, categories, photos, saved modes, filters, travel profile, settings, account, sharing, and approvals. The third tests edits with 304 synthetic places and verifies the other records remain unchanged.
+The first two scripts capture 29 screens at 390×844 by default. They cover search, Add Location, categories, photos, saved modes, filters, travel profile, settings, account, sharing, and approvals. The third tests edits with 304 synthetic places and verifies the other records remain unchanged.
 
 Use Pillow to assemble the screenshots into a single image and a self-contained HTML artboard:
 
 ```sh
 python tests/visual/build-artboard.py path/to/qa-artboard
 ```
+
+Set QA_REDUCED_MOTION=1 for the mobile reduced-motion run. Optionally install axe-core in the temporary QA dependencies and set AXE_AUDIT=1 to record WCAG 2.1 AA automated checks across representative views. The mobile test also checks keyboard focus and Escape behavior for the photo and travel dialogs. Automated checks complement, rather than replace, manual accessibility review.
