@@ -48,6 +48,7 @@ const file=label.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png';await p.screen
 await p.goto('http://placesplus.test/',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container');await p.waitForTimeout(700);await snap('01 Map and pins');
 if(!(await p.evaluate(()=>document.getElementById('settingsPopover').inert&&document.getElementById('accountPopover').inert&&document.getElementById('photoLightboxOverlay').inert)))throw Error('Closed panels must not be focusable');
 const click=sel=>p.locator(sel).click({timeout:4000});
+const inspectorTrigger=Number(process.env.PHONE_W||390)<768?'#mobileInspectorTrigger':'#topRightCountryToggleBtn';
 await click('#toggleSidebarBtn');await snap('02 Saved places');await click('[data-saved-mode=nearby]');await snap('02a Nearby saved places');if(await p.locator('.saved-discovery-row').count()!==4)throw Error('Nearby fixture missing');await click('[data-saved-mode=collections]');await snap('02b Collections');await p.locator('[data-saved-collection="tag:architecture"]').click();await snap('02c Tag collection expanded');if(await p.locator('.saved-collection-list .saved-discovery-row').count()!==3)throw Error('Collection fixture wrong');const fixtureBeforeMap=await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'));
 await click('[data-map-collection="tag:architecture"]');await p.waitForTimeout(1100);await snap('02d View collection on map');
 if(await p.locator('#mapFocusLabel').textContent()!=='architecture · 3 pins')throw Error('Incorrect focused collection');
@@ -94,12 +95,19 @@ if(process.env.QA_INTERRUPTION==='1'&&Number(process.env.PHONE_W||390)<768){
  await p.locator('[data-search-add]').first().click();
  await p.locator('#toggleSidebarBtn').click();
  await p.waitForTimeout(400);
- if(!(await p.locator('#tabPanelAddSpot').isHidden())||await p.locator('#bucketListSidebar').evaluate(el=>el.classList.contains('drawer-minimized')))throw Error('Interrupted search-to-add opened a late draft');
+ if(!(await p.locator('#tabPanelAddSpot').evaluate(el=>el.classList.contains('hidden')))||await p.locator('#bucketListSidebar').evaluate(el=>el.classList.contains('drawer-minimized')))throw Error('Interrupted search-to-add opened a late draft');
  await click('#toggleSidebarBtn');await click('#topCountrySearchTriggerBtn');await p.locator('#topCountrySearchInput').fill('Tokyo Tower');await p.getByRole('button',{name:'Search for “Tokyo Tower”'}).click();await p.locator('[data-search-add]').first().waitFor({state:'visible'});
 }
-await p.locator('[data-search-add]').first().click();await p.locator('#spotNameInput').waitFor({state:'visible'});await p.waitForTimeout(1450);if(Number(process.env.PHONE_W||390)>=375&&Number(process.env.PHONE_W||390)<768){const visible=await p.evaluate(()=>{const pin=document.querySelector('.place-pin-draft'),sheet=document.getElementById('countryInspectorDrawer');return pin&&pin.getBoundingClientRect().bottom<sheet.getBoundingClientRect().top;});if(!visible)throw Error('Draft pin is hidden behind the sheet');}await snap('06 Add location draft');
+await p.locator('[data-search-add]').first().click();
+if(process.env.QA_TRANSITIONS==='1'&&Number(process.env.PHONE_W||390)<768){
+ await p.waitForFunction(()=>!document.getElementById('countryInspectorDrawer').classList.contains('is-minimized'));
+ const geometry=await p.evaluate(()=>{const drawer=document.getElementById('countryInspectorDrawer'),r=drawer.getBoundingClientRect();return {clip:getComputedStyle(drawer).clipPath,width:r.width,left:r.left,viewport:innerWidth};});
+ if(geometry.clip!=='none'||geometry.width<geometry.viewport-30||geometry.left<0||geometry.left>20)throw Error('Mobile sheet morph is clipping or changing width');
+ await p.screenshot({path:path.join(out,'06-motion-frame.png')});
+}
+await p.locator('#spotNameInput').waitFor({state:'visible'});await p.waitForTimeout(1450);if(Number(process.env.PHONE_W||390)>=375&&Number(process.env.PHONE_W||390)<768){const visible=await p.evaluate(()=>{const pin=document.querySelector('.place-pin-draft'),sheet=document.getElementById('countryInspectorDrawer');return pin&&pin.getBoundingClientRect().bottom<sheet.getBoundingClientRect().top;});if(!visible)throw Error('Draft pin is hidden behind the sheet');}await snap('06 Add location draft');
 if(process.env.QA_INTERRUPTION==='1'&&Number(process.env.PHONE_W||390)<768){
- await click('#closeInspectorBtn');await click('#topRightCountryToggleBtn');
+ await click('#closeInspectorBtn');await click(inspectorTrigger);
  if(await p.locator('#spotNameInput').inputValue()!=='Tokyo Tower')throw Error('Minimizing a populated draft discarded it');
  await click('#toggleSidebarBtn');await click('[data-sidebar-open-country="France"]');
  if(await p.locator('#spotNameInput').inputValue()!=='Tokyo Tower'||await p.locator('#inspectorCountryName').textContent()!=='Japan')throw Error('Country navigation silently replaced draft');

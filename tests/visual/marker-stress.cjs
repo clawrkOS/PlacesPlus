@@ -36,6 +36,7 @@ const p=await c.newPage(),errors=[],shots=[];p.on('pageerror',e=>errors.push(e.m
 async function snap(label){await p.waitForTimeout(400);const file=label.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png';await p.screenshot({path:path.join(out,file)});shots.push({label,file});}
 await p.goto('http://placesplus.test/',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container');await p.waitForTimeout(500);
 const click=sel=>p.locator(sel).click({timeout:4000});
+const inspectorTrigger=Number(process.env.PHONE_W||390)<768?'#mobileInspectorTrigger':'#topRightCountryToggleBtn';
 const savedCount=await p.locator('#statTotalPinsCount').textContent();if(savedCount!=='304')throw Error('Wrong pin count '+savedCount);
 const originalData=await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'));
 await click('#toggleSidebarBtn');await click('#togglePlacesFilterPopoverBtn');await p.locator('#filterCategorySelect').selectOption('starred');await click('#showFilteredMapBtn');await p.waitForTimeout(1100);

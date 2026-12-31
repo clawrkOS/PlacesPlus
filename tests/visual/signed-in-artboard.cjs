@@ -48,6 +48,7 @@ if(process.env.AXE_AUDIT==='1'){
 const file=label.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png';await p.screenshot({path:path.join(out,file)});shots.push({label,file});}
 await p.goto('http://placesplus.test/',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container');await p.locator('[data-account]').waitFor({state:'attached'});await p.waitForTimeout(1000);
 const click=sel=>p.locator(sel).click({timeout:4000});
+const inspectorTrigger=Number(process.env.PHONE_W||390)<768?'#mobileInspectorTrigger':'#topRightCountryToggleBtn';
 await click('#brandLogoCapsule');await click('#toggleAccountBtn');await p.locator('[data-account-tab=identity]').waitFor({state:'visible'});await snap('21 Signed-in account');await click('[data-account-tab=sharing]');await p.locator('[data-inbox-count]').waitFor({state:'visible'});
 await p.locator('[data-inbox] details summary').click();await p.locator('[data-inbox] details[open]').waitFor();
 await p.evaluate(()=>window.__qaInboxNode=document.querySelector('[data-inbox] article'));
@@ -58,10 +59,10 @@ await click('[data-account-tab=admin]');await p.locator('[data-admin]').scrollIn
 await click('#closeAccountPopoverBtn');await click('#toggleSidebarBtn');await click('[data-saved-mode=collections]');await click('[data-saved-collection="tag:architecture"]');await click('[data-share-collection="tag:architecture"]');await p.locator('[data-share-source]').waitFor({state:'visible'});if((await p.locator('[data-share-count]').textContent()).trim()!=='3 places · private share')throw Error('Incorrect collection share scope');await snap('24 Private collection share');
 if(process.env.QA_DRAFT_SYNC==='1'){
  await click('#closeAccountPopoverBtn');
- await click('#topRightCountryToggleBtn');
+ await click(inspectorTrigger);
  await p.locator('#spotNameInput').fill('Unsaved QA place');
  await click('#closeInspectorBtn');
- await click('#topRightCountryToggleBtn');
+ await click(inspectorTrigger);
  if(await p.locator('#spotNameInput').inputValue()!=='Unsaved QA place')throw Error('Minimizing the editor erased its draft');
  await click('#brandLogoCapsule');await click('#toggleAccountBtn');await click('[data-account-tab=sharing]');
  const remoteFixture=JSON.parse(JSON.stringify(fixture));
@@ -72,7 +73,7 @@ if(process.env.QA_DRAFT_SYNC==='1'){
  await p.locator('[data-status]').filter({hasText:'New cloud changes are waiting'}).waitFor({state:'visible',timeout:5000});
  if(await p.locator('#spotNameInput').inputValue()!=='Unsaved QA place'||await p.locator('#statTotalPinsCount').textContent()!=='4')throw Error('Remote refresh replaced an unsaved draft');
  await snap('27 Cloud refresh deferred for draft');
- await click('#closeAccountPopoverBtn');await click('#topRightCountryToggleBtn');
+ await click('#closeAccountPopoverBtn');await click(inspectorTrigger);
  if(await p.locator('#spotNameInput').inputValue()!=='Unsaved QA place')throw Error('Account navigation lost the draft');
  await click('#cancelEditSpotBtn');
  await click('#brandLogoCapsule');await click('#toggleAccountBtn');await click('[data-account-tab=sharing]');await click('[data-refresh]');

@@ -37,3 +37,5 @@ QA_DRAFT_SYNC=1 exercises simulated cross-device revision changes while an unsav
 The draft-sync fixture also simulates a server revision conflict and verifies the edited note, both photo links, and all existing places remain in the account's local recovery draft. It uses mock responses and intercepts all network requests. An unchanged inbox refresh must retain the same card element rather than re-render the list.
 
 QA_RANKING=1 checks a real-world ambiguity fixture (historic Colosseum and adjacent pedestrian area) in global, Add Location and country search. It verifies the landmark comes first and the selected coordinates are accurate without saving.
+
+QA_TRANSITIONS=1 checks the actual in-flight phone sheet geometry (no clip-path or narrow intermediate panel) and saves a transition frame separately from the settled mobile artboard.

@@ -733,3 +733,42 @@ body.map-in-motion:not(.solid-mode) .leaflet-popup-content-wrapper{backdrop-filt
 }
 
 .add-place-result small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+
+/* Phone sheet and launch control are separate surfaces. Never morph a desktop
+   clip-path across a portrait viewport; transform/opacity are interruptible. */
+#mobileInspectorTrigger{display:none;}
+@media(max-width:767px){
+ #mobileInspectorTrigger{
+   position:fixed;top:var(--ui-top);right:var(--ui-right);z-index:1010;display:flex;align-items:center;justify-content:center;gap:11px;
+   min-width:50px;height:50px;padding:0 12px;border-radius:999px;color:var(--accent-soft);
+   opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-3px);
+   transition:opacity 130ms ease,transform 200ms cubic-bezier(.22,1,.36,1),visibility 0s linear 130ms;
+ }
+ #mobileInspectorBadge{border-radius:999px;background:var(--surface-elevated-bg);color:var(--accent-soft);font-size:11px;font-weight:700;padding:5px 10px;white-space:nowrap;}
+ #mobileInspectorBadge[hidden]{display:none!important;}
+ body:has(#countryInspectorDrawer.is-minimized) #mobileInspectorTrigger{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity 150ms ease,transform 200ms cubic-bezier(.22,1,.36,1),visibility 0s;}
+ body.mobile-search-open #mobileInspectorTrigger{opacity:0!important;visibility:hidden!important;pointer-events:none!important;}
+ #countryInspectorDrawer #topRightCountryToggleBtn{display:none!important;}
+ #countryInspectorDrawer,#countryInspectorDrawer:not(.is-minimized),#countryInspectorDrawer.is-minimized,#countryInspectorDrawer.is-minimized.has-active-country{
+   top:auto!important;left:var(--ui-left)!important;right:var(--ui-right)!important;bottom:var(--ui-bottom)!important;width:auto!important;height:auto!important;
+   clip-path:none!important;-webkit-clip-path:none!important;border-radius:24px!important;overflow:hidden;transform:translateY(0);opacity:1;visibility:visible;
+   transition:transform 240ms cubic-bezier(.22,1,.36,1),opacity 170ms ease-out,visibility 0s!important;
+   max-height:min(76dvh,calc(100dvh - var(--ui-top) - 62px))!important;
+ }
+ #countryInspectorDrawer.is-minimized{
+   transform:translateY(22px);opacity:0;visibility:hidden;pointer-events:none!important;
+   transition:transform 190ms cubic-bezier(.4,0,1,1),opacity 150ms ease-in,visibility 0s linear 190ms!important;
+ }
+ #countryInspectorDrawer #countryInspectorMorphRim,#countryInspectorDrawer.is-minimized #countryInspectorMorphRim{width:100%;height:100%;border-radius:24px!important;transition:none!important;}
+ #countryInspectorDrawer #inspectorCountryCodeBadge{transform:none!important;transition:none!important;}
+ #countryInspectorDrawer .drawer-morph-fade,#countryInspectorDrawer.is-minimized .drawer-morph-fade{opacity:1!important;transform:none!important;transition:none!important;}
+ #countryInspectorDrawer:not(.is-minimized).mobile-sheet-peeking{max-height:120px!important;}
+}
+@media(max-width:360px){
+ #countryInspectorDrawer.is-place-editor:not(.is-minimized){max-height:min(82dvh,calc(100dvh - var(--ui-top) - 72px))!important;}
+ #mobileInspectorTrigger{min-width:46px;height:46px;padding-inline:10px;gap:8px;}
+ #mobileInspectorBadge{padding-inline:7px;}
+}
+@media(max-width:767px) and (prefers-reduced-motion:reduce){
+ #countryInspectorDrawer,#countryInspectorDrawer.is-minimized,#mobileInspectorTrigger{transition:none!important;transform:none!important;}
+}

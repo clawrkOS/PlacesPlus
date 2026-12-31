@@ -1220,6 +1220,12 @@
             </div>
         </aside>
 
+        <!-- Phone launcher is independent of the bottom sheet; desktop retains its morphing rim. -->
+        <button id="mobileInspectorTrigger" type="button" class="glass-surface" aria-controls="countryInspectorDrawer" aria-label="Add place or import map link" inert>
+            <span id="mobileInspectorBadge" hidden></span>
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        </button>
+
         <!-- Unified Single-Container Morphing Top-Right Pill & Country Inspector Drawer -->
         <aside id="countryInspectorDrawer" class="is-minimized glass-surface flex flex-col">
             <!-- Continuous Specular Rim Tracking Clipped Pill / Full Drawer Perimeter -->
@@ -2222,8 +2228,10 @@
             }
 
             const topRightCountryToggleBtn = document.getElementById('topRightCountryToggleBtn');
+            const mobileInspectorTrigger=document.getElementById('mobileInspectorTrigger'),mobileInspectorBadge=document.getElementById('mobileInspectorBadge');
 
             function updateIsoBadgeMorphVector() {
+                if(window.innerWidth<768)return;
                 const drawerEl = document.getElementById('countryInspectorDrawer');
                 const badgeEl = document.getElementById('inspectorCountryCodeBadge');
                 if (!drawerEl || !badgeEl || badgeEl.classList.contains('hidden')) return;
@@ -2268,6 +2276,12 @@
                     drawerEl.classList.remove('has-active-country');
                     topRightCountryToggleBtn.title = 'Add place or import map link';
                 }
+                const draft=hasUnsavedPlaceDraft();
+                if(draft&&drawerEl.classList.contains('is-minimized'))topRightCountryToggleBtn.title='Resume place draft';
+                mobileInspectorBadge.textContent=draft?'Draft':badgeEl.textContent;
+                mobileInspectorBadge.hidden=!mobileInspectorBadge.textContent;
+                mobileInspectorTrigger.setAttribute('aria-label',topRightCountryToggleBtn.title);
+                mobileInspectorTrigger.title=topRightCountryToggleBtn.title;
             }
 
             window.addEventListener('resize', () => {
@@ -3117,20 +3131,17 @@
                 inspectorFooterCancelBtn.addEventListener('click', minimizeCountryInspector);
             }
 
-            if (topRightCountryToggleBtn) {
-                topRightCountryToggleBtn.addEventListener('click', () => {
-                    if(hasUnsavedPlaceDraft()){resumePlaceDraft();return;}
-                    const targetCountry = !isDraftCountryName(activeInspectorCountry)
-                        ? activeInspectorCountry
-                        : (!isDraftCountryName(lastActiveCountry) ? lastActiveCountry : null);
-                    if (targetCountry) {
-                        const code = resolveIso3Code(targetCountry, appData.countries[targetCountry]?.code);
-                        activateCountryFocus(targetCountry, code, null, false);
-                        return;
-                    }
-                    openQuickAddSpotInspector();
-                });
+            function openFromInspectorTrigger(){
+                if(hasUnsavedPlaceDraft()){resumePlaceDraft();return;}
+                const targetCountry=!isDraftCountryName(activeInspectorCountry)?activeInspectorCountry:(!isDraftCountryName(lastActiveCountry)?lastActiveCountry:null);
+                if(targetCountry){
+                    const code=resolveIso3Code(targetCountry,appData.countries[targetCountry]?.code);
+                    activateCountryFocus(targetCountry,code,null,false);return;
+                }
+                openQuickAddSpotInspector();
             }
+            topRightCountryToggleBtn.addEventListener('click',openFromInspectorTrigger);
+            mobileInspectorTrigger.addEventListener('click',openFromInspectorTrigger);
 
             function renderInspectorSpotsList(countryName) {
                 const listEl = document.getElementById('inspectorSpotsList');
@@ -3140,19 +3151,9 @@
                     listEl.innerHTML = `
                         <div class="p-5 rounded-[16px] glass-card-inner text-center space-y-2.5">
                             <div class="text-[13px] font-medium text-[#daffd6]">No saved places in ${escapeHtml(countryName)}</div>
-                            <p class="text-[12px] text-[#dbdbdb]/60">Find a place in this country or add one from a Maps link.</p>
-                            <button id="emptyStateJumpAddBtn" type="button" class="h-[38px] px-4 rounded-full bg-[#1cb60e] text-[#091408] font-semibold text-[12px] hover:brightness-110 transition">
-                                + Add a place
-                            </button>
+                            <p class="text-[12px] text-[#dbdbdb]/60">Search within this country or use Add place below.</p>
                         </div>
                     `;
-                    const jumpBtn = document.getElementById('emptyStateJumpAddBtn');
-                    if (jumpBtn) {
-                        jumpBtn.addEventListener('click', () => {
-                            resetSpotForm();
-                            switchInspectorTab('add');
-                        });
-                    }
                     return;
                 }
 
@@ -4653,12 +4654,14 @@
                 closeInspector.title=peeking?'Expand saved places':'Minimize country panel';
                 const needsRestore=minimized&&inspectorDrawer.contains(document.activeElement)&&document.activeElement!==topRightCountryToggleBtn;
                 for(const child of inspectorDrawer.children)if(child!==topRightCountryToggleBtn)child.inert=minimized;
-                topRightCountryToggleBtn.inert=!minimized;
-                if(needsRestore)topRightCountryToggleBtn.focus({preventScroll:true});
+                topRightCountryToggleBtn.inert=!minimized||window.innerWidth<768;
+                mobileInspectorTrigger.inert=!minimized||window.innerWidth>=768;
+                if(needsRestore)(window.innerWidth<768?mobileInspectorTrigger:topRightCountryToggleBtn).focus({preventScroll:true});
                 document.getElementById('toggleSettingsBtn')?.setAttribute('aria-expanded',String(!settingsPopover.inert));
             }
             const panelObserver=new MutationObserver(syncPanelAccessibility);
             [settingsPopover,accountPopover,inspectorDrawer].forEach(panel=>panelObserver.observe(panel,{attributes:true,attributeFilter:['class']}));
+            window.addEventListener('resize',syncPanelAccessibility);
             syncPanelAccessibility();
 
             document.getElementById('closeSidebarMobileBtn').addEventListener('click', () => {
