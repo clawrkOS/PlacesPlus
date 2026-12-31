@@ -964,30 +964,9 @@
                 <svg class="brand-menu-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </button>
 
-            <!-- 4. Bucket List Circle (≡) (50x50) -->
-            <button id="toggleSidebarBtn" type="button" title="Toggle Places" class="glass-surface circle-glass-bubble">
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="4" y1="6" x2="20" y2="6"></line>
-                    <line x1="4" y1="12" x2="20" y2="12"></line>
-                    <line x1="4" y1="18" x2="20" y2="18"></line>
-                </svg>
+            <button id="toggleSidebarBtn" type="button" title="Explore places" aria-label="Explore places" aria-controls="bucketListSidebar" class="glass-surface circle-glass-bubble">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 5 5"></path></svg><span class="explore-dock-label">Explore</span>
             </button>
-
-            <!-- 5. Search Circle (🔍) (Static 50x50 Left Icon Wrapper -> Expands to 340px Desktop / Full-Width Mobile) -->
-            <div id="topCountrySearchWrapper" class="glass-surface">
-                <div id="topCountrySearchInner">
-                    <button id="topCountrySearchTriggerBtn" type="button" title="Search Country or City" class="text-[#dbdbdb] hover:text-[#daffd6] transition">
-                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="11" cy="11" r="8"></circle>
-                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                        </svg>
-                    </button>
-                    <input id="topCountrySearchInput" type="text" placeholder="Search country, city, or paste Maps link..." autocomplete="off" class="bg-transparent border-none outline-none text-[13px] text-[#daffd6] placeholder-[#dbdbdb]/55" />
-                    <button id="topCountrySearchClearBtn" type="button" title="Close Search" class="rounded-full hover:bg-white/10 text-[#dbdbdb]/70 hover:text-white transition">
-                        <i class="fa-solid fa-xmark text-xs"></i>
-                    </button>
-                </div>
-            </div>
         </div>
 
         <nav id="mainNavigationMenu" aria-label="PlacesPlus sections" hidden class="glass-surface">
@@ -1010,9 +989,6 @@
                 </svg><span><strong>Settings</strong><small>Appearance and map preferences</small></span>
             </button>
         </nav>
-
-        <!-- Global Hybrid Country + City Autocomplete Dropdown (Rendered outside overflow:hidden pill) -->
-        <div id="topCountrySearchResults" style="top: 74px; left: 16px; width: 340px; z-index: 1300;" class="hidden fixed glass-surface rounded-2xl p-2 space-y-1 max-h-80 overflow-y-auto no-scrollbar"></div>
 
         <!-- Incoming Shared Travel List Banner (#share=...) -->
         <div id="sharedImportBanner" style="top: 82px; left: 50%; transform: translateX(-50%); z-index: 1350;" class="hidden fixed glass-surface rounded-full px-4 py-2.5 flex items-center gap-3">
@@ -1128,7 +1104,7 @@
 
             <!-- Header with Prominent 28px "Places" Title & Top-Right Circular Close Button Only -->
             <div class="px-4 pt-4 pb-3 flex items-center justify-between gap-2 shrink-0 relative">
-                <h2 class="text-[#daffd6] truncate" style="font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.05;">Places</h2>
+                <h2 class="text-[#daffd6] truncate" style="font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.05;">Explore</h2>
                 <button id="closeSidebarMobileBtn" type="button" title="Minimize" style="width: 42px; height: 42px; min-width: 42px; border-radius: 50%; padding: 0; margin-right: 0; display: inline-flex; align-items: center; justify-content: center;" class="glass-btn text-[#dbdbdb] hover:text-[#daffd6] shrink-0">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
                         <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -1137,8 +1113,24 @@
                 </button>
             </div>
 
+            <div class="explore-scope px-4 pb-3 shrink-0" aria-label="Explore scope">
+                <button type="button" id="exploreSavedTab" aria-pressed="true" class="glass-btn tonal-pill-selected">Saved places</button>
+                <button type="button" id="exploreWorldTab" aria-pressed="false" class="glass-btn">Search map</button>
+            </div>
+            <section id="exploreWorldPanel" hidden class="flex-1 min-h-0 flex flex-col px-4 pb-4 gap-3">
+                <div id="topCountrySearchWrapper" class="glass-input">
+                    <div id="topCountrySearchInner">
+                        <button id="topCountrySearchTriggerBtn" type="button" aria-label="Focus map search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 5 5"></path></svg></button>
+                        <input id="topCountrySearchInput" type="search" placeholder="Country, city, or Maps link…" autocomplete="off" aria-label="Search the map"/>
+                        <button id="topCountrySearchClearBtn" type="button" title="Clear Search" aria-label="Clear search">×</button>
+                    </div>
+                </div>
+                <p id="exploreWorldHint" class="text-[13px] leading-relaxed text-[#dbdbdb]/70 px-1">Search any country or city, or paste a Maps link to add a location.</p>
+                <div id="topCountrySearchResults" class="hidden flex-1 overflow-y-auto space-y-1 no-scrollbar" role="region" aria-label="Map search results"></div>
+            </section>
+
             <!-- Search + Circular Filter Button Row & Apple Liquid Glass Sliding Switch -->
-            <div class="px-4 pb-3 space-y-2.5 shrink-0">
+            <div id="exploreSavedControls" class="px-4 pb-3 space-y-2.5 shrink-0">
                 <div class="flex items-center gap-2">
                     <div class="relative flex-1 min-w-0">
                         <svg class="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#dbdbdb]/50 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1182,7 +1174,7 @@
             <div id="bucketListContainer" class="flex-1 overflow-y-auto px-4 pb-2 space-y-2 no-scrollbar"></div>
 
             <!-- Static Pinned Footer Summary Bar -->
-            <div class="px-4 pb-4 shrink-0" style="margin-top: auto; padding-top: 14px;">
+            <div id="exploreSavedFooter" class="px-4 pb-4 shrink-0" style="margin-top: auto; padding-top: 14px;">
                 <div style="height: 42px; border-radius: 9999px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; line-height: 1;" class="px-4 glass-card-inner text-[12px] tabular-nums">
                     <span class="text-[#b0d881] font-medium"><span id="statWantCount">0</span> Want to Go</span>
                     <span class="opacity-30">•</span>
@@ -3576,68 +3568,35 @@
             const topSearchResults = document.getElementById('topCountrySearchResults');
             let globalSearchDebounce = null;
 
-            function alignTopSearchDropdownPosition() {
-                if (!topSearchWrapper || !topSearchResults) return;
-                if (window.innerWidth < 768) {
-                    topSearchResults.style.left = '16px';
-                    topSearchResults.style.width = 'calc(100vw - 32px)';
-                    topSearchResults.style.top = '74px';
-                } else {
-                    const rect = topSearchWrapper.getBoundingClientRect();
-                    topSearchResults.style.left = `${Math.max(16, Math.round(rect.left))}px`;
-                    topSearchResults.style.width = `${Math.round(rect.width)}px`;
-                    topSearchResults.style.top = `${Math.round(rect.bottom + 8)}px`;
-                }
-            }
-
-            function openGlobalSearch() {
-                closeNavigationMenu();
-                if (!topSearchWrapper.classList.contains('expanded')) {
-                    topSearchWrapper.classList.add('expanded');
-                    document.body.classList.add('mobile-search-open');
-                    setTimeout(() => {
-                        alignTopSearchDropdownPosition();
-                        topSearchInput.focus();
-                    }, 60);
-                } else {
+            const exploreSavedTab = document.getElementById('exploreSavedTab');
+            const exploreWorldTab = document.getElementById('exploreWorldTab');
+            const exploreWorldPanel = document.getElementById('exploreWorldPanel');
+            const exploreWorldHint = document.getElementById('exploreWorldHint');
+            function setExploreScope(world) {
+                exploreWorldPanel.hidden = !world;
+                for (const id of ['exploreSavedControls','bucketListContainer','exploreSavedFooter']) document.getElementById(id).hidden = world;
+                exploreSavedTab.setAttribute('aria-pressed',String(!world));
+                exploreWorldTab.setAttribute('aria-pressed',String(world));
+                exploreSavedTab.classList.toggle('tonal-pill-selected',!world);
+                exploreWorldTab.classList.toggle('tonal-pill-selected',world);
+                if (world) {
+                    placesFilterPopover.classList.add('hidden');
                     topSearchInput.focus();
-                }
+                } else closeGlobalSearch();
             }
-
+            function alignTopSearchDropdownPosition() { /* Results are now part of the Explore panel. */ }
             function closeGlobalSearch() {
+                clearTimeout(globalSearchDebounce);
                 topSearchInput.value = '';
                 topSearchResults.classList.add('hidden');
                 topSearchResults.innerHTML = '';
-                topSearchWrapper.classList.remove('expanded');
-                document.body.classList.remove('mobile-search-open');
+                exploreWorldHint.hidden = false;
             }
-
-            topSearchWrapper.addEventListener('click', (e) => {
-                if (!topSearchWrapper.classList.contains('expanded')) {
-                    e.stopPropagation();
-                    openGlobalSearch();
-                }
-            });
-            topSearchTriggerBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                openGlobalSearch();
-            });
-            topSearchClearBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                closeGlobalSearch();
-            });
-
-            window.addEventListener('resize', () => {
-                if (topSearchWrapper.classList.contains('expanded')) {
-                    alignTopSearchDropdownPosition();
-                }
-            });
-
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && topSearchWrapper.classList.contains('expanded')) {
-                    closeGlobalSearch();
-                }
-            });
+            exploreSavedTab.addEventListener('click',()=>setExploreScope(false));
+            exploreWorldTab.addEventListener('click',()=>setExploreScope(true));
+            topSearchTriggerBtn.addEventListener('click',()=>topSearchInput.focus());
+            topSearchClearBtn.addEventListener('click',()=>{closeGlobalSearch();topSearchInput.focus();});
+            topSearchInput.addEventListener('keydown',e=>{if(e.key==='Escape'){closeGlobalSearch();topSearchInput.blur();}});
 
             function isLikelyMapsUrl(str) {
                 return /https?:\/\/|maps\.app\.goo\.gl|goo\.gl\/maps|google\.[a-z.]+\/maps|maps\.apple\.com/i.test(str || '');
@@ -3645,7 +3604,8 @@
 
             topSearchInput.addEventListener('input', () => {
                 const raw = topSearchInput.value.trim();
-                alignTopSearchDropdownPosition();
+                clearTimeout(globalSearchDebounce);
+                exploreWorldHint.hidden = Boolean(raw);
 
                 if (!raw) {
                     topSearchResults.classList.add('hidden');
@@ -3696,6 +3656,7 @@
                             renderHybridTopSearchDropdown(matchedCountries.slice(0, 4), Array.isArray(places) ? places : [], false);
                         })
                         .catch(() => {
+                            if (topSearchInput.value.trim() !== raw) return;
                             renderHybridTopSearchDropdown(matchedCountries.slice(0, 5), [], false);
                         });
                 }, 350);

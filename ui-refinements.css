@@ -141,3 +141,26 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   #countryInspectorDrawer.is-minimized, #countryInspectorDrawer.is-minimized.has-active-country { top:var(--ui-top); }
   body.mobile-search-open #mainNavigationMenu { display:none!important; }
 }
+
+/* One Explore surface, with explicit saved and world-search scopes. */
+#toggleSidebarBtn { width:auto; padding:0 17px; gap:9px; border-radius:999px!important; }
+.explore-dock-label { font-size:14px; font-weight:500; }
+#bucketListSidebar [hidden] { display:none!important; }
+.explore-scope { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.explore-scope button { min-height:42px; padding:8px; border-radius:12px; font-size:13px; font-weight:600; }
+#exploreWorldPanel { min-height:0; }
+#exploreWorldPanel #topCountrySearchWrapper { width:100%!important; min-width:0; height:44px; flex-shrink:0; border-radius:999px; display:flex; position:relative; overflow:hidden; cursor:text; }
+#exploreWorldPanel #topCountrySearchTriggerBtn { width:40px; height:44px; min-width:40px; display:grid; place-items:center; }
+#exploreWorldPanel #topCountrySearchInput { opacity:1; pointer-events:auto; flex:1; min-width:0; background:transparent; color:var(--accent-soft); border:0; outline:none; font-size:13px; }
+#exploreWorldPanel #topCountrySearchInput::-webkit-search-cancel-button { display:none; }
+#exploreWorldPanel #topCountrySearchClearBtn { width:36px; height:40px; min-width:36px; opacity:1; pointer-events:auto; margin:0; font-size:20px; }
+#exploreWorldPanel #topCountrySearchResults { position:static!important; max-width:none; max-height:none; width:100%!important; min-height:0; overflow-y:auto; }
+#exploreWorldPanel #topCountrySearchResults button { min-height:44px; background:var(--surface-elevated-bg); }
+#exploreWorldPanel #topCountrySearchResults button:hover { background:var(--surface-hover-bg); }
+@media (max-width:767px) {
+  #toggleSidebarBtn { width:44px; padding:0; min-width:44px; border-radius:50%!important; }
+  .explore-dock-label { display:none; }
+  .explore-scope button { min-height:44px; }
+  #exploreWorldPanel #topCountrySearchInput { font-size:16px; }
+  #exploreWorldPanel { min-height:min(240px,45dvh); }
+}
