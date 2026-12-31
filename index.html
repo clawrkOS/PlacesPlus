@@ -1749,6 +1749,11 @@
                 worldCopyJump: true
             });
 
+            // Avoid repeated backdrop recomposition while the map is flying or being dragged.
+            let mapSurfaceRestore;
+            map.on('movestart',()=>{clearTimeout(mapSurfaceRestore);document.body.classList.add('map-in-motion');});
+            map.on('moveend',()=>{clearTimeout(mapSurfaceRestore);mapSurfaceRestore=setTimeout(()=>document.body.classList.remove('map-in-motion'),120);});
+
             const tileSets = {
                 dark: L.tileLayer(`https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png?key=${CARTO_API_KEY}`, {
                     subdomains: 'abcd',

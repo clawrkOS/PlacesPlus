@@ -400,3 +400,31 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 #photoLookupStatus:empty {display:none;min-height:0;}
 #photoLookupStatus:not(:empty) {padding:4px 2px;line-height:1.4;}
 @media(max-width:340px){.add-photo-actions {gap:3px;}.add-photo-actions button,.add-photo-actions label {font-size:11px;padding:5px 3px;}}
+
+/* Keep animated map overlays on a lightweight surface. The original rim,
+   shadow, color and geometry remain; live map pixels do not need re-blurring
+   on every resize or map frame. */
+body:not(.solid-mode) #unifiedTopLeftDock #topCountrySearchWrapper {
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  background:rgba(18,23,21,.96);
+}
+body:not(.solid-mode) #countryInspectorDrawer {
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  background:rgba(18,23,21,.94);
+  filter:none;
+  contain:layout paint style;
+}
+body:not(.solid-mode) .drawer-minimized {
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+body.map-in-motion:not(.solid-mode) .glass-surface {
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+body.map-in-motion:not(.solid-mode) .glass-surface:not(#topCountrySearchWrapper):not(#countryInspectorDrawer) {
+  background-color:rgba(18,23,21,.94);
+}
+#worldMap {contain:layout paint;}
