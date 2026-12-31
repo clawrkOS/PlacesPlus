@@ -1,0 +1,319 @@
+/* Additive PlacesPlus account layer. The map itself remains framework-free. */
+(() => {
+  const config = window.PLACESPLUS_CLOUD || {};
+  const refPrefix = 'places-photo:';
+  function usernameIdentity(value) {
+    const username=String(value||'').trim().toLowerCase();
+    if(!/^[a-z][a-z0-9_]{2,23}$/.test(username))throw Error('Use 3–24 letters, numbers or underscores, starting with a letter.');
+    return username+'@accounts.placesplus.invalid';
+  }
+  const clone = value => JSON.parse(JSON.stringify(value));
+  const empty = () => ({countries:{}});
+  const photoEntries = data => Object.values(data.countries || {}).flatMap(country =>
+    Array.isArray(country.spots) ? country.spots : []);
+  const unwrap = ({data,error}) => { if(error) throw error; return data; };
+  const validData = data => data && data.countries && typeof data.countries === 'object' && !Array.isArray(data.countries);
+  function mergePlaces(base, incoming) {
+    if (!validData(base) || !validData(incoming)) throw Error('Invalid place data');
+    const out = clone(base);
+    for (const [name, country] of Object.entries(incoming.countries)) {
+      if (!country || ['__proto__','constructor','prototype'].includes(name)) continue;
+      if (!Object.hasOwn(out.countries,name)) {
+        Object.defineProperty(out.countries,name,{value:clone(country), enumerable:true, writable:true, configurable:true});
+        continue;
+      }
+      const target = out.countries[name];
+      if (!Array.isArray(target.spots)) target.spots=[];
+      if (!target.status || target.status === 'none') target.status=country.status || 'none';
+      for (const spot of country.spots || []) {
+        if (target.spots.some(s => s.id === spot.id ||
+          (s.name === spot.name && s.lat === spot.lat && s.lng === spot.lng))) continue;
+        target.spots.push(clone(spot));
+      }
+    }
+    return out;
+  }
+  window.PlacesCloud = {
+    mergePlaces,usernameIdentity,
+    install(hooks) {
+      const panel=document.getElementById('cloudProfilesPanel');
+      if (!panel) return null;
+      const msg=panel.querySelector('[data-status]');
+      const login=panel.querySelector('[data-login]');
+      const account=panel.querySelector('[data-account]');
+      const recipient=panel.querySelector('[data-recipient]');
+      const inbox=panel.querySelector('[data-inbox]');
+      let client=null, user=null, revision=0, epoch=0, pending=null, timer=null, busy=false, conflict=false;
+      let legacy=null, base=null, photoRefs=new Map(), inboxRows=[];
+      let pendingSession=null, requestMode=false;
+      const setStatus = text => {msg.textContent=text;};
+      const draftKey = () => 'placesplus.cloud.pending.'+user.id;
+      const canonical = data => {const output=clone(data);for(const spot of photoEntries(output)) if(Array.isArray(spot.photos)) spot.photos=spot.photos.map(src=>photoRefs.has(src)?refPrefix+photoRefs.get(src):src);return output;};
+      const fail = error => setStatus((error?.message || String(error)).includes('SYNC_CONFLICT') ?
+        'Another device changed your map. Your edits are retained. Export a backup, then reload or merge.' :
+        'Cloud: '+(error?.message || String(error)));
+      const keepDraft = () => {
+        if(!user || !pending) return;
+        try { localStorage.setItem(draftKey(),JSON.stringify({revision,data:canonical(pending)})); }
+        catch { setStatus('Local backup is full. Export JSON before closing this tab.'); }
+      };
+      function clearDraft() {try{localStorage.removeItem(draftKey());}catch{}}
+      async function uploadPhoto(src, owner) {
+        const blob = await (await fetch(src)).blob();
+        const extension = {'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[blob.type];
+        if(!extension || blob.size>5242880) throw Error('Photo must be JPEG, PNG or WebP, under 5 MB');
+        const path=owner+'/'+crypto.randomUUID()+'.'+extension;
+        unwrap(await client.storage.from('place-photos').upload(path,blob,{contentType:blob.type,upsert:false}));
+        return path;
+      }
+      async function stored(data,owner) {
+        const output=clone(data);
+        for(const spot of photoEntries(output)) {
+          if(!Array.isArray(spot.photos)) continue;
+          for(let i=0;i<spot.photos.length;i++){
+            const src=spot.photos[i];
+            if(typeof src!=='string') continue;
+            const ref=photoRefs.get(src) || (src.startsWith(refPrefix) ? src.slice(refPrefix.length):null);
+            if(ref && ref.startsWith(owner+'/')) {spot.photos[i]=refPrefix+ref; continue;}
+            if(ref || src.startsWith('data:image/')){
+              const resolved=ref ? await signed(ref) : src;
+              const path=await uploadPhoto(resolved,owner);
+              photoRefs.set(src,path); spot.photos[i]=refPrefix+path;
+            }
+          }
+        }
+        return output;
+      }
+      async function signed(path) {
+        const result=unwrap(await client.storage.from('place-photos').createSignedUrl(path,3600));
+        photoRefs.set(result.signedUrl,path);
+        return result.signedUrl;
+      }
+      async function hydrate(data) {
+        const output=clone(data);
+        for(const spot of photoEntries(output)){
+          if (!Array.isArray(spot.photos)) continue;
+          for(let i=0;i<spot.photos.length;i++){
+            const src=spot.photos[i];
+            if(typeof src==='string' && src.startsWith(refPrefix)) {
+              // A temporary photo failure must not erase its stored reference.
+              try{spot.photos[i]=await signed(src.slice(refPrefix.length));}catch{}
+            }
+          }
+        }
+        return output;
+      }
+      async function flush() {
+        if(!user || !pending || busy || conflict) return;
+        busy=true;
+        const sessionEpoch=epoch, owner=user.id, snapshot=pending;
+        setStatus('Saving your map…');
+        try {
+          const data=await stored(snapshot,owner);
+          if(epoch!==sessionEpoch) return;
+          revision=Number(unwrap(await client.rpc('save_travel_data',{p_data:data,p_revision:revision})));
+          base=data;
+          if(pending===snapshot){pending=null;clearDraft();setStatus('All changes synced');}
+          else {keepDraft();setStatus('More changes waiting…');}
+        } catch(error) {
+          if(epoch===sessionEpoch){conflict=(error.message||'').includes('SYNC_CONFLICT');keepDraft();fail(error);}
+        } finally {busy=false;if(pending && pending!==snapshot && !conflict && epoch===sessionEpoch) schedule();}
+      }
+      function schedule(){clearTimeout(timer);timer=setTimeout(flush,500);}
+      async function readRemote(owner=user.id){
+        return unwrap(await client.from('travel_data').select('data,revision').eq('owner_id',owner).maybeSingle());
+      }
+      async function refreshRemote(){
+        if(!user||busy||pending||conflict)return;
+        const e=epoch, remote=await readRemote();
+        if(epoch!==e||busy||pending||!remote)return;
+        if(Number(remote.revision)!==revision){
+          const hydrated=await hydrate(remote.data);
+          if(epoch!==e||busy||pending)return;
+          revision=Number(remote.revision);base=remote.data;
+          hooks.replace(hydrated);setStatus('Synced from another device');
+        }
+      }
+      async function refreshPeople(){
+        const people=unwrap(await client.from('profiles').select('id,display_name,username').neq('id',user.id));
+        recipient.replaceChildren();
+        for(const person of people){const opt=document.createElement('option');opt.value=person.id;opt.textContent=person.display_name+' (@'+(person.username||'member')+')';recipient.append(opt);}
+        recipient.disabled=!people.length;
+        panel.querySelector('[data-send]').disabled=!people.length;
+      }
+      async function refreshInbox(){
+        if(!user)return;
+        const rows=unwrap(await client.from('place_shares').select('id,title,sender_id,payload,created_at').eq('recipient_id',user.id).order('created_at',{ascending:false}));
+        const people=unwrap(await client.from('profiles').select('id,display_name'));
+        inboxRows=rows;
+        inbox.replaceChildren();
+        if(!rows.length){inbox.textContent='No shared places yet.';return;}
+        for(const row of rows){
+          const card=document.createElement('div');card.className='cloud-share';
+          const label=document.createElement('span');label.textContent=row.title+' · '+(people.find(p=>p.id===row.sender_id)?.display_name||'Member');
+          const add=document.createElement('button');add.type='button';add.textContent='Add to my map';
+          add.addEventListener('click',async()=>{
+            add.disabled=true;
+            try{
+              const copied=await stored(row.payload,user.id);
+              const imported=await hydrate(copied);
+              hooks.replace(mergePlaces(hooks.current(),imported));
+              controller.changed(hooks.current());
+              setStatus('Places added; original shared record preserved.');
+            }catch(e){fail(e);}finally{add.disabled=false;}
+          });
+          card.append(label,add);inbox.append(card);
+        }
+      }
+      async function refreshRequests(){
+        if(!user)return;
+        const admin=unwrap(await client.rpc('is_places_admin'));
+        const section=panel.querySelector('[data-admin]');
+        section.hidden=!admin;
+        if(!admin)return;
+        const list=panel.querySelector('[data-requests]');
+        const rows=unwrap(await client.from('account_requests').select('user_id,display_name,username,requested_at').eq('state','pending').order('requested_at'));
+        list.replaceChildren();
+        if(!rows.length){list.textContent='No pending requests.';return;}
+        for(const row of rows){
+          const card=document.createElement('div');card.className='cloud-share';
+          const name=document.createElement('span');name.textContent=row.display_name+' · @'+row.username;
+          card.append(name);
+          for(const [title,approve] of [['Approve',true],['Decline',false]]){
+            const button=document.createElement('button');button.type='button';button.textContent=title;
+            button.addEventListener('click',async()=>{
+              if(!confirm(title+' '+row.display_name+'?'))return;
+              try{unwrap(await client.rpc('review_places_access',{p_user:row.user_id,p_approve:approve}));await refreshRequests();await refreshPeople();}catch(e){fail(e);}
+            });card.append(button);
+          }
+          list.append(card);
+        }
+      }
+      async function connect(sessionUser) {
+        if(user?.id===sessionUser.id)return;
+        const profile=unwrap(await client.from('profiles').select('id,display_name,username').eq('id',sessionUser.id).maybeSingle());
+        if(!profile){
+          pendingSession=sessionUser;
+          const name=String(sessionUser.user_metadata?.display_name||'').trim()||'New member';
+          const state=unwrap(await client.rpc('request_places_access',{p_name:name}));
+          setStatus(state==='declined'?'Your access request was declined.':'Waiting for the owner to approve your account.');
+          login.hidden=true;panel.querySelector('[data-pending-logout]').hidden=false;
+          return;
+        }
+        pendingSession=null;panel.querySelector('[data-pending-logout]').hidden=true;
+        const remote=await readRemote(sessionUser.id);
+        const restored=await hydrate(remote?.data||empty());
+        legacy=clone(hooks.current());
+        user=sessionUser;epoch++;revision=Number(remote?.revision||0);base=remote?.data||empty();
+        try{
+          hooks.mode(true);
+          hooks.replace(restored);
+          login.hidden=true;account.hidden=false;
+          panel.querySelector('[data-name]').value=profile.display_name;
+          panel.querySelector('[data-email]').textContent='@'+(profile.username||user.email.split('@')[0]);
+          panel.querySelector('[data-import]').disabled=!Object.keys(legacy.countries||{}).length;
+          let draft=null;try{draft=JSON.parse(localStorage.getItem(draftKey())||'null');}catch{}
+          if(draft && validData(draft.data)){
+            pending=draft.data;
+            hooks.replace(await hydrate(pending));
+            conflict=Number(draft.revision)!==revision;
+            if(conflict)setStatus('Unsynced edits recovered, but the server changed. Export a backup before resolving.');
+            else schedule();
+          }else setStatus(remote?'Your private map is synced':'Private map ready. Import existing local places if you want.');
+          await Promise.all([refreshPeople(),refreshInbox(),refreshRequests()]);
+        }catch(error){fail(error);}
+      }
+      const controller={
+        active:()=>!!user,
+        exportData:data=>canonical(data),
+        changed(data){if(!user)return;pending=clone(data);keepDraft();if(!conflict)schedule();},
+        async openShare(payload,title){
+          if(!user)return false;
+          panel.querySelector('[data-share-title]').value=title.slice(0,200);
+          panel.querySelector('[data-share-source]').textContent=title;
+          controller.sharePayload=clone(payload);
+          hooks.openSettings();
+          panel.scrollIntoView({block:'start',behavior:'smooth'});
+          return true;
+        },
+        sharePayload:null
+      };
+      login.addEventListener('submit',async e=>{
+        e.preventDefault();if(!client)return;
+        try{
+          setStatus(requestMode?'Requesting account…':'Signing in…');
+          if(requestMode){
+            const name=login.elements.requestName.value.trim();
+            if(!name)throw Error('Enter your display name');
+            const result=unwrap(await client.auth.signUp({email:usernameIdentity(login.elements.username.value),password:login.elements.password.value,options:{data:{display_name:name}}}));
+            login.elements.password.value='';
+            if(result.session)await connect(result.user);
+            else setStatus('Account registration is not configured for username-only access yet.');
+            return;
+          }
+          const {user:sessionUser}=unwrap(await client.auth.signInWithPassword({email:usernameIdentity(login.elements.username.value),password:login.elements.password.value}));
+          login.elements.password.value='';
+          await connect(sessionUser);
+        }catch(error){fail(error);}
+      });
+      panel.querySelector('[data-pending-logout]').addEventListener('click',async()=>{try{unwrap(await client.auth.signOut());pendingSession=null;panel.querySelector('[data-pending-logout]').hidden=true;login.hidden=false;setStatus('Signed out. Local map unchanged.');}catch(e){fail(e);}});
+      panel.querySelector('[data-signup]').addEventListener('click',()=>{
+        requestMode=!requestMode;
+        login.querySelector('[data-request-name]').hidden=!requestMode;
+        login.elements.requestName.required=requestMode;
+        login.elements.password.autocomplete=requestMode?'new-password':'current-password';
+        login.querySelector('[type=submit]').textContent=requestMode?'Request account':'Sign in';
+        panel.querySelector('[data-signup]').textContent=requestMode?'Already have an account?':'Request an account';
+      });
+      panel.querySelector('[data-rename]').addEventListener('click',async()=>{
+        if(!user)return;
+        try{unwrap(await client.from('profiles').update({display_name:panel.querySelector('[data-name]').value.trim()}).eq('id',user.id));setStatus('Profile updated');}catch(e){fail(e);}
+      });
+      panel.querySelector('[data-import]').addEventListener('click',()=>{
+        if(!user||!legacy)return;
+        if(!confirm('Copy existing browser places into your private account? The original local data will remain unchanged.'))return;
+        hooks.replace(mergePlaces(hooks.current(),legacy));controller.changed(hooks.current());
+      });
+      panel.querySelector('[data-send]').addEventListener('click',async()=>{
+        if(!user||!recipient.value)return;
+        const payload=controller.sharePayload||hooks.current();
+        const title=panel.querySelector('[data-share-title]').value.trim()||'My places';
+        try{
+          setStatus('Sharing selected places…');
+          const safe=await stored(payload,user.id);
+          unwrap(await client.from('place_shares').insert({sender_id:user.id,recipient_id:recipient.value,title,payload:safe}));
+          controller.sharePayload=null;panel.querySelector('[data-share-source]').textContent='Entire map';
+          setStatus('Shared privately.');
+        }catch(e){fail(e);}
+      });
+      panel.querySelector('[data-refresh]').addEventListener('click',()=>Promise.all([refreshInbox(),refreshRemote()]).catch(fail));
+      panel.querySelector('[data-logout]').addEventListener('click',async()=>{
+        if(!user)return;
+        if(busy){setStatus('Wait for the current save to finish.');return;}
+        await flush();
+        if(pending){setStatus('Unsynced edits remain. Export JSON before signing out.');return;}
+        try{
+          unwrap(await client.auth.signOut());
+          epoch++;clearTimeout(timer);user=null;photoRefs.clear();
+          hooks.mode(false);hooks.replace(legacy||empty());legacy=null;
+          login.hidden=false;account.hidden=true;inbox.replaceChildren();
+          setStatus('Signed out. Local map restored.');
+        }catch(e){fail(e);}
+      });
+      async function init(){
+        if(!config.url||!config.publishableKey){setStatus('Cloud profiles not connected yet. Your local places are unchanged.');login.hidden=true;return;}
+        try{
+          const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+          client=createClient(config.url,config.publishableKey);
+          login.hidden=false;
+          const {session}=unwrap(await client.auth.getSession());
+          if(session)await connect(session.user);
+          setInterval(()=>{if(user)Promise.all([refreshRemote(),refreshInbox(),refreshRequests()]).catch(fail);else if(pendingSession)connect(pendingSession).catch(fail);},15000);
+          window.addEventListener('online',()=>{if(user){flush();refreshRemote().catch(fail);}});
+        }catch(e){fail(e);}
+      }
+      init();
+      return controller;
+    }
+  };
+})();
