@@ -1823,16 +1823,27 @@
                 });
             });
 
+            // A consistent, accessible pin family: vector glyphs for built-in
+            // categories, the chosen emoji for a personal category, and a distinct draft state.
+            const placePinGlyphs={cafe:'mug-hot',food:'utensils',bakery:'bread-slice',nightlife:'music',sight:'landmark',museum:'images',architecture:'building',entertainment:'ticket',nature:'tree',viewpoint:'mountain',beach:'umbrella-beach',stay:'bed',shopping:'bag-shopping',transport:'train',other:'location-dot'};
+            function placePinIcon(categoryId,{starred=false,draft=false}={}){
+                const cat=getCategoryMeta(categoryId);
+                const color=/^#[0-9a-f]{6}$/i.test(cat.color)?cat.color:'#b0d881';
+                const glyph=placePinGlyphs[categoryId]? `<i class="fa-solid fa-${placePinGlyphs[categoryId]}" aria-hidden="true"></i>` : `<span class="place-pin-emoji" aria-hidden="true">${escapeHtml(cat.emoji)}</span>`;
+                return L.divIcon({className:'place-pin-marker',html:`<span class="place-pin${draft?' place-pin-draft':''}${starred?' place-pin-starred':''}" style="--pin-color:${color}"><span class="place-pin-disc">${glyph}</span><span class="place-pin-tip"></span>${starred?'<span class="place-pin-star" aria-hidden="true">★</span>':''}</span>`,iconSize:[40,46],iconAnchor:[20,44],popupAnchor:[0,-42]});
+            }
+
             // Smart Pin Cluster Group
             const markerClusterGroup = L.markerClusterGroup({
                 showCoverageOnHover: false,
                 maxClusterRadius: 42,
                 iconCreateFunction: function (cluster) {
                     const count = cluster.getChildCount();
+                    const size=count>=100?48:count>=10?44:40;
                     return L.divIcon({
-                        html: `<div class="custom-cluster-badge" style="width:36px;height:36px;"><span>${count}</span></div>`,
-                        className: '',
-                        iconSize: L.point(36, 36)
+                        html: `<div class="custom-cluster-badge place-cluster" style="--cluster-size:${size}px" title="${count} saved places"><span>${count}</span></div>`,
+                        className:'place-cluster-marker',
+                        iconSize:L.point(size,size)
                     });
                 }
             });
@@ -2325,22 +2336,10 @@
                         totalPins++;
                         if (typeof spot.lat === 'number' && typeof spot.lng === 'number' && !isNaN(spot.lat) && !isNaN(spot.lng)) {
                             const cat = getCategoryMeta(spot.category);
-                            const starRing = spot.starred
-                                ? 'box-shadow: 0 0 0 2.5px #daffd6, 0 6px 16px rgba(28,182,14,0.55);'
-                                : 'box-shadow: 0 4px 12px rgba(0,0,0,0.45);';
-                            const starBadge = spot.starred
-                                ? `<span style="position:absolute;top:-4px;right:-4px;background:#1cb60e;color:#091408;font-size:9px;width:14px;height:14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;">★</span>`
-                                : '';
-
-                            const icon = L.divIcon({
-                                className: '',
-                                html: `<div style="position:relative;width:32px;height:32px;border-radius:50%;background:rgba(18,24,20,0.88);border:1.5px solid ${cat.color};display:flex;align-items:center;justify-content:center;font-size:15px;${starRing}">${escapeHtml(cat.emoji)}${starBadge}</div>`,
-                                iconSize: [32, 32],
-                                iconAnchor: [16, 16],
-                                popupAnchor: [0, -16]
-                            });
-
-                            const marker = L.marker([spot.lat, spot.lng], { icon });
+                            const icon=placePinIcon(spot.category,{starred:!!spot.starred});
+                            const marker=L.marker([spot.lat,spot.lng],{icon,title:spot.name,alt:spot.name,keyboard:true});
+                            marker.on('popupopen',()=>marker.getElement()?.classList.add('is-pin-selected'));
+                            marker.on('popupclose',()=>marker.getElement()?.classList.remove('is-pin-selected'));
                             const tagsHtml = Array.isArray(spot.tags) && spot.tags.length
                                 ? `<div class="flex flex-wrap gap-1 mt-1.5">${spot.tags.map(t => `<span class="px-2 py-0.5 rounded-full text-[10px] bg-white/10 text-[#adf08b]">${escapeHtml(t)}</span>`).join('')}</div>`
                                 : '';
@@ -3122,6 +3121,11 @@
                 const category=getCategoryMeta(selectedSpotCat);document.getElementById('categorySelectedLabel').textContent=category.emoji+' '+category.label;
                 if(!categoryPicker.hidden) renderCategoryOptions();
                 const starBtn=document.getElementById('spotStarredToggleBtn');starBtn.classList.toggle('tonal-pill-selected',selectedSpotStarred);starBtn.setAttribute('aria-pressed',String(selectedSpotStarred));
+                if(previewSearchMarker?.options?.isPlaceDraft && (previewSearchMarker.options.draftCategory!==selectedSpotCat || previewSearchMarker.options.draftStarred!==selectedSpotStarred)){
+                    previewSearchMarker.setIcon(placePinIcon(selectedSpotCat,{draft:true,starred:selectedSpotStarred}));
+                    previewSearchMarker.options.draftCategory=selectedSpotCat;
+                    previewSearchMarker.options.draftStarred=selectedSpotStarred;
+                }
             }
 
             document.getElementById('spotStarredToggleBtn').addEventListener('click', () => {
@@ -4069,15 +4073,7 @@
                 if (previewSearchMarker) {
                     map.removeLayer(previewSearchMarker);
                 }
-                const catMeta = getCategoryMeta(detectedCat);
-                previewSearchMarker = L.marker([lat, lng], {
-                    icon: L.divIcon({
-                        className: '',
-                        html: `<div style="width:32px;height:32px;border-radius:50%;background:rgba(28,182,14,0.92);border:2px solid #daffd6;display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 0 0 4px rgba(28,182,14,0.28);">${escapeHtml(catMeta.emoji)}</div>`,
-                        iconSize: [32, 32],
-                        iconAnchor: [16, 16]
-                    })
-                }).addTo(map);
+                previewSearchMarker=L.marker([lat,lng],{icon:placePinIcon(detectedCat,{draft:true,starred:selectedSpotStarred}),interactive:false,keyboard:false,isPlaceDraft:true,draftCategory:detectedCat,draftStarred:selectedSpotStarred}).addTo(map);
 
                 map.flyTo([lat, lng], 15, { duration: 1.0 });
                 showToast('Details imported — review & save');
@@ -4144,8 +4140,7 @@
                 if(!categoryWasChosen) selectedSpotCat = guessCategoryFromText(signals);
                 updateSpotFormControls();
                 if (previewSearchMarker) map.removeLayer(previewSearchMarker);
-                const catMeta = getCategoryMeta(selectedSpotCat);
-                previewSearchMarker = L.marker([lat,lng],{icon:L.divIcon({className:'',html:`<div style="width:32px;height:32px;border-radius:50%;background:rgba(28,182,14,0.92);border:2px solid #daffd6;display:grid;place-items:center;font-size:15px;">${escapeHtml(catMeta.emoji)}</div>`,iconSize:[32,32],iconAnchor:[16,16]})}).addTo(map);
+                previewSearchMarker=L.marker([lat,lng],{icon:placePinIcon(selectedSpotCat,{draft:true,starred:selectedSpotStarred}),interactive:false,keyboard:false,isPlaceDraft:true,draftCategory:selectedSpotCat,draftStarred:selectedSpotStarred}).addTo(map);
                 const flyToDraft=()=>{
                     if(currentInspectorTab!=='add' || inspectorDrawer.classList.contains('is-minimized') ||
                         document.getElementById('spotLatInput').value!==lat.toFixed(6) ||
