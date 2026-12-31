@@ -1059,7 +1059,7 @@
                         </label>
                     </div>
                     <button id="resetDemoOrClearBtn" type="button" class="w-full py-2 rounded-xl glass-btn text-[12px] font-medium text-rose-300 hover:text-rose-200 transition">
-                        Clear All Saved Data
+                        Clear local data
                     </button>
                 </div>
             </div>
@@ -1074,10 +1074,10 @@
             </div>
             <div class="flex-1 overflow-y-auto px-4 pb-4 space-y-3 no-scrollbar">
                 <section id="cloudProfilesPanel" class="p-3.5 rounded-2xl glass-card-inner space-y-2" aria-label="Private profile and sharing">
-                    <h3 class="text-[13px] font-semibold text-[#daffd6]">Your account</h3>
+                    <h3 class="text-[13px] font-semibold text-[#daffd6]" data-account-heading>Sign in</h3>
                     <p data-status role="status" class="text-[11px] text-[#dbdbdb]/80">Checking cloud connection…</p>
                     <form data-login hidden>
-                        <label>Username<input name="username" type="text" minlength="3" maxlength="24" pattern="[a-zA-Z][a-zA-Z0-9_]{2,23}" autocomplete="username" autocapitalize="none" required></label>
+                        <label>Username<input name="username" type="text" minlength="3" maxlength="24" pattern="[a-zA-Z][a-zA-Z0-9_]{2,23}" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
                         <label>Password<input name="password" type="password" minlength="10" autocomplete="current-password" required></label>
                         <button type="submit">Sign in</button>
                         <button type="button" data-signup>Request an account</button>
@@ -1165,28 +1165,13 @@
                 </div>
             </div>
 
-            <!-- Saved Countries List (Collapsed by default for 100+ scalability) -->
-            <div id="bucketListContainer" class="flex-1 overflow-y-auto px-4 pb-2 space-y-2 no-scrollbar"></div>
-
-            <!-- Static Pinned Footer Summary Bar -->
-            <div id="exploreSavedFooter" class="px-4 pb-4 shrink-0" style="margin-top: auto; padding-top: 14px;">
-                <div style="height: 42px; border-radius: 9999px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; line-height: 1;" class="px-4 glass-card-inner text-[12px] tabular-nums">
-                    <span class="text-[#b0d881] font-medium"><span id="statWantCount">0</span> Want to Go</span>
-                    <span class="opacity-30">•</span>
-                    <span class="text-[#adf08b] font-medium"><span id="statVisitedCount">0</span> Visited</span>
-                    <span class="opacity-30">•</span>
-                    <span class="text-[#dbdbdb]/80 font-medium"><span id="statTotalPinsCount">0</span> Spots</span>
-                </div>
-            </div>
-        </aside>
-
-        <!-- Detached Floating Filter Bubble Beside the Places Drawer (Continents First, Categories Second) -->
+        <!-- Inline Saved Places filters -->
         <div id="placesFilterPopover" class="hidden p-4 space-y-3.5">
             <div class="flex items-center justify-between">
                 <span class="text-[13px] font-semibold text-[#daffd6]">Filter Places</span>
-                <button id="resetPlacesFiltersBtn" type="button" class="hidden text-[11px] font-semibold text-[#1cb60e] hover:underline">
-                    Reset Filters
-                </button>
+                <div class="filter-header-actions"><button id="resetPlacesFiltersBtn" type="button" class="hidden text-[11px] font-semibold text-[#1cb60e] hover:underline">
+                    Reset
+                </button><button id="closePlacesFiltersBtn" type="button" class="glass-btn filter-done">Done</button></div>
             </div>
 
             <!-- 1. Continent Section -->
@@ -1209,6 +1194,21 @@
                 <select id="filterCategorySelect" aria-label="Filter category" class="glass-input add-field"></select>
             </div>
         </div>
+
+            <!-- Saved Countries List (Collapsed by default for 100+ scalability) -->
+            <div id="bucketListContainer" class="flex-1 overflow-y-auto px-4 pb-2 space-y-2 no-scrollbar"></div>
+
+            <!-- Static Pinned Footer Summary Bar -->
+            <div id="exploreSavedFooter" class="px-4 pb-4 shrink-0" style="margin-top: auto; padding-top: 14px;">
+                <div style="height: 42px; border-radius: 9999px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; line-height: 1;" class="px-4 glass-card-inner text-[12px] tabular-nums">
+                    <span class="text-[#b0d881] font-medium"><span id="statWantCount">0</span> Want to Go</span>
+                    <span class="opacity-30">•</span>
+                    <span class="text-[#adf08b] font-medium"><span id="statVisitedCount">0</span> Visited</span>
+                    <span class="opacity-30">•</span>
+                    <span class="text-[#dbdbdb]/80 font-medium"><span id="statTotalPinsCount">0</span> Spots</span>
+                </div>
+            </div>
+        </aside>
 
         <!-- Unified Single-Container Morphing Top-Right Pill & Country Inspector Drawer -->
         <aside id="countryInspectorDrawer" class="is-minimized glass-surface flex flex-col">
@@ -1312,7 +1312,7 @@
                     <button id="spotStarredToggleBtn" type="button" aria-pressed="false" class="glass-btn add-star"><span>★</span><span>Must-visit</span></button>
                     </div>
                     <section id="categoryPicker" class="category-picker" hidden aria-label="Choose category">
-                        <div class="category-picker-tabs"><button id="builtinCategoryTab" type="button" class="glass-btn tonal-pill-selected" aria-pressed="true">Built-in</button><button id="customCategoryTab" type="button" class="glass-btn" aria-pressed="false">Custom</button></div>
+                        <div class="category-picker-tabs"><button id="builtinCategoryTab" type="button" class="glass-btn tonal-pill-selected" aria-pressed="true">Built-in</button><button id="customCategoryTab" type="button" class="glass-btn" aria-pressed="false">Custom</button><button type="button" id="closeCategoryPickerBtn" class="glass-btn" aria-label="Close categories">Done</button></div>
                         <input id="categorySearchInput" class="glass-input add-field" type="search" placeholder="Search categories…" aria-label="Search categories"/>
                         <div id="categoryOptions" class="category-options" aria-label="Available categories"></div>
                         <div id="newCategoryControls" hidden>
@@ -1405,7 +1405,7 @@
                         <h3 class="text-[16px] font-semibold text-[#daffd6]">Travel profile</h3>
                         <p class="text-[12px] text-[#dbdbdb]/65">Your personal travel footprint across 195 countries</p>
                     </div>
-                    <button id="closeWorldProgressModalBtn" class="w-8 h-8 rounded-full glass-btn flex items-center justify-center text-xs">
+                    <button id="closeWorldProgressModalBtn" type="button" aria-label="Close travel profile" class="w-8 h-8 rounded-full glass-btn flex items-center justify-center text-xs">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
@@ -1445,14 +1445,15 @@
         </div>
 
         <!-- Subtle Toast Notification -->
-        <div id="toastNotification" style="bottom: 24px; z-index: 1600;" class="pointer-events-none fixed left-1/2 -translate-x-1/2 opacity-0 translate-y-2 glass-surface px-4 py-2 rounded-full text-[13px] font-medium text-[#daffd6] flex items-center gap-2 transition-all duration-200">
+        <div id="localStorageWarning" hidden role="alert">Local storage is full. Export a JSON backup or sign in before closing this page.</div>
+        <div id="toastNotification" role="status" aria-live="polite" style="bottom: 24px; z-index: 1600;" class="pointer-events-none fixed left-1/2 -translate-x-1/2 opacity-0 translate-y-2 glass-surface px-4 py-2 rounded-full text-[13px] font-medium text-[#daffd6] flex items-center gap-2 transition-all duration-200">
             <i class="fa-solid fa-circle-check text-[#1cb60e]"></i>
             <span id="toastMessageText">Saved</span>
         </div>
 
         <!-- Full-Screen Uncropped Photo Lightbox Overlay -->
         <div id="photoLightboxOverlay" role="dialog" aria-modal="true" aria-label="Full photo preview">
-            <img id="photoLightboxImg" src="" alt="" />
+            <img id="photoLightboxImg" src="" alt="Place photo" /><button type="button" id="closePhotoLightboxBtn" class="glass-btn" aria-label="Close photo">×</button>
         </div>
     </main>
 
@@ -1481,7 +1482,7 @@
             const UI_MODE_KEY = 'places_plus_solid_mode_v1';
             const MAP_STYLE_KEY = 'places_plus_map_style_v1';
             const CARTO_API_KEY = 'cb1_5fma_1_ff649e2ac5f25df048d47861';
-            const IMGBB_API_KEY = 'bc947333c34736d718b72aad1178094f';
+
 
             const categoryLibrary = window.PlacesCategories;
             const CATEGORY_META = categoryLibrary.builtins;
@@ -1555,34 +1556,7 @@
                 });
             }
 
-            async function uploadImageDataUrlToCloud(dataUrl) {
-                // Never send private-account photos to the legacy public image host.
-                if (cloudController?.active()) return dataUrl;
-                if (!IMGBB_API_KEY || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
-                    return dataUrl;
-                }
-                const commaIdx = dataUrl.indexOf(',');
-                const base64 = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1).trim() : '';
-                if (!base64) return dataUrl;
-
-                try {
-                    const form = new FormData();
-                    form.append('image', base64);
-                    const res = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(IMGBB_API_KEY)}`, {
-                        method: 'POST',
-                        body: form
-                    });
-                    if (!res.ok) return dataUrl;
-                    const json = await res.json();
-                    const cloudUrl = json && json.data && (json.data.display_url || json.data.url);
-                    if (cloudUrl && typeof cloudUrl === 'string') {
-                        return cloudUrl.replace(/^http:\/\//i, 'https://');
-                    }
-                    return dataUrl;
-                } catch (err) {
-                    return dataUrl;
-                }
-            }
+            async function uploadImageDataUrlToCloud(dataUrl) { return dataUrl; }
 
             function renderSpotPhotoPreviewStrip() {
                 const strip = document.getElementById('spotPhotoPreviewStrip');
@@ -1678,9 +1652,11 @@
                 const results=[];
                 const process=data=>{
                     const compactName=words.join('');
-                    for(const item of data.results || []) {
+                    const ranked=[...(data.results||[])].sort((a,b)=>norm(a.title).split(' ').length-norm(b.title).split(' ').length);
+                    for(const item of ranked) {
                         if(results.length>=limit)break;
                         const title=norm(item.title), titleWords=new Set(title.split(' '));
+                        if(/\b(toy run|at the end of|motorcycle rally|festival|portrait)\b/.test(title) && !/\b(toy run|at the end of|motorcycle rally|festival|portrait)\b/.test(norm(cleanName)))continue;
                         if(!words.every(w=>titleWords.has(w)) && !title.replace(/ /g,'').includes(compactName))continue;
                         if(/\b(map|logo|illustration|drawing|diagram|replica)\b|\b(view|taken|photographed) from\b/.test(title))continue;
                         const src=safePhotoUrl(item.thumbnail)||safePhotoUrl(item.url), source=safePhotoUrl(item.foreign_landing_url), licenseUrl=safePhotoUrl(item.license_url);
@@ -2287,7 +2263,9 @@
                 } else {
                     try {
                         localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+                        document.getElementById("localStorageWarning").hidden=true;
                     } catch (e) {
+                        document.getElementById('localStorageWarning').hidden=false;
                         console.warn('Storage write warning:', e);
                     }
                 }
@@ -2381,7 +2359,7 @@
                                 <div class="spot-popup-card${photos.length > 0 ? ' has-photos' : ''}">
                                     ${bentoHtml}
                                     <div class="spot-popup-body">
-                                        <div class="photo-credits">${photoCreditsHtml(photos,spot.photoCredits || {})}</div>
+                                        ${photoCreditsHtml(photos,spot.photoCredits || {}) ? `<details class="spot-popup-credits"><summary>Photo credits</summary><div class="photo-credits">${photoCreditsHtml(photos,spot.photoCredits || {})}</div></details>` : ''}
                                         <div class="flex items-center justify-between gap-2">
                                             <span class="text-[11px] font-medium text-[#adf08b]">${escapeHtml(cat.emoji)} ${escapeHtml(cat.label)}</span>
                                             <span class="text-[10px] text-[#dbdbdb]/60">${escapeHtml(countryName)}</span>
@@ -2430,6 +2408,7 @@
             }
 
             if (photoLightboxOverlay) {
+                document.getElementById('closePhotoLightboxBtn').addEventListener('click',closePhotoLightbox);
                 photoLightboxOverlay.addEventListener('click', (ev) => {
                     ev.stopPropagation();
                     closePhotoLightbox();
@@ -2537,7 +2516,7 @@
                         if (!countryMatchesSearch && spotsMatchingSearch.length === 0) {
                             return;
                         }
-                        if (spotsMatchingSearch.length > 0) {
+                        if (!countryMatchesSearch && spotsMatchingSearch.length > 0) {
                             matchingSpots = spotsMatchingSearch;
                         }
                     }
@@ -2695,6 +2674,10 @@
             });
 
             if (togglePlacesFilterPopoverBtn && placesFilterPopover) {
+                togglePlacesFilterPopoverBtn.setAttribute('aria-controls','placesFilterPopover');
+                togglePlacesFilterPopoverBtn.setAttribute('aria-expanded','false');
+                new MutationObserver(()=>togglePlacesFilterPopoverBtn.setAttribute('aria-expanded',String(!placesFilterPopover.classList.contains('hidden')))).observe(placesFilterPopover,{attributes:true,attributeFilter:['class']});
+                document.getElementById('closePlacesFiltersBtn').addEventListener('click',()=>{placesFilterPopover.classList.add('hidden');togglePlacesFilterPopoverBtn.focus();});
                 togglePlacesFilterPopoverBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
                     placesFilterPopover.classList.toggle('hidden');
@@ -2971,21 +2954,21 @@
                         <div data-spot-card="${escapeHtml(spot.id)}" style="border-radius: 16px; padding: 14px 16px;" class="glass-card-inner hover:bg-white/10 cursor-pointer space-y-1.5 transition">
                             <div class="flex items-center justify-between gap-2.5">
                                 <div class="text-left min-w-0 flex-1">
-                                    <div class="text-[13px] font-semibold text-[#daffd6] truncate">
+                                    <button type="button" class="spot-card-name text-[13px] font-semibold text-[#daffd6] text-left">
                                         ${spot.starred ? '<span class="text-[#1cb60e] mr-1">★</span>' : ''}${escapeHtml(cat.emoji)} ${escapeHtml(spot.name)}
-                                    </div>
+                                    </button>
                                     ${spot.notes ? `<p class="text-[12px] text-[#dbdbdb]/70 line-clamp-2 mt-0.5">${escapeHtml(spot.notes)}</p>` : ''}
                                     ${tagsHtml}
                                 </div>
                                 <div class="flex items-center gap-1.5 shrink-0">
                                     ${cloudController?.active() ? `<button type="button" data-share-spot="${escapeHtml(spot.id)}" title="Share place" aria-label="Share place" style="width:34px;height:34px;min-width:34px;border-radius:50%" class="glass-btn"><i class="fa-solid fa-share-nodes"></i></button>` : ''}
-                                    <button type="button" data-edit-spot="${escapeHtml(spot.id)}" title="Edit" style="width: 34px; height: 34px; min-width: 34px; border-radius: 50%;" class="glass-btn inline-flex items-center justify-center text-[#dbdbdb]/85 hover:text-[#daffd6]">
+                                    <button type="button" data-edit-spot="${escapeHtml(spot.id)}" title="Edit place" aria-label="Edit place" style="width: 34px; height: 34px; min-width: 34px; border-radius: 50%;" class="glass-btn inline-flex items-center justify-center text-[#dbdbdb]/85 hover:text-[#daffd6]">
                                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
                                             <path d="M12 20h9"></path>
                                             <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
                                         </svg>
                                     </button>
-                                    <button type="button" data-delete-spot="${escapeHtml(spot.id)}" title="Delete" style="width: 34px; height: 34px; min-width: 34px; border-radius: 50%;" class="glass-btn inline-flex items-center justify-center text-rose-300 hover:text-rose-200">
+                                    <button type="button" data-delete-spot="${escapeHtml(spot.id)}" title="Remove place" aria-label="Remove place" style="width: 34px; height: 34px; min-width: 34px; border-radius: 50%;" class="glass-btn inline-flex items-center justify-center text-rose-300 hover:text-rose-200">
                                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
                                             <polyline points="3 6 5 6 21 6"></polyline>
                                             <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
@@ -3050,6 +3033,8 @@
                         const sId = btn.getAttribute('data-delete-spot');
                         const cObj = appData.countries[countryName];
                         if (!cObj || !Array.isArray(cObj.spots)) return;
+                        const spot=cObj.spots.find(s=>s.id===sId);
+                        if(!spot || !confirm('Remove “'+spot.name+'” from your saved places?'))return;
                         cObj.spots = cObj.spots.filter(s => s.id !== sId);
                         resetSpotForm();
                         saveAppData();
@@ -3098,8 +3083,8 @@
                 const groups=[...new Set(items.map(c=>c.group))];
                 document.getElementById('categoryOptions').innerHTML=groups.map(g=>`<div class="category-option-group"><small>${escapeHtml(g)}</small>${items.filter(c=>c.group===g).map(c=>`<button type="button" data-choose-category="${escapeHtml(c.id)}" aria-pressed="${c.id===selectedSpotCat}" class="glass-btn category-option${c.id===selectedSpotCat?' tonal-pill-selected':''}">${escapeHtml(c.emoji)} <span>${escapeHtml(c.label)}</span>${c.id===selectedSpotCat?' <span aria-hidden="true">✓</span>':''}</button>`).join('')}</div>`).join('')||'<p class="add-helper">No categories found. Create one in Custom.</p>';
             }
-            function setCategoryScope(custom){pickerCustom=custom;categorySearch.value='';document.getElementById('builtinCategoryTab').classList.toggle('tonal-pill-selected',!custom);document.getElementById('customCategoryTab').classList.toggle('tonal-pill-selected',custom);document.getElementById('builtinCategoryTab').setAttribute('aria-pressed',String(!custom));document.getElementById('customCategoryTab').setAttribute('aria-pressed',String(custom));document.getElementById('newCategoryControls').hidden=!custom;renderCategoryOptions();}
-            function closeCategoryPicker(){categoryPicker.hidden=true;document.getElementById('categoryPickerBtn').setAttribute('aria-expanded','false');document.getElementById('newCategoryEditor').hidden=true;}
+            function setCategoryScope(custom){document.getElementById('newCategoryEditor').hidden=true;document.getElementById('showCategoryCreateBtn').textContent='+ New category';pickerCustom=custom;categorySearch.value='';document.getElementById('builtinCategoryTab').classList.toggle('tonal-pill-selected',!custom);document.getElementById('customCategoryTab').classList.toggle('tonal-pill-selected',custom);document.getElementById('builtinCategoryTab').setAttribute('aria-pressed',String(!custom));document.getElementById('customCategoryTab').setAttribute('aria-pressed',String(custom));document.getElementById('newCategoryControls').hidden=!custom;renderCategoryOptions();}
+            function closeCategoryPicker(){document.getElementById('saveSpotSubmitBtn').disabled=false;document.getElementById('showCategoryCreateBtn').textContent='+ New category';categoryPicker.hidden=true;document.getElementById('categoryPickerBtn').setAttribute('aria-expanded','false');document.getElementById('newCategoryEditor').hidden=true;}
             function refreshCategorySelectors(){
                 const registry=categoryLibrary.registry(appData);
                 for(const [id,mode] of [['filterCategorySelect','filter'],['quickPinCategorySelect','pin']]){
@@ -3110,13 +3095,14 @@
                     select.value=mode==='filter'?activeSidebarCatFilter:quickPinCat;if(!select.value)select.value=mode==='filter'?'all':'sight';
                 }
             }
-            document.getElementById('categoryPickerBtn').addEventListener('click',()=>{if(!categoryPicker.hidden){closeCategoryPicker();return;}categoryPicker.hidden=false;document.getElementById('categoryPickerBtn').setAttribute('aria-expanded','true');setCategoryScope(selectedSpotCat.startsWith('custom_'));});
+            document.getElementById('categoryPickerBtn').addEventListener('click',()=>{if(!categoryPicker.hidden){closeCategoryPicker();return;}categoryPicker.hidden=false;document.getElementById('saveSpotSubmitBtn').disabled=true;document.getElementById('categoryPickerBtn').setAttribute('aria-expanded','true');setCategoryScope(selectedSpotCat.startsWith('custom_'));});
+            document.getElementById('closeCategoryPickerBtn').addEventListener('click',()=>{closeCategoryPicker();document.getElementById('categoryPickerBtn').focus();});
             document.getElementById('builtinCategoryTab').addEventListener('click',()=>setCategoryScope(false));
             document.getElementById('customCategoryTab').addEventListener('click',()=>setCategoryScope(true));
             categorySearch.addEventListener('input',renderCategoryOptions);
             document.getElementById('categoryOptions').addEventListener('click',e=>{const btn=e.target.closest('[data-choose-category]');if(!btn)return;selectedSpotCat=btn.dataset.chooseCategory;categoryWasChosen=true;updateSpotFormControls();closeCategoryPicker();});
             for(const icon of categoryLibrary.icons){const option=document.createElement('option');option.value=icon;option.textContent=icon;document.getElementById('customCategoryIcon').append(option);}
-            document.getElementById('showCategoryCreateBtn').addEventListener('click',()=>{document.getElementById('newCategoryEditor').hidden=false;document.getElementById('customCategoryName').focus();});
+            document.getElementById('showCategoryCreateBtn').addEventListener('click',()=>{const editor=document.getElementById('newCategoryEditor');editor.hidden=!editor.hidden;document.getElementById('showCategoryCreateBtn').textContent=editor.hidden?'+ New category':'Cancel new category';if(!editor.hidden)document.getElementById('customCategoryName').focus();});
             document.getElementById('createCustomCategoryBtn').addEventListener('click',()=>{
                 const input=document.getElementById('customCategoryName'),label=input.value.trim();if(!label){showToast('Enter a category name');return;}
                 const duplicate=categoryLibrary.registry(appData).find(c=>categoryLibrary.norm(c.label)===categoryLibrary.norm(label));
@@ -3338,6 +3324,7 @@
             document.getElementById('cancelEditSpotBtn').addEventListener('click', () => {resetSpotForm(); if (isQuickImportDraftMode) minimizeCountryInspector(); else switchInspectorTab('explore');});
 
             document.getElementById('addSpotForm').addEventListener('submit', async (e) => {
+                if(!categoryPicker.hidden){e.preventDefault();return;}
                 e.preventDefault();
                 const name = document.getElementById('spotNameInput').value.trim();
                 if (!name) return;
@@ -3646,16 +3633,22 @@
                     `);
                 });
 
+                const shownPlaces=new Set();
                 nominatimResults.forEach((place, idx) => {
                     const title = (place.display_name || '').split(',')[0] || place.name || 'Location';
-                    const countrySub = place.address?.country || '';
+                    const addr=place.address||{};
+                    const countrySub=[addr.state||addr.region,addr.country].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i && x!==title).join(', ');
+                    const kind=String(place.addresstype||place.type||'place').replace(/_/g,' ');
+                    const label=/^(city|town|village|municipality)$/.test(kind)?'CITY / TOWN':kind.toUpperCase();
+                    const key=[title,countrySub, label].join('|').toLowerCase();
+                    if(shownPlaces.has(key))return;shownPlaces.add(key);
                     itemsHtml.push(`
                         <button type="button" data-search-item="city" data-city-idx="${idx}" class="w-full px-3 py-2 rounded-xl hover:bg-white/10 flex items-center justify-between gap-2 text-left transition">
                             <div class="min-w-0">
                                 <div class="text-[13px] font-medium text-[#daffd6] truncate">${escapeHtml(title)}</div>
                                 ${countrySub ? `<div class="text-[11px] text-[#dbdbdb]/60 truncate">${escapeHtml(countrySub)}</div>` : ''}
                             </div>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 text-[#b0d881] shrink-0">CITY / TOWN</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 text-[#b0d881] shrink-0">${escapeHtml(label)}</span>
                         </button>
                     `);
                 });
@@ -4881,7 +4874,7 @@
                     try {
                         const parsed = JSON.parse(reader.result);
                         if (parsed && typeof parsed.countries === 'object') {
-                            appData = cloudController?.active() ? window.PlacesCloud.mergePlaces(appData, parsed) : parsed;
+                            appData = window.PlacesCloud.mergePlaces(appData, parsed);
                             saveAppData();
                             showToast('Backup imported!');
                         }
@@ -4893,6 +4886,7 @@
             });
 
             document.getElementById('resetDemoOrClearBtn').addEventListener('click', () => {
+                if(cloudController?.active() || !confirm('Clear all places stored on this browser? Export a backup first if you want to keep them.'))return;
                 appData = JSON.parse(JSON.stringify(DEFAULT_EMPTY_DATA));
                 exitCountryFocusMode();
                 saveAppData();

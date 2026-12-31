@@ -341,3 +341,29 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 @media(prefers-reduced-motion:reduce){#unifiedTopLeftDock #topCountrySearchWrapper{transition:none;}}
 
 #topCountrySearchTriggerBtn svg { pointer-events:none; }
+
+/* Keep filters within their own drawer instead of obscuring controls. */
+#bucketListSidebar #placesFilterPopover {
+  position:static!important; inset:auto!important; transform:none!important;
+  width:auto!important; max-width:none!important; margin:0 16px 8px!important;
+  padding:12px!important; flex-shrink:0; max-height:min(31dvh,280px);
+  overflow:auto; box-shadow:none!important; backdrop-filter:none!important;
+  background:rgba(24,38,25,.92); border-radius:14px;
+}
+#bucketListSidebar #placesFilterPopover.hidden {display:none!important;}
+.filter-header-actions {display:flex;gap:8px;align-items:center;}
+.filter-done {padding:7px 12px;border-radius:10px;min-height:36px;font-size:12px;}
+#placesFilterPopover .continent-chip {min-height:34px;}
+.category-picker-tabs {grid-template-columns:1fr 1fr auto;}
+#saveSpotSubmitBtn:disabled {opacity:.45;cursor:not-allowed;}
+#inspectorSpotsList [data-spot-card] .spot-card-name {width:auto!important;min-width:0!important;height:auto!important;min-height:32px;white-space:normal;overflow-wrap:anywhere;font-size:14px;}
+.spot-popup-credits {font-size:11px;color:inherit;margin:4px 0;}
+.spot-popup-credits summary {cursor:pointer;min-height:28px;display:list-item;}
+#closePhotoLightboxBtn {position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;width:44px;height:44px;border-radius:50%;font-size:26px;}
+#localStorageWarning {position:fixed;z-index:1700;bottom:80px;left:50%;transform:translateX(-50%);width:min(92vw,440px);background:#492525;color:#fff4f3;padding:12px 16px;border-radius:12px;font-size:13px;box-shadow:0 3px 18px #0006;}
+#localStorageWarning[hidden] {display:none;}
+@media(max-width:767px) {
+  #bucketListSidebar #placesFilterPopover{max-height:29dvh;margin:0 12px 8px!important;}
+  #placesFilterPopover .continent-chip {min-height:40px;}
+  #inspectorSpotsList [data-spot-card] button:not(.spot-card-name) {min-width:44px!important;width:44px!important;height:44px!important;}
+}

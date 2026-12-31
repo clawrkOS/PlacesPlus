@@ -137,10 +137,12 @@
       }
       async function refreshPeople(){
         const people=unwrap(await client.from('profiles').select('id,display_name,username').neq('id',user.id));
-        recipient.replaceChildren();
+        const previous=recipient.value;recipient.replaceChildren();
+        const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent=people.length?"Choose a recipient":"No approved profiles yet";recipient.append(placeholder);
         for(const person of people){const opt=document.createElement('option');opt.value=person.id;opt.textContent=person.display_name+' (@'+(person.username||'member')+')';recipient.append(opt);}
         recipient.disabled=!people.length;
-        panel.querySelector('[data-send]').disabled=!people.length;
+        recipient.value=people.some(person=>person.id===previous)?previous:'';
+        panel.querySelector('[data-send]').disabled=!recipient.value;
       }
       async function refreshInbox(){
         if(!user)return;
@@ -198,7 +200,7 @@
           const name=String(sessionUser.user_metadata?.display_name||'').trim()||'New member';
           const state=unwrap(await client.rpc('request_places_access',{p_name:name}));
           setStatus(state==='declined'?'Your access request was declined.':'Waiting for the owner to approve your account.');
-          login.hidden=true;panel.querySelector('[data-pending-logout]').hidden=false;
+          login.hidden=true;panel.querySelector('[data-account-heading]').textContent='Account request';panel.querySelector('[data-pending-logout]').hidden=false;
           return;
         }
         pendingSession=null;panel.querySelector('[data-pending-logout]').hidden=true;
@@ -209,7 +211,7 @@
         try{
           hooks.mode(true);
           hooks.replace(restored);
-          login.hidden=true;account.hidden=false;
+          login.hidden=true;account.hidden=false;panel.querySelector('[data-account-heading]').textContent='Your account';
           panel.querySelector('[data-name]').value=profile.display_name;
           panel.querySelector('[data-email]').textContent='@'+(profile.username||user.email.split('@')[0]);
           panel.querySelector('[data-import]').disabled=!Object.keys(legacy.countries||{}).length;
@@ -269,9 +271,11 @@
           await connect(sessionUser);
         }catch(error){fail(error);}
       });
-      panel.querySelector('[data-pending-logout]').addEventListener('click',async()=>{try{unwrap(await client.auth.signOut());pendingSession=null;panel.querySelector('[data-pending-logout]').hidden=true;login.hidden=false;setStatus('Signed out. Local map unchanged.');}catch(e){fail(e);}});
+      panel.querySelector('[data-pending-logout]').addEventListener('click',async()=>{try{unwrap(await client.auth.signOut());pendingSession=null;panel.querySelector('[data-pending-logout]').hidden=true;login.hidden=false;panel.querySelector('[data-account-heading]').textContent='Sign in';setStatus('Signed out. Local map unchanged.');}catch(e){fail(e);}});
       panel.querySelector('[data-signup]').addEventListener('click',()=>{
         requestMode=!requestMode;
+        panel.querySelector('[data-account-heading]').textContent=requestMode?'Request access':'Sign in';
+        setStatus(requestMode?'Choose a username and password. The owner must approve your account.':'Sign in to sync your private places.');
         login.elements.password.autocomplete=requestMode?'new-password':'current-password';
         login.querySelector('[type=submit]').textContent=requestMode?'Request account':'Sign in';
         panel.querySelector('[data-signup]').textContent=requestMode?'Already have an account?':'Request an account';
@@ -285,6 +289,7 @@
         if(!confirm('Copy existing browser places into your private account? The original local data will remain unchanged.'))return;
         hooks.replace(mergePlaces(hooks.current(),legacy));controller.changed(hooks.current());
       });
+      recipient.addEventListener('change',()=>{panel.querySelector('[data-send]').disabled=!recipient.value;});
       panel.querySelector('[data-send]').addEventListener('click',async()=>{
         if(!user||!recipient.value)return;
         const payload=controller.sharePayload||hooks.current();
@@ -307,7 +312,7 @@
           unwrap(await client.auth.signOut());
           epoch++;clearTimeout(timer);user=null;photoRefs.clear();
           hooks.mode(false);hooks.replace(legacy||empty());legacy=null;
-          login.hidden=false;account.hidden=true;inbox.replaceChildren();
+          login.hidden=false;panel.querySelector('[data-account-heading]').textContent='Sign in';account.hidden=true;inbox.replaceChildren();
           setStatus('Signed out. Local map restored.');
         }catch(e){fail(e);}
       });
@@ -316,7 +321,7 @@
         try{
           const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
           client=createClient(config.url,config.publishableKey);
-          login.hidden=false;
+          login.hidden=false;panel.querySelector('[data-account-heading]').textContent='Sign in';
           const {session}=unwrap(await client.auth.getSession());
           if(session)await connect(session.user);
           else setStatus('Sign in or request an account. Your local places stay unchanged.');
