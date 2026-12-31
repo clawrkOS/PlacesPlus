@@ -4105,15 +4105,15 @@
                     if(mapSearchActive)return;
                     clearTownBoundaryAndPreview();
                     openQuickAddSpotInspector(false);
-                    chooseAddPlace(place);
+                    chooseAddPlace(place,true);
                 };
                 if(fromMobileMapSearch) {
                     // Let the search shell almost complete its collapse before opening the sheet.
                     setTimeout(openDraft,220);
-                } else openDraft();
+                } else requestAnimationFrame(()=>setTimeout(openDraft,0));
             }
 
-            function chooseAddPlace(place) {
+            function chooseAddPlace(place, deferFlight=false) {
                 const lat = Number(place.lat), lng = Number(place.lon);
                 if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat)>90 || Math.abs(lng)>180) return;
                 const country = findParentCountryEntry(place);
@@ -4141,7 +4141,15 @@
                 if (previewSearchMarker) map.removeLayer(previewSearchMarker);
                 const catMeta = getCategoryMeta(selectedSpotCat);
                 previewSearchMarker = L.marker([lat,lng],{icon:L.divIcon({className:'',html:`<div style="width:32px;height:32px;border-radius:50%;background:rgba(28,182,14,0.92);border:2px solid #daffd6;display:grid;place-items:center;font-size:15px;">${escapeHtml(catMeta.emoji)}</div>`,iconSize:[32,32],iconAnchor:[16,16]})}).addTo(map);
-                map.flyTo([lat,lng],15,{duration:1});
+                const flyToDraft=()=>{
+                    if(currentInspectorTab!=='add' || inspectorDrawer.classList.contains('is-minimized') ||
+                        document.getElementById('spotLatInput').value!==lat.toFixed(6) ||
+                        document.getElementById('spotLngInput').value!==lng.toFixed(6))return;
+                    if(matchMedia('(prefers-reduced-motion: reduce)').matches)map.setView([lat,lng],15,{animate:false});
+                    else map.flyTo([lat,lng],15,{duration:1});
+                };
+                if(deferFlight)setTimeout(flyToDraft,340);
+                else flyToDraft();
                 prefetchDraftPhotos();
                 showToast('Place found — review and save');
             }
