@@ -249,3 +249,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .add-location-form { gap:7px; }
 #spotPhotoPreviewStrip .spot-photo-thumb { min-width:0; }
 @media(max-width:767px) { .add-location-source .maps-link-row input { font-size:16px; } }
+
+.add-place-search-results { grid-column:1/-1; display:grid; gap:5px; max-height:245px; overflow-y:auto; overscroll-behavior:contain; padding:4px 0; }
+.add-place-search-results[hidden] { display:none!important; }
+.add-place-result { min-height:48px; text-align:left; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 12px; border-radius:13px; }
+.add-place-result span { min-width:0; display:grid; gap:3px; }
+.add-place-result strong { font-size:13px; font-weight:600; overflow-wrap:anywhere; }
+.add-place-result small { font-size:11px; color:var(--text-muted); overflow-wrap:anywhere; line-height:1.3; }
+.add-place-result i { color:var(--accent-soft); }
+#resolveMapsLinkBtn:disabled { opacity:.55; }

@@ -1300,11 +1300,12 @@
                 <div class="add-location-source">
                     <h3>Location</h3>
                     <div class="maps-link-row glass-input">
-                        <input id="pasteMapsLinkInput" type="text" aria-label="Google or Apple Maps link" placeholder="Paste Maps link" autocomplete="off"/>
-                        <button id="resolveMapsLinkBtn" type="button" title="Import Maps Link" aria-label="Import Maps link"><svg id="mapsLinkArrowIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg><i id="mapsLinkSpinner" class="hidden fa-solid fa-circle-notch fa-spin"></i></button>
+                        <input id="pasteMapsLinkInput" type="text" aria-label="Search a place or paste a Maps link" placeholder="Search place or paste link" autocomplete="off"/>
+                        <button id="resolveMapsLinkBtn" type="button" title="Search or import Maps link" aria-label="Search or import Maps link"><svg id="mapsLinkArrowIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg><i id="mapsLinkSpinner" class="hidden fa-solid fa-circle-notch fa-spin"></i></button>
                     </div>
-                    <p id="mapsLinkHelperMsg" class="hidden add-helper"></p>
+                    <p id="mapsLinkHelperMsg" class="hidden add-helper" role="status"></p>
                     <button id="pickCoordsOnMapBtn" type="button" title="Pick on map" aria-label="Pick on map" class="glass-btn add-map-pick"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="7"/></svg><span>Map</span></button>
+                    <div id="addPlaceSearchResults" class="add-place-search-results" hidden aria-label="Matching places"></div>
                 </div>
                 <form id="addSpotForm" class="add-location-form">
                     <input type="hidden" id="editingSpotId" value="" />
@@ -3278,6 +3279,8 @@
                 if (mapsUrlEl) mapsUrlEl.value = '';
                 const pasteLinkEl = document.getElementById('pasteMapsLinkInput');
                 if (pasteLinkEl) pasteLinkEl.value = '';
+                const searchResults = document.getElementById('addPlaceSearchResults');
+                if (searchResults) { searchResults.hidden = true; searchResults.replaceChildren(); }
                 const helperMsgEl = document.getElementById('mapsLinkHelperMsg');
                 if (helperMsgEl) {
                     helperMsgEl.textContent = '';
@@ -4055,18 +4058,98 @@
                 showToast('Details imported — review & save');
             }
 
-            document.getElementById('resolveMapsLinkBtn').addEventListener('click', () => {
-                resolveMapsUrl(document.getElementById('pasteMapsLinkInput').value);
-            });
-            document.getElementById('pasteMapsLinkInput').addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    resolveMapsUrl(e.target.value);
+            const addPlaceQuery = document.getElementById('pasteMapsLinkInput');
+            const addPlaceResults = document.getElementById('addPlaceSearchResults');
+            const addPlaceSearchButton = document.getElementById('resolveMapsLinkBtn');
+            const addPlaceSearchCache = new Map();
+            let lastAddPlaceSearch = 0;
+            let addPlaceSearchRequest = 0;
+            function clearAddPlaceSearch() {
+                addPlaceSearchRequest++;
+                addPlaceResults.hidden = true;
+                addPlaceResults.replaceChildren();
+            }
+            function showAddPlaceSearchMessage(message) {
+                addPlaceResults.hidden = false;
+                addPlaceResults.innerHTML = '<p class="add-helper">' + escapeHtml(message) + '</p>';
+            }
+            function chooseAddPlace(place) {
+                const lat = Number(place.lat), lng = Number(place.lon);
+                if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat)>90 || Math.abs(lng)>180) return;
+                const country = findParentCountryEntry(place);
+                if (isDraftCountryName(country.name) || country.name === 'International') {
+                    showAddPlaceSearchMessage('Country not identified. Pick this location on the map instead.');
+                    return;
                 }
+                if (document.getElementById('editingSpotId').value && activeInspectorCountry !== country.name) {
+                    showAddPlaceSearchMessage('To move a saved place to another country, create a new place instead.');
+                    return;
+                }
+                clearAddPlaceSearch();
+                photoLookupGeneration++; lastAutomaticPhotoQuery='';
+                if (activeInspectorCountry !== country.name) promoteQuickImportToCountry(country.name, country.code);
+                switchInspectorTab('add');
+                const name = place.name || (place.display_name || '').split(',')[0];
+                const signals = [name,place.class,place.category,place.type,place.addresstype,place.display_name,...Object.entries(place.extratags || {}).map(([k,v])=>k+'='+v)].join(' ');
+                document.getElementById('spotNameInput').value = name;
+                document.getElementById('spotLatInput').value = lat.toFixed(6);
+                document.getElementById('spotLngInput').value = lng.toFixed(6);
+                document.getElementById('spotMapsUrlInput').value = '';
+                addPlaceQuery.value = '';
+                if(!categoryWasChosen) selectedSpotCat = guessCategoryFromText(signals);
+                updateSpotFormControls();
+                if (previewSearchMarker) map.removeLayer(previewSearchMarker);
+                const catMeta = getCategoryMeta(selectedSpotCat);
+                previewSearchMarker = L.marker([lat,lng],{icon:L.divIcon({className:'',html:`<div style="width:32px;height:32px;border-radius:50%;background:rgba(28,182,14,0.92);border:2px solid #daffd6;display:grid;place-items:center;font-size:15px;">${escapeHtml(catMeta.emoji)}</div>`,iconSize:[32,32],iconAnchor:[16,16]})}).addTo(map);
+                map.flyTo([lat,lng],15,{duration:1});
+                prefetchDraftPhotos();
+                showToast('Place found — review and save');
+            }
+            async function searchOrImportAddPlace() {
+                const query = addPlaceQuery.value.trim();
+                if (!query) return;
+                clearAddPlaceSearch();
+                if (isLikelyMapsUrl(query)) { await resolveMapsUrl(query); return; }
+                if (query.length < 2) { showAddPlaceSearchMessage('Enter a place name.'); return; }
+                const generation = addPlaceSearchRequest;
+                addPlaceSearchButton.disabled = true;
+                showAddPlaceSearchMessage('Searching places…');
+                try {
+                    const key=query.toLowerCase();
+                    let results=addPlaceSearchCache.get(key);
+                    if (!results) {
+                        const delay = Math.max(0, 1100 - (Date.now()-lastAddPlaceSearch));
+                        if(delay) await new Promise(resolve=>setTimeout(resolve,delay));
+                        if(generation!==addPlaceSearchRequest)return;
+                        lastAddPlaceSearch=Date.now();
+                        const response=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&limit=6&q='+encodeURIComponent(query));
+                        if(!response.ok)throw new Error('Search unavailable');
+                        results=await response.json();
+                        if(!Array.isArray(results))throw new Error('Invalid search results');
+                        if(addPlaceSearchCache.size>=40)addPlaceSearchCache.delete(addPlaceSearchCache.keys().next().value);
+                        addPlaceSearchCache.set(key,results);
+                    }
+                    if(generation!==addPlaceSearchRequest || addPlaceQuery.value.trim()!==query || currentInspectorTab!=='add')return;
+                    if(!results.length){showAddPlaceSearchMessage('No matching places. Try the city or country, or pick on the map.');return;}
+                    addPlaceResults.innerHTML=results.map((place,i)=>{
+                        const name=place.name || (place.display_name||'').split(',')[0] || 'Place';
+                        const address=(place.display_name||'').split(',').slice(1).join(',').trim() || place.address?.country || '';
+                        return `<button type="button" class="glass-btn add-place-result" data-place-result="${i}"><span><strong>${escapeHtml(name)}</strong><small>${escapeHtml(address)}</small></span><i class="fa-solid fa-plus" aria-hidden="true"></i></button>`;
+                    }).join('')+'<small class="add-helper">Search data © OpenStreetMap contributors</small>';
+                    addPlaceResults.querySelectorAll('[data-place-result]').forEach(btn=>btn.addEventListener('click',()=>chooseAddPlace(results[Number(btn.dataset.placeResult)])));
+                } catch {
+                    if(generation===addPlaceSearchRequest)showAddPlaceSearchMessage('Place search unavailable. Try again or paste a Maps link.');
+                } finally { addPlaceSearchButton.disabled=false; }
+            }
+            addPlaceSearchButton.addEventListener('click',searchOrImportAddPlace);
+            addPlaceQuery.addEventListener('input',clearAddPlaceSearch);
+            addPlaceQuery.addEventListener('keydown',e=>{
+                if(e.key==='Enter'){e.preventDefault();searchOrImportAddPlace();}
+                if(e.key==='Escape')clearAddPlaceSearch();
             });
-            document.getElementById('pasteMapsLinkInput').addEventListener('paste', (e) => {
-                setTimeout(() => resolveMapsUrl(e.target.value), 60);
-            });
+            addPlaceQuery.addEventListener('paste',()=>setTimeout(()=>{
+                if(isLikelyMapsUrl(addPlaceQuery.value.trim()))searchOrImportAddPlace();
+            },60));
 
             // Right-Click / Long-Press Quick Pin on Map
             const quickPinPopover = document.getElementById('quickPinPopover');
