@@ -37,7 +37,7 @@ async function create(){
  try{
  if(engine==='gl'){
   GL=GL||await import('https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.mjs');if(id!==generation)return;
-  if(!GL.supported())throw Error('WebGL is unavailable in this browser');
+  if(typeof GL.Map!=='function')throw Error('MapLibre could not initialize');
   map=new GL.Map({container:'map',style:theme==='satellite'?satelliteStyle():glStyles[theme],center:[camera.lng,camera.lat],zoom:camera.zoom-1,minZoom:0,maxZoom:18,attributionControl:false,pitchWithRotate:false,dragRotate:false,touchPitch:false,maxPitch:0});
   mapKind='gl';map.touchZoomRotate.disableRotation();
   map.on('error',e=>{if(id!==generation)return;failed++;setStatus('Map request failed: '+String(e.error?.message||'tile unavailable').slice(0,110),true);});
