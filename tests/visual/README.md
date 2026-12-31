@@ -26,3 +26,5 @@ python tests/visual/build-artboard.py path/to/qa-artboard
 ```
 
 Set QA_REDUCED_MOTION=1 for the mobile reduced-motion run. Optionally install axe-core in the temporary QA dependencies and set AXE_AUDIT=1 to record WCAG 2.1 AA automated checks across representative views. The mobile test also checks keyboard focus and Escape behavior for the photo and travel dialogs. Automated checks complement, rather than replace, manual accessibility review.
+
+Set QA_KEYBOARD=1 to simulate a shorter visual viewport while the layout viewport remains unchanged (the mobile keyboard case). The test verifies search, editor, focused notes and Save remain above that viewport edge. This tests layout logic, not an actual iOS keyboard.

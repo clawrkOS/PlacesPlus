@@ -327,7 +327,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 @media(max-width:767px){
  #unifiedTopLeftDock #topCountrySearchWrapper { position:fixed!important; left:calc(var(--ui-left) + 100px)!important; top:var(--ui-top)!important; right:auto!important; width:44px!important; height:44px!important; z-index:1400; border-radius:22px!important; }
  #unifiedTopLeftDock #topCountrySearchWrapper.expanded { left:var(--ui-left)!important; right:auto!important; width:calc(100vw - var(--ui-left) - var(--ui-right))!important; height:44px!important; border-radius:22px!important; }
- #unifiedTopLeftDock #topCountrySearchWrapper.expanded.has-query { height:max(160px,calc(var(--search-viewport-height,100dvh) - var(--ui-top) - var(--ui-bottom)))!important; background:#151b18; border-radius:24px!important; }
+ #unifiedTopLeftDock #topCountrySearchWrapper.expanded.has-query { height:max(160px,calc(var(--mobile-visual-height,100dvh) - var(--ui-top) - var(--ui-bottom)))!important; background:#151b18; border-radius:24px!important; }
  #topCountrySearchInner { flex-basis:42px; height:42px; }
  #topCountrySearchTriggerBtn { width:42px; min-width:42px; height:42px; }
  #topCountrySearchWrapper.expanded #topCountrySearchInput { font-size:16px; }
@@ -576,4 +576,29 @@ body.map-in-motion:not(.solid-mode) .glass-surface:not(#topCountrySearchWrapper)
 .country-local-search-row:focus-within{box-shadow:0 0 0 2px #adf08b80;}
 @media(prefers-reduced-motion:reduce){
  #photoLightboxOverlay,#photoLightboxImg,#worldProgressModal .glass-surface,.glass-btn,.glass-card-inner,.glass-input,.tonal-pill-selected{transition:none!important;animation:none!important;}
+}
+
+/* On iOS/Android the keyboard can shrink only the visual viewport, not 100dvh.
+   Raise the active sheet and keep its footer and scrollable form reachable. */
+@media(max-width:767px){
+ body.mobile-keyboard-open #unifiedTopLeftDock #topCountrySearchWrapper.expanded{
+   top:calc(var(--ui-top) + var(--mobile-visual-top,0px))!important;
+ }
+ body.mobile-keyboard-open #unifiedTopLeftDock #topCountrySearchWrapper.expanded.has-query{
+   height:max(96px,calc(var(--mobile-visual-height,100dvh) - var(--ui-top) - 8px))!important;
+ }
+ body.mobile-keyboard-open #countryInspectorDrawer:not(.is-minimized),
+ body.mobile-keyboard-open #countryInspectorDrawer.is-place-editor:not(.is-minimized),
+ body.mobile-keyboard-open #bucketListSidebar:not(.drawer-minimized),
+ body.mobile-keyboard-open #accountPopover:not(.drawer-minimized),
+ body.mobile-keyboard-open #settingsPopover:not(.drawer-minimized){
+   bottom:calc(8px + var(--mobile-keyboard-inset,0px))!important;
+   max-height:max(128px,calc(var(--mobile-visual-height,100dvh) - 20px))!important;
+ }
+ body.mobile-keyboard-open #quickPinPopover{
+   top:calc(var(--mobile-visual-top,0px) + 8px)!important;
+   max-height:calc(var(--mobile-visual-height,100dvh) - 16px)!important;
+ }
+ body.mobile-keyboard-open #toastNotification{bottom:calc(var(--mobile-keyboard-inset,0px) + 8px)!important;}
+ body.mobile-keyboard-open #tabPanelAddSpot{scroll-padding-block:12px;}
 }

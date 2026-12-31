@@ -48,8 +48,42 @@ await click('#toggleSidebarBtn');await snap('02 Saved places');await click('[dat
 await click('#togglePlacesFilterPopoverBtn');await snap('03 Saved filters');
 await click('#closePlacesFiltersBtn');await click('#toggleSidebarBtn');
 await click('#topCountrySearchTriggerBtn');await snap('04 Search open');
-await p.locator('#topCountrySearchInput').fill('Tokyo Tower');await p.getByRole('button',{name:'Search for “Tokyo Tower”'}).click();await p.locator('[data-search-add]').first().waitFor({state:'visible'});await snap('05 Search results');
-await p.locator('[data-search-add]').first().click();await p.locator('#spotNameInput').waitFor({state:'visible'});await p.waitForTimeout(1450);if(Number(process.env.PHONE_W||390)>=375&&Number(process.env.PHONE_W||390)<768){const visible=await p.evaluate(()=>{const pin=document.querySelector('.place-pin-draft'),sheet=document.getElementById('countryInspectorDrawer');return pin&&pin.getBoundingClientRect().bottom<sheet.getBoundingClientRect().top;});if(!visible)throw Error('Draft pin is hidden behind the sheet');}await snap('06 Add location draft');let duplicatePrompt=false;p.once('dialog',async d=>{duplicatePrompt=d.type()==='confirm';await d.dismiss();});await click('#saveSpotSubmitBtn');await p.waitForTimeout(200);if(!duplicatePrompt||await p.locator('#statTotalPinsCount').textContent()!=='4')throw Error('Duplicate protection failed');
+await p.locator('#topCountrySearchInput').fill('Tokyo Tower');
+if(process.env.QA_KEYBOARD==='1'){
+ const keyboardTop=Number(process.env.PHONE_H||844)-300;
+ await p.evaluate(h=>{Object.defineProperty(visualViewport,'height',{configurable:true,value:h});visualViewport.dispatchEvent(new Event('resize'));},keyboardTop);
+ await p.waitForFunction(()=>document.body.classList.contains('mobile-keyboard-open'));await p.waitForTimeout(300);
+ if(await p.locator('#topCountrySearchWrapper').evaluate(el=>el.getBoundingClientRect().bottom)>keyboardTop)throw Error('Map search extends under keyboard');
+ await snap('04a Search keyboard viewport');
+ await p.evaluate(()=>{delete visualViewport.height;visualViewport.dispatchEvent(new Event('resize'));});
+ await p.waitForFunction(()=>!document.body.classList.contains('mobile-keyboard-open'));
+}
+await p.getByRole('button',{name:'Search for “Tokyo Tower”'}).click();await p.locator('[data-search-add]').first().waitFor({state:'visible'});await snap('05 Search results');
+await p.locator('[data-search-add]').first().click();await p.locator('#spotNameInput').waitFor({state:'visible'});await p.waitForTimeout(1450);if(Number(process.env.PHONE_W||390)>=375&&Number(process.env.PHONE_W||390)<768){const visible=await p.evaluate(()=>{const pin=document.querySelector('.place-pin-draft'),sheet=document.getElementById('countryInspectorDrawer');return pin&&pin.getBoundingClientRect().bottom<sheet.getBoundingClientRect().top;});if(!visible)throw Error('Draft pin is hidden behind the sheet');}await snap('06 Add location draft');
+if(process.env.QA_KEYBOARD==='1'){
+ const keyboardTop=Number(process.env.PHONE_H||844)-300;
+ await p.locator('#spotNameInput').focus();
+ await p.evaluate(h=>{Object.defineProperty(visualViewport,'height',{configurable:true,value:h});visualViewport.dispatchEvent(new Event('resize'));},keyboardTop);
+ await p.waitForFunction(()=>document.body.classList.contains('mobile-keyboard-open'));
+ const bottom=await p.locator('#countryInspectorDrawer').evaluate(el=>el.getBoundingClientRect().bottom);
+ const saveBottom=await p.locator('#saveSpotSubmitBtn').evaluate(el=>el.getBoundingClientRect().bottom);
+ if(bottom>keyboardTop||saveBottom>keyboardTop)throw Error('Editor or Save is under the simulated keyboard');
+ await snap('06a Keyboard reduced viewport');
+ await p.locator('#addNotesDetails summary').click();await p.locator('#spotNotesInput').focus();await p.waitForTimeout(100);
+ const noteVisible=await p.evaluate(()=>{const field=document.getElementById('spotNotesInput').getBoundingClientRect(),panel=document.getElementById('tabPanelAddSpot').getBoundingClientRect();return field.top>=panel.top-1&&field.bottom<=panel.bottom+1;});
+ if(!noteVisible)throw Error('Focused Notes field is hidden behind the form viewport');
+ await snap('06b Keyboard notes focus');
+ await p.evaluate(()=>{delete visualViewport.height;visualViewport.dispatchEvent(new Event('resize'));document.activeElement.blur();});
+ await p.waitForFunction(()=>!document.body.classList.contains('mobile-keyboard-open'));
+ await p.locator('#addNotesDetails summary').click();
+}
+let accidentalSubmit=false;
+const accidentalDialog=async d=>{accidentalSubmit=true;await d.dismiss();};
+p.on('dialog',accidentalDialog);
+await p.locator('#spotNameInput').press('Enter');await p.waitForTimeout(120);
+p.off('dialog',accidentalDialog);
+if(accidentalSubmit||await p.locator('#statTotalPinsCount').textContent()!=='4')throw Error('Keyboard Done implicitly saved a draft');
+let duplicatePrompt=false;p.once('dialog',async d=>{duplicatePrompt=d.type()==='confirm';await d.dismiss();});await click('#saveSpotSubmitBtn');await p.waitForTimeout(200);if(!duplicatePrompt||await p.locator('#statTotalPinsCount').textContent()!=='4')throw Error('Duplicate protection failed');
 await click('#categoryPickerBtn');await snap('07 Category picker');await click('#customCategoryTab');await snap('08 Custom categories');await click('[data-edit-category="custom_12345678"]');await snap('08a Edit personal category');await p.locator('#customCategoryName').fill('Observation towers');await p.locator('#customCategoryColor').selectOption('#a0bedc');await click('#createCustomCategoryBtn');const renamed=await p.evaluate(()=>JSON.parse(localStorage.getItem('places_plus_travel_data_v4')).customCategories.find(c=>c.id==='custom_12345678').label);if(renamed!=='Observation towers')throw Error('Category ID changed or rename failed');const color=await p.evaluate(()=>JSON.parse(localStorage.getItem('places_plus_travel_data_v4')).customCategories.find(c=>c.id==='custom_12345678').color);if(color!=='#a0bedc')throw Error('Pin color did not persist');await click('#showCategoryCreateBtn');await snap('09 Create category');await click('#closeCategoryPickerBtn');
 await p.locator('#addNotesDetails summary').click();await snap('10 Notes and tags');await p.locator('#addNotesDetails summary').click();
 await click('#cancelEditSpotBtn');await snap('11 Country places');

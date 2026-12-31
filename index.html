@@ -1231,7 +1231,7 @@
             <div id="countryInspectorMorphRim"></div>
 
             <!-- Minimized Top-Right Pill Hit-Target & Anchored 50x50 Pin Trigger -->
-            <button id="topRightCountryToggleBtn" type="button" title="Add Spot or Import Maps Link">
+            <button id="topRightCountryToggleBtn" type="button" title="Add place or import map link">
                 <span id="minimizedPinTrigger">
                     <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
@@ -1301,7 +1301,7 @@
             <div id="tabPanelAddSpot" class="drawer-morph-fade hidden flex-1 overflow-y-auto px-4 pb-2 no-scrollbar">
                 <div class="add-location-source">
                     <div class="maps-link-row glass-input">
-                        <input id="pasteMapsLinkInput" type="text" aria-label="Search a place or paste a Maps link" placeholder="Search or paste a link" autocomplete="off"/>
+                        <input id="pasteMapsLinkInput" type="text" enterkeyhint="search" aria-label="Search a place or paste a Maps link" placeholder="Search or paste a link" autocomplete="off"/>
                         <button id="resolveMapsLinkBtn" type="button" title="Search or import Maps link" aria-label="Search or import Maps link"><svg id="mapsLinkArrowIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><i id="mapsLinkSpinner" class="hidden fa-solid fa-circle-notch fa-spin"></i></button>
                     </div>
                     <p id="mapsLinkHelperMsg" class="hidden add-helper" role="status"></p>
@@ -1312,7 +1312,7 @@
                     <input type="hidden" id="editingSpotId" value="" />
                     <input type="hidden" id="spotMapsUrlInput" value="" />
                     <label class="add-field-label" for="spotNameInput">Place name</label>
-                    <input id="spotNameInput" type="text" required placeholder="Name this place" class="glass-input add-field" />
+                    <input id="spotNameInput" type="text" autocomplete="off" enterkeyhint="done" required placeholder="Name this place" class="glass-input add-field" />
                     <div class="category-header-row"><div class="add-field-label">Category</div>
                     <div class="place-flag-row" aria-label="Place status">
                         <button id="spotStarredToggleBtn" type="button" aria-pressed="false" class="glass-btn add-star"><span aria-hidden="true">★</span><span>Must-visit</span></button>
@@ -1355,7 +1355,7 @@
                     </section>
                     <details id="addNotesDetails" class="add-details"><summary>Notes &amp; tags <span>Optional</span></summary>
                         <label class="add-field-label" for="spotNotesInput">Notes</label><textarea id="spotNotesInput" rows="3" placeholder="What do you want to remember?" class="glass-input add-field"></textarea>
-                        <label class="add-field-label" for="spotTagsInput">Tags</label><input id="spotTagsInput" type="text" placeholder="#sunset #coffee" class="glass-input add-field"/>
+                        <label class="add-field-label" for="spotTagsInput">Tags</label><input id="spotTagsInput" type="text" autocomplete="off" enterkeyhint="done" placeholder="#sunset #coffee" class="glass-input add-field"/>
                     </details>
                     <details id="addCoordinatesDetails" class="add-details"><summary>Advanced <span>Coordinates</span></summary><div class="add-coordinates">
                         <label>Latitude<input id="spotLatInput" type="number" step="any" placeholder="e.g. 48.8584" class="glass-input add-field"/></label>
@@ -1379,7 +1379,7 @@
                         <span>Focus on Map</span>
                     </button>
                     <button id="inspectorFooterToggleTabBtn" type="button" style="height: 42px; border-radius: 9999px; flex: 1;" class="tonal-pill-selected glass-btn px-3.5 text-[12px] font-semibold inline-flex items-center justify-center gap-1.5">
-                        <span id="inspectorFooterToggleTabLabel">+ Add Spot</span>
+                        <span id="inspectorFooterToggleTabLabel">+ Add place</span>
                     </button>
                     <button id="inspectorFooterCancelBtn" type="button" style="height: 42px; border-radius: 9999px; flex: 1;" class="hidden glass-btn px-3.5 text-[12px] font-medium text-[#dbdbdb] hover:text-[#daffd6] inline-flex items-center justify-center">
                         Cancel
@@ -1396,7 +1396,7 @@
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <input id="quickPinNameInput" type="text" aria-label="Quick pin place name" placeholder="Place name..." class="w-full px-3 py-2 rounded-xl text-[13px] glass-input" />
+            <input id="quickPinNameInput" type="text" autocomplete="off" enterkeyhint="done" aria-label="Quick pin place name" placeholder="Place name…" class="w-full px-3 py-2 rounded-xl text-[13px] glass-input" />
             <label class="add-field-label">Category<select id="quickPinCategorySelect" class="glass-input add-field" aria-label="Quick pin category"></select></label>
             <div class="flex items-center justify-between gap-2 pt-1">
                 <button id="quickPinStarBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] glass-btn flex items-center gap-1">
@@ -2258,7 +2258,7 @@
                     badgeEl.textContent = '';
                     badgeEl.classList.add('hidden');
                     drawerEl.classList.remove('has-active-country');
-                    topRightCountryToggleBtn.title = 'Add Spot or Import Maps Link';
+                    topRightCountryToggleBtn.title = 'Add place or import map link';
                 }
             }
 
@@ -2759,7 +2759,7 @@
                                 if(reduceMapMotion.matches)showPopup();
                             });
                         } else {
-                            showToast('No coordinates set for this spot yet');
+                            showToast('This place has no map coordinates yet');
                         }
 
                         requestAnimationFrame(() => {
@@ -2875,7 +2875,7 @@
                 tabPanelAddSpot.classList.toggle('hidden', isExplore);
                 document.getElementById('inspectorSaveActions').hidden = isExplore;
                 if (inspectorFooterToggleTabLabel) {
-                    inspectorFooterToggleTabLabel.textContent = isExplore ? '+ Add Spot' : '← Back to Spots';
+                    inspectorFooterToggleTabLabel.textContent = isExplore ? '+ Add place' : '← Saved places';
                 }
             }
 
@@ -2947,7 +2947,7 @@
                 document.getElementById('inspectorCountryName').textContent = countryName;
                 document.getElementById('inspectorCountryCodeBadge').textContent = resolvedCode;
                 resetCountrySearchFor(countryName);
-                document.getElementById('countryLocalSearchInput').placeholder = `Search cities, cafes, or sights in ${countryName}...`;
+                document.getElementById('countryLocalSearchInput').placeholder = `Search in ${countryName}`;
 
                 updateInspectorStatusPills(countryName);
                 renderInspectorSpotsList(countryName);
@@ -3000,7 +3000,7 @@
                 document.getElementById('inspectorCountryName').textContent = countryName;
                 document.getElementById('inspectorCountryCodeBadge').textContent = resolvedCode;
                 resetCountrySearchFor(countryName);
-                document.getElementById('countryLocalSearchInput').placeholder = `Search cities, cafes, or sights in ${countryName}...`;
+                document.getElementById('countryLocalSearchInput').placeholder = `Search in ${countryName}`;
                 updateInspectorStatusPills(countryName);
                 renderInspectorSpotsList(countryName);
                 if (geoJsonLayer) geoJsonLayer.setStyle(styleCountryFeature);
@@ -3062,10 +3062,10 @@
                 if (spots.length === 0) {
                     listEl.innerHTML = `
                         <div class="p-5 rounded-[16px] glass-card-inner text-center space-y-2.5">
-                            <div class="text-[13px] font-medium text-[#daffd6]">No saved spots in ${escapeHtml(countryName)}</div>
-                            <p class="text-[12px] text-[#dbdbdb]/60">Search a town above to outline its borders, or add a favorite cafe, sight, or Maps link.</p>
+                            <div class="text-[13px] font-medium text-[#daffd6]">No saved places in ${escapeHtml(countryName)}</div>
+                            <p class="text-[12px] text-[#dbdbdb]/60">Find a place in this country or add one from a Maps link.</p>
                             <button id="emptyStateJumpAddBtn" type="button" class="h-[38px] px-4 rounded-full bg-[#1cb60e] text-[#091408] font-semibold text-[12px] hover:brightness-110 transition">
-                                + Add First Spot
+                                + Add a place
                             </button>
                         </div>
                     `;
@@ -3133,7 +3133,7 @@
                                 if(reduceMapMotion.matches)showPopup();
                             });
                         } else {
-                            showToast('No coordinates set for this spot yet');
+                            showToast('This place has no map coordinates yet');
                         }
                     });
                 });
@@ -3497,6 +3497,13 @@
 
             document.getElementById('cancelEditSpotBtn').addEventListener('click', () => {resetSpotForm(); if (isQuickImportDraftMode) minimizeCountryInspector(); else switchInspectorTab('explore');});
 
+            // The soft keyboard's Done key must not unexpectedly persist a draft.
+            // Keep the explicit Save button (including keyboard activation) as the commit action.
+            document.getElementById('addSpotForm').addEventListener('keydown',e=>{
+                if(e.key!=='Enter'||e.defaultPrevented||e.isComposing||!e.target.matches('input[type=text],input[type=number]'))return;
+                e.preventDefault();
+                if(window.innerWidth<768)e.target.blur();
+            });
             document.getElementById('addSpotForm').addEventListener('submit', async (e) => {
                 if(!categoryPicker.hidden){e.preventDefault();return;}
                 e.preventDefault();
@@ -3674,14 +3681,42 @@
             let mapSearchGeneration = 0;
             let lastMapLookup = 0;
             const worldLookupCache = new Map();
-            // Cache the viewport height on resize, not during click or typing.
-            let lastSearchViewportHeight = 0;
-            function updateMapSearchViewport() {
-                if(window.innerWidth>=768)return;
-                const available=Math.round(window.visualViewport?.height || window.innerHeight);
-                if(available===lastSearchViewportHeight)return;
-                lastSearchViewportHeight=available;
-                topSearchWrapper.style.setProperty('--search-viewport-height',available+'px');
+            // Coalesce mobile viewport changes, including the iOS keyboard. Keep fixed
+            // sheets in the visual viewport without measuring them on every keystroke.
+            let mobileViewportFrame=0,lastViewportKey='',lastViewportFocus=null;
+            const viewportRoot=document.documentElement;
+            const editableSelector='input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=button]):not([type=submit]):not([type=hidden]), textarea, [contenteditable=true]';
+            function updateMapSearchViewport(){
+                if(mobileViewportFrame)return;
+                mobileViewportFrame=requestAnimationFrame(()=>{
+                    mobileViewportFrame=0;
+                    const visual=window.visualViewport,wide=window.innerWidth>=768,focused=document.activeElement;
+                    const zoomed=(visual?.scale||1)>1.05;
+                    const height=Math.round(visual?.height||window.innerHeight),top=Math.max(0,Math.round(visual?.offsetTop||0));
+                    const bottom=Math.max(0,Math.round(window.innerHeight-height-top));
+                    const keyboard=!wide&&!zoomed&&!!focused?.matches(editableSelector)&&window.innerHeight-height>120;
+                    const key=wide||zoomed?'normal':height+':'+top+':'+(keyboard?bottom:-1);
+                    const geometryChanged=lastViewportKey!==key;
+                    if(!geometryChanged&&lastViewportFocus===focused)return;
+                    lastViewportKey=key;lastViewportFocus=focused;
+                    if(geometryChanged&&(wide||zoomed)){
+                        viewportRoot.style.removeProperty('--mobile-visual-height');viewportRoot.style.removeProperty('--mobile-visual-top');viewportRoot.style.removeProperty('--mobile-keyboard-inset');
+                    }else if(geometryChanged){
+                        viewportRoot.style.setProperty('--mobile-visual-height',height+'px');viewportRoot.style.setProperty('--mobile-visual-top',(keyboard?top:0)+'px');
+                        viewportRoot.style.setProperty('--mobile-keyboard-inset',(keyboard?bottom:0)+'px');
+                    }
+                    document.body.classList.toggle('mobile-keyboard-open',keyboard);
+                    if(keyboard&&focused){
+                        requestAnimationFrame(()=>{
+                            if(document.activeElement!==focused)return;
+                            const scroll=focused.closest('#tabPanelAddSpot, #tabPanelExploreSaved, #accountPopover .overflow-y-auto, #settingsPopover .overflow-y-auto, #quickPinPopover');
+                            if(!scroll)return;
+                            const bounds=scroll.getBoundingClientRect(),field=focused.getBoundingClientRect();
+                            if(field.bottom>bounds.bottom-12)scroll.scrollTop+=field.bottom-bounds.bottom+12;
+                            else if(field.top<bounds.top+12)scroll.scrollTop-=bounds.top-field.top+12;
+                        });
+                    }
+                });
             }
             updateMapSearchViewport();
             function hideMapSearchResults() {
@@ -3731,6 +3766,9 @@
             topSearchClearBtn.tabIndex=-1;
             window.addEventListener('resize',updateMapSearchViewport);
             window.visualViewport?.addEventListener('resize',updateMapSearchViewport);
+            window.visualViewport?.addEventListener('scroll',updateMapSearchViewport);
+            document.addEventListener('focusin',updateMapSearchViewport);
+            document.addEventListener('focusout',updateMapSearchViewport);
             document.addEventListener('pointerdown',e=>{
                 if(mapSearchActive&&!topSearchWrapper.contains(e.target)&&!topSearchResults.contains(e.target))closeGlobalSearch();
             });
@@ -4398,7 +4436,7 @@
                 if(!quickPinCoords)return;
                 const hasDraft=['spotNameInput','spotNotesInput','spotTagsInput','editingSpotId'].some(id=>document.getElementById(id).value.trim())||currentSpotPhotos.length;
                 if(hasDraft&&!confirm('Replace the current unsaved place draft?'))return;
-                const coords=quickPinCoords,name=document.getElementById('quickPinNameInput').value.trim()||'Pinned spot';
+                const coords=quickPinCoords,name=document.getElementById('quickPinNameInput').value.trim()||'Pinned place';
                 const country=quickPinCountry,category=quickPinCat,starred=quickPinStarred;
                 quickPinPopover.classList.add('hidden');quickPinCoords=null;
                 clearTownBoundaryAndPreview();
