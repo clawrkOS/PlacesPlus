@@ -841,3 +841,19 @@ body.map-in-motion:not(.solid-mode) .leaflet-popup-content-wrapper{backdrop-filt
  #brandLogoCapsule{gap:7px;padding-inline:8px;}
  #brandLogoCapsule .brand-menu-chevron{position:static;width:10px;height:10px;}
 }
+
+/* Regional clicks use the actual map, never the coarse world-outline canvas. */
+.country-status-overlay.is-local-scale,.country-status-overlay.is-local-scale *{pointer-events:none!important;}
+
+/* The phone brand is a compact, deliberate menu pill, not a chevron
+   squeezed into the lower edge of a circle. All actions share one centerline. */
+@media(max-width:767px){
+ :root{--mobile-dock-brand:60px;--mobile-dock-size:44px;--mobile-dock-gap:6px;}
+ #unifiedTopLeftDock{gap:var(--mobile-dock-gap);}
+ #brandLogoCapsule{width:var(--mobile-dock-brand);min-width:var(--mobile-dock-brand);height:var(--mobile-dock-size);padding:0;gap:5px;align-items:center;justify-content:center;}
+ #brandLogoCapsule #brandLogoIconWrap,#brandLogoCapsule #brandLogoIconSvg{width:25px;height:25px;}
+ #brandLogoCapsule .brand-menu-chevron{position:static;flex-shrink:0;width:11px;height:11px;margin:0;opacity:.8;}
+ #unifiedTopLeftDock #topCountrySearchWrapper:not(.expanded){left:calc(var(--ui-left) + var(--mobile-dock-brand) + var(--mobile-dock-size) + 2 * var(--mobile-dock-gap))!important;}
+ #toggleSidebarBtn svg,#topCountrySearchTriggerBtn svg{width:21px;height:21px;}
+}
+@media(max-width:340px){:root{--mobile-dock-gap:4px;}}

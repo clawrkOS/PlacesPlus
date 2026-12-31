@@ -28,8 +28,10 @@ await c.route('**/*',async r=>{
  else if(h==='fonts.gstatic.com')f=path.join(n,'@fontsource/inter/files/inter-latin-'+p.match(/(\d+)\.woff2/)?.[1]+'-normal.woff2');
  else if(h==='raw.githubusercontent.com')return r.fulfill({contentType:'application/json',body:JSON.stringify(world),headers:{'access-control-allow-origin':'*'}});
  else if(h==='nominatim.openstreetmap.org'&&p.includes('/reverse')&&u.searchParams.get('polygon_geojson')==='1'){
- const name=Number(u.searchParams.get('lat'))>36.18?'Suzaka':'Nagano';
- const result={name,addresstype:'city',address:{country:'Japan',country_code:'jp',city:name},geojson:{type:'Polygon',coordinates:[[[138.05,36.05],[138.4,36.05],[138.4,36.35],[138.05,36.35],[138.05,36.05]]]}};
+ const isTown=Number(u.searchParams.get('zoom'))===12;
+ const second=Number(u.searchParams.get('lat'))>36.18;
+ const name=isTown?(second?'Suzaka':'Matsumoto'):(second?'Gunma':'Nagano');
+ const result={name,addresstype:isTown?'city':'state',address:{country:'Japan',country_code:'jp',state:isTown?'Nagano':name,...(isTown?{city:name}:{})},geojson:{type:'Polygon',coordinates:[[[138.05,36.05],[138.4,36.05],[138.4,36.35],[138.05,36.35],[138.05,36.05]]]}};
  return r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(result)});
  }
  else if(h==='nominatim.openstreetmap.org'&&p.includes('/reverse'))return r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({name:'QA map point',address:{country:'Japan',country_code:'jp'}})});
@@ -60,6 +62,12 @@ if(process.env.QA_SAVED_RAIL==='1'){
  const a=await rects(),d=a.bucketListSidebar;
  if(desktop&&(Math.abs(d.left-a.brandLogoCapsule.left)>1||Math.abs(d.right-a.topCountrySearchWrapper.right)>1||Math.abs(d.top-a.brandLogoCapsule.bottom-8)>1))throw Error('Desktop rail not aligned: '+JSON.stringify(a));
  if(!desktop&&(d.left<0||d.right>Number(process.env.PHONE_W||390)))throw Error('Phone drawer overflows');
+ if(!desktop){
+  const gaps=[a.toggleSidebarBtn.left-a.brandLogoCapsule.right,a.topCountrySearchWrapper.left-a.toggleSidebarBtn.right];
+  if(Math.abs(gaps[0]-gaps[1])>1||gaps[0]<3)throw Error('Phone toolbar gaps uneven '+JSON.stringify(a));
+  const delta=await p.evaluate(()=>{const b=document.getElementById('brandLogoCapsule').getBoundingClientRect(),c=document.querySelector('#brandLogoCapsule .brand-menu-chevron').getBoundingClientRect();return (b.top+b.bottom-c.top-c.bottom)/2;});
+  if(Math.abs(delta)>1)throw Error('Brand chevron not vertically centered');
+ }
  await snap('02 Aligned saved rail');
  if(desktop){
   await p.locator('#topCountrySearchTriggerBtn').click();await p.waitForTimeout(350);
@@ -114,6 +122,15 @@ if(process.env.QA_REGION==='1'){
  const beforeData=await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'));
  await p.evaluate(()=>__qaMap.setView([36.15,138.2],6,{animate:false}));
  await p.waitForTimeout(350);
+ const countryPoint=await p.evaluate(()=>{const pt=__qaMap.latLngToContainerPoint([36.15,138.2]);return [pt.x,pt.y]});
+ await p.mouse.click(...countryPoint);
+ await p.waitForFunction(()=>document.getElementById('inspectorCountryName').textContent==='Japan'&&!document.getElementById('countryInspectorDrawer').classList.contains('is-minimized'),{},{timeout:4000});
+ if(await p.evaluate(()=>__qaMap.getZoom())!==6)throw Error('Country click zoomed automatically');
+ await p.locator('#closeInspectorBtn').click();await p.waitForTimeout(350);
+ await p.mouse.click(...countryPoint);
+ await p.waitForFunction(()=>!document.getElementById('countryInspectorDrawer').classList.contains('is-minimized'),{},{timeout:4000});
+ if(await p.evaluate(()=>__qaMap.getZoom())!==6)throw Error('Repeated country click zoomed');
+ await p.locator('#closeInspectorBtn').click();await p.waitForTimeout(350);
  const faded=await p.locator('.country-status-overlay').evaluate(el=>parseFloat(getComputedStyle(el).opacity));
  if(!(faded>0&&faded<1))throw Error('Country overlay did not fade at regional scale');
  await p.evaluate(()=>__qaMap.setView([36.15,138.2],10,{animate:false}));
@@ -123,16 +140,27 @@ if(process.env.QA_REGION==='1'){
  await p.mouse.click(center[0],center[1]);
  await p.waitForFunction(()=>document.getElementById('activeRegionName').textContent==='Nagano',{},{timeout:5000});
  if(await p.evaluate(()=>__qaMap.getZoom())!==10)throw Error('Local click changed map zoom');
- if(!(await p.locator('#activeRegionDetail').textContent()).includes('city'))throw Error('Region metadata missing');
+ if(!(await p.locator('#activeRegionDetail').textContent()).includes('Region'))throw Error('Region metadata missing');
  await snap('01a Selected local region');
  const second=await p.evaluate(()=>{const pt=__qaMap.latLngToContainerPoint([36.21,138.25]);return [pt.x,pt.y]});
  await p.mouse.click(second[0],second[1]);
- await p.waitForFunction(()=>document.getElementById('activeRegionName').textContent==='Suzaka',{},{timeout:5000});
+ await p.waitForFunction(()=>document.getElementById('activeRegionName').textContent==='Gunma',{},{timeout:5000});
  await p.locator('#clearActiveRegionBtn').click();
  if(!(await p.locator('#activeRegionBadge').isHidden()))throw Error('Clear region did not clear badge');
  await p.mouse.click(center[0],center[1]);
  await p.waitForFunction(()=>document.getElementById('activeRegionName').textContent==='Nagano',{},{timeout:5000});
  if(await p.evaluate(()=>__qaMap.getZoom())!==10)throw Error('Repeated region selection changed zoom');
+ // Town precision is only available after the user changes the scale.
+ await p.evaluate(()=>__qaMap.setView([36.15,138.2],14,{animate:false}));await p.waitForTimeout(350);
+ await p.mouse.click(...center);
+ await p.waitForFunction(()=>document.getElementById('activeRegionName').textContent==='Matsumoto',{},{timeout:5000});
+ if(!(await p.locator('#activeRegionDetail').textContent()).includes('Town'))throw Error('Town tier missing');
+ await p.mouse.click(...center);
+ await p.waitForFunction(()=>document.getElementById('activeRegionName').textContent==='Matsumoto',{},{timeout:5000});
+ if(await p.evaluate(()=>__qaMap.getZoom())!==14)throw Error('Repeated town selection changed zoom');
+ await p.evaluate(()=>__qaMap.setView([36.15,138.2],10,{animate:false}));await p.waitForTimeout(350);
+ await p.mouse.click(...center);
+ await p.waitForFunction(()=>document.getElementById('activeRegionName').textContent==='Nagano',{},{timeout:5000});
  const overviewZoom=await p.evaluate(()=>{let japan;__qaMap.eachLayer(l=>{if(l.feature?.properties?.name==='Japan')japan=l;});if(!japan)throw Error('Japan fixture missing');return __qaMap.getBoundsZoom(japan.getBounds(),false,L.point(innerWidth<768?[48,130]:[450,120]));});
  await p.evaluate(()=>__qaMap.setView([36.15,138.2],9,{animate:false}));
  await p.waitForTimeout(260);
