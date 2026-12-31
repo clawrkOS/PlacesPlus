@@ -1084,23 +1084,31 @@
                     </form>
                     <button type="button" data-pending-logout hidden>Sign out</button>
                     <div data-account hidden>
+                        <nav class="account-section-tabs" aria-label="Account sections">
+                            <button type="button" data-account-tab="identity" aria-pressed="true" class="tonal-pill-selected">Account</button>
+                            <button type="button" data-account-tab="sharing" aria-pressed="false">Sharing <span data-inbox-tab-count hidden></span></button>
+                            <button type="button" data-account-tab="admin" aria-pressed="false" hidden>Approvals</button>
+                        </nav>
+                        <section data-account-section="identity" class="account-content-section">
                         <p data-email></p>
                         <div class="account-name-row"><label>Display name<input data-name maxlength="80" required></label><button type="button" data-rename>Save</button></div>
                         <button type="button" data-import>Copy local places into account</button>
-                        <hr>
+                        <button type="button" data-logout>Sign out</button>
+                        </section>
+                        <section data-account-section="sharing" class="account-content-section" hidden>
                         <h4>Share places</h4>
-                        <p data-share-source>Entire map</p>
+                        <div class="share-source-card"><span class="share-source-icon" aria-hidden="true"><i class="fa-solid fa-location-dot"></i></span><div><small>Sharing</small><strong data-share-source>Entire map</strong><small data-share-count></small></div><button type="button" data-share-reset hidden title="Share entire map instead">Reset</button></div>
                         <label>Recipient<select data-recipient></select></label>
                         <label>Collection title<input data-share-title maxlength="200" placeholder="My places"></label>
                         <button type="button" data-send>Share privately</button>
                         <hr>
-                        <h4>Shared with you</h4><div data-inbox>No shared places yet.</div>
+                        <div class="share-inbox-heading"><h4>Shared with you</h4><span data-inbox-count>0</span></div><div data-inbox>No shared places yet.</div>
                         <button type="button" data-refresh>Check for updates</button>
-                        <section data-admin hidden>
-                            <hr><h4>Account approvals</h4>
+                        </section>
+                        <section data-admin data-account-section="admin" class="account-content-section" hidden>
+                            <h4>Account approvals</h4>
                             <div data-requests>No pending requests.</div>
                         </section>
-                        <button type="button" data-logout>Sign out</button>
                     </div>
                 </section>
             </div>
@@ -1132,7 +1140,7 @@
                             <circle cx="11" cy="11" r="8"></circle>
                             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                         </svg>
-                        <input id="sidebarSearchInput" type="text" placeholder="Filter saved countries, spots, #tags..." class="w-full h-[42px] pl-9 pr-3 rounded-full text-[13px] glass-input" />
+                        <input id="sidebarSearchInput" type="text" placeholder="Search saved places" aria-label="Search saved places" class="w-full h-[42px] pl-9 pr-3 rounded-full text-[13px] glass-input" />
                     </div>
                     <button id="togglePlacesFilterPopoverBtn" type="button" title="Filter Places" style="width: 42px; height: 42px; min-width: 42px; border-radius: 50%;" class="relative glass-btn inline-flex items-center justify-center text-[#dbdbdb] hover:text-[#daffd6] shrink-0">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
@@ -1150,18 +1158,10 @@
                     </button>
                 </div>
 
-                <!-- Continuous Pill-Shaped Apple Liquid Glass Sliding Switch -->
-                <div class="liquid-segmented-track">
-                    <div id="sidebarStatusThumb" class="liquid-segmented-thumb" style="transform: translateX(0%);"></div>
-                    <button type="button" data-filter="all" data-idx="0" class="sidebar-filter-btn liquid-segmented-btn active">
-                        All
-                    </button>
-                    <button type="button" data-filter="want" data-idx="1" class="sidebar-filter-btn liquid-segmented-btn">
-                        Want to Go
-                    </button>
-                    <button type="button" data-filter="visited" data-idx="2" class="sidebar-filter-btn liquid-segmented-btn">
-                        Visited
-                    </button>
+                <div class="saved-browse-tabs" role="group" aria-label="Browse saved places">
+                    <button type="button" data-saved-mode="countries" aria-pressed="true" class="glass-btn tonal-pill-selected">Countries</button>
+                    <button type="button" data-saved-mode="nearby" aria-pressed="false" class="glass-btn">Nearest</button>
+                    <button type="button" data-saved-mode="collections" aria-pressed="false" class="glass-btn">Collections</button>
                 </div>
             </div>
 
@@ -1174,6 +1174,20 @@
                 </button><button id="closePlacesFiltersBtn" type="button" class="glass-btn filter-done">Done</button></div>
             </div>
 
+            <div class="space-y-1.5"><div class="text-[10px] font-semibold uppercase tracking-wider text-[#dbdbdb]/55">Travel status</div>                <!-- Continuous Pill-Shaped Apple Liquid Glass Sliding Switch -->
+                <div class="liquid-segmented-track">
+                    <div id="sidebarStatusThumb" class="liquid-segmented-thumb" style="transform: translateX(0%);"></div>
+                    <button type="button" data-filter="all" data-idx="0" class="sidebar-filter-btn liquid-segmented-btn active">
+                        All
+                    </button>
+                    <button type="button" data-filter="want" data-idx="1" class="sidebar-filter-btn liquid-segmented-btn">
+                        Want to Go
+                    </button>
+                    <button type="button" data-filter="visited" data-idx="2" class="sidebar-filter-btn liquid-segmented-btn">
+                        Visited
+                    </button>
+                </div>
+</div>
             <!-- 1. Continent Section -->
             <div class="space-y-1.5">
                 <div class="text-[10px] font-semibold uppercase tracking-wider text-[#dbdbdb]/55">Continent</div>
@@ -1474,6 +1488,7 @@
     </style>
     <link rel="stylesheet" href="ui-refinements.css">
     <script src="category-library.js"></script>
+    <script src="saved-discovery.js"></script>
     <script src="cloud-config.js"></script>
     <script src="cloud-profiles.js"></script>
     <script>
@@ -1503,6 +1518,8 @@
             let lastActiveCountry = null;
             let isQuickImportDraftMode = false;
             let activeSidebarStatusFilter = 'all';
+            let savedBrowseMode='countries';
+            const expandedSavedCollections=new Set();
             let activeSidebarCatFilter = 'all';
             let activeSidebarContinentFilter = 'all';
             let expandedCountriesInDrawer = new Set();
@@ -2460,7 +2477,7 @@
             const sidebarStatusThumb = document.getElementById('sidebarStatusThumb');
 
             function updatePlacesFilterIndicatorUI() {
-                const hasActiveFilters = activeSidebarCatFilter !== 'all' || activeSidebarContinentFilter !== 'all';
+                const hasActiveFilters = activeSidebarStatusFilter!=='all' || activeSidebarCatFilter !== 'all' || activeSidebarContinentFilter !== 'all';
                 if (placesFilterActiveDot) {
                     placesFilterActiveDot.classList.toggle('hidden', !hasActiveFilters);
                 }
@@ -2470,6 +2487,14 @@
                 if (togglePlacesFilterPopoverBtn) {
                     togglePlacesFilterPopoverBtn.classList.toggle('tonal-pill-selected', hasActiveFilters);
                 }
+            }
+
+            function savedDiscoveryRow({countryName,spot,distance},subline){
+                const cat=getCategoryMeta(spot.category);
+                const icon=placePinGlyphs[spot.category]?`<i class="fa-solid fa-${placePinGlyphs[spot.category]}" aria-hidden="true"></i>`:escapeHtml(cat.emoji);
+                const color=/^#[0-9a-f]{6}$/i.test(cat.color)?cat.color:'#b0d881';
+                const km=Number.isFinite(distance)?(distance<1?Math.round(distance*1000)+' m':Math.round(distance).toLocaleString()+' km'):'';
+                return `<button type="button" data-sidebar-spot="${escapeHtml(spot.id)}" data-sidebar-country="${escapeHtml(countryName)}" class="saved-discovery-row glass-card-inner"><span class="saved-discovery-icon" style="--pin-color:${color}">${icon}</span><span class="saved-discovery-text"><strong>${spot.starred?'★ ':''}${escapeHtml(spot.name)}</strong><small>${escapeHtml(subline||countryName+' · '+cat.label)}</small></span>${km?`<span class="saved-discovery-distance">${km}</span>`:'<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>'}</button>`;
             }
 
             function renderBucketListSidebar() {
@@ -2546,7 +2571,30 @@
 
                 const autoExpand = Boolean(searchQ) || activeSidebarCatFilter !== 'all';
 
-                container.innerHTML = filteredEntries.map(({ countryName, cData, spots }) => {
+                if(savedBrowseMode==='nearby'){
+                    const candidates=window.PlacesDiscovery.nearby(filteredEntries,map.getCenter());
+                    container.innerHTML='<div class="saved-mode-note">Closest to the map center · Pan the map to update</div>'+ (candidates.length?candidates.map(item=>savedDiscoveryRow(item)).join(''):'<div class="saved-mode-note">No places with coordinates match.</div>');
+                }else if(savedBrowseMode==='collections'){
+                    const groups=window.PlacesDiscovery.collections(filteredEntries);
+                    container.innerHTML='<div class="saved-mode-note">Collections are built from your saved tags and must-visits.</div>'+ (groups.length?groups.map(group=>{
+                        const open=expandedSavedCollections.has(group.key)||!!searchQ;
+                        return `<section class="saved-collection glass-card-inner"><button type="button" class="saved-collection-toggle" data-saved-collection="${escapeHtml(group.key)}" aria-expanded="${open}"><span>${escapeHtml(group.icon)}</span><strong>${escapeHtml(group.key.startsWith('tag:')?group.label.slice(1):group.label)}</strong><small>${group.items.length}</small><i class="fa-solid fa-chevron-${open?'up':'down'}" aria-hidden="true"></i></button>${open?`<div class="saved-collection-list">${cloudController?.active()?`<button type="button" class="glass-btn saved-collection-share" data-share-collection="${escapeHtml(group.key)}"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Share collection privately</button>`:''}${group.items.map(item=>savedDiscoveryRow(item)).join('')}</div>`:''}</section>`;
+                    }).join(''):'<div class="saved-mode-note">Add tags or mark a must-visit to create a collection.</div>');
+                    container.querySelectorAll('[data-saved-collection]').forEach(btn=>btn.addEventListener('click',()=>{const key=btn.dataset.savedCollection;if(expandedSavedCollections.has(key))expandedSavedCollections.delete(key);else expandedSavedCollections.add(key);renderBucketListSidebar();}));
+                    container.querySelectorAll('[data-share-collection]').forEach(btn=>btn.addEventListener('click',()=>{
+                        const group=groups.find(g=>g.key===btn.dataset.shareCollection);
+                        if(!group||!cloudController?.active())return;
+                        const countries={};
+                        for(const {countryName,spot} of group.items){
+                            const current=appData.countries[countryName];
+                            if(!current)continue;
+                            if(!countries[countryName])countries[countryName]={code:current.code,status:current.status,spots:[]};
+                            countries[countryName].spots.push(spot);
+                        }
+                        cloudController.openShare({countries,customCategories:appData.customCategories||[]},group.label);
+                    }));
+
+                }else container.innerHTML = filteredEntries.map(({ countryName, cData, spots }) => {
                     const isExpanded = autoExpand || expandedCountriesInDrawer.has(countryName);
                     const dotColor = cData.status === 'visited'
                         ? '#adf08b'
@@ -2659,6 +2707,13 @@
                 });
             }
 
+            document.querySelectorAll('[data-saved-mode]').forEach(btn=>btn.addEventListener('click',()=>{
+                savedBrowseMode=btn.dataset.savedMode;
+                document.querySelectorAll('[data-saved-mode]').forEach(b=>{const on=b===btn;b.setAttribute('aria-pressed',String(on));b.classList.toggle('tonal-pill-selected',on);});
+                renderBucketListSidebar();
+            }));
+            map.on('moveend',()=>{if(savedBrowseMode==='nearby'&&!document.getElementById('bucketListSidebar').classList.contains('drawer-minimized'))renderBucketListSidebar();});
+
             if (sidebarSearchInput) {
                 sidebarSearchInput.addEventListener('input', renderBucketListSidebar);
             }
@@ -2673,6 +2728,7 @@
                     document.querySelectorAll('.sidebar-filter-btn').forEach(b => {
                         b.classList.toggle('active', b.dataset.filter === activeSidebarStatusFilter);
                     });
+                    updatePlacesFilterIndicatorUI();
                     renderBucketListSidebar();
                 });
             });
@@ -2721,6 +2777,9 @@
             });
 
             document.getElementById('resetPlacesFiltersBtn').addEventListener('click', () => {
+                activeSidebarStatusFilter='all';
+                if(sidebarStatusThumb)sidebarStatusThumb.style.transform='translateX(0%)';
+                document.querySelectorAll('.sidebar-filter-btn').forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'));
                 activeSidebarCatFilter = 'all';
                 activeSidebarContinentFilter = 'all';
                 document.getElementById('filterCategorySelect').value='all';
@@ -4151,7 +4210,7 @@
                 if(deferFlight)setTimeout(flyToDraft,340);
                 else flyToDraft();
                 prefetchDraftPhotos();
-                showToast('Place found — review and save');
+                // The populated form itself provides feedback; no toast over Save.
             }
             async function searchOrImportAddPlace() {
                 const query = addPlaceQuery.value.trim();
