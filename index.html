@@ -1304,112 +1304,51 @@
                 <div id="inspectorSpotsList" style="padding: 2px; margin: 10px 0 0 0;" class="flex-1 overflow-y-auto space-y-2 no-scrollbar"></div>
             </div>
 
-            <!-- TAB 2: + Add Spot -->
-            <div id="tabPanelAddSpot" class="drawer-morph-fade hidden flex-1 overflow-y-auto px-4 pb-2 space-y-3 no-scrollbar">
-                <!-- 1. Minimalist Single-Pill Google / Apple Maps Link Bar -->
-                <div class="space-y-1.5">
-                    <div style="height: 42px; border-radius: 9999px;" class="w-full glass-input flex items-center pl-3.5 pr-1 gap-2">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#b0d881" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 opacity-80">
-                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-                        </svg>
-                        <input id="pasteMapsLinkInput" type="text" placeholder="Paste Google or Apple Maps link..." autocomplete="off" class="flex-1 min-w-0 bg-transparent border-none outline-none text-[13px] text-[#daffd6] placeholder-[#dbdbdb]/55" />
-                        <button id="resolveMapsLinkBtn" type="button" title="Import Maps Link" style="width: 34px; height: 34px; min-width: 34px; border-radius: 50%; margin-right: 0; background: #1cb60e; color: #091408;" class="inline-flex items-center justify-center shrink-0 hover:brightness-110 transition">
-                            <svg id="mapsLinkArrowIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
-                                <line x1="5" y1="12" x2="19" y2="12"></line>
-                                <polyline points="12 5 19 12 12 19"></polyline>
-                            </svg>
-                            <i id="mapsLinkSpinner" class="hidden fa-solid fa-circle-notch fa-spin text-[12px]"></i>
-                        </button>
+            <!-- Add location: start with a link or pin, then name/category and optional details. -->
+            <div id="tabPanelAddSpot" class="drawer-morph-fade hidden flex-1 overflow-y-auto px-4 pb-2 no-scrollbar">
+                <div class="add-location-source">
+                    <h3>Location</h3>
+                    <div class="maps-link-row glass-input">
+                        <input id="pasteMapsLinkInput" type="text" aria-label="Google or Apple Maps link" placeholder="Paste a Maps link" autocomplete="off"/>
+                        <button id="resolveMapsLinkBtn" type="button" title="Import Maps Link" aria-label="Import Maps link"><svg id="mapsLinkArrowIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg><i id="mapsLinkSpinner" class="hidden fa-solid fa-circle-notch fa-spin"></i></button>
                     </div>
-                    <p id="mapsLinkHelperMsg" class="hidden px-2 text-[11px] text-[#b0d881] leading-snug"></p>
+                    <p id="mapsLinkHelperMsg" class="hidden add-helper"></p>
+                    <button id="pickCoordsOnMapBtn" type="button" title="Drop Pin on Map" class="glass-btn add-map-pick"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="7"/></svg><span>Pick on map</span></button>
                 </div>
-
-                <!-- 2. Streamlined Manual Entry Form -->
-                <form id="addSpotForm" class="p-3.5 rounded-[16px] glass-card-inner space-y-3">
+                <form id="addSpotForm" class="add-location-form">
                     <input type="hidden" id="editingSpotId" value="" />
                     <input type="hidden" id="spotMapsUrlInput" value="" />
-                    <div>
-                        <input id="spotNameInput" type="text" required placeholder="Add spot name..." class="w-full h-[42px] px-3.5 rounded-full text-[13px] glass-input" />
+                    <label class="add-field-label" for="spotNameInput">Place name</label>
+                    <input id="spotNameInput" type="text" required placeholder="Name this place" class="glass-input add-field" />
+                    <div class="add-field-label">Category</div>
+                    <div class="add-category-grid" aria-label="Place category">
+                        <button type="button" data-spot-cat="cafe" class="spot-cat-pill glass-btn" aria-pressed="false">☕ <span>Cafe &amp; Bar</span></button>
+                        <button type="button" data-spot-cat="sight" class="spot-cat-pill glass-btn tonal-pill-selected" aria-pressed="true">🏛️ <span>Sights</span></button>
+                        <button type="button" data-spot-cat="food" class="spot-cat-pill glass-btn" aria-pressed="false">🍜 <span>Food</span></button>
+                        <button type="button" data-spot-cat="nature" class="spot-cat-pill glass-btn" aria-pressed="false">🌲 <span>Nature</span></button>
+                        <button type="button" data-spot-cat="stay" class="spot-cat-pill glass-btn" aria-pressed="false">🛏️ <span>Stay</span></button>
+                        <button type="button" data-spot-cat="other" class="spot-cat-pill glass-btn" aria-pressed="false">📍 <span>Other</span></button>
                     </div>
-
-                    <!-- Pill-Shaped Category Chips -->
-                    <div class="grid grid-cols-3 gap-1.5">
-                        <button type="button" data-spot-cat="cafe" class="spot-cat-pill py-2 px-2.5 rounded-full text-[11px] font-medium glass-btn flex items-center justify-center gap-1">
-                            <span>☕</span><span>Cafe & Bar</span>
-                        </button>
-                        <button type="button" data-spot-cat="sight" class="spot-cat-pill py-2 px-2.5 rounded-full text-[11px] font-medium glass-btn tonal-pill-selected flex items-center justify-center gap-1">
-                            <span>🏛️</span><span>Sights</span>
-                        </button>
-                        <button type="button" data-spot-cat="food" class="spot-cat-pill py-2 px-2.5 rounded-full text-[11px] font-medium glass-btn flex items-center justify-center gap-1">
-                            <span>🍜</span><span>Food</span>
-                        </button>
-                        <button type="button" data-spot-cat="nature" class="spot-cat-pill py-2 px-2.5 rounded-full text-[11px] font-medium glass-btn flex items-center justify-center gap-1">
-                            <span>🌲</span><span>Nature</span>
-                        </button>
-                        <button type="button" data-spot-cat="stay" class="spot-cat-pill py-2 px-2.5 rounded-full text-[11px] font-medium glass-btn flex items-center justify-center gap-1">
-                            <span>🛏️</span><span>Stay</span>
-                        </button>
-                        <button type="button" data-spot-cat="other" class="spot-cat-pill py-2 px-2.5 rounded-full text-[11px] font-medium glass-btn flex items-center justify-center gap-1">
-                            <span>📍</span><span>Other</span>
-                        </button>
-                    </div>
-
-                    <!-- Must-Visit Star & Tags -->
-                    <div class="flex items-center gap-2">
-                        <button id="spotStarredToggleBtn" type="button" class="h-[42px] px-3.5 rounded-full text-[12px] font-medium glass-btn flex items-center gap-1.5 shrink-0">
-                            <span>★</span>
-                            <span>Must-Visit</span>
-                        </button>
-                        <input id="spotTagsInput" type="text" placeholder="#sunset #coffee" class="flex-1 min-w-0 h-[42px] px-3.5 rounded-full text-[12px] glass-input" />
-                    </div>
-
-                    <!-- Coordinates Row with Integrated Circular Pin-Picker Button -->
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <input id="spotLatInput" type="number" step="any" placeholder="Latitude" style="flex: 1; min-width: 0;" class="h-[42px] px-3.5 rounded-full text-[12px] glass-input" />
-                        <input id="spotLngInput" type="number" step="any" placeholder="Longitude" style="flex: 1; min-width: 0;" class="h-[42px] px-3.5 rounded-full text-[12px] glass-input" />
-                        <button id="pickCoordsOnMapBtn" type="button" title="Drop Pin on Map" style="width: 42px; height: 42px; min-width: 42px; border-radius: 50%;" class="glass-btn inline-flex items-center justify-center text-[#daffd6] shrink-0 transition">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
-                                <circle cx="12" cy="12" r="10"></circle>
-                                <line x1="22" y1="12" x2="18" y2="12"></line>
-                                <line x1="6" y1="12" x2="2" y2="12"></line>
-                                <line x1="12" y1="6" x2="12" y2="2"></line>
-                                <line x1="12" y1="22" x2="12" y2="18"></line>
-                            </svg>
-                        </button>
-                    </div>
-
-                    <!-- Notes -->
-                    <textarea id="spotNotesInput" rows="2" placeholder="Add notes..." class="w-full p-3 rounded-[14px] text-[12px] glass-input resize-none"></textarea>
-
-                    <!-- Optional Photos (Clipboard Image Paste, Image URL, Upload, Auto-Fetch — max 3) -->
-                    <div class="space-y-2">
-                        <div style="height: 42px; border-radius: 9999px;" class="w-full glass-input flex items-center pl-3.5 pr-1 gap-1.5">
-                            <i class="fa-regular fa-image text-[12px] text-[#b0d881] opacity-80 shrink-0"></i>
-                            <input id="spotPhotoInput" type="text" placeholder="Paste image, image URL, or upload..." autocomplete="off" class="flex-1 min-w-0 bg-transparent border-none outline-none text-[12px] text-[#daffd6] placeholder-[#dbdbdb]/55" />
-                            <button id="addSpotPhotoUrlBtn" type="button" title="Add Image URL" style="width: 30px; height: 30px; min-width: 30px; border-radius: 50%;" class="glass-btn inline-flex items-center justify-center text-[#daffd6] text-[11px] shrink-0">
-                                <i class="fa-solid fa-plus"></i>
-                            </button>
-                            <label title="Upload Photo" style="width: 30px; height: 30px; min-width: 30px; border-radius: 50%;" class="glass-btn inline-flex items-center justify-center text-[#dbdbdb] hover:text-[#daffd6] text-[11px] shrink-0 cursor-pointer">
-                                <i class="fa-solid fa-arrow-up-from-bracket"></i>
-                                <input id="spotPhotoFileInput" type="file" accept="image/*" multiple class="hidden" />
-                            </label>
-                            <button id="autoFetchSpotPhotosBtn" type="button" title="Auto-Fetch Place Photos" style="width: 30px; height: 30px; min-width: 30px; border-radius: 50%;" class="glass-btn inline-flex items-center justify-center text-[#adf08b] text-[11px] shrink-0">
-                                <i class="fa-solid fa-wand-magic-sparkles"></i>
-                            </button>
-                        </div>
-                        <div id="spotPhotoPreviewStrip" class="hidden grid grid-cols-3 gap-1.5"></div>
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                        <button type="submit" id="saveSpotSubmitBtn" class="flex-1 h-[42px] rounded-full bg-[#1cb60e] text-[#091408] font-semibold text-[13px] hover:brightness-110 transition">
-                            Save Spot
-                        </button>
-                        <button type="button" id="cancelEditSpotBtn" class="hidden h-[42px] px-4 rounded-full glass-btn text-[12px]">
-                            Cancel
-                        </button>
-                    </div>
+                    <button id="spotStarredToggleBtn" type="button" aria-pressed="false" class="glass-btn add-star"><span>★</span><span>Must-visit</span></button>
+                    <details id="addCoordinatesDetails" class="add-details"><summary>Coordinates <span>Optional</span></summary><div class="add-coordinates">
+                        <label>Latitude<input id="spotLatInput" type="number" step="any" placeholder="e.g. 48.8584" class="glass-input add-field"/></label>
+                        <label>Longitude<input id="spotLngInput" type="number" step="any" placeholder="e.g. 2.2945" class="glass-input add-field"/></label>
+                    </div></details>
+                    <details id="addNotesDetails" class="add-details"><summary>Notes &amp; tags <span>Optional</span></summary>
+                        <label class="add-field-label" for="spotNotesInput">Notes</label><textarea id="spotNotesInput" rows="3" placeholder="What do you want to remember?" class="glass-input add-field"></textarea>
+                        <label class="add-field-label" for="spotTagsInput">Tags</label><input id="spotTagsInput" type="text" placeholder="#sunset #coffee" class="glass-input add-field"/>
+                    </details>
+                    <details id="addPhotoDetails" class="add-details"><summary>Photos <span id="photoCountLabel">Auto photos on</span></summary>
+                        <label class="add-auto-photo"><input id="autoFindPhotos" type="checkbox" checked/> Automatically find matching photos</label><p class="add-helper">Find place photos through Openverse, or upload your own. Up to 3 photos. Made with Openverse; not endorsed by Openverse.</p>
+                        <div class="add-photo-actions"><button id="autoFetchSpotPhotosBtn" type="button" title="Find place photos" class="glass-btn"><i class="fa-solid fa-wand-magic-sparkles"></i> Find photos</button><label title="Upload Photo" class="glass-btn add-upload"><i class="fa-solid fa-arrow-up-from-bracket"></i> Upload<input id="spotPhotoFileInput" type="file" accept="image/*" multiple class="hidden"/></label></div>
+                        <div class="add-photo-link"><input id="spotPhotoInput" type="text" aria-label="Image URL" placeholder="Image URL or paste image" autocomplete="off" class="glass-input add-field"/><button id="addSpotPhotoUrlBtn" type="button" title="Add Image URL" class="glass-btn">Add</button></div>
+                        <div id="spotPhotoPreviewStrip" class="hidden grid grid-cols-3 gap-1.5"></div><div id="spotPhotoCredits" class="photo-credits"></div>
+                    </details>
                 </form>
+            </div>
+            <div id="inspectorSaveActions" hidden class="drawer-morph-fade shrink-0 px-4 pb-4 pt-2">
+                <button id="cancelEditSpotBtn" type="button" class="glass-btn">Cancel</button>
+                <button type="submit" form="addSpotForm" id="saveSpotSubmitBtn" class="add-save-button">Save place</button>
             </div>
 
             <!-- Static 42px Pill Action Footer at Bottom of Country Drawer -->
@@ -1574,6 +1513,7 @@
             let selectedSpotCat = 'sight';
             let selectedSpotStarred = false;
             let currentSpotPhotos = [];
+            let currentSpotPhotoCredits = {};
             let isPickingCoordsOnMap = false;
             let townBoundaryLayer = null;
             let previewSearchMarker = null;
@@ -1650,6 +1590,9 @@
             function renderSpotPhotoPreviewStrip() {
                 const strip = document.getElementById('spotPhotoPreviewStrip');
                 if (!strip) return;
+                const count = currentSpotPhotos.length;
+                document.getElementById('photoCountLabel').textContent = count ? `${count} of 3` : (document.getElementById('autoFindPhotos').checked ? 'Auto photos on' : 'Auto photos off');
+                document.getElementById('spotPhotoCredits').innerHTML = photoCreditsHtml(currentSpotPhotos, photoCreditsFor(currentSpotPhotos,currentSpotPhotoCredits));
                 if (!Array.isArray(currentSpotPhotos) || currentSpotPhotos.length === 0) {
                     strip.innerHTML = '';
                     strip.classList.add('hidden');
@@ -1712,130 +1655,56 @@
                 return '';
             }
 
+            const fetchedPhotoCredits = new Map();
+            function safePhotoUrl(value) { try { const u = new URL(value); return u.protocol === 'https:' ? u.href : ''; } catch { return ''; } }
+            function photoCreditsFor(photos, existing = {}) {
+                const result = {};
+                for (const src of photos || []) { const c = fetchedPhotoCredits.get(src) || existing[src]; if(c) result[src] = c; }
+                return result;
+            }
+            function photoCreditsHtml(photos, credits = {}) {
+                return (photos || []).map((src,i) => {
+                    const c=credits[src]; if(!c) return '';
+                    const source=safePhotoUrl(c.source), license=safePhotoUrl(c.licenseUrl);
+                    const title=escapeHtml(c.title || 'Photo'), creator=escapeHtml(c.creator || 'Unknown creator'), type=escapeHtml(c.license || 'Open license');
+                    return `<div>Photo ${i+1}: ${source ? `<a href="${escapeHtml(source)}" target="_blank" rel="noopener noreferrer">${title}</a>` : title} · ${creator} · ${license ? `<a href="${escapeHtml(license)}" target="_blank" rel="noopener noreferrer">${type}</a>` : type} · Openverse</div>`;
+                }).join('');
+            }
             async function fetchPlacePhotosAuto(name, lat, lng, countryName = '', limit = 3) {
-                const results = [];
-                const STOPWORDS = new Set(['the', 'of', 'in', 'at', 'and', 'a', 'an', 'to', 'for', 'on', 'by', 'de', 'la', 'le', 'el', 'al']);
-                const BAD_IMG_PATTERN = /(?:\.svg(?:$|[/?#])|(?:^|[\/_-])(?:map|logo|icon|flag|coat|locator|commons-logo|emblem|seal|diagram|chart)(?:[\/_.-]|$))/i;
-
-                const isUsableWikiPhoto = (url, titleOrFile = '') => {
-                    if (!url || typeof url !== 'string') return false;
-                    const normalized = url.trim().replace(/^http:\/\//i, 'https://');
-                    if (!normalized.startsWith('https://')) return false;
-                    if (BAD_IMG_PATTERN.test(normalized) || (titleOrFile && BAD_IMG_PATTERN.test(titleOrFile))) return false;
-                    return true;
-                };
-                const pushUnique = (url, titleOrFile = '') => {
-                    if (results.length >= limit) return;
-                    if (!isUsableWikiPhoto(url, titleOrFile)) return;
-                    const normalized = url.trim().replace(/^http:\/\//i, 'https://');
-                    if (!results.includes(normalized)) {
-                        results.push(normalized);
+                const cleanName=String(name||'').trim(); if(!cleanName) return [];
+                const cleanCountry=isDraftCountryName(countryName)?'':String(countryName||'').trim();
+                const norm=value=>String(value||'').normalize('NFKD').toLowerCase().replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+                const words=norm(cleanName).split(' ').filter(w=>w.length>1 && !['the','of','and','at','de','la'].includes(w));
+                if(!words.length) return [];
+                const query=`${cleanName} ${cleanCountry}`.trim().slice(0,180);
+                const params=new URLSearchParams({q:query,page_size:'18',license:'cc0,pdm,by,by-sa',category:'photograph',mature:'false'});
+                const results=[];
+                const process=data=>{
+                    const compactName=words.join('');
+                    for(const item of data.results || []) {
+                        if(results.length>=limit)break;
+                        const title=norm(item.title), titleWords=new Set(title.split(' '));
+                        if(!words.every(w=>titleWords.has(w)) && !title.replace(/ /g,'').includes(compactName))continue;
+                        if(/\b(map|logo|illustration|drawing|diagram|replica)\b/.test(title))continue;
+                        const src=safePhotoUrl(item.thumbnail)||safePhotoUrl(item.url), source=safePhotoUrl(item.foreign_landing_url), licenseUrl=safePhotoUrl(item.license_url);
+                        if(!src || !source || !licenseUrl || results.includes(src))continue;
+                        if(!['cc0','pdm','by','by-sa'].includes(item.license)) continue;
+                        fetchedPhotoCredits.set(src,{title:String(item.title||''),creator:String(item.creator||''),license:String(item.license||'').toUpperCase(),licenseUrl,source});
+                        results.push(src);
                     }
                 };
-
-                const normalizeStrict = (str) => String(str || '')
-                    .replace(/\([^)]*\)/g, ' ')
-                    .toLowerCase()
-                    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
-                    .replace(/\s+/g, ' ')
-                    .trim();
-
-                const getSigWords = (normStr) => normStr
-                    .split(' ')
-                    .filter(w => w.length > 1 && !STOPWORDS.has(w));
-
-                const cleanName = String(name || '').trim();
-                if (!cleanName) return [];
-
-                const cleanCountry = isDraftCountryName(countryName) ? '' : String(countryName || '').trim();
-                const normName = normalizeStrict(cleanName);
-                const normCountry = normalizeStrict(cleanCountry);
-                const nameWords = getSigWords(normName);
-                if (!normName || nameWords.length === 0) return [];
-
-                const numLat = typeof lat === 'number' ? lat : parseFloat(lat);
-                const numLng = typeof lng === 'number' ? lng : parseFloat(lng);
-                const hasSpotCoords = !isNaN(numLat) && !isNaN(numLng);
-
-                const haversineKm = (la1, lo1, la2, lo2) => {
-                    const toRad = (d) => (d * Math.PI) / 180;
-                    const dLat = toRad(la2 - la1);
-                    const dLon = toRad(lo2 - lo1);
-                    const a = Math.sin(dLat / 2) ** 2 +
-                        Math.cos(toRad(la1)) * Math.cos(toRad(la2)) * Math.sin(dLon / 2) ** 2;
-                    return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-                };
-
-                let bestPage = null;
                 try {
-                    const searchQuery = `${cleanName} ${cleanCountry}`.trim();
-                    const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(searchQuery)}&gsrlimit=5&prop=pageimages|coordinates&piprop=thumbnail&pithumbsize=640&format=json&origin=*`;
-                    const res = await fetch(searchUrl);
-                    if (res.ok) {
-                        const data = await res.json();
-                        const pages = Object.values((data && data.query && data.query.pages) || {})
-                            .sort((a, b) => (a.index || 99) - (b.index || 99));
-
-                        for (const p of pages) {
-                            if (!p || !p.title) continue;
-                            const normTitle = normalizeStrict(p.title);
-                            if (!normTitle) continue;
-                            // Reject broad country-only articles when searching for a specific spot
-                            if (normCountry && normTitle === normCountry && normName !== normCountry) continue;
-
-                            const titleWords = getSigWords(normTitle);
-                            const titleWordSet = new Set(titleWords);
-                            const matchedCount = nameWords.filter(w => titleWordSet.has(w)).length;
-                            const coverage = matchedCount / nameWords.length;
-
-                            const isExact = normTitle === normName;
-                            const isContained = normName.length >= 4 && normTitle.includes(normName);
-                            const isHighOverlap = coverage >= 0.8 && titleWords.length <= Math.max(nameWords.length + 3, 6);
-
-                            if (!isExact && !isContained && !isHighOverlap) continue;
-
-                            // If both spot and Wikipedia article have coordinates, reject if > 25 km away
-                            const pageCoord = Array.isArray(p.coordinates) && p.coordinates[0] ? p.coordinates[0] : null;
-                            if (hasSpotCoords && pageCoord && typeof pageCoord.lat === 'number' && typeof pageCoord.lon === 'number') {
-                                if (haversineKm(numLat, numLng, pageCoord.lat, pageCoord.lon) > 25) {
-                                    continue;
-                                }
-                            }
-
-                            bestPage = p;
-                            break;
-                        }
+                    const res=await fetch(`https://api.openverse.org/v1/images/?${params}`,{signal:AbortSignal.timeout(10000)});
+                    if(!res.ok) return [];
+                    process(await res.json());
+                    // Some legitimate photos do not have a category tag in the catalog.
+                    if(!results.length) {
+                        params.delete('category');
+                        const fallback=await fetch(`https://api.openverse.org/v1/images/?${params}`,{signal:AbortSignal.timeout(10000)});
+                        if(fallback.ok) process(await fallback.json());
                     }
-                } catch (err) {}
-
-                if (!bestPage) return [];
-
-                if (bestPage.thumbnail && bestPage.thumbnail.source) {
-                    pushUnique(bestPage.thumbnail.source, bestPage.title);
-                }
-
-                // Fetch additional real JPEG photos from that exact matched page only
-                if (results.length < limit && bestPage.pageid) {
-                    try {
-                        const imgUrl = `https://en.wikipedia.org/w/api.php?action=query&pageids=${encodeURIComponent(bestPage.pageid)}&generator=images&gimlimit=12&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=640&format=json&origin=*`;
-                        const imgRes = await fetch(imgUrl);
-                        if (imgRes.ok) {
-                            const imgData = await imgRes.json();
-                            const imgPages = Object.values((imgData && imgData.query && imgData.query.pages) || {});
-                            for (const ip of imgPages) {
-                                if (results.length >= limit) break;
-                                const info = Array.isArray(ip.imageinfo) && ip.imageinfo[0] ? ip.imageinfo[0] : null;
-                                if (!info) continue;
-                                if (info.mime !== 'image/jpeg') continue;
-                                if (typeof info.width === 'number' && info.width < 400) continue;
-                                const candidateUrl = info.thumburl || info.url;
-                                pushUnique(candidateUrl, ip.title || candidateUrl);
-                            }
-                        }
-                    } catch (err) {}
-                }
-
-                return results.slice(0, limit);
+                } catch {}
+                return results;
             }
 
             async function backgroundAutoFetchPhotosForSpot(countryName, spotId) {
@@ -1854,6 +1723,7 @@
                         : null;
                     if (!liveSpot || (Array.isArray(liveSpot.photos) && liveSpot.photos.length > 0)) return;
                     liveSpot.photos = fetched.slice(0, 3);
+                    liveSpot.photoCredits = photoCreditsFor(liveSpot.photos);
                     saveAppData();
                 } catch (err) {}
             }
@@ -2513,6 +2383,7 @@
                                 <div class="spot-popup-card${photos.length > 0 ? ' has-photos' : ''}">
                                     ${bentoHtml}
                                     <div class="spot-popup-body">
+                                        <div class="photo-credits">${photoCreditsHtml(photos,spot.photoCredits || {})}</div>
                                         <div class="flex items-center justify-between gap-2">
                                             <span class="text-[11px] font-medium text-[#adf08b]">${cat.emoji} ${cat.label}</span>
                                             <span class="text-[10px] text-[#dbdbdb]/60">${escapeHtml(countryName)}</span>
@@ -2898,6 +2769,7 @@
                 const isExplore = tab === 'explore';
                 tabPanelExploreSaved.classList.toggle('hidden', !isExplore);
                 tabPanelAddSpot.classList.toggle('hidden', isExplore);
+                document.getElementById('inspectorSaveActions').hidden = isExplore;
                 if (inspectorFooterToggleTabLabel) {
                     inspectorFooterToggleTabLabel.textContent = isExplore ? '+ Add Spot' : '← Back to Spots';
                 }
@@ -3217,21 +3089,26 @@
                 selectedSpotCat = spot.category || 'sight';
                 selectedSpotStarred = !!spot.starred;
                 currentSpotPhotos = Array.isArray(spot.photos) ? spot.photos.slice(0, 3) : [];
+                currentSpotPhotoCredits = spot.photoCredits || {};
                 const photoInputEl = document.getElementById('spotPhotoInput');
                 if (photoInputEl) photoInputEl.value = '';
                 renderSpotPhotoPreviewStrip();
                 updateSpotFormControls();
-                document.getElementById('saveSpotSubmitBtn').textContent = 'Update Spot';
-                document.getElementById('cancelEditSpotBtn').classList.remove('hidden');
+                document.getElementById('saveSpotSubmitBtn').textContent = 'Save changes';
+                document.getElementById('addCoordinatesDetails').open = spot.lat != null && spot.lng != null;
+                document.getElementById('addNotesDetails').open = Boolean(spot.notes || spot.tags?.length);
+                document.getElementById('addPhotoDetails').open = Boolean(spot.photos?.length);
                 switchInspectorTab('add');
             }
 
             function updateSpotFormControls() {
                 document.querySelectorAll('.spot-cat-pill').forEach(btn => {
                     btn.classList.toggle('tonal-pill-selected', btn.dataset.spotCat === selectedSpotCat);
+                    btn.setAttribute('aria-pressed', String(btn.dataset.spotCat === selectedSpotCat));
                 });
                 const starBtn = document.getElementById('spotStarredToggleBtn');
                 starBtn.classList.toggle('tonal-pill-selected', selectedSpotStarred);
+                starBtn.setAttribute('aria-pressed', String(selectedSpotStarred));
             }
 
             document.querySelectorAll('.spot-cat-pill').forEach(btn => {
@@ -3251,6 +3128,12 @@
             const addSpotPhotoUrlBtn = document.getElementById('addSpotPhotoUrlBtn');
             const spotPhotoFileInputEl = document.getElementById('spotPhotoFileInput');
             const autoFetchSpotPhotosBtn = document.getElementById('autoFetchSpotPhotosBtn');
+            const autoFindPhotos = document.getElementById('autoFindPhotos');
+            try { autoFindPhotos.checked = localStorage.getItem('placesplus_auto_find_photos') !== 'off'; } catch {}
+            autoFindPhotos.addEventListener('change', () => {
+                try { localStorage.setItem('placesplus_auto_find_photos',autoFindPhotos.checked?'on':'off'); } catch {}
+                renderSpotPhotoPreviewStrip();
+            });
 
             function tryAddSpotPhotoUrlFromInput() {
                 if (!spotPhotoInputEl) return;
@@ -3356,7 +3239,7 @@
                             if (currentSpotPhotos.length >= 3) break;
                             if (addPhotoToCurrentSpot(u)) addedCount++;
                         }
-                        showToast(addedCount > 0 ? 'Photos added' : 'No auto-photos found — paste or upload one');
+                        showToast(addedCount > 0 ? 'Photos added' : 'No matching photos found. Upload or add a link.');
                     } catch (err) {
                         showToast('No auto-photos found — paste or upload one');
                     } finally {
@@ -3384,12 +3267,13 @@
                 document.getElementById('spotTagsInput').value = '';
                 if (spotPhotoInputEl) spotPhotoInputEl.value = '';
                 currentSpotPhotos = [];
+                currentSpotPhotoCredits = {};
                 renderSpotPhotoPreviewStrip();
                 selectedSpotCat = 'sight';
                 selectedSpotStarred = false;
                 updateSpotFormControls();
-                document.getElementById('saveSpotSubmitBtn').textContent = 'Save Spot';
-                document.getElementById('cancelEditSpotBtn').classList.add('hidden');
+                document.getElementById('saveSpotSubmitBtn').textContent = 'Save place';
+                for (const id of ['addCoordinatesDetails','addNotesDetails','addPhotoDetails']) document.getElementById(id).open=false;
                 if (isPickingCoordsOnMap) {
                     isPickingCoordsOnMap = false;
                     const pickBtn = document.getElementById('pickCoordsOnMapBtn');
@@ -3402,7 +3286,7 @@
                 }
             }
 
-            document.getElementById('cancelEditSpotBtn').addEventListener('click', resetSpotForm);
+            document.getElementById('cancelEditSpotBtn').addEventListener('click', () => {resetSpotForm(); if (isQuickImportDraftMode) minimizeCountryInspector(); else switchInspectorTab('explore');});
 
             document.getElementById('addSpotForm').addEventListener('submit', async (e) => {
                 e.preventDefault();
@@ -3457,6 +3341,7 @@
                 if (cObj.status === 'none') cObj.status = 'want';
 
                 const submittedPhotos = currentSpotPhotos.slice(0, 3);
+                const submittedCredits = photoCreditsFor(submittedPhotos,currentSpotPhotoCredits);
                 const editingId = document.getElementById('editingSpotId').value;
                 let createdSpotIdForAutoFetch = null;
                 const savedCountryName = activeInspectorCountry;
@@ -3473,6 +3358,7 @@
                         if (mapsUrlVal) existing.mapsUrl = mapsUrlVal;
                         existing.tags = tags;
                         existing.photos = submittedPhotos;
+                        existing.photoCredits = submittedCredits;
                     }
                     showToast(`Updated ${name}`);
                 } else {
@@ -3485,11 +3371,12 @@
                         lng: !isNaN(lngVal) ? lngVal : null,
                         notes,
                         tags,
-                        photos: submittedPhotos
+                        photos: submittedPhotos,
+                        photoCredits: submittedCredits
                     };
                     if (mapsUrlVal) newSpot.mapsUrl = mapsUrlVal;
                     cObj.spots.push(newSpot);
-                    if (newSpot.photos.length === 0) {
+                    if (newSpot.photos.length === 0 && autoFindPhotos.checked) {
                         createdSpotIdForAutoFetch = newSpot.id;
                     }
                     if (newSpot.lat !== null && newSpot.lng !== null) {
@@ -3527,6 +3414,7 @@
                 document.getElementById('spotLngInput').value = latlng.lng.toFixed(6);
                 isPickingCoordsOnMap = false;
                 pickCoordsBtn.classList.remove('tonal-pill-selected');
+                document.getElementById('addCoordinatesDetails').open = true;
                 document.getElementById('worldMap').style.cursor = '';
 
                 const nameInput = document.getElementById('spotNameInput');
@@ -4085,10 +3973,12 @@
                 document.getElementById('spotNameInput').value = name;
                 document.getElementById('spotLatInput').value = lat.toFixed(6);
                 document.getElementById('spotLngInput').value = lng.toFixed(6);
+                document.getElementById('addCoordinatesDetails').open = true;
                 document.getElementById('spotNotesInput').value = '';
                 document.getElementById('spotMapsUrlInput').value = trimmed;
                 if (spotPhotoInputEl) spotPhotoInputEl.value = '';
                 currentSpotPhotos = [];
+                currentSpotPhotoCredits = {};
                 if (extractedMapsPhoto) {
                     addPhotoToCurrentSpot(extractedMapsPhoto);
                 } else {
@@ -4099,9 +3989,9 @@
 
                 // Auto-fetch up to 3 place photos for review before saving
                 const expectedImportedName = name;
-                fetchPlacePhotosAuto(name, lat, lng, detectedCountry || '', 3)
+                if (autoFindPhotos.checked) fetchPlacePhotosAuto(name, lat, lng, detectedCountry || '', 3)
                     .then(autoPhotos => {
-                        if (!Array.isArray(autoPhotos) || autoPhotos.length === 0) return;
+                        if (!autoFindPhotos.checked || !Array.isArray(autoPhotos) || autoPhotos.length === 0) return;
                         if (document.getElementById('editingSpotId').value) return;
                         if (document.getElementById('spotNameInput').value.trim() !== expectedImportedName) return;
                         autoPhotos.forEach(u => {

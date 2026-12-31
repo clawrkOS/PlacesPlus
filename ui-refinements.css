@@ -164,3 +164,45 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   #exploreWorldPanel #topCountrySearchInput { font-size:16px; }
   #exploreWorldPanel { min-height:min(240px,45dvh); }
 }
+
+/* Location creation: one primary action, concise form, secondary fields disclosed on demand. */
+#inspectorSaveActions[hidden] { display:none!important; }
+#inspectorSaveActions { display:grid; grid-template-columns:minmax(82px,.75fr) minmax(0,1.25fr); gap:8px; }
+#inspectorSaveActions button { min-height:46px; border-radius:14px; font-size:14px; font-weight:600; }
+.add-save-button { background:var(--accent-primary); color:#091408; }
+#countryInspectorDrawer:has(#tabPanelAddSpot:not(.hidden)) #inspectorFooterBar,
+#countryInspectorDrawer:has(#tabPanelAddSpot:not(.hidden)) #inspectorStatusSwitchTrack,
+#countryInspectorDrawer:has(#tabPanelAddSpot:not(.hidden)) #shareCurrentCountryBtn { display:none!important; }
+#tabPanelAddSpot { display:flex; flex-direction:column; gap:12px; }
+#tabPanelAddSpot.hidden { display:none!important; }
+.add-location-source,.add-location-form { display:grid; gap:9px; padding:2px 0; }
+.add-location-source h3,.add-field-label { font-size:13px; font-weight:600; color:var(--accent-soft); }
+.add-location-source h3 { margin:0; }
+.add-field { width:100%; min-width:0; min-height:44px; border-radius:12px; padding:10px 12px; font-size:14px; }
+.add-location-form textarea { resize:vertical; }
+.maps-link-row { display:grid; grid-template-columns:minmax(0,1fr) 44px; align-items:center; border-radius:12px; padding:3px; min-height:50px; }
+.maps-link-row input { width:100%; min-width:0; padding:8px 9px; background:transparent; color:var(--accent-soft); outline:none; font-size:14px; }
+#resolveMapsLinkBtn { background:var(--accent-primary); color:#091408; border-radius:10px; width:44px; height:44px; display:grid; place-items:center; }
+.add-map-pick,.add-star { min-height:44px; display:flex; align-items:center; justify-content:center; gap:8px; border-radius:12px; font-size:13px; }
+.add-category-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.add-category-grid .spot-cat-pill { min-height:48px; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:6px 3px; border-radius:12px; font-size:12px; line-height:1.15; text-align:center; }
+.add-category-grid .spot-cat-pill span { overflow-wrap:anywhere; font-size:11px; }
+.add-details { border-top:1px solid rgba(255,255,255,.12); padding-top:2px; }
+.add-details summary { list-style:none; min-height:44px; display:flex; gap:8px; align-items:center; justify-content:space-between; font-size:13px; font-weight:600; color:var(--accent-soft); cursor:pointer; }
+.add-details summary::-webkit-details-marker { display:none; }
+.add-details summary::after { content:'+'; font-size:20px; font-weight:400; color:var(--text-muted); }
+.add-details[open] summary::after { content:'−'; }
+.add-details summary span { font-size:11px; font-weight:400; color:var(--text-muted); margin-left:auto; }
+.add-details[open] > :not(summary) { margin-bottom:9px; }
+.add-coordinates { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; }
+.add-coordinates label { min-width:0; font-size:12px; display:grid; gap:4px; }
+.add-helper { font-size:11px; line-height:1.45; color:var(--text-muted); }
+.add-photo-actions,.add-photo-link { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+.add-photo-link { grid-template-columns:minmax(0,1fr) auto; }
+.add-photo-actions button,.add-photo-actions label,.add-photo-link button { display:flex; align-items:center; justify-content:center; gap:6px; min-height:44px; border-radius:12px; padding:8px 10px; font-size:12px; cursor:pointer; }
+.add-photo-actions button:disabled { opacity:.5; cursor:wait; }
+.photo-credits { font-size:10px; line-height:1.4; color:var(--text-muted); overflow-wrap:anywhere; }
+.photo-credits:empty { display:none; }
+.photo-credits a { color:var(--accent-soft); text-decoration:underline; }
+.add-auto-photo { display:flex; align-items:center; gap:9px; min-height:44px; font-size:13px; color:var(--accent-soft); cursor:pointer; }
+.add-auto-photo input { width:18px; height:18px; accent-color:var(--accent-primary); flex-shrink:0; }
