@@ -1459,7 +1459,13 @@
 
         <!-- Full-Screen Uncropped Photo Lightbox Overlay -->
         <div id="photoLightboxOverlay" inert role="dialog" aria-modal="true" aria-label="Full photo preview">
-            <img id="photoLightboxImg" src="" alt="Place photo" /><button type="button" id="closePhotoLightboxBtn" class="glass-btn" aria-label="Close photo">×</button>
+            <img id="photoLightboxImg" src="" alt="Place photo" />
+            <button type="button" id="closePhotoLightboxBtn" class="glass-btn" aria-label="Close photo">×</button>
+            <div id="photoLightboxNavigation" hidden class="photo-gallery-nav" aria-label="Browse photos">
+                <button id="previousLightboxPhotoBtn" type="button" class="glass-btn" aria-label="Previous photo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+                <span id="photoLightboxCounter" aria-live="polite"></span>
+                <button id="nextLightboxPhotoBtn" type="button" class="glass-btn" aria-label="Next photo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+            </div>
         </div>
     </main>
 
@@ -1597,7 +1603,7 @@
                 `).join('') + Array.from({length: Math.max(0, 3-count)}, () =>
                     '<button type="button" class="spot-photo-thumb spot-photo-empty" aria-label="Upload a photo"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>'
                 ).join('');
-                strip.querySelectorAll('[data-preview-photo-idx]').forEach(btn=>btn.addEventListener('click',()=>openPhotoLightbox(currentSpotPhotos[Number(btn.dataset.previewPhotoIdx)])));
+                strip.querySelectorAll('[data-preview-photo-idx]').forEach(btn=>btn.addEventListener('click',()=>openPhotoLightbox(currentSpotPhotos,Number(btn.dataset.previewPhotoIdx))));
                 strip.querySelectorAll('.spot-photo-empty').forEach(btn=>btn.addEventListener('click',()=>document.getElementById('spotPhotoFileInput').click()));
                 strip.querySelectorAll('[data-remove-photo-idx]').forEach(btn => {
                     btn.addEventListener('click', (e) => {
@@ -1650,7 +1656,7 @@
             }
 
             const fetchedPhotoCredits = new Map();
-            function safePhotoUrl(value) { try { const u = new URL(value); return u.protocol === 'https:' ? u.href : ''; } catch { return ''; } }
+            function safeHttpsUrl(value) { try { const u = new URL(value); return u.protocol === 'https:' ? u.href : ''; } catch { return ''; } }
             function photoCreditsFor(photos, existing = {}) {
                 const result = {};
                 for (const src of photos || []) { const c = fetchedPhotoCredits.get(src) || existing[src]; if(c) result[src] = c; }
@@ -1659,7 +1665,7 @@
             function photoCreditsHtml(photos, credits = {}) {
                 return (photos || []).map((src,i) => {
                     const c=credits[src]; if(!c) return '';
-                    const source=safePhotoUrl(c.source), license=safePhotoUrl(c.licenseUrl);
+                    const source=safeHttpsUrl(c.source), license=safeHttpsUrl(c.licenseUrl);
                     const title=escapeHtml(c.title || 'Photo'), creator=escapeHtml(c.creator || 'Unknown creator'), type=escapeHtml(c.license || 'Open license');
                     return `<div>Photo ${i+1}: ${source ? `<a href="${escapeHtml(source)}" target="_blank" rel="noopener noreferrer">${title}</a>` : title} · ${creator} · ${license ? `<a href="${escapeHtml(license)}" target="_blank" rel="noopener noreferrer">${type}</a>` : type} · Openverse</div>`;
                 }).join('');
@@ -1682,7 +1688,7 @@
                         if(/\b(toy run|at the end of|motorcycle rally|festival|portrait)\b/.test(title) && !/\b(toy run|at the end of|motorcycle rally|festival|portrait)\b/.test(norm(cleanName)))continue;
                         if(!words.every(w=>titleWords.has(w)) && !title.replace(/ /g,'').includes(compactName))continue;
                         if(/\b(map|logo|illustration|drawing|diagram|replica)\b|\b(view|taken|photographed) from\b/.test(title))continue;
-                        const src=safePhotoUrl(item.thumbnail)||safePhotoUrl(item.url), source=safePhotoUrl(item.foreign_landing_url), licenseUrl=safePhotoUrl(item.license_url);
+                        const src=safeHttpsUrl(item.thumbnail)||safeHttpsUrl(item.url), source=safeHttpsUrl(item.foreign_landing_url), licenseUrl=safeHttpsUrl(item.license_url);
                         if(!src || !source || !licenseUrl || results.includes(src))continue;
                         if(!['cc0','pdm','by','by-sa'].includes(item.license)) continue;
                         fetchedPhotoCredits.set(src,{title:String(item.title||''),creator:String(item.creator||''),license:String(item.license||'').toUpperCase(),licenseUrl,source});
@@ -2401,6 +2407,23 @@
                 moveMapBounds(bounds,options);
             }
 
+            function configureSpotPopup(marker){
+                const popup=marker.getPopup();if(!popup)return;
+                const size=map.getSize(),phone=window.innerWidth<768,drawer=document.getElementById('countryInspectorDrawer'),saved=document.getElementById('bucketListSidebar');
+                let left=16,right=16,bottom=16;
+                if(phone&&!drawer.classList.contains('is-minimized')){
+                    const top=drawer.getBoundingClientRect().top;
+                    // Reserve the peeking sheet when there is enough map space for a card.
+                    if(top>380)bottom=Math.max(16,size.y-top+12);
+                }else if(!phone){
+                    if(!saved.classList.contains('drawer-minimized'))left=Math.max(16,saved.getBoundingClientRect().right+12);
+                    if(!drawer.classList.contains('is-minimized'))right=Math.max(16,size.x-drawer.getBoundingClientRect().left+12);
+                    if(size.x-left-right<340){left=16;right=16;}
+                }
+                popup.options.autoPanPaddingTopLeft=L.point(left,88);
+                popup.options.autoPanPaddingBottomRight=L.point(right,bottom);
+            }
+            function openSpotPopup(marker){configureSpotPopup(marker);marker.openPopup();}
             // Render Markers & Update Counters
             function updateCountersAndMarkers() {
                 let wantCount = 0;
@@ -2427,12 +2450,13 @@
                             if(previous)removedMarkers.push(previous);
                             const icon=placePinIcon(spot.category,{starred:!!spot.starred,visited:!!spot.visited});
                             const marker=L.marker([spot.lat,spot.lng],{icon,title:spot.name,alt:spot.name,keyboard:true,placesRenderKey:markerKey});
+                            marker.on('click',()=>configureSpotPopup(marker));
                             marker.on('popupopen',()=>marker.getElement()?.classList.add('is-pin-selected'));
                             marker.on('popupclose',()=>marker.getElement()?.classList.remove('is-pin-selected'));
                             const tagsHtml = Array.isArray(spot.tags) && spot.tags.length
                                 ? `<div class="flex flex-wrap gap-1 mt-1.5">${spot.tags.map(t => `<span class="px-2 py-0.5 rounded-full text-[10px] bg-white/10 text-[#adf08b]">${escapeHtml(t)}</span>`).join('')}</div>`
                                 : '';
-                            const mapsUrl = spot.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${spot.lat},${spot.lng}`;
+                            const mapsUrl = safeHttpsUrl(spot.mapsUrl) || `https://www.google.com/maps/search/?api=1&query=${spot.lat},${spot.lng}`;
                             const photos = Array.isArray(spot.photos) ? spot.photos.slice(0, 3) : [];
                             const bentoHtml = photos.length > 0
                                 ? `
@@ -2463,17 +2487,13 @@
                                         ${spot.visited?'<div class="place-visited-badge">✓ Visited</div>':''}
                                         ${spot.notes ? `<p class="text-[12.5px] text-[#dbdbdb]/80 leading-relaxed">${escapeHtml(spot.notes)}</p>` : ''}
                                         ${tagsHtml}
-                                        <div class="pt-1 flex items-center justify-between gap-2">
-                                            <a href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-[#1cb60e] hover:underline">
-                                                Open in Maps ↗
-                                            </a>
-                                            <button type="button" data-popup-edit-country="${escapeHtml(countryName)}" data-popup-edit-spot="${escapeHtml(spot.id)}" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium glass-btn text-[#dbdbdb] hover:text-[#daffd6] transition">
-                                                Edit
-                                            </button>
+                                        <div class="spot-popup-actions">
+                                            <a href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener noreferrer" class="glass-btn"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> Open in Maps</a>
+                                            <button type="button" data-popup-edit-country="${escapeHtml(countryName)}" data-popup-edit-spot="${escapeHtml(spot.id)}" class="glass-btn" aria-label="Edit place"><i class="fa-solid fa-pen" aria-hidden="true"></i> Edit</button>
                                         </div>
                                     </div>
                                 </div>
-                            `, { closeButton: false, closeOnClick: true, maxWidth: 340 });
+                            `, { closeButton: true, closeOnClick: true, maxWidth: 340, autoPanPaddingTopLeft:L.point(16,88), autoPanPaddingBottomRight:L.point(16,16) });
 
                             spotMarkerMap.set(spot.id, marker);
                             addedMarkers.push(marker);
@@ -2521,9 +2541,22 @@
                 }
             },true);
 
-            function openPhotoLightbox(src) {
-                if (!photoLightboxOverlay || !photoLightboxImg || !src) return;
-                photoLightboxImg.src = src;
+            let lightboxPhotos=[],lightboxIndex=0;
+            const lightboxNavigation=document.getElementById('photoLightboxNavigation');
+            function showLightboxPhoto(index){
+                if(!lightboxPhotos.length)return;
+                lightboxIndex=(index+lightboxPhotos.length)%lightboxPhotos.length;
+                photoLightboxImg.src=lightboxPhotos[lightboxIndex];
+                photoLightboxImg.alt='Place photo '+(lightboxIndex+1)+' of '+lightboxPhotos.length;
+                document.getElementById('photoLightboxCounter').textContent=(lightboxIndex+1)+' / '+lightboxPhotos.length;
+                lightboxNavigation.hidden=lightboxPhotos.length<2;
+            }
+            function openPhotoLightbox(photos,index=0) {
+                if (!photoLightboxOverlay || !photoLightboxImg) return;
+                lightboxPhotos=(Array.isArray(photos)?photos:[photos]).filter(src=>typeof src==='string'&&src.trim());
+                if(!lightboxPhotos.length)return;
+                showLightboxPhoto(Math.max(0,Math.min(index,lightboxPhotos.length-1)));
+                photoLightboxOverlay.classList.toggle('has-gallery',lightboxPhotos.length>1);
                 photoLightboxOverlay.classList.add('is-open');
                 activateDialog(photoLightboxOverlay,closePhotoLightbox);
             }
@@ -2538,13 +2571,18 @@
                 document.getElementById('closePhotoLightboxBtn').addEventListener('click',closePhotoLightbox);
                 photoLightboxOverlay.addEventListener('click', (ev) => {
                     ev.stopPropagation();
+                    if(ev.target.closest('#photoLightboxNavigation'))return;
                     closePhotoLightbox();
                 });
+                document.getElementById('previousLightboxPhotoBtn').addEventListener('click',()=>showLightboxPhoto(lightboxIndex-1));
+                document.getElementById('nextLightboxPhotoBtn').addEventListener('click',()=>showLightboxPhoto(lightboxIndex+1));
             }
 
             document.addEventListener('keydown', (ev) => {
-                if (ev.key === 'Escape' && photoLightboxOverlay && photoLightboxOverlay.classList.contains('is-open')) {
-                    closePhotoLightbox();
+                if(!photoLightboxOverlay?.classList.contains('is-open'))return;
+                if(ev.key==='Escape'){closePhotoLightbox();return;}
+                if(lightboxPhotos.length>1&&(ev.key==='ArrowLeft'||ev.key==='ArrowRight')){
+                    ev.preventDefault();ev.stopPropagation();showLightboxPhoto(lightboxIndex+(ev.key==='ArrowRight'?1:-1));
                 }
             });
 
@@ -2552,12 +2590,11 @@
                 const popupEl = e.popup && e.popup.getElement ? e.popup.getElement() : null;
                 if (!popupEl) return;
 
-                popupEl.querySelectorAll('.spot-bento-item').forEach(item => {
-                    item.addEventListener('click', (ev) => {
-                        L.DomEvent.stopPropagation(ev);
-                        ev.preventDefault();
-                        const src = item.getAttribute('data-lightbox-src');
-                        if (src) openPhotoLightbox(src);
+                const galleryItems=[...popupEl.querySelectorAll('.spot-bento-item')];
+                galleryItems.forEach((item,index)=>{
+                    item.addEventListener('click',ev=>{
+                        L.DomEvent.stopPropagation(ev);ev.preventDefault();
+                        openPhotoLightbox(galleryItems.map(item=>item.getAttribute('data-lightbox-src')),index);
                     });
                 });
 
@@ -2785,7 +2822,7 @@
                             const marker = spotMarkerMap.get(spot.id);
                             if(mapPinScope&&!mapPinScope.ids.has(spot.id))clearMapFocus();
                             requestAnimationFrame(()=>{
-                                const showPopup=()=>{if(!marker)return;if(markerClusterGroup.hasLayer(marker))markerClusterGroup.zoomToShowLayer(marker,()=>marker.openPopup());else marker.openPopup();};
+                                const showPopup=()=>{if(!marker)return;if(markerClusterGroup.hasLayer(marker))markerClusterGroup.zoomToShowLayer(marker,()=>openSpotPopup(marker));else openSpotPopup(marker);};
                                 if(marker&&!reduceMapMotion.matches)map.once('moveend',showPopup);
                                 moveToVisiblePin([spot.lat,spot.lng],15,{duration:1.1});
                                 if(reduceMapMotion.matches)showPopup();
@@ -3064,7 +3101,12 @@
                 });
             });
 
-            document.getElementById('closeInspectorBtn').addEventListener('click', minimizeCountryInspector);
+            document.getElementById('closeInspectorBtn').addEventListener('click',()=>{
+                if(inspectorDrawer.classList.contains('mobile-sheet-peeking')){
+                    inspectorDrawer.classList.remove('mobile-sheet-peeking');map.closePopup();syncTopRightCountryToggleUI();return;
+                }
+                minimizeCountryInspector();
+            });
             const inspectorFooterCancelBtn = document.getElementById('inspectorFooterCancelBtn');
             if (inspectorFooterCancelBtn) {
                 inspectorFooterCancelBtn.addEventListener('click', minimizeCountryInspector);
@@ -3113,39 +3155,53 @@
                     const tagsHtml = Array.isArray(spot.tags) && spot.tags.length
                         ? `<div class="flex flex-wrap gap-1 mt-1">${spot.tags.map(t => `<span class="px-2 py-0.5 rounded-full text-[10px] bg-white/10 text-[#adf08b]">${escapeHtml(t)}</span>`).join('')}</div>`
                         : '';
+                    const photos=Array.isArray(spot.photos)?spot.photos.filter(Boolean).slice(0,3):[];
+                    const color=/^#[0-9a-f]{6}$/i.test(cat.color)?cat.color:'#b0d881';
+                    const categoryIcon=placePinGlyphs[spot.category]?`<i class="fa-solid fa-${placePinGlyphs[spot.category]}" aria-hidden="true"></i>`:escapeHtml(cat.emoji);
+                    const thumbnail=photos.length?`<button type="button" class="place-card-thumbnail has-photo" data-card-photo="${escapeHtml(spot.id)}" aria-label="View photos of ${escapeHtml(spot.name)}" style="--pin-color:${color}"><span class="place-thumbnail-fallback" aria-hidden="true">${categoryIcon}</span><img src="${escapeHtml(photos[0])}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="64" height="64"/>${photos.length>1?`<span class="place-thumb-count" aria-hidden="true">${photos.length}</span>`:''}</button>`:`<span class="place-card-thumbnail" style="--pin-color:${color}" aria-hidden="true">${categoryIcon}</span>`;
                     return `
-                        <div data-spot-card="${escapeHtml(spot.id)}" style="border-radius: 16px; padding: 14px 16px;" class="glass-card-inner hover:bg-white/10 cursor-pointer space-y-1.5 transition">
-                            <div class="flex items-center justify-between gap-2.5">
-                                <div class="text-left min-w-0 flex-1">
+                        <article data-spot-card="${escapeHtml(spot.id)}" class="glass-card-inner place-detail-card">
+                            <div class="place-card-grid">
+                                ${thumbnail}
+                                <div class="place-card-summary text-left min-w-0">
                                     <button type="button" class="spot-card-name text-[13px] font-semibold text-[#daffd6] text-left">
-                                        ${spot.starred ? '<span class="text-[#1cb60e] mr-1">★</span>' : ''}${escapeHtml(cat.emoji)} ${escapeHtml(spot.name)}${spot.visited?' <span class="place-visited-badge">✓ Visited</span>':''}
+                                        ${spot.starred ? '<span class="text-[#1cb60e] mr-1">★</span>' : ''}${escapeHtml(spot.name)}
                                     </button>
+                                    <div class="place-card-meta">${escapeHtml(cat.label)}${spot.visited?' <span class="place-visited-badge">✓ Visited</span>':''}</div>
+                                    
                                     ${spot.notes ? `<p class="text-[12px] text-[#dbdbdb]/70 line-clamp-2 mt-0.5">${escapeHtml(spot.notes)}</p>` : ''}
                                     ${tagsHtml}
                                 </div>
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    ${cloudController?.active() ? `<button type="button" data-share-spot="${escapeHtml(spot.id)}" title="Share place" aria-label="Share place" style="width:34px;height:34px;min-width:34px;border-radius:50%" class="glass-btn"><i class="fa-solid fa-share-nodes"></i></button>` : ''}
-                                    <button type="button" data-edit-spot="${escapeHtml(spot.id)}" title="Edit place" aria-label="Edit place" style="width: 34px; height: 34px; min-width: 34px; border-radius: 50%;" class="glass-btn inline-flex items-center justify-center text-[#dbdbdb]/85 hover:text-[#daffd6]">
-                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
-                                            <path d="M12 20h9"></path>
-                                            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-                                        </svg>
-                                    </button>
-                                    <button type="button" data-delete-spot="${escapeHtml(spot.id)}" title="Remove place" aria-label="Remove place" style="width: 34px; height: 34px; min-width: 34px; border-radius: 50%;" class="glass-btn inline-flex items-center justify-center text-rose-300 hover:text-rose-200">
-                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
-                                            <polyline points="3 6 5 6 21 6"></polyline>
-                                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                                        </svg>
-                                    </button>
-                                </div>
                             </div>
-                        </div>
+                            <details class="place-card-menu" data-card-actions>
+                                <summary aria-label="Actions for ${escapeHtml(spot.name)}" class="glass-btn"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></summary>
+                                <div class="place-card-actions">
+                                    <button type="button" data-edit-spot="${escapeHtml(spot.id)}" class="glass-btn" aria-label="Edit place"><i class="fa-solid fa-pen" aria-hidden="true"></i><span>Edit</span></button>
+                                    ${cloudController?.active()?`<button type="button" data-share-spot="${escapeHtml(spot.id)}" class="glass-btn" aria-label="Share place"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i><span>Share</span></button>`:''}
+                                    <button type="button" data-delete-spot="${escapeHtml(spot.id)}" class="glass-btn place-remove-action" aria-label="Remove place"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>Remove</span></button>
+                                </div>
+                            </details>
+                        </article>
                     `;
                 }).join('');
+                listEl.querySelectorAll('[data-card-actions]').forEach(menu=>menu.addEventListener('toggle',()=>{
+                    if(menu.open)listEl.querySelectorAll('[data-card-actions][open]').forEach(other=>{if(other!==menu)other.open=false;});
+                }));
+                listEl.querySelectorAll('[data-card-photo]').forEach(btn=>{
+                    const pic=btn.querySelector('img');
+                    const hideBroken=()=>{pic.hidden=true;btn.classList.remove('has-photo');};
+                    pic.addEventListener('error',hideBroken);
+                    if(pic.complete&&!pic.naturalWidth)hideBroken();
+                    btn.addEventListener('click',ev=>{
+                        ev.stopPropagation();
+                        const spot=spots.find(s=>s.id===btn.dataset.cardPhoto);
+                        if(spot)openPhotoLightbox(spot.photos);
+                    });
+                });
 
                 listEl.querySelectorAll('[data-spot-card]').forEach(card => {
                     card.addEventListener('click', (e) => {
-                        if (e.target.closest('[data-edit-spot]') || e.target.closest('[data-delete-spot]') || e.target.closest('[data-share-spot]')) {
+                        if (e.target.closest('[data-edit-spot]') || e.target.closest('[data-delete-spot]') || e.target.closest('[data-share-spot]') || e.target.closest('[data-card-photo]') || e.target.closest('[data-card-actions]')) {
                             return;
                         }
                         const sId = card.getAttribute('data-spot-card');
@@ -3157,7 +3213,7 @@
                             const marker = spotMarkerMap.get(spot.id);
                             if(mapPinScope&&!mapPinScope.ids.has(spot.id))clearMapFocus();
                             requestAnimationFrame(()=>{
-                                const showPopup=()=>{if(!marker)return;if(markerClusterGroup.hasLayer(marker))markerClusterGroup.zoomToShowLayer(marker,()=>marker.openPopup());else marker.openPopup();};
+                                const showPopup=()=>{if(!marker)return;if(markerClusterGroup.hasLayer(marker))markerClusterGroup.zoomToShowLayer(marker,()=>openSpotPopup(marker));else openSpotPopup(marker);};
                                 if(marker&&!reduceMapMotion.matches)map.once('moveend',showPopup);
                                 moveToVisiblePin([spot.lat,spot.lng],15,{duration:1.1});
                                 if(reduceMapMotion.matches)showPopup();
@@ -4557,6 +4613,10 @@
                     if(needsRestore)brandMenuButton.focus({preventScroll:true});
                 });
                 const minimized=inspectorDrawer.classList.contains('is-minimized');
+                const peeking=inspectorDrawer.classList.contains('mobile-sheet-peeking')&&!minimized;
+                const closeInspector=document.getElementById('closeInspectorBtn');
+                closeInspector.setAttribute('aria-label',peeking?'Expand saved places':'Minimize country panel');
+                closeInspector.title=peeking?'Expand saved places':'Minimize country panel';
                 const needsRestore=minimized&&inspectorDrawer.contains(document.activeElement)&&document.activeElement!==topRightCountryToggleBtn;
                 for(const child of inspectorDrawer.children)if(child!==topRightCountryToggleBtn)child.inert=minimized;
                 topRightCountryToggleBtn.inert=!minimized;

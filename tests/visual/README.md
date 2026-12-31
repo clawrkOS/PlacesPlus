@@ -17,7 +17,7 @@ node tests/visual/signed-in-artboard.cjs
 node tests/visual/marker-stress.cjs
 ```
 
-The first two scripts capture 30 screens at 390×844 by default. They cover search, Add Location, categories, photos, saved modes, filters, travel profile, settings, account, sharing, and approvals. The third tests edits with 304 synthetic places and verifies the other records remain unchanged.
+The first two scripts capture 33 screens at 390×844 by default. They cover search, Add Location, categories, photos, saved modes, filters, travel profile, settings, account, sharing, and approvals. The third tests edits with 304 synthetic places and verifies the other records remain unchanged.
 
 Use Pillow to assemble the screenshots into a single image and a self-contained HTML artboard:
 
@@ -30,3 +30,5 @@ Set QA_REDUCED_MOTION=1 for the mobile reduced-motion run. Optionally install ax
 Set QA_KEYBOARD=1 to simulate a shorter visual viewport while the layout viewport remains unchanged (the mobile keyboard case). The test verifies search, editor, focused notes and Save remain above that viewport edge. This tests layout logic, not an actual iOS keyboard.
 
 The map focus checks isolate collection and filtered pins, verify the rendered marker/cluster counts, and clear scope without changing saved data.
+
+Saved place, map-popup and Add Location photos share an accessible photo gallery; the fixture test checks thumbnail opening, navigation and focus restoration.

@@ -634,3 +634,100 @@ body.map-in-motion:not(.solid-mode) .glass-surface:not(#topCountrySearchWrapper)
  body:not(.mobile-keyboard-open) #bucketListSidebar:has(#placesFilterPopover:not(.hidden)){max-height:min(84dvh,calc(100dvh - var(--ui-top) - 58px))!important;}
  #bucketListSidebar #placesFilterPopover:not(.hidden){max-height:min(310px,calc(84dvh - 265px));}
 }
+
+/* Saved-place cards: one quiet photo or category tile, legible text, separate actions. */
+#inspectorSpotsList .place-detail-card{padding:11px;border-radius:16px;cursor:pointer;}
+#inspectorSpotsList .place-detail-card:hover{background:var(--surface-hover-bg);}
+#inspectorSpotsList .place-card-grid{display:grid;grid-template-columns:60px minmax(0,1fr);gap:3px 10px;align-items:start;}
+#inspectorSpotsList [data-spot-card] .place-card-thumbnail{
+ position:relative;display:grid;place-items:center;overflow:hidden;width:60px!important;min-width:60px!important;height:60px!important;
+ border-radius:12px;background:color-mix(in srgb,var(--pin-color) 13%,transparent);color:var(--pin-color);
+ border:1px solid color-mix(in srgb,var(--pin-color) 38%,transparent);font-size:23px;
+}
+.place-card-thumbnail img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.place-card-thumbnail img[hidden]{display:none!important;}
+.place-thumb-count{position:absolute;right:4px;bottom:4px;min-width:19px;display:grid;place-items:center;padding:2px 4px;border-radius:7px;background:#101812d9;color:#eef7e9;font-size:10px;font-weight:600;}
+.place-card-thumbnail:not(.has-photo) .place-thumb-count{display:none;}
+#inspectorSpotsList .place-card-summary{min-width:0;display:grid;gap:2px;align-content:start;}
+#inspectorSpotsList [data-spot-card] .spot-card-name{font-size:14px!important;line-height:1.35;min-height:24px!important;padding:0 3px 0 0;width:100%!important;overflow-wrap:anywhere;}
+.place-card-meta{font-size:11px;color:var(--text-muted);line-height:1.35;display:flex;align-items:center;flex-wrap:wrap;gap:6px;}
+#inspectorSpotsList .place-card-actions{grid-column:2;justify-content:flex-end;justify-self:end;gap:4px;margin-left:0;}
+#inspectorSpotsList [data-spot-card] .place-card-actions button{width:38px!important;min-width:38px!important;height:38px!important;background:#ffffff09;}
+#inspectorSpotsList [data-spot-card] .place-card-actions button:hover{background:var(--surface-hover-bg);}
+@media(max-width:767px){
+ #inspectorSpotsList [data-spot-card] .place-card-actions button{width:44px!important;min-width:44px!important;height:44px!important;}
+ #inspectorSpotsList .place-card-grid{grid-template-columns:60px minmax(0,1fr);gap:3px 9px;}
+}
+@media(max-width:360px){#inspectorSpotsList .place-card-grid{grid-template-columns:52px minmax(0,1fr);gap:3px 8px;}#inspectorSpotsList [data-spot-card] .place-card-thumbnail{width:52px!important;min-width:52px!important;height:52px!important;}}
+
+/* One accessible gallery viewer for editor, map popup and saved cards. */
+#photoLightboxOverlay.has-gallery{padding-bottom:76px;}
+#photoLightboxOverlay.has-gallery #photoLightboxImg{max-height:calc(100dvh - 112px);}
+#photoLightboxNavigation[hidden]{display:none!important;}
+.photo-gallery-nav{
+ position:absolute;z-index:1;bottom:max(12px,env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);
+ display:flex;align-items:center;gap:7px;border:1px solid #70827465;background:#18251d;
+ border-radius:999px;padding:5px;color:var(--accent-soft);cursor:default;
+}
+.photo-gallery-nav button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;}
+#photoLightboxCounter{min-width:52px;text-align:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;}
+
+/* The card stays compact; its secondary actions open in-place, never clipped by a popup. */
+#inspectorSpotsList .place-detail-card{position:relative;padding:12px;}
+#inspectorSpotsList .place-card-grid{grid-template-columns:60px minmax(0,1fr);padding-right:39px;min-height:60px;}
+#inspectorSpotsList [data-spot-card] button.place-card-thumbnail{width:60px!important;min-width:60px!important;height:60px!important;}
+#inspectorSpotsList [data-spot-card] .place-card-menu>summary{
+ position:absolute;top:8px;right:8px;width:39px;height:39px;border-radius:50%;display:grid;place-items:center;
+ list-style:none;cursor:pointer;color:var(--text-muted);background:transparent;
+}
+#inspectorSpotsList [data-spot-card] .place-card-menu>summary::-webkit-details-marker{display:none;}
+#inspectorSpotsList [data-spot-card] .place-card-menu>summary:hover,#inspectorSpotsList [data-spot-card] .place-card-menu[open]>summary{background:var(--surface-hover-bg);color:var(--accent-soft);}
+#inspectorSpotsList .place-card-menu>summary:focus-visible{outline:2px solid var(--accent-soft);outline-offset:2px;}
+#inspectorSpotsList .place-card-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));width:100%;gap:5px;padding-top:9px;margin-top:7px;border-top:1px solid #ffffff10;}
+#inspectorSpotsList [data-spot-card] .place-card-actions button{width:100%!important;min-width:0!important;height:42px!important;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:600;}
+#inspectorSpotsList [data-spot-card] .place-card-actions .place-remove-action{color:#ffc0b9;}
+@media(max-width:767px){
+ #inspectorSpotsList [data-spot-card] .place-card-menu>summary{width:44px;height:44px;top:6px;right:6px;}
+ #inspectorSpotsList .place-card-grid{padding-right:40px;}
+ #inspectorSpotsList [data-spot-card] .place-card-actions button{height:44px!important;}
+}
+@media(max-width:360px){
+ #inspectorSpotsList .place-card-grid{grid-template-columns:52px minmax(0,1fr);min-height:52px;}
+ #inspectorSpotsList [data-spot-card] button.place-card-thumbnail{width:52px!important;min-width:52px!important;height:52px!important;}
+}
+@media(prefers-reduced-motion:no-preference){
+ .place-card-menu[open] .place-card-actions{animation:collection-appear 150ms ease-out both;}
+}
+
+/* Keep the preview clear of the toolbar. Popups also have a visible accessible exit. */
+#inspectorSpotsList .place-card-summary{margin-left:0!important;width:100%;justify-self:stretch;}
+#worldMap .leaflet-popup-content-wrapper{max-width:calc(100vw - 28px);}
+#worldMap .leaflet-popup-content{max-width:calc(100vw - 28px);max-height:min(420px,calc(100dvh - 106px));overflow-y:auto;overscroll-behavior:contain;}
+#worldMap .leaflet-popup-close-button{
+ display:grid!important;place-items:center;width:38px!important;height:38px!important;top:8px!important;right:8px!important;
+ border-radius:50%;font-size:23px!important;color:#e7f5e3!important;background:#111a14d9;z-index:3;
+}
+#worldMap .leaflet-popup-close-button:focus-visible{outline:2px solid var(--accent-soft);outline-offset:2px;}
+body.map-in-motion:not(.solid-mode) .leaflet-popup-content-wrapper{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#16201b!important;}
+@media(max-width:767px){
+ #worldMap .leaflet-popup-close-button{width:40px!important;height:40px!important;}
+ #worldMap .spot-popup-card{max-width:calc(100vw - 32px);}
+ #worldMap .spot-bento.count-1,#worldMap .spot-bento.count-2,#worldMap .spot-bento.count-3{height:clamp(115px,18dvh,156px);}
+}
+
+.spot-popup-body{overflow-wrap:anywhere;}
+.spot-popup-actions{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(70px,1fr);gap:6px;padding-top:3px;}
+#worldMap .spot-popup-actions>a,#worldMap .spot-popup-actions>button{min-height:40px;padding:7px 8px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;font-size:12px;font-weight:600;}
+#worldMap .spot-popup-actions>a{background:var(--surface-selected-bg);color:var(--accent-soft)!important;}
+@media(max-width:767px){#worldMap .spot-popup-actions>a,#worldMap .spot-popup-actions>button{min-height:44px;}}
+
+/* A map popup has room to breathe: the phone peek state shows one expandable header,
+   rather than the first clipped rows of the full saved-places drawer. */
+@media(max-width:767px){
+ #countryInspectorDrawer.mobile-sheet-peeking:not(.is-minimized){max-height:120px!important;}
+ #countryInspectorDrawer.mobile-sheet-peeking:not(.is-minimized) #inspectorStatusSwitchTrack,
+ #countryInspectorDrawer.mobile-sheet-peeking:not(.is-minimized) #tabPanelExploreSaved,
+ #countryInspectorDrawer.mobile-sheet-peeking:not(.is-minimized) #inspectorFooterBar,
+ #countryInspectorDrawer.mobile-sheet-peeking:not(.is-minimized) #shareCurrentCountryBtn{display:none!important;}
+ #countryInspectorDrawer.mobile-sheet-peeking:not(.is-minimized)>div.px-4.pt-4{padding-top:8px;padding-bottom:11px;}
+}
