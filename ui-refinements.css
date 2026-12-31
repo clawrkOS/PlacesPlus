@@ -36,9 +36,8 @@ body, body > main, #worldMap { height: 100vh; height: 100dvh; }
 #cloudProfilesPanel [data-requests] { overflow-wrap:anywhere; font-size:12px; }
 #settingsPopover .glass-card-inner > p, #settingsPopover .glass-card-inner > div > div:nth-child(2) { line-height:1.5; }
 #quickPinPopover { width:min(288px, calc(100vw - 24px)); max-height:calc(100dvh - 24px); overflow:auto; }
-#worldProgressModal, #shareQrModal { padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
-#worldProgressModal > div, #shareQrModal > div { max-height:calc(100dvh - var(--ui-top) - var(--ui-bottom)); overflow-y:auto; }
-#shareUrlOutputInput { min-width:0; }
+#worldProgressModal { padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
+#worldProgressModal > div { max-height:calc(100dvh - var(--ui-top) - var(--ui-bottom)); overflow-y:auto; }
 #sharedImportBanner { max-width:calc(100vw - 24px); flex-wrap:wrap; justify-content:center; border-radius:18px; }
 #toastNotification { max-width:calc(100vw - 24px); bottom:calc(var(--ui-bottom) + 8px)!important; text-align:center; }
 button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:2px solid #adf08b; outline-offset:2px; }
@@ -61,11 +60,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   #placesFilterPopover { left:var(--ui-left)!important; right:var(--ui-right)!important; bottom:calc(var(--ui-bottom) + 92px)!important; max-height:calc(100dvh - 165px); }
   #settingsPopover h2, #bucketListSidebar h2, #inspectorCountryName { font-size:22px!important; }
   #settingsPopover input:not([type=file]), #settingsPopover select, #topCountrySearchInput, #sidebarSearchInput, #countryInspectorDrawer input:not([type=file]), #countryInspectorDrawer textarea, #quickPinNameInput { font-size:16px!important; }
-  #cloudProfilesPanel button, #settingsPopover .map-style-btn, #shareAllQrBtn, #exportDataBtn, #settingsPopover label:has(input[type=file]), #downloadMapSnapshotBtn { min-height:44px; }
+  #cloudProfilesPanel button, #settingsPopover .map-style-btn, #exportDataBtn, #settingsPopover label:has(input[type=file]), #downloadMapSnapshotBtn { min-height:44px; }
   #cloudProfilesPanel label { line-height:1.4; }
   #cloudProfilesPanel input, #cloudProfilesPanel select { min-height:44px; }
   #inspectorFooterBar { padding-top:8px!important; }
-  #worldProgressModal > div, #shareQrModal > div { padding:16px; }
+  #worldProgressModal > div { padding:16px; }
   #sharedImportBanner { width:calc(100vw - 24px); top:calc(var(--ui-top) + 58px)!important; }
 }
 /* On small phones a selected-country pill has its own row, never an overlapping hit target. */
@@ -85,7 +84,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 
 /* Distinct account surface; dashboard remains a read-only travel profile. */
 #accountPopover > .overflow-y-auto { min-height:0; overscroll-behavior:contain; }
-#accountPopover [hidden], #legacyShareCard[hidden], #countryInspectorDrawer .hidden { display:none!important; }
+#accountPopover [hidden], #countryInspectorDrawer .hidden { display:none!important; }
 #closeAccountPopoverBtn { width:42px; height:42px; flex-shrink:0; }
 #toggleAccountBtn[aria-expanded=true] { color:var(--accent-soft); background:var(--surface-selected-bg); }
 .account-name-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:8px; }

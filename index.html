@@ -25,9 +25,8 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 
-    <!-- LZ-String (URL Compression), QRCode.js & html2canvas -->
+    <!-- Legacy incoming link decoder and map snapshots -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
     <style>
@@ -1091,7 +1090,7 @@
             </div>
             <div class="flex-1 overflow-y-auto px-4 pb-4 space-y-3 no-scrollbar">
                 <section id="cloudProfilesPanel" class="p-3.5 rounded-2xl glass-card-inner space-y-2" aria-label="Private profile and sharing">
-                    <h3 class="text-[13px] font-semibold text-[#daffd6]">Your profile</h3>
+                    <h3 class="text-[13px] font-semibold text-[#daffd6]">Your account</h3>
                     <p data-status role="status" class="text-[11px] text-[#dbdbdb]/80">Checking cloud connection…</p>
                     <form data-login hidden>
                         <label>Username<input name="username" type="text" minlength="3" maxlength="24" pattern="[a-zA-Z][a-zA-Z0-9_]{2,23}" autocomplete="username" autocapitalize="none" required></label>
@@ -1120,16 +1119,6 @@
                         <button type="button" data-logout>Sign out</button>
                     </div>
                 </section>
-                <!-- Zero-Account QR / Link Sync -->
-                <div id="legacyShareCard" class="p-3.5 rounded-2xl glass-card-inner space-y-2">
-                    <div class="text-[12px] font-semibold text-[#daffd6]">Share places</div>
-                    <p class="text-[11px] text-[#dbdbdb]/60 leading-relaxed">Share your map with a profile, or export a link when signed out.</p>
-                    <button id="shareAllQrBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#1cb60e] text-[#091408] font-semibold text-[12px] flex items-center justify-center gap-2 hover:brightness-110 transition">
-                        <i class="fa-solid fa-qrcode"></i>
-                        <span>Share via Link / QR</span>
-                    </button>
-                </div>
-
             </div>
         </aside>
 
@@ -1521,26 +1510,6 @@
                     <button id="downloadMapSnapshotBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-[#1cb60e] text-[#091408] font-semibold text-[13px] flex items-center justify-center gap-2 hover:brightness-110 transition">
                         <i class="fa-solid fa-camera"></i>
                         <span>Save Map Snapshot</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Share Link & QR Code Modal -->
-        <div id="shareQrModal" style="z-index: 1500;" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-            <div class="w-full max-w-sm glass-surface rounded-[24px] p-5 space-y-4 text-center">
-                <div class="flex items-center justify-between">
-                    <h3 id="shareModalTitle" class="text-[15px] font-semibold text-[#daffd6]">Share Travel List</h3>
-                    <button id="closeShareQrModalBtn" class="w-8 h-8 rounded-full glass-btn flex items-center justify-center text-xs">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                </div>
-                <div id="qrCodeContainer" class="mx-auto w-48 h-48 p-3 rounded-2xl bg-white flex items-center justify-center"></div>
-                <p class="text-[12px] text-[#dbdbdb]/70">Scan with any phone camera or copy the compressed link below—no account needed.</p>
-                <div class="flex items-center gap-1.5">
-                    <input id="shareUrlOutputInput" type="text" readonly class="flex-1 px-3 py-2 rounded-xl text-[12px] glass-input" />
-                    <button id="copyShareUrlBtn" type="button" class="px-3.5 py-2 rounded-xl bg-[#1cb60e] text-[#091408] font-semibold text-[12px] hover:brightness-110 transition">
-                        Copy
                     </button>
                 </div>
             </div>
@@ -4574,11 +4543,7 @@
                 }, 250);
             });
 
-            // Zero-Account Cross-Device Sync (Share Link & QR Code)
-            const shareQrModal = document.getElementById('shareQrModal');
-            const qrContainer = document.getElementById('qrCodeContainer');
-            const shareUrlOutput = document.getElementById('shareUrlOutputInput');
-
+            // Read old shared links for backwards-compatible imports only.
             const SHARE_CATS = ['sight', 'cafe', 'food', 'nature', 'stay', 'other'];
             const PREFERRED_ISO3_COUNTRY_NAMES = {
                 USA: 'United States of America',
@@ -4605,16 +4570,6 @@
                 ['g:', 'https://lh3.googleusercontent.com/']
             ];
 
-            function tokenizePhotoUrl(url) {
-                const clean = String(url || '').trim();
-                for (const [prefix, base] of PHOTO_URL_PREFIX_MAP) {
-                    if (clean.startsWith(base)) {
-                        return prefix + clean.slice(base.length);
-                    }
-                }
-                return clean;
-            }
-
             function expandPhotoUrl(tok) {
                 const clean = String(tok || '').trim();
                 for (const [prefix, base] of PHOTO_URL_PREFIX_MAP) {
@@ -4623,14 +4578,6 @@
                     }
                 }
                 return clean;
-            }
-
-            function uint8ToBase64Url(bytes) {
-                let binary = '';
-                for (let i = 0; i < bytes.length; i++) {
-                    binary += String.fromCharCode(bytes[i]);
-                }
-                return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
             }
 
             function base64UrlToUint8(b64url) {
@@ -4642,18 +4589,6 @@
                     bytes[i] = binary.charCodeAt(i);
                 }
                 return bytes;
-            }
-
-            async function compressSharePayload(jsonStr) {
-                if (typeof CompressionStream === 'function' && typeof TextEncoder === 'function') {
-                    try {
-                        const inputBytes = new TextEncoder().encode(jsonStr);
-                        const stream = new Blob([inputBytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
-                        const compressedBuffer = await new Response(stream).arrayBuffer();
-                        return 'z:' + uint8ToBase64Url(new Uint8Array(compressedBuffer));
-                    } catch (err) {}
-                }
-                return LZString.compressToEncodedURIComponent(jsonStr);
             }
 
             async function decompressSharePayload(token) {
@@ -4719,63 +4654,6 @@
                     }
                 }
                 return null;
-            }
-
-            function createCompactSharePayload(payloadObj) {
-                const compactCountries = {};
-                Object.entries((payloadObj && payloadObj.countries) || {}).forEach(([cName, cData]) => {
-                    if (!cData) return;
-                    const spots = Array.isArray(cData.spots) ? cData.spots : [];
-                    if ((cData.status === 'none' || !cData.status) && spots.length === 0) return;
-
-                    const candidateIso = resolveIso3Code(cName, cData.code);
-                    const countryKey = ISO3_TO_COUNTRY_NAME[candidateIso] === cName ? candidateIso : cName;
-                    const statusNum = cData.status === 'visited' ? 2 : (cData.status === 'want' ? 1 : 0);
-
-                    const spotTuples = spots.map(sp => {
-                        const rawCatIdx = SHARE_CATS.indexOf(sp.category || 'sight');
-                        const catIdx = rawCatIdx >= 0 ? rawCatIdx : SHARE_CATS.indexOf('other');
-                        const lat4 = (typeof sp.lat === 'number' && !isNaN(sp.lat)) ? Number(sp.lat.toFixed(4)) : null;
-                        const lng4 = (typeof sp.lng === 'number' && !isNaN(sp.lng)) ? Number(sp.lng.toFixed(4)) : null;
-                        const starredBit = sp.starred ? 1 : 0;
-                        const notes = (sp.notes && sp.notes !== 'Imported from Maps link') ? sp.notes : '';
-                        const tags = Array.isArray(sp.tags) && sp.tags.length > 0 ? sp.tags : [];
-                        const tokenizedHttpsPhotos = Array.isArray(sp.photos)
-                            ? sp.photos
-                                .filter(p => typeof p === 'string' && /^https:\/\//i.test(p))
-                                .slice(0, 3)
-                                .map(tokenizePhotoUrl)
-                            : [];
-
-                        const tuple = [
-                            sp.name || 'Spot',
-                            catIdx,
-                            lat4,
-                            lng4,
-                            starredBit,
-                            notes,
-                            tags,
-                            tokenizedHttpsPhotos
-                        ];
-
-                        while (tuple.length > 1) {
-                            const idx = tuple.length - 1;
-                            const last = tuple[idx];
-                            const isEmpty =
-                                last === null ||
-                                last === undefined ||
-                                last === '' ||
-                                (Array.isArray(last) && last.length === 0) ||
-                                (last === 0 && (idx === 1 || idx === 4));
-                            if (!isEmpty) break;
-                            tuple.pop();
-                        }
-                        return tuple;
-                    });
-
-                    compactCountries[countryKey] = [statusNum, spotTuples];
-                });
-                return { v: 3, c: compactCountries };
             }
 
             function normalizeImportedSharePayload(parsed) {
@@ -4844,84 +4722,14 @@
                 return { countries: expandedCountries };
             }
 
-            async function openShareModalForPayload(payloadObj, titleText) {
+            async function openPrivateShareForPayload(payloadObj, titleText) {
                 if (cloudController?.active()) {
                     await cloudController.openShare(payloadObj, titleText);
                     return;
                 }
-                document.getElementById('shareModalTitle').textContent = titleText;
-
-                // Automatically upload any existing local data:image/ photos to ImgBB before generating the share link
-                let hasLocalDataPhotos = false;
-                Object.values((payloadObj && payloadObj.countries) || {}).forEach(cData => {
-                    if (!cData || !Array.isArray(cData.spots)) return;
-                    cData.spots.forEach(sp => {
-                        if (Array.isArray(sp.photos) && sp.photos.some(p => typeof p === 'string' && p.startsWith('data:image/'))) {
-                            hasLocalDataPhotos = true;
-                        }
-                    });
-                });
-
-                if (hasLocalDataPhotos) {
-                    showToast('Uploading photo...');
-                    let uploadedAny = false;
-                    for (const [cName, cData] of Object.entries((payloadObj && payloadObj.countries) || {})) {
-                        if (!cData || !Array.isArray(cData.spots)) continue;
-                        for (const sp of cData.spots) {
-                            if (!Array.isArray(sp.photos)) continue;
-                            for (let i = 0; i < sp.photos.length; i++) {
-                                const src = sp.photos[i];
-                                if (typeof src === 'string' && src.startsWith('data:image/')) {
-                                    const cloudUrl = await uploadImageDataUrlToCloud(src);
-                                    if (cloudUrl !== src && /^https:\/\//i.test(cloudUrl)) {
-                                        sp.photos[i] = cloudUrl;
-                                        const liveSpot = appData.countries[cName]?.spots?.find(s => s.id === sp.id);
-                                        if (liveSpot && liveSpot !== sp && Array.isArray(liveSpot.photos)) {
-                                            liveSpot.photos[i] = cloudUrl;
-                                        }
-                                        uploadedAny = true;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    if (uploadedAny) {
-                        saveAppData();
-                    }
-                }
-
-                const compactPayload = createCompactSharePayload(payloadObj);
-                const compressed = await compressSharePayload(JSON.stringify(compactPayload));
-                const baseHref = window.location.href.split('#')[0];
-                const shareUrl = `${baseHref}#s=${compressed}`;
-                shareUrlOutput.value = shareUrl;
-                qrContainer.innerHTML = '';
-                shareQrModal.classList.remove('hidden');
-
-                try {
-                    const qrText = shareUrl.length <= 1200 ? shareUrl : `${window.location.origin}${window.location.pathname}#s=${compressed}`;
-                    new QRCode(qrContainer, {
-                        text: qrText,
-                        width: 168,
-                        height: 168,
-                        colorDark: '#091408',
-                        colorLight: '#ffffff',
-                        correctLevel: QRCode.CorrectLevel.L
-                    });
-                } catch (qrErr) {
-                    qrContainer.innerHTML = `
-                        <div class="p-3 text-center text-[#091408] space-y-1.5">
-                            <div class="text-[12px] font-semibold">Large Travel List</div>
-                            <p class="text-[11px] leading-snug opacity-75">This list has too many spots for a single QR barcode. Use the Copy button below to share the full link!</p>
-                        </div>
-                    `;
-                }
+                showToast('Sign in to share places privately.');
+                if (accountPopover.classList.contains('drawer-minimized')) toggleAccountBtn.click();
             }
-
-            document.getElementById('shareAllQrBtn').addEventListener('click', () => {
-                closeAccountPopover();
-                openShareModalForPayload(appData, 'Share Entire Bucket List');
-            });
 
             document.getElementById('shareCurrentCountryBtn').addEventListener('click', () => {
                 if (!activeInspectorCountry || !appData.countries[activeInspectorCountry]) return;
@@ -4930,17 +4738,7 @@
                         [activeInspectorCountry]: appData.countries[activeInspectorCountry]
                     }
                 };
-                openShareModalForPayload(singlePayload, `Share ${activeInspectorCountry}`);
-            });
-
-            document.getElementById('closeShareQrModalBtn').addEventListener('click', () => {
-                shareQrModal.classList.add('hidden');
-            });
-
-            document.getElementById('copyShareUrlBtn').addEventListener('click', () => {
-                shareUrlOutput.select();
-                document.execCommand('copy');
-                showToast('Share link copied!');
+                openPrivateShareForPayload(singlePayload, `Share ${activeInspectorCountry}`);
             });
 
             // Detect #s=... or legacy #share=... in URL on startup
@@ -5087,8 +4885,6 @@
                 current: () => appData,
                 replace: data => { appData = data; resetSpotForm(); renderSavedData(); },
                 mode: active => {
-                    document.getElementById('legacyShareCard').hidden = active;
-                    document.getElementById('shareAllQrBtn').querySelector('span').textContent = active ? 'Share with a profile' : 'Share via Link / QR';
                     document.querySelector('#resetDemoOrClearBtn').disabled = active;
                 },
                 openSettings: () => {
