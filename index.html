@@ -1298,13 +1298,12 @@
             <!-- Add location: start with a link or pin, then name/category and optional details. -->
             <div id="tabPanelAddSpot" class="drawer-morph-fade hidden flex-1 overflow-y-auto px-4 pb-2 no-scrollbar">
                 <div class="add-location-source">
-                    <h3>Location</h3>
                     <div class="maps-link-row glass-input">
-                        <input id="pasteMapsLinkInput" type="text" aria-label="Search a place or paste a Maps link" placeholder="Search place or paste link" autocomplete="off"/>
-                        <button id="resolveMapsLinkBtn" type="button" title="Search or import Maps link" aria-label="Search or import Maps link"><svg id="mapsLinkArrowIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg><i id="mapsLinkSpinner" class="hidden fa-solid fa-circle-notch fa-spin"></i></button>
+                        <input id="pasteMapsLinkInput" type="text" aria-label="Search a place or paste a Maps link" placeholder="Search or paste a link" autocomplete="off"/>
+                        <button id="resolveMapsLinkBtn" type="button" title="Search or import Maps link" aria-label="Search or import Maps link"><svg id="mapsLinkArrowIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><i id="mapsLinkSpinner" class="hidden fa-solid fa-circle-notch fa-spin"></i></button>
                     </div>
                     <p id="mapsLinkHelperMsg" class="hidden add-helper" role="status"></p>
-                    <button id="pickCoordsOnMapBtn" type="button" title="Pick on map" aria-label="Pick on map" class="glass-btn add-map-pick"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="7"/></svg><span>Map</span></button>
+                    <button id="pickCoordsOnMapBtn" type="button" title="Pick on map" aria-label="Pick on map" class="glass-btn add-map-pick"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="7"/></svg><span class="sr-only">Pick on map</span></button>
                     <div id="addPlaceSearchResults" class="add-place-search-results" hidden aria-label="Matching places"></div>
                 </div>
                 <form id="addSpotForm" class="add-location-form">
@@ -1332,10 +1331,21 @@
                         </div>
                     </section>
                     <section id="addPhotoDetails" class="add-photo-section">
-                        <div class="add-photo-heading"><h3 class="add-field-label">Photos</h3><span id="photoCountLabel">Auto photos on</span></div>
-                        <div id="spotPhotoPreviewStrip" class="grid grid-cols-3 gap-1.5" aria-label="Place photo gallery"></div><p id="photoLookupStatus" role="status" class="add-helper">Matching photos appear here before saving.</p>
-                        <div class="add-photo-actions"><button id="autoFetchSpotPhotosBtn" type="button" title="Find place photos" class="glass-btn"><i class="fa-solid fa-wand-magic-sparkles"></i> Find photos</button><label title="Upload Photo" class="glass-btn add-upload"><i class="fa-solid fa-arrow-up-from-bracket"></i> Upload<input id="spotPhotoFileInput" type="file" accept="image/*" multiple class="hidden"/></label></div>
-                        <div class="photo-options"><label class="add-auto-photo"><input id="autoFindPhotos" type="checkbox" checked/> Automatically find matching photos</label><div class="add-photo-link"><input id="spotPhotoInput" type="text" aria-label="Image URL" placeholder="Image URL or paste image" autocomplete="off" class="glass-input add-field"/><button id="addSpotPhotoUrlBtn" type="button" title="Add Image URL" class="glass-btn">Add</button></div><div id="spotPhotoCredits" class="photo-credits"></div><p class="add-helper">Made with Openverse; not endorsed by Openverse. Up to 3 photos.</p></div>
+                        <div class="add-photo-heading">
+                            <div class="photo-heading-title"><h3 class="add-field-label">Photos</h3><span id="photoCountLabel">0 of 3</span></div>
+                            <div class="photo-heading-tools">
+                                <label class="add-auto-photo" title="Automatically find matching photos"><input id="autoFindPhotos" type="checkbox" checked aria-label="Automatically find matching photos"/><span class="photo-switch" aria-hidden="true"></span> Auto</label>
+                                <details id="photoCreditMenu" class="photo-credit-menu"><summary aria-label="Photo credits" title="Photo credits"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></summary><div class="photo-credit-panel"><strong>Photo credits</strong><div id="spotPhotoCredits" class="photo-credits"></div><p class="add-helper">Made with Openverse; not endorsed by Openverse.</p></div></details>
+                            </div>
+                        </div>
+                        <div id="spotPhotoPreviewStrip" class="grid grid-cols-3 gap-1.5" aria-label="Place photo gallery"></div>
+                        <div class="add-photo-actions">
+                            <button id="autoFetchSpotPhotosBtn" type="button" title="Find place photos" class="glass-btn"><i class="fa-solid fa-wand-magic-sparkles"></i> Find photos</button>
+                            <label title="Upload Photo" class="glass-btn add-upload"><i class="fa-solid fa-arrow-up-from-bracket"></i> Upload<input id="spotPhotoFileInput" type="file" accept="image/*" multiple class="hidden"/></label>
+                            <button type="button" id="togglePhotoLinkBtn" class="glass-btn" aria-controls="addPhotoLinkRow" aria-expanded="false"><i class="fa-solid fa-link"></i> Link</button>
+                        </div>
+                        <div id="addPhotoLinkRow" class="add-photo-link" hidden><input id="spotPhotoInput" type="text" aria-label="Image URL" placeholder="Image URL or paste image" autocomplete="off" class="glass-input add-field"/><button id="addSpotPhotoUrlBtn" type="button" title="Add Image URL" class="glass-btn">Add</button></div>
+                        <p id="photoLookupStatus" role="status" class="add-helper">Find or upload up to 3 photos.</p>
                     </section>
                     <details id="addNotesDetails" class="add-details"><summary>Notes &amp; tags <span>Optional</span></summary>
                         <label class="add-field-label" for="spotNotesInput">Notes</label><textarea id="spotNotesInput" rows="3" placeholder="What do you want to remember?" class="glass-input add-field"></textarea>
@@ -1583,11 +1593,11 @@
                 const strip = document.getElementById('spotPhotoPreviewStrip');
                 if (!strip) return;
                 const count = currentSpotPhotos.length;
-                document.getElementById('photoCountLabel').textContent = count ? `${count} of 3` : (document.getElementById('autoFindPhotos').checked ? 'Auto photos on' : 'Auto photos off');
+                document.getElementById('photoCountLabel').textContent = `${count} of 3`;
                 document.getElementById('spotPhotoCredits').innerHTML = photoCreditsHtml(currentSpotPhotos, photoCreditsFor(currentSpotPhotos,currentSpotPhotoCredits));
-                if(count) document.getElementById('photoLookupStatus').textContent='Review these photos before saving.';
-                else if(document.getElementById('photoLookupStatus').textContent==='Review these photos before saving.')
-                    document.getElementById('photoLookupStatus').textContent='Find or upload photos before saving.';
+                if(count) document.getElementById('photoLookupStatus').textContent='Review before saving.';
+                else if(document.getElementById('photoLookupStatus').textContent==='Review before saving.')
+                    document.getElementById('photoLookupStatus').textContent='Find or upload up to 3 photos.';
                 strip.classList.remove('hidden');
                 strip.innerHTML = currentSpotPhotos.slice(0, 3).map((src, idx) => `
                     <div class="spot-photo-thumb">
@@ -3120,6 +3130,7 @@
                 if(!item)return;appData.customCategories=[...categoryLibrary.library(appData),item];selectedSpotCat=item.id;categoryWasChosen=true;
                 input.value='';document.getElementById('customCategoryKeywords').value='';updateSpotFormControls();closeCategoryPicker();saveAppData();showToast('Custom category saved');
             });
+            document.getElementById('categoryPicker').addEventListener('keydown',e=>{if(e.key==='Enter' && e.target.matches('input,select'))e.preventDefault();});
             document.getElementById('spotNameInput').addEventListener('input',e=>{if(!categoryWasChosen){const detected=guessCategoryFromText(e.target.value);if(detected!=='other'){selectedSpotCat=detected;updateSpotFormControls();}}});
             function updateSpotFormControls() {
                 const category=getCategoryMeta(selectedSpotCat);document.getElementById('categorySelectedLabel').textContent=category.emoji+' '+category.label;
@@ -3135,6 +3146,20 @@
             // Spot Photo Input Wiring (Clipboard Paste, Image URL, File Upload & Auto-Fetch)
             const spotPhotoInputEl = document.getElementById('spotPhotoInput');
             const addSpotPhotoUrlBtn = document.getElementById('addSpotPhotoUrlBtn');
+            const photoLinkToggle = document.getElementById('togglePhotoLinkBtn');
+            const photoLinkRow = document.getElementById('addPhotoLinkRow');
+            function setPhotoLinkOpen(open) {
+                photoLinkRow.hidden = !open;
+                photoLinkToggle.setAttribute('aria-expanded',String(open));
+                photoLinkToggle.classList.toggle('tonal-pill-selected',open);
+                if(open) spotPhotoInputEl.focus();
+            }
+            photoLinkToggle.addEventListener('click',()=>setPhotoLinkOpen(photoLinkRow.hidden));
+            document.addEventListener('click',e=> {
+                const credits=document.getElementById('photoCreditMenu');
+                if(credits.open && !credits.contains(e.target)) credits.open=false;
+            });
+
             const spotPhotoFileInputEl = document.getElementById('spotPhotoFileInput');
             const autoFetchSpotPhotosBtn = document.getElementById('autoFetchSpotPhotosBtn');
             const autoFindPhotos = document.getElementById('autoFindPhotos');
@@ -3252,7 +3277,7 @@
                             if (currentSpotPhotos.length >= 3) break;
                             if (addPhotoToCurrentSpot(u)) addedCount++;
                         }
-                        status.textContent=addedCount>0?'Review these photos before saving.':'No matching photos found. Upload or add a link.';
+                        status.textContent=addedCount>0?'Review before saving.':'No matching photos found. Upload or add a link.';
                         showToast(addedCount > 0 ? 'Photos added' : 'No matching photos found. Upload or add a link.');
                     } catch (err) {
                         if(photoLookupGeneration===generation)status.textContent='No matching photos found. Upload or add a link.';
@@ -3273,7 +3298,8 @@
 
             function resetSpotForm() {
                 photoLookupGeneration++; lastAutomaticPhotoQuery='';
-                document.getElementById('photoLookupStatus').textContent='Matching photos appear here before saving.';
+                setPhotoLinkOpen(false); document.getElementById('photoCreditMenu').open=false;
+                document.getElementById('photoLookupStatus').textContent='Find or upload up to 3 photos.';
                 document.getElementById('editingSpotId').value = '';
                 const mapsUrlEl = document.getElementById('spotMapsUrlInput');
                 if (mapsUrlEl) mapsUrlEl.value = '';
