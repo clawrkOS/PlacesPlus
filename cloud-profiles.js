@@ -225,7 +225,20 @@
       }
       const controller={
         active:()=>!!user,
-        exportData:data=>canonical(data),
+        async exportData(data){
+          const output=canonical(data);
+          for(const spot of photoEntries(output))if(Array.isArray(spot.photos)){
+            for(let i=0;i<spot.photos.length;i++){
+              const src=spot.photos[i];
+              if(typeof src==='string'&&src.startsWith(refPrefix)){
+                const path=src.slice(refPrefix.length);
+                const blob=unwrap(await client.storage.from('place-photos').download(path));
+                spot.photos[i]=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);});
+              }
+            }
+          }
+          return output;
+        },
         changed(data){if(!user)return;pending=clone(data);keepDraft();if(!conflict)schedule();},
         async openShare(payload,title){
           if(!user)return false;
@@ -243,8 +256,7 @@
         try{
           setStatus(requestMode?'Requesting account…':'Signing in…');
           if(requestMode){
-            const name=login.elements.requestName.value.trim();
-            if(!name)throw Error('Enter your display name');
+            const name=usernameIdentity(login.elements.username.value).split('@')[0];
             const result=unwrap(await client.auth.signUp({email:usernameIdentity(login.elements.username.value),password:login.elements.password.value,options:{data:{display_name:name}}}));
             login.elements.password.value='';
             if(result.session)await connect(result.user);
@@ -259,8 +271,6 @@
       panel.querySelector('[data-pending-logout]').addEventListener('click',async()=>{try{unwrap(await client.auth.signOut());pendingSession=null;panel.querySelector('[data-pending-logout]').hidden=true;login.hidden=false;setStatus('Signed out. Local map unchanged.');}catch(e){fail(e);}});
       panel.querySelector('[data-signup]').addEventListener('click',()=>{
         requestMode=!requestMode;
-        login.querySelector('[data-request-name]').hidden=!requestMode;
-        login.elements.requestName.required=requestMode;
         login.elements.password.autocomplete=requestMode?'new-password':'current-password';
         login.querySelector('[type=submit]').textContent=requestMode?'Request account':'Sign in';
         panel.querySelector('[data-signup]').textContent=requestMode?'Already have an account?':'Request an account';
@@ -308,6 +318,7 @@
           login.hidden=false;
           const {session}=unwrap(await client.auth.getSession());
           if(session)await connect(session.user);
+          else setStatus('Sign in or request an account. Your local places stay unchanged.');
           setInterval(()=>{if(user)Promise.all([refreshRemote(),refreshInbox(),refreshRequests()]).catch(fail);else if(pendingSession)connect(pendingSession).catch(fail);},15000);
           window.addEventListener('online',()=>{if(user){flush();refreshRemote().catch(fail);}});
         }catch(e){fail(e);}

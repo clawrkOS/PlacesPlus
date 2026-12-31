@@ -1042,7 +1042,6 @@
                         <label>Password<input name="password" type="password" minlength="10" autocomplete="current-password" required></label>
                         <button type="submit">Sign in</button>
                         <button type="button" data-signup>Request an account</button>
-                        <label data-request-name hidden>Display name<input name="requestName" maxlength="80"></label>
                     </form>
                     <button type="button" data-pending-logout hidden>Sign out</button>
                     <div data-account hidden>
@@ -4993,8 +4992,11 @@
             });
 
             // JSON Export, Import & Demo Reset
-            document.getElementById('exportDataBtn').addEventListener('click', () => {
-                const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+            document.getElementById('exportDataBtn').addEventListener('click', async () => {
+                let exportData = appData;
+                try { if (cloudController?.active()) exportData = await cloudController.exportData(appData); }
+                catch (e) { showToast('Could not export cloud photos. Please try again.'); return; }
+                const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
@@ -5012,7 +5014,7 @@
                     try {
                         const parsed = JSON.parse(reader.result);
                         if (parsed && typeof parsed.countries === 'object') {
-                            appData = parsed;
+                            appData = cloudController?.active() ? window.PlacesCloud.mergePlaces(appData, parsed) : parsed;
                             saveAppData();
                             showToast('Backup imported!');
                         }
