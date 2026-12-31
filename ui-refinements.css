@@ -367,3 +367,19 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   #placesFilterPopover .continent-chip {min-height:40px;}
   #inspectorSpotsList [data-spot-card] button:not(.spot-card-name) {min-width:44px!important;width:44px!important;height:44px!important;}
 }
+
+/* Map results: tap the title to navigate, plus to review a new place. */
+.map-search-result-row {display:flex;align-items:center;gap:4px;min-width:0;padding:2px 4px 2px 0;border-radius:12px;}
+.map-search-result-row:hover {background:var(--surface-hover-bg);}
+.map-search-result-row .map-search-view {display:flex;flex:1 1 auto;min-width:0;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;padding:7px 10px;}
+.map-search-result-title,.map-search-result-meta {display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.map-search-result-title {color:var(--accent-soft);font-weight:600;font-size:13px;}
+.map-search-result-meta {color:#dbdbdb99;font-size:11px;line-height:1.4;}
+.map-search-results .map-search-add {display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-height:44px;border-radius:50%;color:var(--accent-soft);}
+.map-search-add svg {pointer-events:none;}
+.map-search-add:active {transform:scale(.95);}
+@media(max-width:767px) {
+ .map-search-result-row .map-search-view {min-height:56px;}
+ .map-search-results .map-search-add {height:44px!important;min-height:44px!important;}
+}
+@media(prefers-reduced-motion:reduce) {.map-search-add:active{transform:none;}}
