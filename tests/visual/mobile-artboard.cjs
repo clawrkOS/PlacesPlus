@@ -106,8 +106,12 @@ if(process.env.QA_TRANSITIONS==='1'&&Number(process.env.PHONE_W||390)<768){
  await p.screenshot({path:path.join(out,'06-motion-frame.png')});
 }
 await p.locator('#spotNameInput').waitFor({state:'visible'});await p.waitForTimeout(1450);if(Number(process.env.PHONE_W||390)>=375&&Number(process.env.PHONE_W||390)<768){const visible=await p.evaluate(()=>{const pin=document.querySelector('.place-pin-draft'),sheet=document.getElementById('countryInspectorDrawer');return pin&&pin.getBoundingClientRect().bottom<sheet.getBoundingClientRect().top;});if(!visible)throw Error('Draft pin is hidden behind the sheet');}await snap('06 Add location draft');
-if(process.env.QA_INTERRUPTION==='1'&&Number(process.env.PHONE_W||390)<768){
- await click('#closeInspectorBtn');await click(inspectorTrigger);
+if((process.env.QA_INTERRUPTION==='1'||process.env.QA_COLLAPSE==='1')&&Number(process.env.PHONE_W||390)<768){
+ await click('#closeInspectorBtn');
+ await p.waitForFunction(()=>{const sheet=document.getElementById('countryInspectorDrawer'),trigger=document.getElementById('mobileInspectorTrigger'),style=getComputedStyle(sheet);return sheet.classList.contains('is-minimized')&&style.opacity==='0'&&style.visibility==='hidden'&&getComputedStyle(trigger).visibility==='visible';},{},{timeout:2000});
+ if(!(await p.locator('#mobileInspectorBadge').textContent()).includes('Draft'))throw Error('Minimized draft has no resume indicator');
+ await snap('06c Minimized draft');
+ await click(inspectorTrigger);
  if(await p.locator('#spotNameInput').inputValue()!=='Tokyo Tower')throw Error('Minimizing a populated draft discarded it');
  await click('#toggleSidebarBtn');await click('[data-sidebar-open-country="France"]');
  if(await p.locator('#spotNameInput').inputValue()!=='Tokyo Tower'||await p.locator('#inspectorCountryName').textContent()!=='Japan')throw Error('Country navigation silently replaced draft');

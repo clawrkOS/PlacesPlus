@@ -751,9 +751,12 @@ body.map-in-motion:not(.solid-mode) .leaflet-popup-content-wrapper{backdrop-filt
  #countryInspectorDrawer #topRightCountryToggleBtn{display:none!important;}
  #countryInspectorDrawer,#countryInspectorDrawer:not(.is-minimized),#countryInspectorDrawer.is-minimized,#countryInspectorDrawer.is-minimized.has-active-country{
    top:auto!important;left:var(--ui-left)!important;right:var(--ui-right)!important;bottom:var(--ui-bottom)!important;width:auto!important;height:auto!important;
-   clip-path:none!important;-webkit-clip-path:none!important;border-radius:24px!important;overflow:hidden;transform:translateY(0);opacity:1;visibility:visible;
-   transition:transform 240ms cubic-bezier(.22,1,.36,1),opacity 170ms ease-out,visibility 0s!important;
+   clip-path:none!important;-webkit-clip-path:none!important;border-radius:24px!important;overflow:hidden;
    max-height:min(76dvh,calc(100dvh - var(--ui-top) - 62px))!important;
+ }
+ #countryInspectorDrawer:not(.is-minimized){
+   transform:translateY(0);opacity:1;visibility:visible;
+   transition:transform 240ms cubic-bezier(.22,1,.36,1),opacity 170ms ease-out,visibility 0s!important;
  }
  #countryInspectorDrawer.is-minimized{
    transform:translateY(22px);opacity:0;visibility:hidden;pointer-events:none!important;
