@@ -554,7 +554,15 @@ body.map-in-motion:not(.solid-mode) .glass-surface:not(#topCountrySearchWrapper)
  .category-header-row .place-flag-row .add-star{padding-inline:6px;}
 }
 @media(max-width:767px){
- body:has(#countryInspectorDrawer:not(.is-minimized),#bucketListSidebar:not(.drawer-minimized),#settingsPopover:not(.drawer-minimized),#accountPopover:not(.drawer-minimized)) #worldMap .leaflet-control-attribution {top:calc(var(--ui-top) + 52px);bottom:auto;border-radius:5px;}
+ :root {--ui-bottom:max(var(--ui-inset),calc(env(safe-area-inset-bottom,0px) + 22px));}
+ #worldMap .leaflet-control-attribution {
+   top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 2px);
+   right:var(--ui-right);left:auto;transform:none;
+   background:rgba(13,18,15,.85);color:#b8c3b8;border-radius:4px;
+   font-size:10px;line-height:14px;padding:2px 5px;
+   max-width:calc(100vw - var(--ui-left) - var(--ui-right));text-align:right;
+ }
+ #worldMap .leaflet-control-attribution a {color:inherit;}
 }
 
 #quickPinPopover {width:min(288px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border-radius:18px;}
