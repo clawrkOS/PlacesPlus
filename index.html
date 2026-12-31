@@ -3509,38 +3509,41 @@
             let mapSearchGeneration = 0;
             let lastMapLookup = 0;
             const worldLookupCache = new Map();
-            function alignTopSearchDropdownPosition() {
-                if(!mapSearchActive)return;
-                const available=window.visualViewport?.height || window.innerHeight;
-                topSearchWrapper.style.setProperty('--search-phone-height',Math.max(160,available-topSearchWrapper.getBoundingClientRect().top-12)+'px');
+            // Cache the viewport height on resize, not during click or typing.
+            let lastSearchViewportHeight = 0;
+            function updateMapSearchViewport() {
+                if(window.innerWidth>=768)return;
+                const available=Math.round(window.visualViewport?.height || window.innerHeight);
+                if(available===lastSearchViewportHeight)return;
+                lastSearchViewportHeight=available;
+                topSearchWrapper.style.setProperty('--search-viewport-height',available+'px');
             }
+            updateMapSearchViewport();
             function hideMapSearchResults() {
                 topSearchWrapper.classList.remove('has-query');
                 topSearchResults.classList.add('hidden');
                 topSearchResults.replaceChildren();
             }
             function openGlobalSearch() {
-                if(!mapSearchActive){
-                    mapSearchActive=true;
-                    closeNavigationMenu();
-                    sidebar.classList.add('drawer-minimized');
-                    settingsPopover.classList.add('drawer-minimized');
-                    closeAccountPopover();
-                    if(window.innerWidth<768){
-                        inspectorDrawer.classList.add('is-minimized');
-                        syncTopRightCountryToggleUI();
-                    }
-                    topSearchWrapper.classList.add('expanded');
-                    document.body.classList.add('mobile-search-open');
-                    topSearchTriggerBtn.setAttribute('aria-expanded','true');
-                    topSearchInput.tabIndex=0;
-                    topSearchClearBtn.tabIndex=0;
-                    hideMapSearchResults();
+                if(mapSearchActive)return;
+                mapSearchActive=true;
+                if(!mainNavigationMenu.hidden)closeNavigationMenu();
+                if(!sidebar.classList.contains('drawer-minimized'))sidebar.classList.add('drawer-minimized');
+                if(!settingsPopover.classList.contains('drawer-minimized'))settingsPopover.classList.add('drawer-minimized');
+                if(!accountPopover.classList.contains('drawer-minimized'))closeAccountPopover();
+                if(window.innerWidth<768&&!inspectorDrawer.classList.contains('is-minimized')){
+                    inspectorDrawer.classList.add('is-minimized');
+                    syncTopRightCountryToggleUI();
                 }
-                alignTopSearchDropdownPosition();
-                topSearchInput.focus();
+                topSearchWrapper.classList.add('expanded');
+                document.body.classList.add('mobile-search-open');
+                topSearchTriggerBtn.setAttribute('aria-expanded','true');
+                topSearchInput.tabIndex=0;
+                topSearchClearBtn.tabIndex=0;
+                if(document.activeElement!==topSearchInput)topSearchInput.focus({preventScroll:true});
             }
             function closeGlobalSearch() {
+                if(!mapSearchActive)return;
                 mapSearchActive=false; mapSearchGeneration++;
                 topSearchInput.value='';
                 topSearchWrapper.classList.remove('expanded','has-query');
@@ -3555,14 +3558,14 @@
             topSearchTriggerBtn.addEventListener('click',()=>{
                 if(!mapSearchActive)openGlobalSearch();
                 else if(topSearchInput.value.trim())runMapSearch();
-                else topSearchInput.focus();
+                else topSearchInput.focus({preventScroll:true});
             });
             topSearchInput.addEventListener('focus',openGlobalSearch);
-            topSearchClearBtn.addEventListener('click',()=>{closeGlobalSearch();topSearchTriggerBtn.focus();});
+            topSearchClearBtn.addEventListener('click',()=>{closeGlobalSearch();topSearchTriggerBtn.focus({preventScroll:true});});
             topSearchInput.tabIndex=-1;
             topSearchClearBtn.tabIndex=-1;
-            window.addEventListener('resize',()=>{if(!mapSearchActive)topSearchInput.tabIndex=-1;alignTopSearchDropdownPosition();});
-            window.visualViewport?.addEventListener('resize',alignTopSearchDropdownPosition);
+            window.addEventListener('resize',updateMapSearchViewport);
+            window.visualViewport?.addEventListener('resize',updateMapSearchViewport);
             document.addEventListener('pointerdown',e=>{
                 if(mapSearchActive&&!topSearchWrapper.contains(e.target)&&!topSearchResults.contains(e.target))closeGlobalSearch();
             });
@@ -3590,15 +3593,15 @@
                     topSearchResults.classList.remove('hidden');
                     topSearchResults.firstElementChild.addEventListener('click',runMapSearch);
                 }else{
-                    renderHybridTopSearchDropdown(matchingCountries(raw),[],false);
+                    const countries=matchingCountries(raw);
+                    renderHybridTopSearchDropdown(countries,[],false);
                     const submit=document.createElement('button');
                     submit.type='button';submit.className='map-search-submit glass-btn';
                     submit.textContent='Search for “'+raw+'”';
                     submit.addEventListener('click',runMapSearch);
-                    if(!matchingCountries(raw).length)topSearchResults.replaceChildren();
+                    if(!countries.length)topSearchResults.replaceChildren();
                     topSearchResults.append(submit);
                 }
-                alignTopSearchDropdownPosition();
             });
             async function runMapSearch() {
                 const raw=topSearchInput.value.trim();
@@ -3632,7 +3635,6 @@
             }
 
             function renderHybridTopSearchDropdown(countryEntries, nominatimResults, isLoadingCities) {
-                alignTopSearchDropdownPosition();
                 const itemsHtml = [];
 
                 countryEntries.forEach(entry => {
@@ -4309,8 +4311,8 @@
 
             function syncExploreControls() {
                 const open = !sidebar.classList.contains('drawer-minimized');
-                toggleSidebarBtnEl.setAttribute('aria-expanded',String(open));
-                sidebar.inert=!open;
+                if(toggleSidebarBtnEl.getAttribute('aria-expanded')!==String(open))toggleSidebarBtnEl.setAttribute('aria-expanded',String(open));
+                if(sidebar.inert!==!open)sidebar.inert=!open;
             }
             toggleSidebarBtnEl.addEventListener('click',()=>{
                 const wasOpen = !sidebar.classList.contains('drawer-minimized');

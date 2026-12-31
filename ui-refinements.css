@@ -306,7 +306,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 #unifiedTopLeftDock #topCountrySearchWrapper {
   display:flex; flex-direction:column; align-items:stretch; flex-shrink:0; justify-content:flex-start;
   width:50px; height:50px; min-width:44px; overflow:hidden; border-radius:25px!important;
-  box-shadow:var(--surface-shadow); border:var(--surface-border);
+  box-shadow:var(--surface-shadow); border:var(--surface-border); contain:layout style;
   transition:width 240ms cubic-bezier(.22,1,.36,1),height 240ms cubic-bezier(.22,1,.36,1),left 240ms cubic-bezier(.22,1,.36,1),border-radius 240ms cubic-bezier(.22,1,.36,1),background-color 240ms ease;
 }
 #unifiedTopLeftDock #topCountrySearchWrapper:focus-within { box-shadow:var(--surface-shadow); }
@@ -327,7 +327,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 @media(max-width:767px){
  #unifiedTopLeftDock #topCountrySearchWrapper { position:fixed!important; left:calc(var(--ui-left) + 100px)!important; top:var(--ui-top)!important; right:auto!important; width:44px!important; height:44px!important; z-index:1400; border-radius:22px!important; }
  #unifiedTopLeftDock #topCountrySearchWrapper.expanded { left:var(--ui-left)!important; right:auto!important; width:calc(100vw - var(--ui-left) - var(--ui-right))!important; height:44px!important; border-radius:22px!important; }
- #unifiedTopLeftDock #topCountrySearchWrapper.expanded.has-query { height:var(--search-phone-height,calc(100dvh - var(--ui-top) - var(--ui-bottom)))!important; background:#151b18; border-radius:24px!important; }
+ #unifiedTopLeftDock #topCountrySearchWrapper.expanded.has-query { height:max(160px,calc(var(--search-viewport-height,100dvh) - var(--ui-top) - var(--ui-bottom)))!important; background:#151b18; border-radius:24px!important; }
  #topCountrySearchInner { flex-basis:42px; height:42px; }
  #topCountrySearchTriggerBtn { width:42px; min-width:42px; height:42px; }
  #topCountrySearchWrapper.expanded #topCountrySearchInput { font-size:16px; }
@@ -339,3 +339,5 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
  #unifiedTopLeftDock #topCountrySearchWrapper:not(.expanded){left:calc(var(--ui-left) + 96px)!important;}
 }
 @media(prefers-reduced-motion:reduce){#unifiedTopLeftDock #topCountrySearchWrapper{transition:none;}}
+
+#topCountrySearchTriggerBtn svg { pointer-events:none; }
