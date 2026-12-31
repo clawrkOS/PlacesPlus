@@ -302,7 +302,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 @media(max-width:767px){#toggleMapSearchBtn{width:44px;min-width:44px;height:44px;}}
 
 /* World search lives in the map toolbar, not in the saved-places drawer. */
-#topCountrySearchWrapper { height:48px; width:196px; min-width:44px; }
+#topCountrySearchWrapper { height:48px; width:138px; min-width:44px; }
 #topCountrySearchWrapper.expanded { width:clamp(190px,calc(100vw - 660px),340px); }
 #topCountrySearchInput { opacity:1; pointer-events:auto; background:transparent; color:var(--accent-soft); border:0; outline:none; font-size:14px; padding-right:10px; }
 #topCountrySearchInput::-webkit-search-cancel-button { display:none; }
