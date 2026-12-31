@@ -300,3 +300,23 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 #toggleMapSearchBtn { width:48px; min-width:48px; height:48px; padding:0; border-radius:50%; display:grid; place-items:center; }
 #toggleSidebarBtn[aria-expanded="true"],#toggleMapSearchBtn[aria-expanded="true"] { color:var(--accent-soft); background:var(--surface-hover-bg); }
 @media(max-width:767px){#toggleMapSearchBtn{width:44px;min-width:44px;height:44px;}}
+
+/* World search lives in the map toolbar, not in the saved-places drawer. */
+#topCountrySearchWrapper { height:48px; width:196px; min-width:44px; }
+#topCountrySearchWrapper.expanded { width:clamp(190px,calc(100vw - 660px),340px); }
+#topCountrySearchInput { opacity:1; pointer-events:auto; background:transparent; color:var(--accent-soft); border:0; outline:none; font-size:14px; padding-right:10px; }
+#topCountrySearchInput::-webkit-search-cancel-button { display:none; }
+#topCountrySearchClearBtn { width:40px; height:44px; min-width:40px; margin:0; font-size:23px; }
+#topCountrySearchWrapper:not(.expanded) #topCountrySearchClearBtn { display:none; }
+#topCountrySearchResults.map-search-results { position:fixed; z-index:1450; width:340px; max-height:min(380px,calc(100dvh - 90px)); overflow:auto; padding:6px; border-radius:18px; display:grid; gap:3px; }
+#topCountrySearchResults.hidden { display:none!important; }
+.map-search-results button { min-height:44px; border-radius:12px; }
+.map-search-results .map-search-submit { padding:10px 12px; width:100%; text-align:left; color:var(--accent-soft); font-size:13px; overflow-wrap:anywhere; }
+@media(min-width:768px) and (max-width:1050px){#topCountrySearchWrapper.expanded{width:clamp(190px,calc(100vw - 410px),320px);}}
+@media(max-width:767px){
+  #topCountrySearchWrapper:not(.expanded){width:44px!important;min-width:44px;height:44px;}
+  #topCountrySearchWrapper:not(.expanded) #topCountrySearchInput{opacity:0;pointer-events:none;}
+  #topCountrySearchWrapper.expanded #topCountrySearchInput{font-size:16px;}
+  #topCountrySearchResults.map-search-results{max-height:min(48dvh,390px);max-width:none;}
+}
+@media(prefers-reduced-motion:reduce){#topCountrySearchWrapper{transition:none;}}

@@ -967,11 +967,17 @@
             <button id="toggleSidebarBtn" type="button" title="Saved places" aria-label="Saved places" aria-controls="bucketListSidebar" aria-expanded="false" class="glass-surface circle-glass-bubble">
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg><span class="explore-dock-label">Places</span>
             </button>
-            <button id="toggleMapSearchBtn" type="button" title="Search map" aria-label="Search map" aria-controls="bucketListSidebar" aria-expanded="false" class="glass-surface circle-glass-bubble">
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>
-            </button>
+            <div id="topCountrySearchWrapper" class="glass-surface">
+                <div id="topCountrySearchInner">
+                    <button id="topCountrySearchTriggerBtn" type="button" title="Search map" aria-label="Search map" aria-controls="topCountrySearchResults" aria-expanded="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg></button>
+                    <input id="topCountrySearchInput" type="search" placeholder="Search map" autocomplete="off" enterkeyhint="search" aria-label="Search the map"/>
+                    <button id="topCountrySearchClearBtn" type="button" title="Close search" aria-label="Close search">×</button>
+                </div>
+            </div>
         </div>
 
+        <div id="topCountrySearchResults" class="hidden glass-surface map-search-results no-scrollbar" role="region" aria-label="Map search results"></div>
+        
         <nav id="mainNavigationMenu" aria-label="PlacesPlus sections" hidden class="glass-surface">
 <button id="openWorldProgressModalBtn" type="button" title="Travel profile" aria-label="Travel profile" class="main-nav-item glass-btn">
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1116,17 +1122,7 @@
                 </button>
             </div>
 
-            <section id="exploreWorldPanel" hidden class="flex-1 min-h-0 flex flex-col px-4 pb-4 gap-3">
-                <div id="topCountrySearchWrapper" class="glass-input">
-                    <div id="topCountrySearchInner">
-                        <button id="topCountrySearchTriggerBtn" type="button" aria-label="Focus map search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 5 5"></path></svg></button>
-                        <input id="topCountrySearchInput" type="search" placeholder="Country, city, or Maps link…" autocomplete="off" aria-label="Search the map"/>
-                        <button id="topCountrySearchClearBtn" type="button" title="Clear Search" aria-label="Clear search">×</button>
-                    </div>
-                </div>
-                <p id="exploreWorldHint" class="text-[13px] leading-relaxed text-[#dbdbdb]/70 px-1">Search any country or city, or paste a Maps link to add a location.</p>
-                <div id="topCountrySearchResults" class="hidden flex-1 overflow-y-auto space-y-1 no-scrollbar" role="region" aria-label="Map search results"></div>
-            </section>
+
 
             <!-- Search + Circular Filter Button Row & Apple Liquid Glass Sliding Switch -->
             <div id="exploreSavedControls" class="px-4 pb-3 space-y-2.5 shrink-0">
@@ -3509,108 +3505,126 @@
             const topSearchInput = document.getElementById('topCountrySearchInput');
             const topSearchClearBtn = document.getElementById('topCountrySearchClearBtn');
             const topSearchResults = document.getElementById('topCountrySearchResults');
-            let globalSearchDebounce = null;
-
-            let exploreWorldMode = false;
-            const exploreWorldPanel = document.getElementById('exploreWorldPanel');
-            const exploreWorldHint = document.getElementById('exploreWorldHint');
-            function setExploreScope(world) {
-                exploreWorldMode = world;
-                exploreWorldPanel.hidden = !world;
-                for (const id of ['exploreSavedControls','bucketListContainer','exploreSavedFooter']) document.getElementById(id).hidden = world;
-                document.getElementById('explorePanelHeading').textContent = world ? 'Search map' : 'Saved places';
-                placesFilterPopover.classList.add('hidden');
-                if (!world) closeGlobalSearch();
+            let mapSearchActive = false;
+            let mapSearchGeneration = 0;
+            let lastMapLookup = 0;
+            const worldLookupCache = new Map();
+            function alignTopSearchDropdownPosition() {
+                if(!mapSearchActive)return;
+                const rect=topSearchWrapper.getBoundingClientRect();
+                topSearchResults.style.left=Math.round(rect.left)+'px';
+                topSearchResults.style.top=Math.round(rect.bottom+8)+'px';
+                topSearchResults.style.width=Math.round(rect.width)+'px';
             }
-            function alignTopSearchDropdownPosition() { /* Results are now part of the Explore panel. */ }
+            function openGlobalSearch() {
+                if(!mapSearchActive){
+                    mapSearchActive=true;
+                    closeNavigationMenu();
+                    sidebar.classList.add('drawer-minimized');
+                    settingsPopover.classList.add('drawer-minimized');
+                    closeAccountPopover();
+                    if(window.innerWidth<768){
+                        inspectorDrawer.classList.add('is-minimized');
+                        syncTopRightCountryToggleUI();
+                    }
+                    topSearchWrapper.classList.add('expanded');
+                    document.body.classList.add('mobile-search-open');
+                    topSearchTriggerBtn.setAttribute('aria-expanded','true');
+                    topSearchInput.tabIndex=0;
+                    topSearchClearBtn.tabIndex=0;
+                }
+                alignTopSearchDropdownPosition();
+                topSearchInput.focus();
+            }
             function closeGlobalSearch() {
-                clearTimeout(globalSearchDebounce);
-                topSearchInput.value = '';
+                mapSearchActive=false; mapSearchGeneration++;
+                topSearchInput.value='';
+                topSearchWrapper.classList.remove('expanded');
+                document.body.classList.remove('mobile-search-open');
+                topSearchTriggerBtn.setAttribute('aria-expanded','false');
                 topSearchResults.classList.add('hidden');
-                topSearchResults.innerHTML = '';
-                exploreWorldHint.hidden = false;
+                topSearchResults.replaceChildren();
+                topSearchInput.blur();
+                topSearchClearBtn.tabIndex=-1;
+                topSearchInput.tabIndex=window.innerWidth<768?-1:0;
             }
-            topSearchTriggerBtn.addEventListener('click',()=>topSearchInput.focus());
-            topSearchClearBtn.addEventListener('click',()=>{closeGlobalSearch();topSearchInput.focus();});
-            topSearchInput.addEventListener('keydown',e=>{if(e.key==='Escape'){closeGlobalSearch();topSearchInput.blur();}});
+            topSearchTriggerBtn.addEventListener('click',()=>{
+                if(!mapSearchActive)openGlobalSearch();
+                else if(topSearchInput.value.trim())runMapSearch();
+                else topSearchInput.focus();
+            });
+            topSearchInput.addEventListener('focus',openGlobalSearch);
+            topSearchClearBtn.addEventListener('click',()=>{closeGlobalSearch();topSearchTriggerBtn.focus();});
+            topSearchInput.tabIndex=window.innerWidth<768?-1:0;
+            topSearchClearBtn.tabIndex=-1;
+            window.addEventListener('resize',()=>{if(!mapSearchActive)topSearchInput.tabIndex=window.innerWidth<768?-1:0;alignTopSearchDropdownPosition();});
+            topSearchWrapper.addEventListener('transitionend',alignTopSearchDropdownPosition);
+            document.addEventListener('pointerdown',e=>{
+                if(mapSearchActive&&!topSearchWrapper.contains(e.target)&&!topSearchResults.contains(e.target))closeGlobalSearch();
+            });
+            topSearchInput.addEventListener('keydown',e=>{
+                if(e.key==='Escape'){e.preventDefault();closeGlobalSearch();topSearchTriggerBtn.focus();}
+                if(e.key==='Enter'){e.preventDefault();runMapSearch();}
+            });
 
             function isLikelyMapsUrl(str) {
                 return /https?:\/\/|maps\.app\.goo\.gl|goo\.gl\/maps|google\.[a-z.]+\/maps|maps\.apple\.com/i.test(str || '');
             }
 
-            topSearchInput.addEventListener('input', () => {
-                const raw = topSearchInput.value.trim();
-                clearTimeout(globalSearchDebounce);
-                exploreWorldHint.hidden = Boolean(raw);
-
-                if (!raw) {
-                    topSearchResults.classList.add('hidden');
-                    topSearchResults.innerHTML = '';
-                    return;
-                }
-
-                // Check if user pasted a Google/Apple Maps link directly into the top search bar
-                if (isLikelyMapsUrl(raw)) {
+            function matchingCountries(raw) {
+                const qLower=raw.toLowerCase();
+                return [...countryLayerMap.values()].filter(e=>e.name.toLowerCase().includes(qLower)||(e.code&&e.code.toLowerCase()===qLower))
+                    .sort((a,b)=>Number(!a.name.toLowerCase().startsWith(qLower))-Number(!b.name.toLowerCase().startsWith(qLower))||a.name.localeCompare(b.name)).slice(0,5);
+            }
+            topSearchInput.addEventListener('input',()=>{
+                mapSearchGeneration++;
+                const raw=topSearchInput.value.trim();
+                if(!raw){topSearchResults.classList.add('hidden');topSearchResults.replaceChildren();return;}
+                if(isLikelyMapsUrl(raw)){
+                    topSearchResults.innerHTML='<button type="button" class="map-search-submit glass-btn">Import Maps link</button>';
                     topSearchResults.classList.remove('hidden');
-                    topSearchResults.innerHTML = `
-                        <button type="button" id="topSearchImportLinkBtn" class="w-full p-2.5 rounded-xl hover:bg-white/10 flex items-center justify-between text-left">
-                            <span class="text-[13px] text-[#daffd6] font-medium truncate">Import Maps Link & Pin Spot</span>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#1cb60e] text-[#091408]">IMPORT</span>
-                        </button>
-                    `;
-                    document.getElementById('topSearchImportLinkBtn').addEventListener('click', () => {
-                        resolveMapsUrl(raw);
-                        closeGlobalSearch();
-                    });
-                    return;
+                    topSearchResults.firstElementChild.addEventListener('click',runMapSearch);
+                }else{
+                    renderHybridTopSearchDropdown(matchingCountries(raw),[],false);
+                    const submit=document.createElement('button');
+                    submit.type='button';submit.className='map-search-submit glass-btn';
+                    submit.textContent='Search for “'+raw+'”';
+                    submit.addEventListener('click',runMapSearch);
+                    if(!matchingCountries(raw).length)topSearchResults.replaceChildren();
+                    topSearchResults.append(submit);
                 }
-
-                const qLower = raw.toLowerCase();
-                const matchedCountries = [];
-                countryLayerMap.forEach((entry) => {
-                    if (
-                        entry.name.toLowerCase().includes(qLower) ||
-                        (entry.code && entry.code.toLowerCase() === qLower)
-                    ) {
-                        matchedCountries.push(entry);
-                    }
-                });
-                matchedCountries.sort((a, b) => {
-                    const aStarts = a.name.toLowerCase().startsWith(qLower) ? 0 : 1;
-                    const bStarts = b.name.toLowerCase().startsWith(qLower) ? 0 : 1;
-                    return aStarts - bStarts || a.name.localeCompare(b.name);
-                });
-
-                renderHybridTopSearchDropdown(matchedCountries.slice(0, 5), [], true);
-
-                clearTimeout(globalSearchDebounce);
-                globalSearchDebounce = setTimeout(() => {
-                    fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(raw)}&polygon_geojson=1&addressdetails=1&limit=5`)
-                        .then(r => r.json())
-                        .then(places => {
-                            if (topSearchInput.value.trim() !== raw) return;
-                            renderHybridTopSearchDropdown(matchedCountries.slice(0, 4), Array.isArray(places) ? places : [], false);
-                        })
-                        .catch(() => {
-                            if (topSearchInput.value.trim() !== raw) return;
-                            renderHybridTopSearchDropdown(matchedCountries.slice(0, 5), [], false);
-                        });
-                }, 350);
+                alignTopSearchDropdownPosition();
             });
-
-            topSearchInput.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    const raw = topSearchInput.value.trim();
-                    if (isLikelyMapsUrl(raw)) {
-                        resolveMapsUrl(raw);
-                        closeGlobalSearch();
-                        return;
+            async function runMapSearch() {
+                const raw=topSearchInput.value.trim();
+                if(!raw)return;
+                if(isLikelyMapsUrl(raw)){closeGlobalSearch();resolveMapsUrl(raw);return;}
+                const generation=++mapSearchGeneration;
+                const local=matchingCountries(raw);
+                renderHybridTopSearchDropdown(local,[],true);
+                try {
+                    const key=raw.toLowerCase();
+                    let results=worldLookupCache.get(key);
+                    if(!results){
+                        const delay=Math.max(0,1100-(Date.now()-lastMapLookup));
+                        if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+                        if(generation!==mapSearchGeneration)return;
+                        lastMapLookup=Date.now();
+                        const res=await fetch('https://nominatim.openstreetmap.org/search?format=json&q='+encodeURIComponent(raw)+'&polygon_geojson=1&addressdetails=1&limit=5');
+                        if(!res.ok)throw new Error('Search unavailable');
+                        results=await res.json();
+                        if(!Array.isArray(results))throw new Error('Invalid results');
+                        if(worldLookupCache.size>=40)worldLookupCache.delete(worldLookupCache.keys().next().value);
+                        worldLookupCache.set(key,results);
                     }
-                    const firstBtn = topSearchResults.querySelector('[data-search-item]');
-                    if (firstBtn) firstBtn.click();
+                    if(generation!==mapSearchGeneration||!mapSearchActive)return;
+                    renderHybridTopSearchDropdown(local.slice(0,4),results,false);
+                }catch{
+                    if(generation!==mapSearchGeneration||!mapSearchActive)return;
+                    renderHybridTopSearchDropdown(local,[],false);
+                    if(!local.length)topSearchResults.innerHTML='<p class="px-3 py-2 text-[12px]">Search unavailable. Try again.</p>';
                 }
-            });
+            }
 
             function renderHybridTopSearchDropdown(countryEntries, nominatimResults, isLoadingCities) {
                 alignTopSearchDropdownPosition();
@@ -3640,11 +3654,11 @@
                 });
 
                 if (isLoadingCities && countryEntries.length === 0) {
-                    itemsHtml.push(`<div class="px-3 py-2 text-[12px] text-[#dbdbdb]/60"><i class="fa-solid fa-circle-notch fa-spin mr-1.5"></i>Searching world cities...</div>`);
+                    itemsHtml.push(`<div class="px-3 py-2 text-[12px] text-[#dbdbdb]/60"><i class="fa-solid fa-circle-notch fa-spin mr-1.5"></i>Searching map…</div>`);
                 }
 
                 if (itemsHtml.length === 0) {
-                    topSearchResults.innerHTML = `<div class="px-3 py-2 text-[12px] text-[#dbdbdb]/60">No matching country or city found</div>`;
+                    topSearchResults.innerHTML = `<div class="px-3 py-2 text-[12px] text-[#dbdbdb]/60">No matching place found</div>`;
                     topSearchResults.classList.remove('hidden');
                     return;
                 }
@@ -4249,7 +4263,6 @@
             const toggleAccountBtn = document.getElementById('toggleAccountBtn');
             function closeAccountPopover() { accountPopover.classList.add('drawer-minimized'); toggleAccountBtn.setAttribute('aria-expanded','false'); }
             const toggleSidebarBtnEl = document.getElementById('toggleSidebarBtn');
-            const toggleMapSearchBtnEl = document.getElementById('toggleMapSearchBtn');
             const toggleSettingsBtnEl = document.getElementById('toggleSettingsBtn');
             const brandMenuButton = document.getElementById('brandLogoCapsule');
             const mainNavigationMenu = document.getElementById('mainNavigationMenu');
@@ -4271,7 +4284,7 @@
                     return;
                 }
                 if (sidebar && toggleSidebarBtnEl) {
-                    const originButton = exploreWorldMode ? toggleMapSearchBtnEl : toggleSidebarBtnEl;
+                    const originButton = toggleSidebarBtnEl;
                     const originX = Math.round(originButton.offsetLeft + originButton.offsetWidth / 2);
                     sidebar.style.transformOrigin = `${originX}px -41px`;
                 }
@@ -4291,34 +4304,22 @@
 
             function syncExploreControls() {
                 const open = !sidebar.classList.contains('drawer-minimized');
-                toggleSidebarBtnEl.setAttribute('aria-expanded',String(open && !exploreWorldMode));
-                toggleMapSearchBtnEl.setAttribute('aria-expanded',String(open && exploreWorldMode));
+                toggleSidebarBtnEl.setAttribute('aria-expanded',String(open));
                 sidebar.inert=!open;
             }
-            function toggleExplorePane(world) {
+            toggleSidebarBtnEl.addEventListener('click',()=>{
                 const wasOpen = !sidebar.classList.contains('drawer-minimized');
-                const same = exploreWorldMode === world;
+                closeGlobalSearch();
                 closeAccountPopover();
                 settingsPopover.classList.add('drawer-minimized');
-                if(wasOpen && same){
-                    sidebar.classList.add('drawer-minimized');
-                    placesFilterPopover.classList.add('hidden');
-                    if(world)closeGlobalSearch();
-                }else{
-                    setExploreScope(world);
-                    syncLeftDrawersTransformOrigin();
-                    sidebar.classList.remove('drawer-minimized');
-                    if(window.innerWidth < 768){
-                        inspectorDrawer.classList.add('is-minimized');
-                        syncTopRightCountryToggleUI();
-                    }
-                    syncExploreControls();
-                    if(world)topSearchInput.focus();
+                sidebar.classList.toggle('drawer-minimized',wasOpen);
+                if(!wasOpen && window.innerWidth<768){
+                    inspectorDrawer.classList.add('is-minimized');
+                    syncTopRightCountryToggleUI();
                 }
+                placesFilterPopover.classList.add('hidden');
                 syncExploreControls();
-            }
-            toggleSidebarBtnEl.addEventListener('click',()=>toggleExplorePane(false));
-            toggleMapSearchBtnEl.addEventListener('click',()=>toggleExplorePane(true));
+            });
             new MutationObserver(syncExploreControls).observe(sidebar,{attributes:true,attributeFilter:['class']});
             syncExploreControls();
 
