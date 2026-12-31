@@ -1321,10 +1321,14 @@
                     <input type="hidden" id="spotMapsUrlInput" value="" />
                     <label class="add-field-label" for="spotNameInput">Place name</label>
                     <input id="spotNameInput" type="text" required placeholder="Name this place" class="glass-input add-field" />
-                    <div class="add-field-label">Category</div>
-                    <div class="category-compact-row">
+                    <div class="category-header-row"><div class="add-field-label">Category</div>
+                    <div class="place-flag-row" aria-label="Place status">
+                        <button id="spotStarredToggleBtn" type="button" aria-pressed="false" class="glass-btn add-star"><span aria-hidden="true">★</span><span>Must-visit</span></button>
+                        <button id="spotVisitedToggleBtn" type="button" aria-pressed="false" class="glass-btn add-star"><i class="fa-solid fa-check" aria-hidden="true"></i><span>Visited</span></button>
+                    </div>
+                    </div>
+                    <div class="category-compact-row category-picker-full">
                     <button type="button" id="categoryPickerBtn" class="glass-btn category-picker-trigger" aria-controls="categoryPicker" aria-expanded="false"><span id="categorySelectedLabel">🏛️ Sights</span><span aria-hidden="true">⌄</span></button>
-                    <button id="spotStarredToggleBtn" type="button" aria-pressed="false" class="glass-btn add-star"><span>★</span><span>Must-visit</span></button>
                     </div>
                     <section id="categoryPicker" class="category-picker" hidden aria-label="Choose category">
                         <div class="category-picker-tabs"><button id="builtinCategoryTab" type="button" class="glass-btn tonal-pill-selected" aria-pressed="true">Built-in</button><button id="customCategoryTab" type="button" class="glass-btn" aria-pressed="false">Custom</button><button type="button" id="closeCategoryPickerBtn" class="glass-btn" aria-label="Close categories">Done</button></div>
@@ -1396,18 +1400,18 @@
         <div id="quickPinPopover" style="z-index: 1400;" class="hidden fixed w-72 glass-surface rounded-2xl p-3.5 space-y-2.5">
             <div class="flex items-center justify-between">
                 <span id="quickPinCountryLabel" class="text-[12px] font-semibold text-[#adf08b] truncate">Quick Pin</span>
-                <button id="closeQuickPinBtn" type="button" class="w-6 h-6 rounded-full glass-btn flex items-center justify-center text-[11px]">
+                <button id="closeQuickPinBtn" type="button" aria-label="Close quick pin" class="w-6 h-6 rounded-full glass-btn flex items-center justify-center text-[11px]">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <input id="quickPinNameInput" type="text" placeholder="Place name..." class="w-full px-3 py-2 rounded-xl text-[13px] glass-input" />
+            <input id="quickPinNameInput" type="text" aria-label="Quick pin place name" placeholder="Place name..." class="w-full px-3 py-2 rounded-xl text-[13px] glass-input" />
             <label class="add-field-label">Category<select id="quickPinCategorySelect" class="glass-input add-field" aria-label="Quick pin category"></select></label>
             <div class="flex items-center justify-between gap-2 pt-1">
                 <button id="quickPinStarBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] glass-btn flex items-center gap-1">
                     <i class="fa-solid fa-star"></i><span>Must-Visit</span>
                 </button>
                 <button id="quickPinSaveBtn" type="button" class="flex-1 py-1.5 rounded-xl bg-[#1cb60e] text-[#091408] font-semibold text-[12px] hover:brightness-110 transition">
-                    Save Pin
+                    Review place
                 </button>
             </div>
         </div>
@@ -1436,7 +1440,7 @@
                         </div>
                     </div>
 
-                    <div id="modalSummaryTiles" class="grid grid-cols-3 gap-2"></div>
+                    <div id="modalSummaryTiles" class="grid grid-cols-2 gap-2"></div>
 
                     <div class="space-y-2">
                         <div class="flex items-center justify-between px-1">
@@ -1527,6 +1531,7 @@
             let selectedSpotCat = 'sight';
             let categoryWasChosen = false;
             let selectedSpotStarred = false;
+            let selectedSpotVisited = false;
             let currentSpotPhotos = [];
             let currentSpotPhotoCredits = {};
             let photoLookupGeneration=0, lastAutomaticPhotoQuery='';
@@ -1847,11 +1852,11 @@
             // A consistent, accessible pin family: vector glyphs for built-in
             // categories, the chosen emoji for a personal category, and a distinct draft state.
             const placePinGlyphs={cafe:'mug-hot',food:'utensils',bakery:'bread-slice',nightlife:'music',sight:'landmark',museum:'images',architecture:'building',entertainment:'ticket',nature:'tree',viewpoint:'mountain',beach:'umbrella-beach',stay:'bed',shopping:'bag-shopping',transport:'train',other:'location-dot'};
-            function placePinIcon(categoryId,{starred=false,draft=false}={}){
+            function placePinIcon(categoryId,{starred=false,visited=false,draft=false}={}){
                 const cat=getCategoryMeta(categoryId);
                 const color=/^#[0-9a-f]{6}$/i.test(cat.color)?cat.color:'#b0d881';
                 const glyph=placePinGlyphs[categoryId]? `<i class="fa-solid fa-${placePinGlyphs[categoryId]}" aria-hidden="true"></i>` : `<span class="place-pin-emoji" aria-hidden="true">${escapeHtml(cat.emoji)}</span>`;
-                return L.divIcon({className:'place-pin-marker',html:`<span class="place-pin${draft?' place-pin-draft':''}${starred?' place-pin-starred':''}" style="--pin-color:${color}"><span class="place-pin-disc">${glyph}</span><span class="place-pin-tip"></span>${starred?'<span class="place-pin-star" aria-hidden="true">★</span>':''}</span>`,iconSize:[40,46],iconAnchor:[20,44],popupAnchor:[0,-42]});
+                return L.divIcon({className:'place-pin-marker',html:`<span class="place-pin${draft?' place-pin-draft':''}${starred?' place-pin-starred':''}${visited?' place-pin-visited':''}" style="--pin-color:${color}"><span class="place-pin-disc">${glyph}</span><span class="place-pin-tip"></span>${starred?'<span class="place-pin-star" aria-hidden="true">★</span>':visited?'<span class="place-pin-visit" aria-hidden="true">✓</span>':''}</span>`,iconSize:[40,46],iconAnchor:[20,44],popupAnchor:[0,-42]});
             }
 
             // Smart Pin Cluster Group
@@ -2359,11 +2364,11 @@
                             const previous=spotMarkerMap.get(spot.id);
                             // Compare render-relevant fields without copying photo data or rebuilding
                             // unchanged clusters on every edit, custom category save or cloud sync.
-                            const markerKey=[countryName,spot.lat,spot.lng,spot.name,spot.category,cat.label,cat.color,cat.emoji,!!spot.starred,spot.notes,spot.mapsUrl,JSON.stringify(spot.tags||[]),JSON.stringify(spot.photoCredits||{}),...(Array.isArray(spot.photos)?spot.photos.slice(0,3):[])];
+                            const markerKey=[countryName,spot.lat,spot.lng,spot.name,spot.category,cat.label,cat.color,cat.emoji,!!spot.starred,!!spot.visited,spot.notes,spot.mapsUrl,JSON.stringify(spot.tags||[]),JSON.stringify(spot.photoCredits||{}),...(Array.isArray(spot.photos)?spot.photos.slice(0,3):[])];
                             const oldKey=previous?.options?.placesRenderKey;
                             if(oldKey&&oldKey.length===markerKey.length&&oldKey.every((value,i)=>value===markerKey[i]))return;
                             if(previous)removedMarkers.push(previous);
-                            const icon=placePinIcon(spot.category,{starred:!!spot.starred});
+                            const icon=placePinIcon(spot.category,{starred:!!spot.starred,visited:!!spot.visited});
                             const marker=L.marker([spot.lat,spot.lng],{icon,title:spot.name,alt:spot.name,keyboard:true,placesRenderKey:markerKey});
                             marker.on('popupopen',()=>marker.getElement()?.classList.add('is-pin-selected'));
                             marker.on('popupclose',()=>marker.getElement()?.classList.remove('is-pin-selected'));
@@ -2398,6 +2403,7 @@
                                         <div class="text-[15px] font-semibold text-[#daffd6] leading-snug">
                                             ${spot.starred ? '<span class="text-[#1cb60e] mr-1">★</span>' : ''}${escapeHtml(spot.name)}
                                         </div>
+                                        ${spot.visited?'<div class="place-visited-badge">✓ Visited</div>':''}
                                         ${spot.notes ? `<p class="text-[12.5px] text-[#dbdbdb]/80 leading-relaxed">${escapeHtml(spot.notes)}</p>` : ''}
                                         ${tagsHtml}
                                         <div class="pt-1 flex items-center justify-between gap-2">
@@ -2510,7 +2516,7 @@
                 const icon=placePinGlyphs[spot.category]?`<i class="fa-solid fa-${placePinGlyphs[spot.category]}" aria-hidden="true"></i>`:escapeHtml(cat.emoji);
                 const color=/^#[0-9a-f]{6}$/i.test(cat.color)?cat.color:'#b0d881';
                 const km=Number.isFinite(distance)?(distance<1?Math.round(distance*1000)+' m':Math.round(distance).toLocaleString()+' km'):'';
-                return `<button type="button" data-sidebar-spot="${escapeHtml(spot.id)}" data-sidebar-country="${escapeHtml(countryName)}" class="saved-discovery-row glass-card-inner"><span class="saved-discovery-icon" style="--pin-color:${color}">${icon}</span><span class="saved-discovery-text"><strong>${spot.starred?'★ ':''}${escapeHtml(spot.name)}</strong><small>${escapeHtml(subline||countryName+' · '+cat.label)}</small></span>${km?`<span class="saved-discovery-distance">${km}</span>`:'<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>'}</button>`;
+                return `<button type="button" data-sidebar-spot="${escapeHtml(spot.id)}" data-sidebar-country="${escapeHtml(countryName)}" class="saved-discovery-row glass-card-inner"><span class="saved-discovery-icon" style="--pin-color:${color}">${icon}</span><span class="saved-discovery-text"><strong>${spot.starred?'★ ':''}${escapeHtml(spot.name)}</strong><small>${escapeHtml((subline||countryName+' · '+cat.label)+(spot.visited?' · Visited':''))}</small></span>${km?`<span class="saved-discovery-distance">${km}</span>`:'<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>'}</button>`;
             }
 
             function renderBucketListSidebar() {
@@ -2538,6 +2544,7 @@
                     let matchingSpots = allSpots.filter(sp => {
                         if (activeSidebarCatFilter === 'all') return true;
                         if (activeSidebarCatFilter === 'starred') return !!sp.starred;
+                        if(activeSidebarCatFilter==='visited_place')return !!sp.visited;
                         return (sp.category || 'other') === activeSidebarCatFilter;
                     });
 
@@ -2601,7 +2608,8 @@
                         const group=groups.find(g=>g.key===btn.dataset.mapCollection);
                         const coordinates=(group?.items||[]).map(({spot})=>[spot.lat,spot.lng]).filter(pair=>pair.every(Number.isFinite));
                         if(!coordinates.length){showToast('This collection has no map coordinates');return;}
-                        exitCountryFocusMode();
+                        const hasOpenDraft=currentInspectorTab==='add'&&['spotNameInput','spotNotesInput','spotTagsInput','editingSpotId'].some(id=>document.getElementById(id).value.trim());
+                        if(!hasOpenDraft)exitCountryFocusMode();
                         const phone=window.innerWidth<768;
                         if(phone&&!document.getElementById('bucketListSidebar').classList.contains('drawer-minimized'))document.getElementById('toggleSidebarBtn').click();
                         const bounds=L.latLngBounds(coordinates);
@@ -3037,7 +3045,7 @@
                             <div class="flex items-center justify-between gap-2.5">
                                 <div class="text-left min-w-0 flex-1">
                                     <button type="button" class="spot-card-name text-[13px] font-semibold text-[#daffd6] text-left">
-                                        ${spot.starred ? '<span class="text-[#1cb60e] mr-1">★</span>' : ''}${escapeHtml(cat.emoji)} ${escapeHtml(spot.name)}
+                                        ${spot.starred ? '<span class="text-[#1cb60e] mr-1">★</span>' : ''}${escapeHtml(cat.emoji)} ${escapeHtml(spot.name)}${spot.visited?' <span class="place-visited-badge">✓ Visited</span>':''}
                                     </button>
                                     ${spot.notes ? `<p class="text-[12px] text-[#dbdbdb]/70 line-clamp-2 mt-0.5">${escapeHtml(spot.notes)}</p>` : ''}
                                     ${tagsHtml}
@@ -3145,6 +3153,7 @@
                 selectedSpotCat = spot.category || 'sight';
                 categoryWasChosen = true;
                 selectedSpotStarred = !!spot.starred;
+                selectedSpotVisited = !!spot.visited;
                 currentSpotPhotos = Array.isArray(spot.photos) ? spot.photos.slice(0, 3) : [];
                 currentSpotPhotoCredits = spot.photoCredits || {};
                 const photoInputEl = document.getElementById('spotPhotoInput');
@@ -3172,7 +3181,7 @@
                 for(const [id,mode] of [['filterCategorySelect','filter'],['quickPinCategorySelect','pin']]){
                     const select=document.getElementById(id);if(!select)continue;
                     select.replaceChildren();
-                    if(mode==='filter'){for(const [value,label] of [['all','All spots'],['starred','★ Must-visit']]){const o=document.createElement('option');o.value=value;o.textContent=label;select.append(o);}}
+                    if(mode==='filter'){for(const [value,label] of [['all','All spots'],['starred','★ Must-visit'],['visited_place','✓ Visited places']]){const o=document.createElement('option');o.value=value;o.textContent=label;select.append(o);}}
                     for(const group of [...new Set(registry.map(c=>c.group))]){const g=document.createElement('optgroup');g.label=group;for(const c of registry.filter(c=>c.group===group)){const o=document.createElement('option');o.value=c.id;o.textContent=c.emoji+' '+c.label;g.append(o);}select.append(g);}
                     select.value=mode==='filter'?activeSidebarCatFilter:quickPinCat;if(!select.value)select.value=mode==='filter'?'all':'sight';
                 }
@@ -3232,13 +3241,16 @@
                 const category=getCategoryMeta(selectedSpotCat);document.getElementById('categorySelectedLabel').textContent=category.emoji+' '+category.label;
                 if(!categoryPicker.hidden) renderCategoryOptions();
                 const starBtn=document.getElementById('spotStarredToggleBtn');starBtn.classList.toggle('tonal-pill-selected',selectedSpotStarred);starBtn.setAttribute('aria-pressed',String(selectedSpotStarred));
-                if(previewSearchMarker?.options?.isPlaceDraft && (previewSearchMarker.options.draftCategory!==selectedSpotCat || previewSearchMarker.options.draftStarred!==selectedSpotStarred)){
-                    previewSearchMarker.setIcon(placePinIcon(selectedSpotCat,{draft:true,starred:selectedSpotStarred}));
+                const visitBtn=document.getElementById('spotVisitedToggleBtn');visitBtn.classList.toggle('tonal-pill-selected',selectedSpotVisited);visitBtn.setAttribute('aria-pressed',String(selectedSpotVisited));
+                if(previewSearchMarker?.options?.isPlaceDraft && (previewSearchMarker.options.draftCategory!==selectedSpotCat || previewSearchMarker.options.draftStarred!==selectedSpotStarred || previewSearchMarker.options.draftVisited!==selectedSpotVisited)){
+                    previewSearchMarker.setIcon(placePinIcon(selectedSpotCat,{draft:true,starred:selectedSpotStarred,visited:selectedSpotVisited}));
                     previewSearchMarker.options.draftCategory=selectedSpotCat;
                     previewSearchMarker.options.draftStarred=selectedSpotStarred;
+                    previewSearchMarker.options.draftVisited=selectedSpotVisited;
                 }
             }
 
+            document.getElementById('spotVisitedToggleBtn').addEventListener('click',()=>{selectedSpotVisited=!selectedSpotVisited;updateSpotFormControls();});
             document.getElementById('spotStarredToggleBtn').addEventListener('click', () => {
                 selectedSpotStarred = !selectedSpotStarred;
                 updateSpotFormControls();
@@ -3429,6 +3441,7 @@
                 categoryWasChosen = false;
                 closeCategoryPicker();
                 selectedSpotStarred = false;
+                selectedSpotVisited = false;
                 updateSpotFormControls();
                 document.getElementById('saveSpotSubmitBtn').textContent = 'Save place';
                 for (const id of ['addCoordinatesDetails','addNotesDetails']) document.getElementById(id).open=false;
@@ -3494,6 +3507,9 @@
 
                 if (!activeInspectorCountry || isDraftCountryName(activeInspectorCountry)) return;
 
+                const editingId = document.getElementById('editingSpotId').value;
+                const duplicate=!editingId&&window.PlacesDiscovery.findDuplicate(appData,{name,lat:latVal,lng:lngVal});
+                if(duplicate&&!confirm('You already saved “'+duplicate.spot.name+'” in '+duplicate.countryName+'. Save another copy?'))return;
                 const resolvedCode = resolveIso3Code(activeInspectorCountry, appData.countries[activeInspectorCountry]?.code);
                 const cObj = appData.countries[activeInspectorCountry] || (appData.countries[activeInspectorCountry] = { code: resolvedCode, status: 'want', spots: [] });
                 cObj.code = resolvedCode;
@@ -3501,7 +3517,6 @@
 
                 const submittedPhotos = currentSpotPhotos.slice(0, 3);
                 const submittedCredits = photoCreditsFor(submittedPhotos,currentSpotPhotoCredits);
-                const editingId = document.getElementById('editingSpotId').value;
                 let createdSpotIdForAutoFetch = null;
                 const savedCountryName = activeInspectorCountry;
 
@@ -3512,6 +3527,7 @@
                         existing.category = selectedSpotCat;
                         existing.categoryDefinition=categoryLibrary.library(appData).find(c=>c.id===selectedSpotCat)||null;
                         existing.starred = selectedSpotStarred;
+                        existing.visited = selectedSpotVisited;
                         existing.lat = !isNaN(latVal) ? latVal : existing.lat;
                         existing.lng = !isNaN(lngVal) ? lngVal : existing.lng;
                         existing.notes = notes;
@@ -3528,6 +3544,7 @@
                         category: selectedSpotCat,
                         categoryDefinition: categoryLibrary.library(appData).find(c=>c.id===selectedSpotCat)||null,
                         starred: selectedSpotStarred,
+                        visited: selectedSpotVisited,
                         lat: !isNaN(latVal) ? latVal : null,
                         lng: !isNaN(lngVal) ? lngVal : null,
                         notes,
@@ -3765,11 +3782,12 @@
                     const label=/^(city|town|village|municipality)$/.test(kind)?'CITY / TOWN':kind.toUpperCase();
                     const key=[title,countrySub, label].join('|').toLowerCase();
                     if(shownPlaces.has(key))return;shownPlaces.add(key);
+                    const savedMatch=window.PlacesDiscovery.findDuplicate(appData,{name:title,lat:Number(place.lat),lng:Number(place.lon)});
                     itemsHtml.push(`
                         <div class="map-search-result-row">
                             <button type="button" data-search-item="city" data-city-idx="${idx}" class="map-search-view">
                                 <span class="map-search-result-title">${escapeHtml(title)}</span>
-                                <span class="map-search-result-meta">${escapeHtml([countrySub,label.toLowerCase()].filter(Boolean).join(' · '))}</span>
+                                <span class="map-search-result-meta">${escapeHtml([countrySub,label.toLowerCase(),savedMatch?'Saved':''].filter(Boolean).join(' · '))}</span>
                             </button>
                             ${!isDraftCountryName(addr.country) && Number.isFinite(Number(place.lat)) && Number.isFinite(Number(place.lon)) ? `<button type="button" class="glass-btn map-search-add" data-search-add="${idx}" aria-label="Add ${escapeHtml(title)}" title="Add this place"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>` : ''}
                         </div>
@@ -4184,7 +4202,7 @@
                 if (previewSearchMarker) {
                     map.removeLayer(previewSearchMarker);
                 }
-                previewSearchMarker=L.marker([lat,lng],{icon:placePinIcon(detectedCat,{draft:true,starred:selectedSpotStarred}),interactive:false,keyboard:false,isPlaceDraft:true,draftCategory:detectedCat,draftStarred:selectedSpotStarred}).addTo(map);
+                previewSearchMarker=L.marker([lat,lng],{icon:placePinIcon(detectedCat,{draft:true,starred:selectedSpotStarred,visited:selectedSpotVisited}),interactive:false,keyboard:false,isPlaceDraft:true,draftCategory:detectedCat,draftStarred:selectedSpotStarred,draftVisited:selectedSpotVisited}).addTo(map);
 
                 map.flyTo([lat, lng], 15, { duration: 1.0 });
                 showToast('Details imported — review & save');
@@ -4251,7 +4269,7 @@
                 if(!categoryWasChosen) selectedSpotCat = guessCategoryFromText(signals);
                 updateSpotFormControls();
                 if (previewSearchMarker) map.removeLayer(previewSearchMarker);
-                previewSearchMarker=L.marker([lat,lng],{icon:placePinIcon(selectedSpotCat,{draft:true,starred:selectedSpotStarred}),interactive:false,keyboard:false,isPlaceDraft:true,draftCategory:selectedSpotCat,draftStarred:selectedSpotStarred}).addTo(map);
+                previewSearchMarker=L.marker([lat,lng],{icon:placePinIcon(selectedSpotCat,{draft:true,starred:selectedSpotStarred,visited:selectedSpotVisited}),interactive:false,keyboard:false,isPlaceDraft:true,draftCategory:selectedSpotCat,draftStarred:selectedSpotStarred,draftVisited:selectedSpotVisited}).addTo(map);
                 const flyToDraft=()=>{
                     if(currentInspectorTab!=='add' || inspectorDrawer.classList.contains('is-minimized') ||
                         document.getElementById('spotLatInput').value!==lat.toFixed(6) ||
@@ -4313,10 +4331,15 @@
             // Right-Click / Long-Press Quick Pin on Map
             const quickPinPopover = document.getElementById('quickPinPopover');
             map.on('contextmenu', async (e) => {
+                if(isPickingCoordsOnMap)return;
                 quickPinCoords = e.latlng;
+                const requestCoords=quickPinCoords;
+                quickPinCountry=null;
                 quickPinCat = 'sight';
                 refreshCategorySelectors();
                 quickPinStarred = false;
+                document.getElementById('quickPinStarBtn').classList.remove('tonal-pill-selected');
+                document.getElementById('quickPinStarBtn').setAttribute('aria-pressed','false');
                 document.getElementById('quickPinNameInput').value = '';
 
                 quickPinPopover.classList.remove('hidden');
@@ -4330,6 +4353,7 @@
 
                 try {
                     const rev = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${e.latlng.lat}&lon=${e.latlng.lng}&zoom=14&addressdetails=1`).then(r => r.json());
+                    if(quickPinCoords!==requestCoords||quickPinPopover.classList.contains('hidden'))return;
                     const entry = findParentCountryEntry(rev);
                     quickPinCountry = entry.name;
                     document.getElementById('quickPinCountryLabel').textContent = `Pin in ${quickPinCountry}`;
@@ -4337,50 +4361,41 @@
                         document.getElementById('quickPinNameInput').value = rev.name;
                     }
                 } catch (err) {
-                    quickPinCountry = activeInspectorCountry || 'International';
-                    document.getElementById('quickPinCountryLabel').textContent = `Pin in ${quickPinCountry}`;
+                    if(quickPinCoords!==requestCoords||quickPinPopover.classList.contains('hidden'))return;
+                    quickPinCountry = null;
+                    document.getElementById('quickPinCountryLabel').textContent = 'Location ready';
                 }
             });
 
-            document.getElementById('closeQuickPinBtn').addEventListener('click', () => {
-                quickPinPopover.classList.add('hidden');
-            });
+            function closeQuickPin(){quickPinPopover.classList.add('hidden');quickPinCoords=null;}
+            document.getElementById('closeQuickPinBtn').addEventListener('click',closeQuickPin);
+            document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!quickPinPopover.classList.contains('hidden'))closeQuickPin();});
+            document.addEventListener('pointerdown',e=>{if(e.button!==2&&!quickPinPopover.classList.contains('hidden')&&!quickPinPopover.contains(e.target))closeQuickPin();});
 
             document.getElementById('quickPinCategorySelect').addEventListener('change',e=>quickPinCat=e.target.value);
 
             document.getElementById('quickPinStarBtn').addEventListener('click', (e) => {
                 quickPinStarred = !quickPinStarred;
-                e.currentTarget.classList.toggle('tonal-pill-selected', quickPinStarred);
+                e.currentTarget.classList.toggle('tonal-pill-selected', quickPinStarred);e.currentTarget.setAttribute('aria-pressed',String(quickPinStarred));
             });
 
             document.getElementById('quickPinSaveBtn').addEventListener('click', () => {
-                if (!quickPinCoords) return;
-                const name = document.getElementById('quickPinNameInput').value.trim() || 'Pinned Spot';
-                const cName = quickPinCountry || activeInspectorCountry || 'International';
-                if (!appData.countries[cName]) {
-                    appData.countries[cName] = { code: '---', status: 'want', spots: [] };
-                } else if (appData.countries[cName].status === 'none') {
-                    appData.countries[cName].status = 'want';
-                }
-
-                const newSpot = {
-                    id: 'sp_' + Date.now(),
-                    name,
-                    category: quickPinCat,
-                    categoryDefinition: categoryLibrary.library(appData).find(c=>c.id===quickPinCat)||null,
-                    starred: quickPinStarred,
-                    lat: quickPinCoords.lat,
-                    lng: quickPinCoords.lng,
-                    notes: '',
-                    tags: [],
-                    photos: []
-                };
-                appData.countries[cName].spots.push(newSpot);
-
-                quickPinPopover.classList.add('hidden');
-                saveAppData();
-                if(autoFindPhotos.checked) backgroundAutoFetchPhotosForSpot(cName, newSpot.id);
-                showToast(`Pinned ${name} in ${cName}`);
+                if(!quickPinCoords)return;
+                const hasDraft=['spotNameInput','spotNotesInput','spotTagsInput','editingSpotId'].some(id=>document.getElementById(id).value.trim())||currentSpotPhotos.length;
+                if(hasDraft&&!confirm('Replace the current unsaved place draft?'))return;
+                const coords=quickPinCoords,name=document.getElementById('quickPinNameInput').value.trim()||'Pinned spot';
+                const country=quickPinCountry,category=quickPinCat,starred=quickPinStarred;
+                quickPinPopover.classList.add('hidden');quickPinCoords=null;
+                clearTownBoundaryAndPreview();
+                openQuickAddSpotInspector(false);
+                if(!isDraftCountryName(country))promoteQuickImportToCountry(country);
+                document.getElementById('spotNameInput').value=name;
+                document.getElementById('spotLatInput').value=coords.lat.toFixed(6);
+                document.getElementById('spotLngInput').value=coords.lng.toFixed(6);
+                selectedSpotCat=category;categoryWasChosen=true;selectedSpotStarred=starred;
+                updateSpotFormControls();
+                previewSearchMarker=L.marker([coords.lat,coords.lng],{icon:placePinIcon(category,{draft:true,starred}),interactive:false,keyboard:false,isPlaceDraft:true,draftCategory:category,draftStarred:starred,draftVisited:false}).addTo(map);
+                prefetchDraftPhotos();
             });
 
             // Floating Top-Left Sidebar & Settings Toggles (Mutually Exclusive Left Panels)
@@ -4605,6 +4620,7 @@
                 let visited = 0;
                 let want = 0;
                 let totalSpots = 0;
+                let visitedSpots=0;
 
                 const continentCounts = {};
                 CONTINENT_META.forEach(c => {
@@ -4616,7 +4632,7 @@
                     const isWant = c.status === 'want';
                     if (isVisited) visited++;
                     if (isWant) want++;
-                    if (Array.isArray(c.spots)) totalSpots += c.spots.length;
+                    if (Array.isArray(c.spots)){totalSpots+=c.spots.length;visitedSpots+=c.spots.filter(spot=>spot.visited===true).length;}
 
                     if (isVisited || isWant) {
                         const cont = resolveContinentForCountry(countryName, c);
@@ -4645,6 +4661,7 @@
                         <div class="text-[11px] text-[#dbdbdb]/60">Saved Spots</div>
                         <div class="text-[18px] font-semibold text-[#daffd6] mt-0.5 tabular-nums">${totalSpots}</div>
                     </div>
+                    <div class="p-3 rounded-xl glass-card-inner"><div class="text-[11px] text-[#dbdbdb]/60">Visited Places</div><div class="text-[18px] font-semibold text-[#adf08b] mt-0.5 tabular-nums">${visitedSpots}</div></div>
                 `;
 
                 document.getElementById('continentBreakdownList').innerHTML = CONTINENT_META.map(meta => {

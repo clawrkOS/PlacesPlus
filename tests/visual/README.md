@@ -17,7 +17,7 @@ node tests/visual/signed-in-artboard.cjs
 node tests/visual/marker-stress.cjs
 ```
 
-The first two scripts capture 26 screens at 390×844 by default. They cover search, Add Location, categories, photos, saved modes, filters, travel profile, settings, account, sharing, and approvals. The third tests edits with 304 synthetic places and verifies the other records remain unchanged.
+The first two scripts capture 28 screens at 390×844 by default. They cover search, Add Location, categories, photos, saved modes, filters, travel profile, settings, account, sharing, and approvals. The third tests edits with 304 synthetic places and verifies the other records remain unchanged.
 
 Use Pillow to assemble the screenshots into a single image and a self-contained HTML artboard:
 

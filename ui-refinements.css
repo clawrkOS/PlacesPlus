@@ -539,3 +539,25 @@ body.map-in-motion:not(.solid-mode) .glass-surface:not(#topCountrySearchWrapper)
 .map-source-details summary {cursor:pointer;min-height:28px;display:list-item;color:var(--accent-soft);font-weight:600;}
 .map-source-details p {line-height:1.5;margin:6px 0 0;}
 #worldMap .leaflet-control-attribution {width:max-content;}
+.category-compact-row.category-picker-full {grid-template-columns:1fr;}
+.place-flag-row {display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.place-flag-row .add-star {min-height:38px;display:flex;justify-content:center;align-items:center;gap:6px;border-radius:12px;font-size:12px;}
+.place-pin-visit {position:absolute;right:-1px;top:0;width:15px;height:15px;z-index:3;display:grid;place-items:center;border:1px solid #18231b;color:#172a1a;background:#adf08b;border-radius:50%;font-size:10px;font-weight:700;}
+.place-pin-visited .place-pin-disc {background:#294431;}
+.place-visited-badge {display:inline-block;font-size:10px;font-weight:600;line-height:1.4;color:var(--accent-visited);white-space:nowrap;}
+.category-header-row {display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;}
+.category-header-row>.add-field-label {margin:0;flex:0 0 auto;font-size:12px;}
+.category-header-row .place-flag-row {display:flex;align-items:center;gap:4px;min-width:0;}
+.category-header-row .place-flag-row .add-star {min-height:36px;width:auto;padding:4px 8px;gap:4px;font-size:11px;white-space:nowrap;}
+@media(max-width:360px){
+ #countryInspectorDrawer.is-place-editor:not(.is-minimized) {max-height:min(82dvh,calc(100dvh - var(--ui-top) - 72px))!important;}
+ .category-header-row .place-flag-row .add-star{padding-inline:6px;}
+}
+@media(max-width:767px){
+ body:has(#countryInspectorDrawer:not(.is-minimized),#bucketListSidebar:not(.drawer-minimized),#settingsPopover:not(.drawer-minimized),#accountPopover:not(.drawer-minimized)) #worldMap .leaflet-control-attribution {top:calc(var(--ui-top) + 52px);bottom:auto;border-radius:5px;}
+}
+
+#quickPinPopover {width:min(288px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border-radius:18px;}
+#quickPinPopover #closeQuickPinBtn {width:34px;height:34px;}
+#quickPinPopover #quickPinSaveBtn,#quickPinPopover #quickPinStarBtn {min-height:42px;border-radius:12px;}
+#quickPinPopover #quickPinNameInput {min-height:44px;}

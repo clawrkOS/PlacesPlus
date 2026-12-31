@@ -15,6 +15,7 @@
     const all=flatten(entries), tags=new Map();
     const smart=[
       {key:'must-visit',label:'Must-visit',icon:'★',items:all.filter(x=>x.spot.starred)},
+      {key:'visited-places',label:'Visited places',icon:'✓',items:all.filter(x=>x.spot.visited===true)},
       {key:'untagged',label:'Without tags',icon:'·',items:all.filter(x=>!Array.isArray(x.spot.tags)||!x.spot.tags.some(t=>String(t).trim()))}
     ].filter(g=>g.items.length);
     for(const item of all){
@@ -28,5 +29,15 @@
     }
     return [...smart,...[...tags.values()].sort((a,b)=>b.items.length-a.items.length||a.label.localeCompare(b.label))];
   }
-  window.PlacesDiscovery={distanceKm,nearby,collections};
+  function findDuplicate(data,place){
+    const normalize=value=>String(value||'').normalize('NFKD').toLowerCase().replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+    const name=normalize(place?.name);if(!name||![place.lat,place.lng].every(Number.isFinite))return null;
+    for(const [countryName,country] of Object.entries(data?.countries||{})){
+      for(const spot of Array.isArray(country?.spots)?country.spots:[]){
+        if(normalize(spot.name)===name&&distanceKm(place,spot)<.075)return {countryName,spot};
+      }
+    }
+    return null;
+  }
+  window.PlacesDiscovery={distanceKm,nearby,collections,findDuplicate};
 })();
