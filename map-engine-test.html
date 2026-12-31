@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PlacesPlus · Map engine comparison</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111713;color:#e0eddb;font:14px system-ui,sans-serif}#map{position:absolute;inset:0;background:#111713}
+#controls{position:absolute;z-index:1000;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));max-width:490px;background:#17231fef;border:1px solid #80968075;border-radius:20px;padding:12px;box-shadow:0 6px 24px #0005}
+h1{font-size:17px;margin:0 0 4px;letter-spacing:-.02em}small{display:block;color:#a8b9ad;line-height:1.4}fieldset{border:0;padding:0;margin:11px 0 0;display:flex;gap:5px;flex-wrap:wrap}legend{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#9aad9f;margin-bottom:4px}button{font:inherit;color:#d8e8d4;background:#ffffff0a;border:1px solid #849a872f;border-radius:11px;padding:9px 12px;min-height:42px;cursor:pointer}button[aria-pressed=true]{background:#426d3e;border-color:#97b98a;color:#efffe7}button:focus-visible{outline:2px solid #c7edae;outline-offset:2px}#status{margin-top:9px;font-size:11px;color:#bed2b7;min-height:15px}#status.error{color:#ffc3ad}#credits{position:absolute;z-index:1000;bottom:max(8px,env(safe-area-inset-bottom));left:8px;max-width:calc(100vw - 16px);background:#18251de8;border-radius:7px;padding:4px 7px;font-size:10px;line-height:1.3}a{color:#c3d8be}.leaflet-control-attribution{display:none!important}
+@media(max-width:420px){#controls{padding:10px;border-radius:17px}button{padding:8px 10px;flex:1}h1{font-size:16px}}
+</style>
+</head>
+<body>
+<div id="map" aria-label="Map comparison"></div>
+<aside id="controls"><h1>Map engine comparison</h1><small>Compare smooth zoom and tile detail. Satellite can be compared directly between engines. <a href="/">Current PlacesPlus map</a>. No saved data is accessed here.</small>
+<fieldset id="engines"><legend>Engine</legend><button data-engine="gl" aria-pressed="true">MapLibre · GPU</button><button data-engine="leaflet" aria-pressed="false">Leaflet · satellite</button></fieldset>
+<fieldset id="styles"><legend>Map style</legend><button data-style="dark" aria-pressed="true">Dark</button><button data-style="light" aria-pressed="false">Light</button><button data-style="satellite" aria-pressed="false">Satellite</button></fieldset>
+<fieldset><legend>Jump to</legend><button data-jump="world">World</button><button data-jump="japan">Japan</button><button data-jump="tokyo">Tokyo</button></fieldset><div id="status" role="status">Loading MapLibre…</div></aside>
+<div id="credits"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module">
+const status=document.querySelector('#status'),credits=document.querySelector('#credits');
+const imagery='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+const boundaries='https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}';
+const glStyles={dark:'https://tiles.openfreemap.org/styles/dark',light:'https://tiles.openfreemap.org/styles/positron'};
+let engine='gl',theme='dark',map=null,mapKind=null,GL=null,generation=0,camera={lat:35.68,lng:139.76,zoom:10},failed=0;
+const setStatus=(msg,error=false)=>{status.textContent=msg;status.classList.toggle('error',error)};
+const creditsHtml=()=>theme==='satellite'?'<a href="https://goto.arcgisonline.com/maps/World_Imagery">Esri World Imagery</a> · Esri and contributors':engine==='gl'?'<a href="https://openfreemap.org/">OpenFreeMap</a> · © <a href="https://openmaptiles.org/">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>' : '';
+function readCamera(){if(!map)return camera;const c=map.getCenter();return {lat:c.lat,lng:c.lng,zoom:map.getZoom()+(mapKind==='gl'?1:0)}}
+function showSelection(){document.querySelectorAll('[data-engine]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.engine===engine)));document.querySelectorAll('[data-style]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.style===theme)));credits.innerHTML=creditsHtml()}
+function satelliteStyle(){return {version:8,sources:{imagery:{type:'raster',tiles:[imagery],tileSize:256,maxzoom:18},labels:{type:'raster',tiles:[boundaries],tileSize:256,maxzoom:18}},layers:[{id:'imagery',type:'raster',source:'imagery',paint:{'raster-fade-duration':150}},{id:'labels',type:'raster',source:'labels',paint:{'raster-opacity':.8,'raster-fade-duration':150}}]}}
+let settle=null;
+async function create(){
+ const id=++generation;clearTimeout(settle);camera=readCamera();if(map){map.remove();map=null;}showSelection();failed=0;setStatus('Loading '+(engine==='gl'?'MapLibre':'Leaflet')+'…');
+ try{
+ if(engine==='gl'){
+  GL=GL||await import('https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.mjs');if(id!==generation)return;
+  if(!GL.supported())throw Error('WebGL is unavailable in this browser');
+  map=new GL.Map({container:'map',style:theme==='satellite'?satelliteStyle():glStyles[theme],center:[camera.lng,camera.lat],zoom:camera.zoom-1,minZoom:0,maxZoom:18,attributionControl:false,pitchWithRotate:false,dragRotate:false,touchPitch:false,maxPitch:0});
+  mapKind='gl';map.touchZoomRotate.disableRotation();
+  map.on('error',e=>{if(id!==generation)return;failed++;setStatus('Map request failed: '+String(e.error?.message||'tile unavailable').slice(0,110),true);});
+  map.on('idle',()=>{if(id!==generation)return;setStatus(failed?'Loaded with '+failed+' request error(s)':'Ready · GPU rendering',failed>0)});
+ }else{
+  if(!window.L)throw Error('Leaflet library could not load');map=L.map('map',{center:[camera.lat,camera.lng],zoom:Math.round(camera.zoom),minZoom:1,maxZoom:19,zoomControl:false,attributionControl:false,zoomSnap:1,preferCanvas:true});mapKind='leaflet';
+  const opt={maxZoom:19,updateWhenZooming:false,updateWhenIdle:true,keepBuffer:1,crossOrigin:'anonymous'};
+  const tile=L.tileLayer(imagery,{...opt,maxNativeZoom:18});
+  tile.on('tileerror',()=>{if(id===generation){failed++;setStatus('Some tiles failed to load',true)}});
+  tile.on('load',()=>{if(id===generation&&!failed)setStatus('Ready · current raster tiles')});tile.addTo(map);
+  if(theme==='satellite')L.tileLayer(boundaries,{...opt,maxNativeZoom:18,opacity:.8}).addTo(map);
+ }
+ }catch(e){if(id===generation)setStatus(String(e.message||e),true)}
+}
+function jump(name){if(!map)return;const p={world:[24,14,3],japan:[36.5,138,6],tokyo:[35.68,139.76,11]}[name];if(mapKind==='gl')map.easeTo({center:[p[1],p[0]],zoom:p[2]-1,duration:650});else map.flyTo([p[0],p[1]],p[2],{duration:.65})}
+document.querySelectorAll('[data-engine]').forEach(b=>b.onclick=()=>{if(engine!==b.dataset.engine){engine=b.dataset.engine;if(engine==='leaflet')theme='satellite';create()}});
+document.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>{if(theme!==b.dataset.style){theme=b.dataset.style;if(theme!=='satellite')engine='gl';create()}});
+document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>jump(b.dataset.jump));
+create();
+</script></body></html>
