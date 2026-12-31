@@ -941,7 +941,7 @@
         <!-- Top-Left Floating Controls (Exact 5-Item Order at Locked 50px Height: Logo Pill, ⚙, 🌍, ≡, 🔍) -->
         <div id="unifiedTopLeftDock" class="fixed">
             <!-- 1. Standalone Brand Logo Capsule (28x28 SVG + 22px Arial Narrow) -->
-            <div id="brandLogoCapsule" class="glass-surface">
+            <button id="brandLogoCapsule" class="glass-surface" type="button" aria-label="PlacesPlus menu" title="PlacesPlus menu" aria-controls="mainNavigationMenu" aria-expanded="false">
                 <div id="brandLogoIconWrap" class="text-white shrink-0">
                     <svg id="brandLogoIconSvg" width="28" height="28" viewBox="0 0 3000 2843" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="stroke-width:2.2;fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;fill:currentColor;">
                         <g transform="matrix(1,0,0,1,-3161.348341,-65.136047)">
@@ -958,32 +958,10 @@
                         </g>
                     </svg>
                 </div>
-                <h1 id="brandLogoWordmark" class="text-white" style="font-family: 'Arial Narrow', Arial, sans-serif; font-weight: 400; font-stretch: condensed;">
+                <span id="brandLogoWordmark" class="text-white" style="font-family: 'Arial Narrow', Arial, sans-serif; font-weight: 400; font-stretch: condensed;">
                     Places Plus
-                </h1>
-            </div>
-
-            <!-- 2. Settings Circle (⚙) (50x50) -->
-            <button id="toggleSettingsBtn" type="button" title="Settings & Data" class="glass-surface circle-glass-bubble">
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="3"></circle>
-                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                </svg>
-            </button>
-
-            <button id="toggleAccountBtn" type="button" title="Account" aria-label="Account" aria-controls="accountPopover" aria-expanded="false" class="glass-surface circle-glass-bubble">
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="8" r="3.5"></circle><path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>
-                </svg>
-            </button>
-
-            <!-- 3. World Exploration Summary Circle (🌍 Globe SVG) (50x50) -->
-            <button id="openWorldProgressModalBtn" type="button" title="Travel profile" aria-label="Travel profile" class="glass-surface circle-glass-bubble">
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="2" y1="12" x2="22" y2="12"></line>
-                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-                </svg>
+                </span>
+                <svg class="brand-menu-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </button>
 
             <!-- 4. Bucket List Circle (≡) (50x50) -->
@@ -1011,6 +989,27 @@
                 </div>
             </div>
         </div>
+
+        <nav id="mainNavigationMenu" aria-label="PlacesPlus sections" hidden class="glass-surface">
+<button id="openWorldProgressModalBtn" type="button" title="Travel profile" aria-label="Travel profile" class="main-nav-item glass-btn">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="2" y1="12" x2="22" y2="12"></line>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                </svg><span><strong>Travel profile</strong><small>Progress and saved-place stats</small></span>
+            </button>
+<button id="toggleAccountBtn" type="button" title="Account" aria-label="Account" aria-controls="accountPopover" aria-expanded="false" class="main-nav-item glass-btn">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="8" r="3.5"></circle><path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>
+                </svg><span><strong>Account</strong><small>Sign-in, sharing and approvals</small></span>
+            </button>
+<button id="toggleSettingsBtn" type="button" title="Settings & Data" class="main-nav-item glass-btn">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg><span><strong>Settings</strong><small>Appearance and map preferences</small></span>
+            </button>
+        </nav>
 
         <!-- Global Hybrid Country + City Autocomplete Dropdown (Rendered outside overflow:hidden pill) -->
         <div id="topCountrySearchResults" style="top: 74px; left: 16px; width: 340px; z-index: 1300;" class="hidden fixed glass-surface rounded-2xl p-2 space-y-1 max-h-80 overflow-y-auto no-scrollbar"></div>
@@ -3592,6 +3591,7 @@
             }
 
             function openGlobalSearch() {
+                closeNavigationMenu();
                 if (!topSearchWrapper.classList.contains('expanded')) {
                     topSearchWrapper.classList.add('expanded');
                     document.body.classList.add('mobile-search-open');
@@ -4268,6 +4268,17 @@
             function closeAccountPopover() { accountPopover.classList.add('drawer-minimized'); toggleAccountBtn.setAttribute('aria-expanded','false'); }
             const toggleSidebarBtnEl = document.getElementById('toggleSidebarBtn');
             const toggleSettingsBtnEl = document.getElementById('toggleSettingsBtn');
+            const brandMenuButton = document.getElementById('brandLogoCapsule');
+            const mainNavigationMenu = document.getElementById('mainNavigationMenu');
+            function closeNavigationMenu() { mainNavigationMenu.hidden = true; brandMenuButton.setAttribute('aria-expanded','false'); }
+            brandMenuButton.addEventListener('click', () => {
+                const opening = mainNavigationMenu.hidden;
+                mainNavigationMenu.hidden = !opening;
+                brandMenuButton.setAttribute('aria-expanded', String(opening));
+            });
+            mainNavigationMenu.addEventListener('click', event => { if (event.target.closest('button')) closeNavigationMenu(); });
+            document.addEventListener('pointerdown', event => { if (!mainNavigationMenu.hidden && !mainNavigationMenu.contains(event.target) && !brandMenuButton.contains(event.target)) closeNavigationMenu(); });
+            document.addEventListener('keydown', event => { if (event.key === 'Escape' && !mainNavigationMenu.hidden) { closeNavigationMenu(); brandMenuButton.focus(); } });
 
             function syncLeftDrawersTransformOrigin() {
                 if (window.innerWidth < 768) {
@@ -4281,10 +4292,10 @@
                     sidebar.style.transformOrigin = `${originX}px -41px`;
                 }
                 if (settingsPopover && toggleSettingsBtnEl) {
-                    const originX = Math.round(toggleSettingsBtnEl.offsetLeft + toggleSettingsBtnEl.offsetWidth / 2);
+                    const originX = Math.round(brandMenuButton.offsetLeft + brandMenuButton.offsetWidth / 2);
                     settingsPopover.style.transformOrigin = `${originX}px -41px`;
                 }
-                accountPopover.style.transformOrigin = `${Math.round(toggleAccountBtn.offsetLeft + toggleAccountBtn.offsetWidth / 2)}px -41px`;
+                accountPopover.style.transformOrigin = `${Math.round(brandMenuButton.offsetLeft + brandMenuButton.offsetWidth / 2)}px -41px`;
             }
 
             syncLeftDrawersTransformOrigin();
@@ -4459,6 +4470,9 @@
 
             const worldProgressModal = document.getElementById('worldProgressModal');
             document.getElementById('openWorldProgressModalBtn').addEventListener('click', () => {
+                closeAccountPopover();
+                settingsPopover.classList.add('drawer-minimized');
+                sidebar.classList.add('drawer-minimized');
                 let visited = 0;
                 let want = 0;
                 let totalSpots = 0;
