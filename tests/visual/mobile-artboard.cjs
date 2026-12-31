@@ -76,6 +76,15 @@ if(process.env.QA_HOVER==='1'){
   await p.waitForTimeout(260);
   const after=await ty(),target=pos[1][1]-14;
   if(Math.abs(before-after)<10||Math.abs(after-target)>1.1||Math.abs(immediate-target)<0.5)throw Error('Tooltip does not glide and settle');
+  const horizontal=await p.evaluate(()=>[__qaMap.latLngToContainerPoint([36.15,138.0]),__qaMap.latLngToContainerPoint([36.15,138.7])].map(p=>[p.x,p.y]));
+  const angle=()=>p.locator('#countryHoverLabel span').evaluate(el=>Math.atan2(new DOMMatrix(getComputedStyle(el).transform).b,new DOMMatrix(getComputedStyle(el).transform).a)*180/Math.PI);
+  await p.mouse.move(...horizontal[0]);await p.waitForTimeout(240);
+  await p.mouse.move(...horizontal[1]);await p.waitForTimeout(35);
+  const right=await angle();
+  await p.mouse.move(...horizontal[0]);await p.waitForTimeout(70);
+  const left=await angle();
+  await p.waitForTimeout(330);
+  if(right<0.25||left> -0.2||Math.abs(await angle())>0.2)throw Error('Label tilt failed: '+right+' '+left);
   await snap('01a Smooth country tooltip');
   await p.evaluate(()=>__qaMap.setView([36.15,138.2],10,{animate:false}));
   await p.waitForTimeout(180);
@@ -107,12 +116,39 @@ if(process.env.QA_REGION==='1'){
  await p.mouse.click(center[0],center[1]);
  await p.waitForFunction(()=>document.getElementById('activeRegionName').textContent==='Nagano',{},{timeout:5000});
  if(await p.evaluate(()=>__qaMap.getZoom())!==10)throw Error('Repeated region selection changed zoom');
- await p.locator('#clearActiveRegionBtn').click();
+ const overviewZoom=await p.evaluate(()=>{let japan;__qaMap.eachLayer(l=>{if(l.feature?.properties?.name==='Japan')japan=l;});if(!japan)throw Error('Japan fixture missing');return __qaMap.getBoundsZoom(japan.getBounds(),false,L.point(innerWidth<768?[48,130]:[450,120]));});
+ await p.evaluate(()=>__qaMap.setView([36.15,138.2],9,{animate:false}));
+ await p.waitForTimeout(260);
+ if(await p.locator('#activeRegionBadge').isHidden())throw Error('Region dismissed on minor zoom out');
+ await p.evaluate(z=>__qaMap.setView([36.15,138.2],z,{animate:false}),overviewZoom);
+ await p.waitForFunction(()=>document.getElementById('activeRegionBadge').hidden,{},{timeout:3000});
  if(await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'))!==beforeData)throw Error('Selecting region changed saved data');
  await p.evaluate(()=>__qaMap.setView([24,14],3,{animate:false}));
  await p.waitForTimeout(350);
  if(await p.locator('.country-status-overlay').evaluate(el=>getComputedStyle(el).opacity)!=='1')throw Error('Overview lost country markings');
  console.log('PASS: regional fade, click preserves zoom, real polygon scope, clear, no data changes.');await b.close();return;
+}
+if(process.env.QA_GUEST==='1'){
+ const click=sel=>p.locator(sel).click({timeout:4000});
+ const initial=await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'));
+ if(!(await p.locator('body').evaluate(el=>el.classList.contains('guest-read-only'))))throw Error('Guest gate missing');
+ await click(Number(process.env.PHONE_W||390)<768?'#mobileInspectorTrigger':'#topRightCountryToggleBtn');
+ await p.waitForFunction(()=>!document.getElementById('accountPopover').classList.contains('drawer-minimized'));
+ if(await p.locator('#tabPanelAddSpot').evaluate(el=>!el.classList.contains('hidden')))throw Error('Guest opened place editor');
+ await click('#closeAccountPopoverBtn');
+ await click('#toggleSidebarBtn');await click('[data-sidebar-open-country="Japan"]');
+ if(await p.locator('#inspectorFooterToggleTabLabel').textContent()!=='Sign in to add')throw Error('Guest save CTA missing');
+ await click('#inspectorFooterToggleTabBtn');
+ await p.waitForFunction(()=>!document.getElementById('accountPopover').classList.contains('drawer-minimized'));
+ await click('#closeAccountPopoverBtn');
+ await click(Number(process.env.PHONE_W||390)<768?'#mobileInspectorTrigger':'#topRightCountryToggleBtn');
+ await click('[data-status="visited"]');
+ await p.waitForFunction(()=>!document.getElementById('accountPopover').classList.contains('drawer-minimized'));
+ await click('#closeAccountPopoverBtn');
+ if(await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'))!==initial||await p.locator('#statTotalPinsCount').textContent()!=='4')throw Error('Guest altered existing places');
+ if(await p.locator('#importDataInput').isEnabled())throw Error('Guest import is available');
+ if(errors.length)throw Error(errors.join(';'));
+ console.log('PASS: guest can browse, Add and country tagging require account, local backup preserved.');await b.close();return;
 }
 const phoneCredits=Number(process.env.PHONE_W||390)<768;
 const creditBounds=()=>p.locator('#worldMap .leaflet-control-attribution').evaluate(el=>{const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,right:r.right,text:el.textContent};});

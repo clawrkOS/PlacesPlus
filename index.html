@@ -1539,7 +1539,7 @@
             let photoLookupGeneration=0, lastAutomaticPhotoQuery='';
             let isPickingCoordsOnMap = false;
             let townBoundaryLayer = null;
-            let activeMapRegion=null,regionLookupController=null,regionLookupGeneration=0;
+            let activeMapRegion=null,regionLookupController=null,regionLookupGeneration=0,regionReleaseTimer=null;
             const regionLookupCache=new Map();
             let previewSearchMarker = null;
             let quickPinCoords = null;
@@ -1708,7 +1708,7 @@
             }
 
             async function backgroundAutoFetchPhotosForSpot(countryName, spotId) {
-                if (!countryName || !spotId) return;
+                if (!countryName || !spotId || !cloudController?.active()) return;
                 const cObj = appData.countries[countryName];
                 if (!cObj || !Array.isArray(cObj.spots)) return;
                 const spot = cObj.spots.find(s => s.id === spotId);
@@ -1716,7 +1716,7 @@
 
                 try {
                     const fetched = await fetchPlacePhotosAuto(spot.name, spot.lat, spot.lng, countryName, 3);
-                    if (!Array.isArray(fetched) || fetched.length === 0) return;
+                    if (!cloudController?.active() || !Array.isArray(fetched) || fetched.length === 0) return;
                     const currentCountryObj = appData.countries[countryName];
                     const liveSpot = currentCountryObj && Array.isArray(currentCountryObj.spots)
                         ? currentCountryObj.spots.find(s => s.id === spotId)
@@ -1794,31 +1794,36 @@
             const desktopHover=matchMedia('(min-width:768px) and (hover:hover) and (pointer:fine)');
             const hoverLabel=document.getElementById('countryHoverLabel'),hoverText=hoverLabel.firstElementChild;
             const mapElement=map.getContainer();
-            let hoverCountryName=null,hoverFrame=0,hoverTime=0,hoverX=0,hoverY=0,hoverTargetX=0,hoverTargetY=0,hoverHalfWidth=0,hoverHeight=0,hoverMoving=false;
+            let hoverCountryName=null,hoverFrame=0,hoverTime=0,hoverX=0,hoverY=0,hoverTargetX=0,hoverTargetY=0,hoverHalfWidth=0,hoverHeight=0,hoverMoving=false,hoverAngle=0;
             let hoverRect=mapElement.getBoundingClientRect();
             function hideCountryHover(){
                 hoverCountryName=null;hoverLabel.classList.remove('is-visible');
                 if(hoverFrame)cancelAnimationFrame(hoverFrame);
-                hoverFrame=0;hoverTime=0;
+                hoverFrame=0;hoverTime=0;hoverAngle=0;
             }
-            function paintCountryHover(x,y){hoverLabel.style.transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0)';}
+            function paintCountryHover(x,y,angle){
+                hoverLabel.style.transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0)';
+                hoverText.style.transform='translate(-50%,-100%) rotate('+angle.toFixed(2)+'deg)';
+            }
             function tickCountryHover(now){
                 hoverFrame=0;
                 if(!hoverCountryName||hoverMoving||!desktopHover.matches)return;
                 const dt=hoverTime?Math.min(50,Math.max(0,now-hoverTime)):16.67;
                 hoverTime=now;
                 const ease=reduceMapMotion.matches?1:1-Math.exp(-dt/38);
+                const tiltTarget=reduceMapMotion.matches?0:Math.max(-7,Math.min(7,(hoverTargetX-hoverX)*0.13));
+                hoverAngle+=(tiltTarget-hoverAngle)*(reduceMapMotion.matches?1:1-Math.exp(-dt/42));
                 hoverX+=(hoverTargetX-hoverX)*ease;hoverY+=(hoverTargetY-hoverY)*ease;
-                if(Math.hypot(hoverTargetX-hoverX,hoverTargetY-hoverY)<=0.35){
-                    hoverX=hoverTargetX;hoverY=hoverTargetY;paintCountryHover(hoverX,hoverY);hoverTime=0;return;
+                if(Math.hypot(hoverTargetX-hoverX,hoverTargetY-hoverY)<=0.35&&Math.abs(hoverAngle)<0.12){
+                    hoverX=hoverTargetX;hoverY=hoverTargetY;hoverAngle=0;paintCountryHover(hoverX,hoverY,0);hoverTime=0;return;
                 }
-                paintCountryHover(hoverX,hoverY);hoverFrame=requestAnimationFrame(tickCountryHover);
+                paintCountryHover(hoverX,hoverY,hoverAngle);hoverFrame=requestAnimationFrame(tickCountryHover);
             }
             function updateHoverTarget(event,instant=false){
                 if(!event||!Number.isFinite(event.clientX)||!Number.isFinite(event.clientY))return;
                 hoverTargetX=Math.max(hoverHalfWidth+8,Math.min(hoverRect.width-hoverHalfWidth-8,event.clientX-hoverRect.left));
                 hoverTargetY=Math.max(hoverHeight+8,event.clientY-hoverRect.top-14);
-                if(instant||reduceMapMotion.matches){hoverX=hoverTargetX;hoverY=hoverTargetY;paintCountryHover(hoverX,hoverY);return;}
+                if(instant||reduceMapMotion.matches){hoverX=hoverTargetX;hoverY=hoverTargetY;hoverAngle=0;paintCountryHover(hoverX,hoverY,0);return;}
                 if(!hoverFrame){hoverTime=0;hoverFrame=requestAnimationFrame(tickCountryHover);}
             }
             function showCountryHover(name,event){
@@ -2287,6 +2292,7 @@
             }
             function clearTownBoundaryAndPreview() {
                 regionLookupGeneration++;
+                clearTimeout(regionReleaseTimer);regionReleaseTimer=null;
                 regionLookupController?.abort();
                 regionLookupController=null;activeMapRegion=null;setRegionBadge('');
                 if (townBoundaryLayer) {
@@ -2297,7 +2303,31 @@
                     map.removeLayer(previewSearchMarker);
                     previewSearchMarker = null;
                 }
+                regionVisualPane.style.opacity='1';
+                document.getElementById('activeRegionBadge').classList.remove('is-fading');
             }
+
+            function updateLocalRegionOnZoom(){
+                if(!activeMapRegion)return;
+                const fade=Math.max(0,Math.min(1,(map.getZoom()-activeMapRegion.releaseZoom)/2));
+                regionVisualPane.style.opacity=String(fade);
+                document.getElementById('activeRegionBadge').classList.toggle('is-fading',fade===0);
+                if(fade>0&&regionReleaseTimer!==null){clearTimeout(regionReleaseTimer);regionReleaseTimer=null;}
+            }
+            map.on('zoom',updateLocalRegionOnZoom);
+            map.on('zoomend',()=>{
+                updateLocalRegionOnZoom();
+                if(!activeMapRegion||map.getZoom()>activeMapRegion.releaseZoom)return;
+                clearTimeout(regionReleaseTimer);
+                const region=activeMapRegion;
+                regionReleaseTimer=setTimeout(()=>{
+                    regionReleaseTimer=null;
+                    if(activeMapRegion!==region||map.getZoom()>region.releaseZoom)return;
+                    const peek=inspectorDrawer.classList.contains('mobile-sheet-peeking');
+                    clearTownBoundaryAndPreview();
+                    if(peek)minimizeCountryInspector();
+                },reduceMapMotion.matches?0:180);
+            });
 
             document.getElementById('clearActiveRegionBtn').addEventListener('click',clearTownBoundaryAndPreview);
             async function selectRegionAtPoint(latlng,country,code,layer){
@@ -2331,7 +2361,9 @@
                         setRegionBadge('Local area','No defined region found');return;
                     }
                     const hasBoundary=['Polygon','MultiPolygon'].includes(result.geojson?.type);
-                    activeMapRegion={name,latlng,zoom};
+                    const countryFitZoom=layer?.getBounds?.().isValid()?map.getBoundsZoom(layer.getBounds(),false,L.point(window.innerWidth<768?[48,130]:[450,120])):5;
+                    const releaseZoom=Math.max(map.getMinZoom(),Math.min(zoom-2,countryFitZoom));
+                    activeMapRegion={name,latlng,zoom,releaseZoom};
                     if(hasBoundary){
                         // A real administrative polygon only; no fabricated rectangle.
                         townBoundaryLayer=L.geoJSON(result.geojson,{pane:'regionVisualPane',interactive:false,style:{color:'#a5be90',weight:1.5,opacity:0.8,fillColor:'#86a375',fillOpacity:0.035}}).addTo(map);
@@ -2437,7 +2469,7 @@
             map.on('zoomend', () => {
                 if (map.getZoom() <= 4 && (focusedCountryName || townBoundaryLayer)) {
                     focusedCountryName = null;
-                    if(!hasUnsavedPlaceDraft())clearTownBoundaryAndPreview();
+                    if(!hasUnsavedPlaceDraft()&&!activeMapRegion)clearTownBoundaryAndPreview();
                     if (geoJsonLayer) geoJsonLayer.setStyle(styleCountryFeature);
                 }
             });
@@ -2462,19 +2494,25 @@
                 return JSON.parse(JSON.stringify(DEFAULT_EMPTY_DATA));
             }
 
+            function requireAccountToEdit(){
+                if(cloudController?.active())return true;
+                showToast('Sign in to an approved account to save or edit places.');
+                if(accountPopover.classList.contains('drawer-minimized'))toggleAccountBtn.click();
+                return false;
+            }
+            function syncAccountEditingUI(active){
+                document.body.classList.toggle('guest-read-only',!active);
+                document.getElementById('importDataInput').disabled=!active;
+                document.getElementById('resetDemoOrClearBtn').disabled=true;
+                if(currentInspectorTab==='explore')inspectorFooterToggleTabLabel.textContent=active?'+ Add place':'Sign in to add';
+            }
             function saveAppData() {
-                sanitizeDraftCountries(appData);
-                if (cloudController?.active()) {
-                    cloudController.changed(appData);
-                } else {
-                    try {
-                        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-                        document.getElementById("localStorageWarning").hidden=true;
-                    } catch (e) {
-                        document.getElementById('localStorageWarning').hidden=false;
-                        console.warn('Storage write warning:', e);
-                    }
+                if(!cloudController?.active()){
+                    appData=loadAppData();renderSavedData();
+                    requireAccountToEdit();return;
                 }
+                sanitizeDraftCountries(appData);
+                cloudController.changed(appData);
                 renderSavedData();
             }
 
@@ -3077,13 +3115,14 @@
                 tabPanelAddSpot.classList.toggle('hidden', isExplore);
                 document.getElementById('inspectorSaveActions').hidden = isExplore;
                 if (inspectorFooterToggleTabLabel) {
-                    inspectorFooterToggleTabLabel.textContent = isExplore ? '+ Add place' : '← Saved places';
+                    inspectorFooterToggleTabLabel.textContent = isExplore ? (cloudController?.active()?'+ Add place':'Sign in to add') : '← Saved places';
                 }
             }
 
             if (inspectorFooterToggleTabBtn) {
                 inspectorFooterToggleTabBtn.addEventListener('click', () => {
                     if (currentInspectorTab === 'explore') {
+                        if(!requireAccountToEdit())return;
                         resetSpotForm();
                         switchInspectorTab('add');
                     } else {
@@ -3172,6 +3211,7 @@
             }
 
             function openQuickAddSpotInspector(focusSearch = true) {
+                if(!requireAccountToEdit())return false;
                 activeInspectorCountry = null;
                 setInspectorDraftHeaderVisibility(true);
                 document.getElementById('inspectorCountryName').textContent = 'Add Location';
@@ -3230,6 +3270,7 @@
             document.querySelectorAll('.country-status-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     if (!activeInspectorCountry || isDraftCountryName(activeInspectorCountry)) return;
+                    if(!requireAccountToEdit())return;
                     const nextStatus = btn.dataset.status;
                     const resolvedCode = resolveIso3Code(activeInspectorCountry, appData.countries[activeInspectorCountry]?.code);
                     if (!appData.countries[activeInspectorCountry]) {
@@ -3373,6 +3414,7 @@
                 listEl.querySelectorAll('[data-delete-spot]').forEach(btn => {
                     btn.addEventListener('click', (e) => {
                         e.stopPropagation();
+                        if(!requireAccountToEdit())return;
                         const sId = btn.getAttribute('data-delete-spot');
                         const cObj = appData.countries[countryName];
                         if (!cObj || !Array.isArray(cObj.spots)) return;
@@ -3388,7 +3430,7 @@
 
             // Manual Spot Form Controls
             function openEditSpotInInspector(countryName, spotId) {
-                if (!countryName || !spotId) return;
+                if (!countryName || !spotId || !requireAccountToEdit()) return;
                 if(hasUnsavedPlaceDraft()){
                     if(document.getElementById('editingSpotId').value===spotId)resumePlaceDraft();
                     else blockDraftReplacement();
@@ -3480,6 +3522,7 @@
                 else setCategoryScope(true);
             });
             document.getElementById('createCustomCategoryBtn').addEventListener('click',()=>{
+                if(!requireAccountToEdit())return;
                 const input=document.getElementById('customCategoryName'),label=input.value.trim();
                 if(!label){showCategoryMessage('Enter a category name.');return;}
                 const duplicate=categoryLibrary.registry(appData).find(c=>c.id!==editingCategoryId&&categoryLibrary.norm(c.label)===categoryLibrary.norm(label));
@@ -3743,6 +3786,7 @@
             document.getElementById('addSpotForm').addEventListener('submit', async (e) => {
                 if(!categoryPicker.hidden){e.preventDefault();return;}
                 e.preventDefault();
+                if(!requireAccountToEdit())return;
                 const name = document.getElementById('spotNameInput').value.trim();
                 if (!name) return;
 
@@ -3789,6 +3833,7 @@
                 if (!activeInspectorCountry || isDraftCountryName(activeInspectorCountry)) return;
 
                 const editingId = document.getElementById('editingSpotId').value;
+                if(!requireAccountToEdit())return;
                 const duplicate=!editingId&&window.PlacesDiscovery.findDuplicate(appData,{name,lat:latVal,lng:lngVal});
                 if(duplicate&&!confirm('You already saved “'+duplicate.spot.name+'” in '+duplicate.countryName+'. Save another copy?'))return;
                 const resolvedCode = resolveIso3Code(activeInspectorCountry, appData.countries[activeInspectorCountry]?.code);
@@ -4521,6 +4566,7 @@
             document.addEventListener('keydown',e=>{if(e.key==='Escape')interruptDraftNavigation();},true);
 
             function openPlaceDraftFromSearch(place) {
+                if(!requireAccountToEdit())return;
                 const country=findParentCountryEntry(place);
                 if(isDraftCountryName(country.name) || !Number.isFinite(Number(place.lat)) || !Number.isFinite(Number(place.lon)))return;
                 // Preserve drafts when switching from search; never persist until Save.
@@ -4532,7 +4578,7 @@
                 const openDraft=()=>{
                     if(token!==draftNavigationToken)return;
                     draftNavigationPending=false;
-                    if(mapSearchActive)return;
+                    if(mapSearchActive||!requireAccountToEdit())return;
                     clearTownBoundaryAndPreview();
                     openQuickAddSpotInspector(false);
                     chooseAddPlace(place,true);
@@ -4628,7 +4674,7 @@
             // Right-Click / Long-Press Quick Pin on Map
             const quickPinPopover = document.getElementById('quickPinPopover');
             map.on('contextmenu', async (e) => {
-                if(isPickingCoordsOnMap)return;
+                if(isPickingCoordsOnMap||!requireAccountToEdit())return;
                 quickPinCoords = e.latlng;
                 const requestCoords=quickPinCoords;
                 quickPinCountry=null;
@@ -4677,7 +4723,7 @@
             });
 
             document.getElementById('quickPinSaveBtn').addEventListener('click', () => {
-                if(!quickPinCoords)return;
+                if(!quickPinCoords||!requireAccountToEdit())return;
                 const hasDraft=hasUnsavedPlaceDraft();
                 if(hasDraft&&!confirm('Replace the current unsaved place draft?'))return;
                 const coords=quickPinCoords,name=document.getElementById('quickPinNameInput').value.trim()||'Pinned place';
@@ -5250,6 +5296,7 @@
             checkIncomingShareHash();
 
             document.getElementById('sharedImportConfirmBtn').addEventListener('click', () => {
+                if(!requireAccountToEdit())return;
                 if (pendingSharedPayload && pendingSharedPayload.countries) {
                     let addedCount = 0;
                     let skippedCount = 0;
@@ -5333,11 +5380,14 @@
                 showToast('Backup exported');
             });
 
+            document.querySelector('label:has(#importDataInput)')?.addEventListener('click',e=>{if(!cloudController?.active()){e.preventDefault();requireAccountToEdit();}});
             document.getElementById('importDataInput').addEventListener('change', (e) => {
+                if(!requireAccountToEdit())return;
                 const file = e.target.files && e.target.files[0];
                 if (!file) return;
                 const reader = new FileReader();
                 reader.onload = () => {
+                    if(!requireAccountToEdit())return;
                     try {
                         const parsed = JSON.parse(reader.result);
                         if (parsed && typeof parsed.countries === 'object') {
@@ -5352,14 +5402,8 @@
                 reader.readAsText(file);
             });
 
-            document.getElementById('resetDemoOrClearBtn').addEventListener('click', () => {
-                if(cloudController?.active() || !confirm('Clear all places stored on this browser? Export a backup first if you want to keep them.'))return;
-                appData = JSON.parse(JSON.stringify(DEFAULT_EMPTY_DATA));
-                exitCountryFocusMode();
-                saveAppData();
-                settingsPopover.classList.add('drawer-minimized');
-                showToast('All saved data cleared');
-            });
+            // Legacy browser data stays available for export or copying into an account.
+            document.getElementById('resetDemoOrClearBtn').hidden=true;
 
             // Initial Render
             refreshCategorySelectors();
@@ -5371,13 +5415,12 @@
                 hasDraft: hasUnsavedPlaceDraft,
                 notify: showToast,
                 replace: data => { appData = data; resetSpotForm(); renderSavedData(); },
-                mode: active => {
-                    document.querySelector('#resetDemoOrClearBtn').disabled = active;
-                },
+                mode: active => {syncAccountEditingUI(active);},
                 openSettings: () => {
                     if (accountPopover.classList.contains('drawer-minimized')) toggleAccountBtn.click();
                 }
             }) || null;
+            syncAccountEditingUI(!!cloudController?.active());
         });
     </script>
 </body>

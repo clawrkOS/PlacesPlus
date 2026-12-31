@@ -816,6 +816,10 @@ body.map-in-motion:not(.solid-mode) .leaflet-popup-content-wrapper{backdrop-filt
 /* One compositor-friendly country label, not a sticky Leaflet tooltip. */
 #countryHoverLabel {position:absolute;left:0;top:0;z-index:680;pointer-events:none;opacity:0;visibility:hidden;will-change:transform;transition:opacity 100ms ease;}
 #countryHoverLabel.is-visible {opacity:1;visibility:visible;}
-#countryHoverLabel>span {display:block;width:max-content;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:absolute;transform:translate(-50%,-100%);background:#202923;color:#dce9d5;border:1px solid #59695c;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:500;line-height:1.25;box-shadow:0 2px 6px #0005;}
+#countryHoverLabel>span {display:block;width:max-content;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:absolute;transform:translate(-50%,-100%);transform-origin:center bottom;background:#202923;color:#dce9d5;border:1px solid #59695c;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:500;line-height:1.25;box-shadow:0 2px 6px #0005;}
 @media(max-width:767px),(hover:none),(pointer:coarse){#countryHoverLabel{display:none!important;}}
 @media(prefers-reduced-motion:reduce){#countryHoverLabel{transition:none;}}
+
+.region-visual-overlay,.active-region-badge{transition:opacity 180ms ease-out;}
+.active-region-badge.is-fading{opacity:0;}
+@media(prefers-reduced-motion:reduce){.region-visual-overlay,.active-region-badge{transition:none;}}
