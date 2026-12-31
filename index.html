@@ -1045,6 +1045,7 @@
                 </div>
 
                 <!-- Backup & Data Management -->
+                <details class="map-source-details glass-card-inner"><summary>Map sources &amp; credits</summary><p>Street map: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors and <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>. Satellite imagery: <a href="https://goto.arcgisonline.com/maps/World_Imagery" target="_blank" rel="noopener noreferrer">Esri World Imagery</a>, Vantor, Earthstar Geographics and the GIS User Community.</p></details>
                 <div class="p-3.5 rounded-2xl glass-card-inner space-y-2">
                     <div class="text-[12px] font-semibold text-[#daffd6]">Local Data Backup</div>
                     <div class="grid grid-cols-2 gap-2">
@@ -1246,7 +1247,7 @@
             <div class="px-4 pt-4 pb-3 shrink-0 space-y-2.5">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                        <h2 id="inspectorCountryName" class="drawer-morph-fade text-[#daffd6]" style="font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 0;">Japan</h2>
+                        <div class="inspector-title-stack"><span class="inspector-mode-label" aria-hidden="true">Place editor</span><h2 id="inspectorCountryName" class="drawer-morph-fade text-[#daffd6]" style="font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 0;">Japan</h2></div>
                         <span id="inspectorCountryCodeBadge" class="shrink-0">JPN</span>
                     </div>
                     <div class="drawer-morph-fade flex items-center gap-2 shrink-0" style="gap: 8px;">
@@ -1333,9 +1334,9 @@
                             <button type="button" class="glass-btn new-category-button" id="showCategoryCreateBtn">+ New category</button>
                             <div id="newCategoryEditor" hidden class="category-create">
                                 <label>Name<input id="customCategoryName" type="text" maxlength="48" class="glass-input add-field" placeholder="e.g. Towers"/></label>
-                                <label>Icon<select id="customCategoryIcon" class="glass-input add-field" aria-label="Category icon"></select></label>
+                                <div class="category-style-row"><label>Icon<select id="customCategoryIcon" class="glass-input add-field" aria-label="Category icon"></select></label><label>Pin color<span class="category-color-field"><span id="customCategoryColorPreview" aria-hidden="true"></span><select id="customCategoryColor" class="glass-input add-field" aria-label="Category pin color"></select></span></label></div>
                                 <label>Match keywords <small>Optional; comma-separated</small><input id="customCategoryKeywords" type="text" maxlength="250" class="glass-input add-field" placeholder="tower, observation tower, man_made=tower"/></label>
-                                <button id="createCustomCategoryBtn" type="button" class="glass-btn new-category-button">Save category</button>
+                                <p id="customCategoryMessage" role="status" class="add-helper" hidden></p><button id="createCustomCategoryBtn" type="button" class="glass-btn new-category-button">Save category</button>
                             </div>
                         </div>
                     </section>
@@ -1762,9 +1763,11 @@
                 zoomSnap: 1,
                 preferCanvas: true,
                 zoomControl: false,
-                attributionControl: false,
+                attributionControl: true,
                 worldCopyJump: true
             });
+
+            map.attributionControl.setPrefix(false);
 
             // Avoid repeated backdrop recomposition while the map is flying or being dragged.
             let mapSurfaceRestore;
@@ -1781,7 +1784,7 @@
                     updateWhenIdle: true,
                     keepBuffer: 1,
                     crossOrigin: 'anonymous',
-                    attribution: '&copy; OpenStreetMap contributors, &copy; CARTO'
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors · &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>'
                 }),
                 light: L.tileLayer(`https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png?key=${CARTO_API_KEY}`, {
                     subdomains: 'abcd',
@@ -1792,10 +1795,11 @@
                     updateWhenIdle: true,
                     keepBuffer: 1,
                     crossOrigin: 'anonymous',
-                    attribution: '&copy; OpenStreetMap contributors, &copy; CARTO'
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors · &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>'
                 }),
                 satellite: L.layerGroup([
                     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                        attribution: '<a href="https://goto.arcgisonline.com/maps/World_Imagery" target="_blank" rel="noopener noreferrer">Imagery: Esri and contributors</a>',
                         attribution: 'Tiles &copy; Esri',
                         maxZoom: 19,
                         maxNativeZoom: 18,
@@ -2341,9 +2345,7 @@
                 let visitedCount = 0;
                 let totalPins = 0;
 
-                markerClusterGroup.clearLayers();
-                spotMarkerMap.clear();
-
+                const liveMarkerIds=new Set(), addedMarkers=[], removedMarkers=[];
                 Object.entries(appData.countries).forEach(([countryName, cData]) => {
                     if (cData.status === 'want') wantCount++;
                     if (cData.status === 'visited') visitedCount++;
@@ -2353,8 +2355,16 @@
                         totalPins++;
                         if (typeof spot.lat === 'number' && typeof spot.lng === 'number' && !isNaN(spot.lat) && !isNaN(spot.lng)) {
                             const cat = getCategoryMeta(spot.category);
+                            liveMarkerIds.add(spot.id);
+                            const previous=spotMarkerMap.get(spot.id);
+                            // Compare render-relevant fields without copying photo data or rebuilding
+                            // unchanged clusters on every edit, custom category save or cloud sync.
+                            const markerKey=[countryName,spot.lat,spot.lng,spot.name,spot.category,cat.label,cat.color,cat.emoji,!!spot.starred,spot.notes,spot.mapsUrl,JSON.stringify(spot.tags||[]),JSON.stringify(spot.photoCredits||{}),...(Array.isArray(spot.photos)?spot.photos.slice(0,3):[])];
+                            const oldKey=previous?.options?.placesRenderKey;
+                            if(oldKey&&oldKey.length===markerKey.length&&oldKey.every((value,i)=>value===markerKey[i]))return;
+                            if(previous)removedMarkers.push(previous);
                             const icon=placePinIcon(spot.category,{starred:!!spot.starred});
-                            const marker=L.marker([spot.lat,spot.lng],{icon,title:spot.name,alt:spot.name,keyboard:true});
+                            const marker=L.marker([spot.lat,spot.lng],{icon,title:spot.name,alt:spot.name,keyboard:true,placesRenderKey:markerKey});
                             marker.on('popupopen',()=>marker.getElement()?.classList.add('is-pin-selected'));
                             marker.on('popupclose',()=>marker.getElement()?.classList.remove('is-pin-selected'));
                             const tagsHtml = Array.isArray(spot.tags) && spot.tags.length
@@ -2403,10 +2413,16 @@
                             `, { closeButton: false, closeOnClick: true, maxWidth: 340 });
 
                             spotMarkerMap.set(spot.id, marker);
-                            markerClusterGroup.addLayer(marker);
+                            addedMarkers.push(marker);
                         }
                     });
                 });
+
+                for(const [id,marker] of spotMarkerMap){
+                    if(!liveMarkerIds.has(id)){removedMarkers.push(marker);spotMarkerMap.delete(id);}
+                }
+                if(removedMarkers.length)markerClusterGroup.removeLayers(removedMarkers);
+                if(addedMarkers.length)markerClusterGroup.addLayers(addedMarkers);
 
                 document.getElementById('statWantCount').textContent = wantCount;
                 document.getElementById('statVisitedCount').textContent = visitedCount;
@@ -2578,9 +2594,21 @@
                     const groups=window.PlacesDiscovery.collections(filteredEntries);
                     container.innerHTML='<div class="saved-mode-note">Collections are built from your saved tags and must-visits.</div>'+ (groups.length?groups.map(group=>{
                         const open=expandedSavedCollections.has(group.key)||!!searchQ;
-                        return `<section class="saved-collection glass-card-inner"><button type="button" class="saved-collection-toggle" data-saved-collection="${escapeHtml(group.key)}" aria-expanded="${open}"><span>${escapeHtml(group.icon)}</span><strong>${escapeHtml(group.key.startsWith('tag:')?group.label.slice(1):group.label)}</strong><small>${group.items.length}</small><i class="fa-solid fa-chevron-${open?'up':'down'}" aria-hidden="true"></i></button>${open?`<div class="saved-collection-list">${cloudController?.active()?`<button type="button" class="glass-btn saved-collection-share" data-share-collection="${escapeHtml(group.key)}"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Share collection privately</button>`:''}${group.items.map(item=>savedDiscoveryRow(item)).join('')}</div>`:''}</section>`;
+                        return `<section class="saved-collection glass-card-inner"><button type="button" class="saved-collection-toggle" data-saved-collection="${escapeHtml(group.key)}" aria-expanded="${open}"><span>${escapeHtml(group.icon)}</span><strong>${escapeHtml(group.key.startsWith('tag:')?group.label.slice(1):group.label)}</strong><small>${group.items.length}</small><i class="fa-solid fa-chevron-${open?'up':'down'}" aria-hidden="true"></i></button>${open?`<div class="saved-collection-list"><div class="saved-collection-actions"><button type="button" class="glass-btn saved-collection-share" data-map-collection="${escapeHtml(group.key)}"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> View on map</button>${cloudController?.active()?`<button type="button" class="glass-btn saved-collection-share" data-share-collection="${escapeHtml(group.key)}"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Share privately</button>`:''}</div>${group.items.map(item=>savedDiscoveryRow(item)).join('')}</div>`:''}</section>`;
                     }).join(''):'<div class="saved-mode-note">Add tags or mark a must-visit to create a collection.</div>');
                     container.querySelectorAll('[data-saved-collection]').forEach(btn=>btn.addEventListener('click',()=>{const key=btn.dataset.savedCollection;if(expandedSavedCollections.has(key))expandedSavedCollections.delete(key);else expandedSavedCollections.add(key);renderBucketListSidebar();}));
+                    container.querySelectorAll('[data-map-collection]').forEach(btn=>btn.addEventListener('click',()=>{
+                        const group=groups.find(g=>g.key===btn.dataset.mapCollection);
+                        const coordinates=(group?.items||[]).map(({spot})=>[spot.lat,spot.lng]).filter(pair=>pair.every(Number.isFinite));
+                        if(!coordinates.length){showToast('This collection has no map coordinates');return;}
+                        exitCountryFocusMode();
+                        const phone=window.innerWidth<768;
+                        if(phone&&!document.getElementById('bucketListSidebar').classList.contains('drawer-minimized'))document.getElementById('toggleSidebarBtn').click();
+                        const bounds=L.latLngBounds(coordinates);
+                        const options={paddingTopLeft:L.point(phone?30:380,90),paddingBottomRight:L.point(45,45),maxZoom:14,duration:.85};
+                        if(matchMedia('(prefers-reduced-motion: reduce)').matches)map.fitBounds(bounds,{...options,animate:false});
+                        else map.flyToBounds(bounds,options);
+                    }));
                     container.querySelectorAll('[data-share-collection]').forEach(btn=>btn.addEventListener('click',()=>{
                         const group=groups.find(g=>g.key===btn.dataset.shareCollection);
                         if(!group||!cloudController?.active())return;
@@ -2602,18 +2630,8 @@
                     const iso = resolveIso3Code(countryName, cData.code);
                     const spotsListHtml = isExpanded && spots.length > 0
                         ? `
-                            <div class="mt-2 pt-2 space-y-1" style="border-top: 1px solid rgba(255,255,255,0.06);">
-                                ${spots.map(sp => {
-                                    const cat = getCategoryMeta(sp.category);
-                                    return `
-                                        <button type="button" data-sidebar-country="${escapeHtml(countryName)}" data-sidebar-spot="${escapeHtml(sp.id)}" class="w-full px-2.5 py-1.5 rounded-xl hover:bg-white/10 flex items-center justify-between gap-2 text-left transition">
-                                            <span class="text-[12px] text-[#daffd6] truncate">
-                                                ${sp.starred ? '<span class="text-[#1cb60e] mr-1">★</span>' : ''}${escapeHtml(cat.emoji)} ${escapeHtml(sp.name)}
-                                            </span>
-                                            <span class="text-[10px] text-[#dbdbdb]/50 shrink-0">${escapeHtml(cat.label)}</span>
-                                        </button>
-                                    `;
-                                }).join('')}
+                            <div class="mt-2 pt-2 space-y-1 country-spot-list" style="border-top: 1px solid rgba(255,255,255,0.06);">
+                                ${spots.map(sp=>savedDiscoveryRow({countryName,spot:sp},getCategoryMeta(sp.category).label)).join('')}
                             </div>
                         `
                         : '';
@@ -2802,6 +2820,7 @@
             function switchInspectorTab(tab) {
                 currentInspectorTab = tab;
                 const isExplore = tab === 'explore';
+                inspectorDrawer.classList.toggle('is-place-editor',!isExplore);
                 tabPanelExploreSaved.classList.toggle('hidden', !isExplore);
                 tabPanelAddSpot.classList.toggle('hidden', isExplore);
                 document.getElementById('inspectorSaveActions').hidden = isExplore;
@@ -3139,15 +3158,15 @@
                 switchInspectorTab('add');
             }
 
-            let pickerCustom=false;
+            let pickerCustom=false, editingCategoryId=null;
             const categoryPicker=document.getElementById('categoryPicker'),categorySearch=document.getElementById('categorySearchInput');
             function renderCategoryOptions(){
                 const q=categoryLibrary.norm(categorySearch.value);const items=categoryLibrary.registry(appData).filter(c=>(c.group==='Custom')===pickerCustom&&(!q||categoryLibrary.norm(c.label+' '+(c.keywords||[]).join(' ')).includes(q)));
                 const groups=[...new Set(items.map(c=>c.group))];
-                document.getElementById('categoryOptions').innerHTML=groups.map(g=>`<div class="category-option-group"><small>${escapeHtml(g)}</small>${items.filter(c=>c.group===g).map(c=>`<button type="button" data-choose-category="${escapeHtml(c.id)}" aria-pressed="${c.id===selectedSpotCat}" class="glass-btn category-option${c.id===selectedSpotCat?' tonal-pill-selected':''}">${escapeHtml(c.emoji)} <span>${escapeHtml(c.label)}</span>${c.id===selectedSpotCat?' <span aria-hidden="true">✓</span>':''}</button>`).join('')}</div>`).join('')||'<p class="add-helper">No categories found. Create one in Custom.</p>';
+                document.getElementById('categoryOptions').innerHTML=groups.map(g=>`<div class="category-option-group"><small>${escapeHtml(g)}</small>${items.filter(c=>c.group===g).map(c=>`<div class="category-choice-row"><button type="button" data-choose-category="${escapeHtml(c.id)}" aria-pressed="${c.id===selectedSpotCat}" class="glass-btn category-option${c.id===selectedSpotCat?' tonal-pill-selected':''}">${escapeHtml(c.emoji)} <span>${escapeHtml(c.label)}</span>${c.id===selectedSpotCat?' <span aria-hidden="true">✓</span>':''}</button>${c.group==='Custom'?`<button type="button" data-edit-category="${escapeHtml(c.id)}" class="glass-btn category-edit-button" aria-label="Edit category ${escapeHtml(c.label)}" title="Edit category"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>`:''}</div>`).join('')}</div>`).join('')||'<p class="add-helper">No matching categories. Create one in Custom.</p>';
             }
-            function setCategoryScope(custom){document.getElementById('newCategoryEditor').hidden=true;document.getElementById('showCategoryCreateBtn').textContent='+ New category';pickerCustom=custom;categorySearch.value='';document.getElementById('builtinCategoryTab').classList.toggle('tonal-pill-selected',!custom);document.getElementById('customCategoryTab').classList.toggle('tonal-pill-selected',custom);document.getElementById('builtinCategoryTab').setAttribute('aria-pressed',String(!custom));document.getElementById('customCategoryTab').setAttribute('aria-pressed',String(custom));document.getElementById('newCategoryControls').hidden=!custom;renderCategoryOptions();}
-            function closeCategoryPicker(){document.getElementById('saveSpotSubmitBtn').disabled=false;document.getElementById('showCategoryCreateBtn').textContent='+ New category';categoryPicker.hidden=true;document.getElementById('categoryPickerBtn').setAttribute('aria-expanded','false');document.getElementById('newCategoryEditor').hidden=true;}
+            function setCategoryScope(custom){editingCategoryId=null;categoryPicker.classList.remove('is-creating-category');document.getElementById('newCategoryEditor').hidden=true;document.getElementById('showCategoryCreateBtn').textContent='+ New category';pickerCustom=custom;categorySearch.value='';document.getElementById('builtinCategoryTab').classList.toggle('tonal-pill-selected',!custom);document.getElementById('customCategoryTab').classList.toggle('tonal-pill-selected',custom);document.getElementById('builtinCategoryTab').setAttribute('aria-pressed',String(!custom));document.getElementById('customCategoryTab').setAttribute('aria-pressed',String(custom));document.getElementById('newCategoryControls').hidden=!custom;renderCategoryOptions();}
+            function closeCategoryPicker(){editingCategoryId=null;categoryPicker.classList.remove('is-creating-category');document.getElementById('saveSpotSubmitBtn').disabled=false;document.getElementById('showCategoryCreateBtn').textContent='+ New category';categoryPicker.hidden=true;document.getElementById('categoryPickerBtn').setAttribute('aria-expanded','false');document.getElementById('newCategoryEditor').hidden=true;}
             function refreshCategorySelectors(){
                 const registry=categoryLibrary.registry(appData);
                 for(const [id,mode] of [['filterCategorySelect','filter'],['quickPinCategorySelect','pin']]){
@@ -3163,16 +3182,49 @@
             document.getElementById('builtinCategoryTab').addEventListener('click',()=>setCategoryScope(false));
             document.getElementById('customCategoryTab').addEventListener('click',()=>setCategoryScope(true));
             categorySearch.addEventListener('input',renderCategoryOptions);
-            document.getElementById('categoryOptions').addEventListener('click',e=>{const btn=e.target.closest('[data-choose-category]');if(!btn)return;selectedSpotCat=btn.dataset.chooseCategory;categoryWasChosen=true;updateSpotFormControls();closeCategoryPicker();});
+            document.getElementById('categoryOptions').addEventListener('click',e=>{const edit=e.target.closest('[data-edit-category]');if(edit){openCategoryEditor(edit.dataset.editCategory);return;}const btn=e.target.closest('[data-choose-category]');if(!btn)return;selectedSpotCat=btn.dataset.chooseCategory;categoryWasChosen=true;updateSpotFormControls();closeCategoryPicker();});
             for(const icon of categoryLibrary.icons){const option=document.createElement('option');option.value=icon;option.textContent=icon;document.getElementById('customCategoryIcon').append(option);}
-            document.getElementById('showCategoryCreateBtn').addEventListener('click',()=>{const editor=document.getElementById('newCategoryEditor');editor.hidden=!editor.hidden;document.getElementById('showCategoryCreateBtn').textContent=editor.hidden?'+ New category':'Cancel new category';if(!editor.hidden)document.getElementById('customCategoryName').focus();});
+            const categoryColorSelect=document.getElementById('customCategoryColor');
+            for(const [color,name] of Object.entries(categoryLibrary.colors)){
+                const option=document.createElement('option');option.value=color;option.textContent=name;categoryColorSelect.append(option);
+            }
+            function updateCategoryColorPreview(){document.getElementById('customCategoryColorPreview').style.background=categoryColorSelect.value;}
+            categoryColorSelect.addEventListener('change',updateCategoryColorPreview);
+
+            function showCategoryMessage(message){
+                const el=document.getElementById('customCategoryMessage');el.textContent=message;el.hidden=!message;
+            }
+            function openCategoryEditor(id=null){
+                editingCategoryId=id;
+                const item=id?categoryLibrary.library(appData).find(c=>c.id===id):null;
+                document.getElementById('customCategoryName').value=item?.label||'';
+                document.getElementById('customCategoryIcon').value=item?.emoji||'📍';
+                categoryColorSelect.value=item?.color||'#b0d881';updateCategoryColorPreview();
+                document.getElementById('customCategoryKeywords').value=(item?.keywords||[]).join(', ');
+                document.getElementById('newCategoryEditor').hidden=false;
+                categoryPicker.classList.add('is-creating-category');
+                document.getElementById('showCategoryCreateBtn').textContent=id?'Cancel editing': 'Cancel new category';
+                document.getElementById('createCustomCategoryBtn').textContent=id?'Save changes':'Save category';
+                showCategoryMessage('');
+                document.getElementById('customCategoryName').focus({preventScroll:true});
+            }
+            document.getElementById('showCategoryCreateBtn').addEventListener('click',()=>{
+                if(document.getElementById('newCategoryEditor').hidden)openCategoryEditor();
+                else setCategoryScope(true);
+            });
             document.getElementById('createCustomCategoryBtn').addEventListener('click',()=>{
-                const input=document.getElementById('customCategoryName'),label=input.value.trim();if(!label){showToast('Enter a category name');return;}
-                const duplicate=categoryLibrary.registry(appData).find(c=>categoryLibrary.norm(c.label)===categoryLibrary.norm(label));
-                if(duplicate){selectedSpotCat=duplicate.id;categoryWasChosen=true;updateSpotFormControls();closeCategoryPicker();showToast('Existing category selected');return;}
-                const item=categoryLibrary.sanitize({id:'custom_'+crypto.randomUUID(),label,emoji:document.getElementById('customCategoryIcon').value,keywords:document.getElementById('customCategoryKeywords').value.split(',')});
-                if(!item)return;appData.customCategories=[...categoryLibrary.library(appData),item];selectedSpotCat=item.id;categoryWasChosen=true;
-                input.value='';document.getElementById('customCategoryKeywords').value='';updateSpotFormControls();closeCategoryPicker();saveAppData();showToast('Custom category saved');
+                const input=document.getElementById('customCategoryName'),label=input.value.trim();
+                if(!label){showCategoryMessage('Enter a category name.');return;}
+                const duplicate=categoryLibrary.registry(appData).find(c=>c.id!==editingCategoryId&&categoryLibrary.norm(c.label)===categoryLibrary.norm(label));
+                if(duplicate){showCategoryMessage('A category with this name already exists.');return;}
+                const item=categoryLibrary.sanitize({id:editingCategoryId||'custom_'+crypto.randomUUID(),label,emoji:document.getElementById('customCategoryIcon').value,color:categoryColorSelect.value,keywords:document.getElementById('customCategoryKeywords').value.split(',')});
+                if(!item)return;
+                const wasEditing=!!editingCategoryId;
+                appData.customCategories=categoryLibrary.upsertCustomCategory(appData,item);
+                if(!wasEditing){selectedSpotCat=item.id;categoryWasChosen=true;}
+                updateSpotFormControls();
+                if(wasEditing)setCategoryScope(true);else closeCategoryPicker();
+                saveAppData();
             });
             document.getElementById('categoryPicker').addEventListener('keydown',e=>{if(e.key==='Enter' && e.target.matches('input,select'))e.preventDefault();});
             document.getElementById('spotNameInput').addEventListener('input',e=>{if(!categoryWasChosen){const detected=guessCategoryFromText(e.target.value);if(detected!=='other'){selectedSpotCat=detected;updateSpotFormControls();}}});

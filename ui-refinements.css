@@ -494,3 +494,48 @@ body.map-in-motion:not(.solid-mode) .glass-surface:not(#topCountrySearchWrapper)
 #cloudProfilesPanel [data-inbox-tab-count] {font-size:10px;min-width:16px;padding:1px 4px;border-radius:9px;background:rgba(255,255,255,.12);}
 #cloudProfilesPanel .account-content-section {display:grid;gap:10px;}
 #cloudProfilesPanel .account-content-section>h4 {margin-top:6px;}
+
+/* The compact editor shows only category creation controls while creating. */
+#categoryPicker.is-creating-category #categorySearchInput,
+#categoryPicker.is-creating-category #categoryOptions {display:none!important;}
+.inspector-title-stack {min-width:0;max-width:100%;display:grid;gap:3px;}
+.inspector-mode-label {display:none;font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text-muted);line-height:1;}
+#countryInspectorDrawer.is-place-editor:not(.is-minimized) .inspector-mode-label {display:block;}
+#countryInspectorDrawer.is-place-editor .inspector-title-stack #inspectorCountryName {line-height:1.1;}
+@media(max-width:767px){
+ #bucketListSidebar #placesFilterPopover {max-height:min(42dvh,360px);}
+ #bucketListSidebar #placesFilterPopover>div:first-child {position:sticky;top:0;background:#18271c;z-index:2;padding-bottom:5px;}
+ #categoryPicker.is-creating-category .category-create {gap:7px;}
+}
+@media(prefers-reduced-motion:no-preference){
+ .saved-browse-tabs button,.account-section-tabs button,.saved-discovery-row,.saved-collection-toggle {transition:background-color 160ms ease,color 160ms ease;}
+ .saved-collection-list {animation:collection-appear 150ms ease-out both;}
+ @keyframes collection-appear{from{opacity:.65;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+}
+@media(max-width:767px){
+ #bucketListSidebar #placesFilterPopover{max-height:clamp(90px,calc(76dvh - 290px),290px);}
+ #bucketListContainer{min-height:0;}
+ #exploreSavedFooter{flex-shrink:0;}
+}
+.category-choice-row {display:flex;gap:5px;align-items:stretch;}
+.category-choice-row .category-option {flex:1;min-width:0;}
+.category-edit-button {flex:0 0 42px;width:42px;border-radius:10px;display:grid;place-items:center;font-size:13px;color:var(--text-muted);}
+#customCategoryMessage {color:#ffd2c7;font-size:12px;line-height:1.4;}
+#customCategoryMessage[hidden] {display:none;}
+.category-style-row {display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8px;}
+.category-color-field {display:flex;position:relative;align-items:center;min-width:0;}
+#customCategoryColorPreview {position:absolute;left:11px;top:50%;transform:translateY(-50%);width:14px;height:14px;border-radius:50%;border:1px solid #fff5;pointer-events:none;}
+#customCategoryColor {padding-left:31px;}
+.saved-collection-actions {display:flex;gap:4px;}
+.saved-collection-actions button {flex:1;min-width:0;padding:7px 4px;font-size:11px;}
+.country-spot-list .saved-discovery-row {min-height:46px;padding:5px 6px;gap:7px;background:rgba(255,255,255,.035);}
+.country-spot-list .saved-discovery-icon{width:30px;height:30px;flex-basis:30px;border-radius:9px;font-size:13px;}
+.country-spot-list .saved-discovery-text strong{font-size:12px;}
+
+/* Provider credits stay readable and out of the main controls. */
+#worldMap .leaflet-control-attribution {background:rgba(13,18,15,.80);color:#d4dfd4;border-radius:5px 5px 0 0;font-size:10px;line-height:1.4;padding:3px 7px;max-width:calc(100vw - 20px);position:fixed;left:50%;right:auto;bottom:0;transform:translateX(-50%);margin:0;white-space:normal;text-align:center;}
+#worldMap .leaflet-control-attribution a,.map-source-details a {color:#c0dfaf;text-decoration:underline;text-underline-offset:2px;}
+.map-source-details {padding:10px 14px;border-radius:14px;font-size:12px;color:var(--text-muted);}
+.map-source-details summary {cursor:pointer;min-height:28px;display:list-item;color:var(--accent-soft);font-weight:600;}
+.map-source-details p {line-height:1.5;margin:6px 0 0;}
+#worldMap .leaflet-control-attribution {width:max-content;}
