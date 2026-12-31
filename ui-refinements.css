@@ -295,3 +295,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 #addNotesDetails summary,#addCoordinatesDetails summary { min-height:44px; }
 #spotPhotoPreviewStrip .spot-photo-thumb { border-radius:12px; }
 @media (prefers-reduced-motion:reduce) { .photo-switch::after { transition:none; } }
+
+/* Separate map search and saved collection; share one mutually exclusive drawer shell. */
+#toggleMapSearchBtn { width:48px; min-width:48px; height:48px; padding:0; border-radius:50%; display:grid; place-items:center; }
+#toggleSidebarBtn[aria-expanded="true"],#toggleMapSearchBtn[aria-expanded="true"] { color:var(--accent-soft); background:var(--surface-hover-bg); }
+@media(max-width:767px){#toggleMapSearchBtn{width:44px;min-width:44px;height:44px;}}

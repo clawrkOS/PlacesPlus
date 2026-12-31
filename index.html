@@ -964,8 +964,11 @@
                 <svg class="brand-menu-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </button>
 
-            <button id="toggleSidebarBtn" type="button" title="Explore places" aria-label="Explore places" aria-controls="bucketListSidebar" class="glass-surface circle-glass-bubble">
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 5 5"></path></svg><span class="explore-dock-label">Explore</span>
+            <button id="toggleSidebarBtn" type="button" title="Saved places" aria-label="Saved places" aria-controls="bucketListSidebar" aria-expanded="false" class="glass-surface circle-glass-bubble">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg><span class="explore-dock-label">Places</span>
+            </button>
+            <button id="toggleMapSearchBtn" type="button" title="Search map" aria-label="Search map" aria-controls="bucketListSidebar" aria-expanded="false" class="glass-surface circle-glass-bubble">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>
             </button>
         </div>
 
@@ -1098,13 +1101,13 @@
         </aside>
 
         <!-- Left Floating Bucket List ("Places") Drawer -->
-        <aside id="bucketListSidebar" style="z-index: 999;" class="fixed spatial-drawer-left glass-surface flex flex-col overflow-hidden">
+        <aside id="bucketListSidebar" aria-labelledby="explorePanelHeading" style="z-index: 999;" class="drawer-minimized fixed spatial-drawer-left glass-surface flex flex-col overflow-hidden">
             <!-- Mobile Drag Handle -->
             <div class="md:hidden w-10 h-1 rounded-full bg-white/20 mx-auto mt-2.5 mb-1 shrink-0"></div>
 
             <!-- Header with Prominent 28px "Places" Title & Top-Right Circular Close Button Only -->
             <div class="px-4 pt-4 pb-3 flex items-center justify-between gap-2 shrink-0 relative">
-                <h2 class="text-[#daffd6] truncate" style="font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.05;">Explore</h2>
+                <h2 id="explorePanelHeading" class="text-[#daffd6] truncate" style="font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.05;">Saved places</h2>
                 <button id="closeSidebarMobileBtn" type="button" title="Minimize" style="width: 42px; height: 42px; min-width: 42px; border-radius: 50%; padding: 0; margin-right: 0; display: inline-flex; align-items: center; justify-content: center;" class="glass-btn text-[#dbdbdb] hover:text-[#daffd6] shrink-0">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
                         <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -1113,10 +1116,6 @@
                 </button>
             </div>
 
-            <div class="explore-scope px-4 pb-3 shrink-0" aria-label="Explore scope">
-                <button type="button" id="exploreSavedTab" aria-pressed="true" class="glass-btn tonal-pill-selected">Saved places</button>
-                <button type="button" id="exploreWorldTab" aria-pressed="false" class="glass-btn">Search map</button>
-            </div>
             <section id="exploreWorldPanel" hidden class="flex-1 min-h-0 flex flex-col px-4 pb-4 gap-3">
                 <div id="topCountrySearchWrapper" class="glass-input">
                     <div id="topCountrySearchInner">
@@ -3512,21 +3511,16 @@
             const topSearchResults = document.getElementById('topCountrySearchResults');
             let globalSearchDebounce = null;
 
-            const exploreSavedTab = document.getElementById('exploreSavedTab');
-            const exploreWorldTab = document.getElementById('exploreWorldTab');
+            let exploreWorldMode = false;
             const exploreWorldPanel = document.getElementById('exploreWorldPanel');
             const exploreWorldHint = document.getElementById('exploreWorldHint');
             function setExploreScope(world) {
+                exploreWorldMode = world;
                 exploreWorldPanel.hidden = !world;
                 for (const id of ['exploreSavedControls','bucketListContainer','exploreSavedFooter']) document.getElementById(id).hidden = world;
-                exploreSavedTab.setAttribute('aria-pressed',String(!world));
-                exploreWorldTab.setAttribute('aria-pressed',String(world));
-                exploreSavedTab.classList.toggle('tonal-pill-selected',!world);
-                exploreWorldTab.classList.toggle('tonal-pill-selected',world);
-                if (world) {
-                    placesFilterPopover.classList.add('hidden');
-                    topSearchInput.focus();
-                } else closeGlobalSearch();
+                document.getElementById('explorePanelHeading').textContent = world ? 'Search map' : 'Saved places';
+                placesFilterPopover.classList.add('hidden');
+                if (!world) closeGlobalSearch();
             }
             function alignTopSearchDropdownPosition() { /* Results are now part of the Explore panel. */ }
             function closeGlobalSearch() {
@@ -3536,8 +3530,6 @@
                 topSearchResults.innerHTML = '';
                 exploreWorldHint.hidden = false;
             }
-            exploreSavedTab.addEventListener('click',()=>setExploreScope(false));
-            exploreWorldTab.addEventListener('click',()=>setExploreScope(true));
             topSearchTriggerBtn.addEventListener('click',()=>topSearchInput.focus());
             topSearchClearBtn.addEventListener('click',()=>{closeGlobalSearch();topSearchInput.focus();});
             topSearchInput.addEventListener('keydown',e=>{if(e.key==='Escape'){closeGlobalSearch();topSearchInput.blur();}});
@@ -4257,6 +4249,7 @@
             const toggleAccountBtn = document.getElementById('toggleAccountBtn');
             function closeAccountPopover() { accountPopover.classList.add('drawer-minimized'); toggleAccountBtn.setAttribute('aria-expanded','false'); }
             const toggleSidebarBtnEl = document.getElementById('toggleSidebarBtn');
+            const toggleMapSearchBtnEl = document.getElementById('toggleMapSearchBtn');
             const toggleSettingsBtnEl = document.getElementById('toggleSettingsBtn');
             const brandMenuButton = document.getElementById('brandLogoCapsule');
             const mainNavigationMenu = document.getElementById('mainNavigationMenu');
@@ -4278,7 +4271,8 @@
                     return;
                 }
                 if (sidebar && toggleSidebarBtnEl) {
-                    const originX = Math.round(toggleSidebarBtnEl.offsetLeft + toggleSidebarBtnEl.offsetWidth / 2);
+                    const originButton = exploreWorldMode ? toggleMapSearchBtnEl : toggleSidebarBtnEl;
+                    const originX = Math.round(originButton.offsetLeft + originButton.offsetWidth / 2);
                     sidebar.style.transformOrigin = `${originX}px -41px`;
                 }
                 if (settingsPopover && toggleSettingsBtnEl) {
@@ -4295,27 +4289,44 @@
                 document.fonts.ready.then(syncLeftDrawersTransformOrigin);
             }
 
-            toggleSidebarBtnEl.addEventListener('click', () => {
-                syncLeftDrawersTransformOrigin();
-                const willOpen = sidebar.classList.contains('drawer-minimized');
+            function syncExploreControls() {
+                const open = !sidebar.classList.contains('drawer-minimized');
+                toggleSidebarBtnEl.setAttribute('aria-expanded',String(open && !exploreWorldMode));
+                toggleMapSearchBtnEl.setAttribute('aria-expanded',String(open && exploreWorldMode));
+                sidebar.inert=!open;
+            }
+            function toggleExplorePane(world) {
+                const wasOpen = !sidebar.classList.contains('drawer-minimized');
+                const same = exploreWorldMode === world;
                 closeAccountPopover();
                 settingsPopover.classList.add('drawer-minimized');
-                if (willOpen) {
+                if(wasOpen && same){
+                    sidebar.classList.add('drawer-minimized');
+                    placesFilterPopover.classList.add('hidden');
+                    if(world)closeGlobalSearch();
+                }else{
+                    setExploreScope(world);
+                    syncLeftDrawersTransformOrigin();
                     sidebar.classList.remove('drawer-minimized');
-                    if (window.innerWidth < 768) {
+                    if(window.innerWidth < 768){
                         inspectorDrawer.classList.add('is-minimized');
                         syncTopRightCountryToggleUI();
                     }
-                } else {
-                    sidebar.classList.add('drawer-minimized');
-                    placesFilterPopover.classList.add('hidden');
+                    syncExploreControls();
+                    if(world)topSearchInput.focus();
                 }
-            });
+                syncExploreControls();
+            }
+            toggleSidebarBtnEl.addEventListener('click',()=>toggleExplorePane(false));
+            toggleMapSearchBtnEl.addEventListener('click',()=>toggleExplorePane(true));
+            new MutationObserver(syncExploreControls).observe(sidebar,{attributes:true,attributeFilter:['class']});
+            syncExploreControls();
 
             document.getElementById('closeSidebarMobileBtn').addEventListener('click', () => {
                 syncLeftDrawersTransformOrigin();
                 sidebar.classList.add('drawer-minimized');
                 placesFilterPopover.classList.add('hidden');
+                closeGlobalSearch();
             });
 
             toggleSettingsBtnEl.addEventListener('click', () => {
