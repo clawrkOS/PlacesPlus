@@ -447,6 +447,12 @@ body.map-in-motion:not(.solid-mode) .glass-surface:not(#topCountrySearchWrapper)
 @media(hover:hover){.place-pin-marker:hover .place-pin,.place-pin-marker.is-pin-selected .place-pin{transform:scale(1.12);}}
 .place-cluster-marker {background:none!important;border:none!important;}
 .custom-cluster-badge.place-cluster {width:var(--cluster-size);height:var(--cluster-size);display:grid;place-items:center;background:#24392a;color:#e0ffd0;border:1.5px solid #aedb91;border-radius:50%;box-shadow:0 0 0 4px #8fbf7929,0 4px 12px #0006;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transition:transform 160ms ease;}
+/* A 1.5px CSS rim rounds down on standard-density desktop screens.
+   Keep the existing high-density phone appearance; reinforce desktop only. */
+@media(min-width:768px) and (max-resolution:1.49dppx){
+ .place-pin-disc,.custom-cluster-badge.place-cluster {border-width:2px;}
+ .place-pin-tip {border-right-width:2px;border-bottom-width:2px;}
+}
 @media(hover:hover){.place-cluster-marker:hover .place-cluster{transform:scale(1.09);}}
 @media(prefers-reduced-motion:reduce){.place-pin,.place-cluster{transition:none!important;transform:none!important;}}
 
@@ -774,6 +780,12 @@ body.map-in-motion:not(.solid-mode) .leaflet-popup-content-wrapper{backdrop-filt
  #countryInspectorDrawer #inspectorCountryCodeBadge{transform:none!important;transition:none!important;}
  #countryInspectorDrawer .drawer-morph-fade,#countryInspectorDrawer.is-minimized .drawer-morph-fade{opacity:1!important;transform:none!important;transition:none!important;}
  #countryInspectorDrawer:not(.is-minimized).mobile-sheet-peeking{max-height:120px!important;}
+ /* Country browsing uses the full available phone canvas. The pin peek and
+    editing sheet retain their deliberately smaller map context. */
+ body:not(.mobile-keyboard-open) #countryInspectorDrawer:not(.is-minimized):not(.is-place-editor):not(.mobile-sheet-peeking){
+   height:calc(100dvh - var(--ui-top) - 58px - var(--ui-bottom))!important;
+   max-height:calc(100dvh - var(--ui-top) - 58px - var(--ui-bottom))!important;
+ }
 }
 @media(max-width:360px){
  #countryInspectorDrawer.is-place-editor:not(.is-minimized){max-height:min(82dvh,calc(100dvh - var(--ui-top) - 72px))!important;}

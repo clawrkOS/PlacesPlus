@@ -9,7 +9,7 @@ const emptyTile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0l
 (async()=>{
 const chromium=process.env.QA_SERVERLESS_CHROME==='1'?(await import(require('url').pathToFileURL(require.resolve('@sparticuz/chromium')).href)).default:null;
 const b=await pw.launch(chromium?{executablePath:await chromium.executablePath(),args:chromium.args,headless:true}:{headless:true});
-const c=await b.newContext({viewport:{width:Number(process.env.PHONE_W||390),height:Number(process.env.PHONE_H||844)},deviceScaleFactor:1,isMobile:true,hasTouch:true,reducedMotion:process.env.QA_REDUCED_MOTION==='1'?'reduce':'no-preference'});
+const c=await b.newContext({viewport:{width:Number(process.env.PHONE_W||390),height:Number(process.env.PHONE_H||844)},deviceScaleFactor:Number(process.env.QA_DPR||1),isMobile:Number(process.env.PHONE_W||390)<768,hasTouch:Number(process.env.PHONE_W||390)<768,reducedMotion:process.env.QA_REDUCED_MOTION==='1'?'reduce':'no-preference'});
 await c.addInitScript(data=>{if(location.hostname==='placesplus.test')localStorage.setItem('places_plus_travel_data_v4',JSON.stringify(data));},fixture);
 let countryLookups=0;
 await c.route('**/*',async r=>{
@@ -46,6 +46,12 @@ if(process.env.AXE_AUDIT==='1' && /^(01 |02 |04 |06 |11a |11b |11d |13 |15 |16 |
 }
 const file=label.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png';await p.screenshot({path:path.join(out,file)});shots.push({label,file});}
 await p.goto('http://placesplus.test/',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container');await p.waitForTimeout(700);await snap('01 Map and pins');
+if(process.env.QA_PIN_STROKES_ONLY==='1'){
+ const rims=await p.locator('.place-pin-disc,.place-cluster').evaluateAll(els=>els.map(el=>({className:el.className,border:getComputedStyle(el).borderTopWidth})));
+ if(!rims.length)throw Error('No pin rims visible');
+ if(Number(process.env.PHONE_W||390)>=768&&Number(process.env.QA_DPR||1)<1.5&&rims.some(r=>r.border!=='2px'))throw Error('Desktop rim still rounds down');
+ console.log(JSON.stringify({dpr:Number(process.env.QA_DPR||1),rims,errors}));await b.close();return;
+}
 const phoneCredits=Number(process.env.PHONE_W||390)<768;
 const creditBounds=()=>p.locator('#worldMap .leaflet-control-attribution').evaluate(el=>{const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,right:r.right,text:el.textContent};});
 const initialCredits=phoneCredits?await creditBounds():null;
@@ -149,6 +155,8 @@ let duplicatePrompt=false;p.once('dialog',async d=>{duplicatePrompt=d.type()==='
 await click('#categoryPickerBtn');await snap('07 Category picker');await click('#customCategoryTab');await snap('08 Custom categories');await click('[data-edit-category="custom_12345678"]');await snap('08a Edit personal category');await p.locator('#customCategoryName').fill('Observation towers');await p.locator('#customCategoryColor').selectOption('#a0bedc');await click('#createCustomCategoryBtn');const renamed=await p.evaluate(()=>JSON.parse(localStorage.getItem('places_plus_travel_data_v4')).customCategories.find(c=>c.id==='custom_12345678').label);if(renamed!=='Observation towers')throw Error('Category ID changed or rename failed');const color=await p.evaluate(()=>JSON.parse(localStorage.getItem('places_plus_travel_data_v4')).customCategories.find(c=>c.id==='custom_12345678').color);if(color!=='#a0bedc')throw Error('Pin color did not persist');await click('#showCategoryCreateBtn');await snap('09 Create category');await click('#closeCategoryPickerBtn');
 await p.locator('#addNotesDetails summary').click();await snap('10 Notes and tags');await p.locator('#addNotesDetails summary').click();
 await click('#cancelEditSpotBtn');await snap('11 Country places');
+if(phoneCredits){await checkCredits('#countryInspectorDrawer');const full=await p.locator('#countryInspectorDrawer').evaluate(el=>{const r=el.getBoundingClientRect();return r.height/innerHeight>.80&&r.top>=0&&r.bottom<=innerHeight;});if(!full)throw Error('Mobile country panel does not fill the available screen');}
+
 await p.locator('[data-card-photo="qa-tokyo"]').click();
 await p.locator('#photoLightboxOverlay.is-open').waitFor({state:'visible'});
 if(await p.locator('#photoLightboxCounter').textContent()!=='1 / 2')throw Error('Saved photo gallery did not open');
