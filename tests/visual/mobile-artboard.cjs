@@ -44,9 +44,24 @@ const file=label.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png';await p.screen
 await p.goto('http://placesplus.test/',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container');await p.waitForTimeout(700);await snap('01 Map and pins');
 if(!(await p.evaluate(()=>document.getElementById('settingsPopover').inert&&document.getElementById('accountPopover').inert&&document.getElementById('photoLightboxOverlay').inert)))throw Error('Closed panels must not be focusable');
 const click=sel=>p.locator(sel).click({timeout:4000});
-await click('#toggleSidebarBtn');await snap('02 Saved places');await click('[data-saved-mode=nearby]');await snap('02a Nearby saved places');if(await p.locator('.saved-discovery-row').count()!==4)throw Error('Nearby fixture missing');await click('[data-saved-mode=collections]');await snap('02b Collections');await p.locator('[data-saved-collection="tag:architecture"]').click();await snap('02c Tag collection expanded');if(await p.locator('.saved-collection-list .saved-discovery-row').count()!==3)throw Error('Collection fixture wrong');await click('[data-map-collection="tag:architecture"]');await p.waitForTimeout(1000);await snap('02d View collection on map');if(Number(process.env.PHONE_W||390)<768){if(!(await p.locator('#bucketListSidebar').getAttribute('class')).includes('drawer-minimized'))throw Error('Mobile drawer did not collapse');await click('#toggleSidebarBtn');}await click('[data-saved-mode=countries]');
+await click('#toggleSidebarBtn');await snap('02 Saved places');await click('[data-saved-mode=nearby]');await snap('02a Nearby saved places');if(await p.locator('.saved-discovery-row').count()!==4)throw Error('Nearby fixture missing');await click('[data-saved-mode=collections]');await snap('02b Collections');await p.locator('[data-saved-collection="tag:architecture"]').click();await snap('02c Tag collection expanded');if(await p.locator('.saved-collection-list .saved-discovery-row').count()!==3)throw Error('Collection fixture wrong');const fixtureBeforeMap=await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'));
+await click('[data-map-collection="tag:architecture"]');await p.waitForTimeout(1100);await snap('02d View collection on map');
+if(await p.locator('#mapFocusLabel').textContent()!=='architecture · 3 pins')throw Error('Incorrect focused collection');
+if(Number(process.env.PHONE_W||390)<768){
+ if(!(await p.locator('#bucketListSidebar').getAttribute('class')).includes('drawer-minimized'))throw Error('Mobile drawer did not collapse');
+}
+const markerCount=()=>p.evaluate(()=>[...document.querySelectorAll('.place-pin-marker,.place-cluster-marker')].reduce((count,el)=>count+(el.classList.contains('place-cluster-marker')?Number(el.textContent.trim()):1),0));
+if(await markerCount()!==3)throw Error('Collection did not isolate three saved pins');
+await click('#clearMapFocusBtn');
+if(!(await p.locator('#clearMapFocusBtn').isHidden())||await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'))!==fixtureBeforeMap)throw Error('Map focus changed saved data or did not clear');
+if(Number(process.env.PHONE_W||390)<768)await click('#toggleSidebarBtn');
+await click('[data-saved-mode=countries]');
 await click('#togglePlacesFilterPopoverBtn');await snap('03 Saved filters');
-await click('#closePlacesFiltersBtn');await click('#toggleSidebarBtn');
+await p.locator('#filterContinentSelect').selectOption('Asia');await p.locator('#filterCategorySelect').selectOption('starred');if(!(await p.locator('#showFilteredMapBtn').textContent()).includes('1 pin'))throw Error('Combined continent and category filter did not narrow to one');await p.locator('#filterContinentSelect').selectOption('all');await click('#showFilteredMapBtn');await p.waitForTimeout(1100);await snap('03a Filtered map pins');
+if(await p.locator('#mapFocusLabel').textContent()!=='Filtered places · 2 pins'||await markerCount()!==2)throw Error('Filter did not isolate two must-visit pins');
+await click('#clearMapFocusBtn');
+if(Number(process.env.PHONE_W||390)<768)await click('#toggleSidebarBtn');
+await click('#togglePlacesFilterPopoverBtn');await click('#resetPlacesFiltersBtn');await click('#closePlacesFiltersBtn');await click('#toggleSidebarBtn');
 await click('#topCountrySearchTriggerBtn');await snap('04 Search open');
 await p.locator('#topCountrySearchInput').fill('Tokyo Tower');
 if(process.env.QA_KEYBOARD==='1'){
@@ -95,5 +110,5 @@ await click('#brandLogoCapsule');await click('#toggleSettingsBtn');await snap('1
 // Quick context pin enters the same unsaved review form, never saves immediately.
 await p.locator('#worldMap').click({button:'right',position:{x:Math.min(180,Number(process.env.PHONE_W||390)-40),y:110}});await p.locator('#quickPinPopover').waitFor({state:'visible'});await snap('25 Quick pin');await p.locator('#quickPinNameInput').fill('QA quick pin');await click('#quickPinSaveBtn');await p.locator('#spotNameInput').waitFor({state:'visible'});if(await p.locator('#spotNameInput').inputValue()!=='QA quick pin'||await p.locator('#statTotalPinsCount').textContent()!=='4')throw Error('Quick pin should review without saving');await snap('26 Quick pin review');await click('#cancelEditSpotBtn');
 if(accessibility.length)fs.writeFileSync(path.join(out,'accessibility.json'),JSON.stringify(accessibility,null,2));
-fs.writeFileSync(path.join(out,'shots.json'),JSON.stringify({errors,shots},null,2));console.log(JSON.stringify({shots:shots.length,errors}));await b.close();
+fs.writeFileSync(path.join(out,'shots.json'),JSON.stringify({errors,shots},null,2));console.log(JSON.stringify({shots:shots.length,errors}));await b.close();if(accessibility.some(row=>row.violations.length))throw Error('Automated accessibility violations; see audit JSON');
 })().catch(e=>{console.error(e);process.exit(1)});

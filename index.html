@@ -937,6 +937,9 @@
     <!-- Full-Bleed 100vw x 100vh Interactive World Map -->
     <main class="relative w-screen h-screen overflow-hidden">
         <div id="worldMap"></div>
+        <button id="clearMapFocusBtn" type="button" class="glass-surface map-focus-pill" hidden aria-label="Show all saved map pins">
+            <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><span id="mapFocusLabel"></span><span class="map-focus-clear" aria-hidden="true">×</span>
+        </button>
 
         <!-- Top-Left Floating Controls (Exact 5-Item Order at Locked 50px Height: Logo Pill, ⚙, 🌍, ≡, 🔍) -->
         <div id="unifiedTopLeftDock" class="fixed">
@@ -1189,25 +1192,17 @@
                     </button>
                 </div>
 </div>
-            <!-- 1. Continent Section -->
-            <div class="space-y-1.5">
-                <div class="text-[10px] font-semibold uppercase tracking-wider text-[#dbdbdb]/55">Continent</div>
-                <div class="flex flex-wrap gap-1.5">
-                    <button type="button" data-continent="all" class="continent-chip px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn tonal-pill-selected">All Continents</button>
-                    <button type="button" data-continent="Europe" class="continent-chip px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn">Europe</button>
-                    <button type="button" data-continent="Asia" class="continent-chip px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn">Asia</button>
-                    <button type="button" data-continent="North America" class="continent-chip px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn">North America</button>
-                    <button type="button" data-continent="South America" class="continent-chip px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn">South America</button>
-                    <button type="button" data-continent="Africa" class="continent-chip px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn">Africa</button>
-                    <button type="button" data-continent="Oceania" class="continent-chip px-2.5 py-1 rounded-full text-[11px] font-medium glass-btn">Oceania</button>
-                </div>
+            <div class="saved-filter-fields">
+                <label class="saved-filter-field"><span>Continent</span>
+                    <select id="filterContinentSelect" aria-label="Filter continent" class="glass-input add-field">
+                        <option value="all">All continents</option><option>Europe</option><option>Asia</option><option>North America</option><option>South America</option><option>Africa</option><option>Oceania</option>
+                    </select>
+                </label>
+                <label class="saved-filter-field"><span>Category</span>
+                    <select id="filterCategorySelect" aria-label="Filter category" class="glass-input add-field"></select>
+                </label>
             </div>
-
-            <!-- 2. Category Section -->
-            <div class="space-y-1.5">
-                <div class="text-[10px] font-semibold uppercase tracking-wider text-[#dbdbdb]/55">Category</div>
-                <select id="filterCategorySelect" aria-label="Filter category" class="glass-input add-field"></select>
-            </div>
+            <button id="showFilteredMapBtn" type="button" class="glass-btn map-filter-action" disabled><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><span>View matching pins</span></button>
         </div>
 
             <!-- Saved Countries List (Collapsed by default for 100+ scalability) -->
@@ -1220,7 +1215,7 @@
                     <span class="opacity-30">•</span>
                     <span class="text-[#adf08b] font-medium"><span id="statVisitedCount">0</span> Visited</span>
                     <span class="opacity-30">•</span>
-                    <span class="text-[#dbdbdb]/80 font-medium"><span id="statTotalPinsCount">0</span> Spots</span>
+                    <span class="text-[#dbdbdb]/80 font-medium"><span id="statTotalPinsCount">0</span> Places</span>
                 </div>
             </div>
         </aside>
@@ -1421,7 +1416,7 @@
                     </button>
                 </div>
 
-                <div class="overflow-y-auto space-y-3.5 pr-0.5 no-scrollbar">
+                <div class="overflow-y-auto space-y-3.5 pr-0.5 no-scrollbar" tabindex="0" role="region" aria-label="Travel statistics">
                     <div class="p-4 rounded-2xl glass-card-inner space-y-2">
                         <div class="flex items-baseline justify-between">
                             <span class="text-[24px] font-bold text-[#adf08b] tabular-nums" id="modalWorldPercent">0%</span>
@@ -1522,6 +1517,7 @@
             let geoJsonLayer = null;
             let countryLayerMap = new Map(); // countryName -> layer
             let spotMarkerMap = new Map(); // spot.id -> Leaflet marker
+            let mapPinScope=null,filteredMapSelection=[];
             let focusedCountryName = null;
             let activeInspectorCountry = null;
             let lastActiveCountry = null;
@@ -1767,7 +1763,7 @@
             const map = L.map('worldMap', {
                 center: [24, 14],
                 zoom: 3,
-                minZoom: 2,
+                minZoom: window.innerWidth<768?1:2,
                 maxZoom: 19,
                 zoomSnap: 1,
                 preferCanvas: true,
@@ -1795,6 +1791,10 @@
                 return moveMapTo(adjusted,zoom,options);
             }
             map.attributionControl.setPrefix(false);
+            window.addEventListener('resize',()=>{
+                const min=window.innerWidth<768?1:2;
+                if(map.getMinZoom()!==min)map.setMinZoom(min);
+            });
 
             // Avoid repeated backdrop recomposition while the map is flying or being dragged.
             let mapSurfaceRestore;
@@ -2337,8 +2337,11 @@
             }
 
             function renderSavedData() {
+                const resetScope=!!mapPinScope;
+                mapPinScope=null;
                 refreshCategorySelectors();
                 updateCountersAndMarkers();
+                if(resetScope)syncMapPinMembership();
                 renderBucketListSidebar();
                 if (geoJsonLayer) geoJsonLayer.setStyle(styleCountryFeature);
                 if (activeInspectorCountry && !isDraftCountryName(activeInspectorCountry)) {
@@ -2364,6 +2367,38 @@
                 return String(str || '').replace(/[&<>"']/g, m => ({
                     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
                 }[m]));
+            }
+
+            // A temporary, explicit map focus shows a subset without changing saved data.
+            const clearMapFocusBtn=document.getElementById('clearMapFocusBtn'),mapFocusLabel=document.getElementById('mapFocusLabel');
+            function syncMapPinMembership(){
+                const add=[],remove=[];
+                for(const [id,marker] of spotMarkerMap){
+                    const visible=!mapPinScope||mapPinScope.ids.has(id),present=markerClusterGroup.hasLayer(marker);
+                    if(visible&&!present)add.push(marker);else if(!visible&&present)remove.push(marker);
+                }
+                if(remove.length)markerClusterGroup.removeLayers(remove);
+                if(add.length)markerClusterGroup.addLayers(add);
+                clearMapFocusBtn.hidden=!mapPinScope;
+                if(mapPinScope){mapFocusLabel.textContent=mapPinScope.label+' · '+mapPinScope.ids.size+' '+(mapPinScope.ids.size===1?'pin':'pins');clearMapFocusBtn.setAttribute('aria-label',mapFocusLabel.textContent+'. Show all saved map pins');}
+            }
+            function clearMapFocus(){
+                if(!mapPinScope)return;
+                mapPinScope=null;syncMapPinMembership();
+            }
+            clearMapFocusBtn.addEventListener('click',()=>{clearMapFocus();document.getElementById('toggleSidebarBtn').focus({preventScroll:true});});
+            function showMapSelection(items,label){
+                const valid=items.filter(({spot})=>Number.isFinite(spot.lat)&&Number.isFinite(spot.lng)&&spotMarkerMap.has(spot.id));
+                if(!valid.length){showToast('These places have no map coordinates');return;}
+                mapPinScope={ids:new Set(valid.map(({spot})=>spot.id)),label};
+                map.closePopup();syncMapPinMembership();
+                const hasOpenDraft=currentInspectorTab==='add'&&['spotNameInput','spotNotesInput','spotTagsInput','editingSpotId'].some(id=>document.getElementById(id).value.trim());
+                if(!hasOpenDraft)exitCountryFocusMode();
+                const phone=window.innerWidth<768;
+                if(phone&&!document.getElementById('bucketListSidebar').classList.contains('drawer-minimized'))document.getElementById('toggleSidebarBtn').click();
+                const bounds=L.latLngBounds(valid.map(({spot})=>[spot.lat,spot.lng]));
+                const options={paddingTopLeft:L.point(phone?30:380,90),paddingBottomRight:L.point(45,45),maxZoom:14,duration:.85};
+                moveMapBounds(bounds,options);
             }
 
             // Render Markers & Update Counters
@@ -2449,7 +2484,7 @@
                 for(const [id,marker] of spotMarkerMap){
                     if(!liveMarkerIds.has(id)){removedMarkers.push(marker);spotMarkerMap.delete(id);}
                 }
-                if(removedMarkers.length)markerClusterGroup.removeLayers(removedMarkers);
+                if(removedMarkers.length)markerClusterGroup.removeLayers(removedMarkers.filter(marker=>markerClusterGroup.hasLayer(marker)));
                 if(addedMarkers.length)markerClusterGroup.addLayers(addedMarkers);
 
                 document.getElementById('statWantCount').textContent = wantCount;
@@ -2627,6 +2662,10 @@
                 });
 
                 filteredEntries.sort((a, b) => a.countryName.localeCompare(b.countryName));
+                filteredMapSelection=filteredEntries.flatMap(({countryName,spots})=>spots.map(spot=>({countryName,spot}))).filter(({spot})=>Number.isFinite(spot.lat)&&Number.isFinite(spot.lng));
+                const showFilteredMapBtn=document.getElementById('showFilteredMapBtn');
+                showFilteredMapBtn.disabled=!filteredMapSelection.length;
+                showFilteredMapBtn.querySelector('span').textContent=filteredMapSelection.length?'View '+filteredMapSelection.length+' '+(filteredMapSelection.length===1?'pin':'pins')+' on map':'No matching pins';
 
                 if (filteredEntries.length === 0) {
                     const emptyText = allSavedEntries.length === 0
@@ -2655,15 +2694,7 @@
                     container.querySelectorAll('[data-saved-collection]').forEach(btn=>btn.addEventListener('click',()=>{const key=btn.dataset.savedCollection;if(expandedSavedCollections.has(key))expandedSavedCollections.delete(key);else expandedSavedCollections.add(key);renderBucketListSidebar();}));
                     container.querySelectorAll('[data-map-collection]').forEach(btn=>btn.addEventListener('click',()=>{
                         const group=groups.find(g=>g.key===btn.dataset.mapCollection);
-                        const coordinates=(group?.items||[]).map(({spot})=>[spot.lat,spot.lng]).filter(pair=>pair.every(Number.isFinite));
-                        if(!coordinates.length){showToast('This collection has no map coordinates');return;}
-                        const hasOpenDraft=currentInspectorTab==='add'&&['spotNameInput','spotNotesInput','spotTagsInput','editingSpotId'].some(id=>document.getElementById(id).value.trim());
-                        if(!hasOpenDraft)exitCountryFocusMode();
-                        const phone=window.innerWidth<768;
-                        if(phone&&!document.getElementById('bucketListSidebar').classList.contains('drawer-minimized'))document.getElementById('toggleSidebarBtn').click();
-                        const bounds=L.latLngBounds(coordinates);
-                        const options={paddingTopLeft:L.point(phone?30:380,90),paddingBottomRight:L.point(45,45),maxZoom:14,duration:.85};
-                        moveMapBounds(bounds,options);
+                        if(group)showMapSelection(group.items,group.key.startsWith('tag:')?group.label.slice(1):group.label);
                     }));
                     container.querySelectorAll('[data-share-collection]').forEach(btn=>btn.addEventListener('click',()=>{
                         const group=groups.find(g=>g.key===btn.dataset.shareCollection);
@@ -2752,6 +2783,7 @@
                                 inspectorDrawer.classList.add('mobile-sheet-peeking');
                             }
                             const marker = spotMarkerMap.get(spot.id);
+                            if(mapPinScope&&!mapPinScope.ids.has(spot.id))clearMapFocus();
                             requestAnimationFrame(()=>{
                                 const showPopup=()=>{if(!marker)return;if(markerClusterGroup.hasLayer(marker))markerClusterGroup.zoomToShowLayer(marker,()=>marker.openPopup());else marker.openPopup();};
                                 if(marker&&!reduceMapMotion.matches)map.once('moveend',showPopup);
@@ -2829,31 +2861,28 @@
                 }
             });
 
+            document.getElementById('showFilteredMapBtn').addEventListener('click',()=>{
+                showMapSelection(filteredMapSelection,'Filtered places');
+                placesFilterPopover.classList.add('hidden');
+            });
+
             document.getElementById('filterCategorySelect').addEventListener('change', event => {
                 activeSidebarCatFilter=event.target.value; updatePlacesFilterIndicatorUI();renderBucketListSidebar();
             });
 
-            document.querySelectorAll('.continent-chip').forEach(chip => {
-                chip.addEventListener('click', () => {
-                    activeSidebarContinentFilter = chip.dataset.continent;
-                    document.querySelectorAll('.continent-chip').forEach(c => {
-                        c.classList.toggle('tonal-pill-selected', c.dataset.continent === activeSidebarContinentFilter);
-                    });
-                    updatePlacesFilterIndicatorUI();
-                    renderBucketListSidebar();
-                });
+            document.getElementById('filterContinentSelect').addEventListener('change',event=>{
+                activeSidebarContinentFilter=event.target.value;updatePlacesFilterIndicatorUI();renderBucketListSidebar();
             });
 
             document.getElementById('resetPlacesFiltersBtn').addEventListener('click', () => {
+                clearMapFocus();
                 activeSidebarStatusFilter='all';
                 if(sidebarStatusThumb)sidebarStatusThumb.style.transform='translateX(0%)';
                 document.querySelectorAll('.sidebar-filter-btn').forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'));
                 activeSidebarCatFilter = 'all';
                 activeSidebarContinentFilter = 'all';
                 document.getElementById('filterCategorySelect').value='all';
-                document.querySelectorAll('.continent-chip').forEach(c => {
-                    c.classList.toggle('tonal-pill-selected', c.dataset.continent === 'all');
-                });
+                document.getElementById('filterContinentSelect').value='all';
                 updatePlacesFilterIndicatorUI();
                 renderBucketListSidebar();
             });
@@ -3126,6 +3155,7 @@
                                 inspectorDrawer.classList.add('mobile-sheet-peeking');
                             }
                             const marker = spotMarkerMap.get(spot.id);
+                            if(mapPinScope&&!mapPinScope.ids.has(spot.id))clearMapFocus();
                             requestAnimationFrame(()=>{
                                 const showPopup=()=>{if(!marker)return;if(markerClusterGroup.hasLayer(marker))markerClusterGroup.zoomToShowLayer(marker,()=>marker.openPopup());else marker.openPopup();};
                                 if(marker&&!reduceMapMotion.matches)map.once('moveend',showPopup);
@@ -3219,7 +3249,7 @@
                 for(const [id,mode] of [['filterCategorySelect','filter'],['quickPinCategorySelect','pin']]){
                     const select=document.getElementById(id);if(!select)continue;
                     select.replaceChildren();
-                    if(mode==='filter'){for(const [value,label] of [['all','All spots'],['starred','★ Must-visit'],['visited_place','✓ Visited places']]){const o=document.createElement('option');o.value=value;o.textContent=label;select.append(o);}}
+                    if(mode==='filter'){for(const [value,label] of [['all','All places'],['starred','★ Must-visit'],['visited_place','✓ Visited places']]){const o=document.createElement('option');o.value=value;o.textContent=label;select.append(o);}}
                     for(const group of [...new Set(registry.map(c=>c.group))]){const g=document.createElement('optgroup');g.label=group;for(const c of registry.filter(c=>c.group===group)){const o=document.createElement('option');o.value=c.id;o.textContent=c.emoji+' '+c.label;g.append(o);}select.append(g);}
                     select.value=mode==='filter'?activeSidebarCatFilter:quickPinCat;if(!select.value)select.value=mode==='filter'?'all':'sight';
                 }

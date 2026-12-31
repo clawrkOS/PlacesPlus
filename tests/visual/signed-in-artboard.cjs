@@ -52,5 +52,5 @@ await p.locator('[data-inbox] details summary').click();await p.locator('[data-i
 await click('[data-account-tab=admin]');await p.locator('[data-admin]').scrollIntoViewIfNeeded();await snap('23 Account approvals');
 await click('#closeAccountPopoverBtn');await click('#toggleSidebarBtn');await click('[data-saved-mode=collections]');await click('[data-saved-collection="tag:architecture"]');await click('[data-share-collection="tag:architecture"]');await p.locator('[data-share-source]').waitFor({state:'visible'});if((await p.locator('[data-share-count]').textContent()).trim()!=='3 places · private share')throw Error('Incorrect collection share scope');await snap('24 Private collection share');
 if(accessibility.length)fs.writeFileSync(path.join(out,'signed-accessibility.json'),JSON.stringify(accessibility,null,2));
-fs.writeFileSync(path.join(out,'signed-shots.json'),JSON.stringify({errors,shots},null,2));console.log(JSON.stringify({shots:shots.length,errors}));await b.close();
+fs.writeFileSync(path.join(out,'signed-shots.json'),JSON.stringify({errors,shots},null,2));console.log(JSON.stringify({shots:shots.length,errors}));await b.close();if(accessibility.some(row=>row.violations.length))throw Error('Automated accessibility violations; see audit JSON');
 })().catch(e=>{console.error(e);process.exit(1)});
