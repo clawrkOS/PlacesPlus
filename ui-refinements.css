@@ -301,40 +301,36 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 #toggleSidebarBtn[aria-expanded="true"],#toggleMapSearchBtn[aria-expanded="true"] { color:var(--accent-soft); background:var(--surface-hover-bg); }
 @media(max-width:767px){#toggleMapSearchBtn{width:44px;min-width:44px;height:44px;}}
 
-/* World search lives in the map toolbar, not in the saved-places drawer. */
-#topCountrySearchWrapper { height:48px; width:138px; min-width:44px; }
-#topCountrySearchWrapper.expanded { width:clamp(190px,calc(100vw - 660px),340px); }
-#topCountrySearchInput { opacity:1; pointer-events:auto; background:transparent; color:var(--accent-soft); border:0; outline:none; font-size:14px; padding-right:10px; }
-#topCountrySearchInput::-webkit-search-cancel-button { display:none; }
-#topCountrySearchClearBtn { width:40px; height:44px; min-width:40px; margin:0; font-size:23px; }
-#topCountrySearchWrapper:not(.expanded) #topCountrySearchClearBtn { display:none; }
-#topCountrySearchResults.map-search-results { position:fixed; z-index:1450; width:340px; max-height:min(380px,calc(100dvh - 90px)); overflow:auto; padding:6px; border-radius:18px; display:grid; gap:3px; }
-#topCountrySearchResults.hidden { display:none!important; }
-.map-search-results button { min-height:44px; border-radius:12px; }
-.map-search-results .map-search-submit { padding:10px 12px; width:100%; text-align:left; color:var(--accent-soft); font-size:13px; overflow-wrap:anywhere; }
-@media(min-width:768px) and (max-width:1050px){#topCountrySearchWrapper.expanded{width:clamp(190px,calc(100vw - 410px),320px);}}
-@media(max-width:767px){
-  #topCountrySearchWrapper:not(.expanded){width:44px!important;min-width:44px;height:44px;}
-  #topCountrySearchWrapper:not(.expanded) #topCountrySearchInput{opacity:0;pointer-events:none;}
-  #topCountrySearchWrapper.expanded #topCountrySearchInput{font-size:16px;}
-  #topCountrySearchResults.map-search-results{max-height:min(48dvh,390px);max-width:none;}
-}
-@media(prefers-reduced-motion:reduce){#topCountrySearchWrapper{transition:none;}}
-
-/* Morph one glass search surface from a small control into the results panel. */
+/* Search has three states: icon, input bar, and unified results surface. */
 #unifiedTopLeftDock { align-items:flex-start; }
-#unifiedTopLeftDock #topCountrySearchWrapper { display:flex; flex-direction:column; align-items:stretch; flex-shrink:0; justify-content:flex-start; overflow:hidden; transition:width 240ms cubic-bezier(.22,1,.36,1),height 240ms cubic-bezier(.22,1,.36,1),left 240ms cubic-bezier(.22,1,.36,1),border-radius 240ms cubic-bezier(.22,1,.36,1); }
-#topCountrySearchInner { flex:0 0 48px; height:48px; }
-#unifiedTopLeftDock #topCountrySearchWrapper.expanded { height:var(--search-content-height,112px); border-radius:22px!important; }
-#unifiedTopLeftDock #topCountrySearchResults.map-search-results { position:static!important; z-index:auto; width:100%!important; max-width:none; flex:1 1 auto; min-height:0; max-height:none; padding:6px; border-top:1px solid rgba(255,255,255,.10); border-radius:0; overflow-y:auto; background:transparent; display:flex; flex-direction:column; }
+#unifiedTopLeftDock #topCountrySearchWrapper {
+  display:flex; flex-direction:column; align-items:stretch; flex-shrink:0; justify-content:flex-start;
+  width:50px; height:50px; min-width:44px; overflow:hidden; border-radius:25px!important;
+  box-shadow:var(--surface-shadow); border:var(--surface-border);
+  transition:width 240ms cubic-bezier(.22,1,.36,1),height 240ms cubic-bezier(.22,1,.36,1),left 240ms cubic-bezier(.22,1,.36,1),border-radius 240ms cubic-bezier(.22,1,.36,1),background-color 240ms ease;
+}
+#unifiedTopLeftDock #topCountrySearchWrapper:focus-within { box-shadow:var(--surface-shadow); }
+#topCountrySearchInner { flex:0 0 48px; height:48px; min-width:0; }
+#topCountrySearchTriggerBtn { width:48px; height:48px; min-width:48px; }
+#topCountrySearchInput { opacity:0; pointer-events:none; background:transparent; color:var(--accent-soft); border:0; outline:none; font-size:14px; padding-right:8px; transition:opacity 130ms ease; }
+#topCountrySearchInput::-webkit-search-cancel-button { display:none; }
+#topCountrySearchWrapper.expanded #topCountrySearchInput { opacity:1; pointer-events:auto; transition:opacity 130ms ease; }
+#topCountrySearchClearBtn { width:42px; height:44px; min-width:42px; margin:0; font-size:23px; }
+#topCountrySearchWrapper:not(.expanded) #topCountrySearchClearBtn { display:none; }
+#unifiedTopLeftDock #topCountrySearchWrapper.expanded { width:clamp(190px,calc(100vw - 660px),340px); height:50px; border-radius:25px!important; }
+#unifiedTopLeftDock #topCountrySearchWrapper.expanded.has-query { height:min(350px,calc(100dvh - var(--ui-top) - var(--ui-bottom))); border-radius:22px!important; }
+#unifiedTopLeftDock #topCountrySearchResults.map-search-results { position:static!important; z-index:auto; width:100%!important; max-width:none; flex:1 1 auto; min-height:0; max-height:none; padding:6px; border-top:1px solid rgba(255,255,255,.10); border-radius:0; overflow-y:auto; background:transparent; display:flex; flex-direction:column; gap:3px; overscroll-behavior:contain; }
 #unifiedTopLeftDock #topCountrySearchResults.hidden { display:none!important; }
-.map-search-hint { margin:0; padding:10px 12px; color:var(--text-muted); font-size:13px; line-height:1.45; }
-#topCountrySearchResults.map-search-results button { flex-shrink:0; }
+.map-search-results button { min-height:44px; border-radius:12px; flex-shrink:0; }
+.map-search-results .map-search-submit { padding:10px 12px; width:100%; text-align:left; color:var(--accent-soft); font-size:13px; overflow-wrap:anywhere; }
+@media(min-width:768px) and (max-width:1050px){#unifiedTopLeftDock #topCountrySearchWrapper.expanded{width:clamp(190px,calc(100vw - 410px),320px);}}
 @media(max-width:767px){
- #unifiedTopLeftDock #topCountrySearchWrapper { position:fixed!important; left:calc(var(--ui-left) + 100px)!important; top:var(--ui-top)!important; right:auto!important; width:44px!important; height:44px!important; z-index:1400; }
- #unifiedTopLeftDock #topCountrySearchWrapper.expanded { left:var(--ui-left)!important; right:auto!important; width:calc(100vw - var(--ui-left) - var(--ui-right))!important; height:var(--search-phone-height,calc(100dvh - var(--ui-top) - var(--ui-bottom)))!important; background:#151b18; border-radius:24px!important; }
- #topCountrySearchInner { flex-basis:44px; height:44px; }
- #unifiedTopLeftDock #topCountrySearchWrapper.expanded #topCountrySearchInner { flex-basis:54px; height:54px; }
+ #unifiedTopLeftDock #topCountrySearchWrapper { position:fixed!important; left:calc(var(--ui-left) + 100px)!important; top:var(--ui-top)!important; right:auto!important; width:44px!important; height:44px!important; z-index:1400; border-radius:22px!important; }
+ #unifiedTopLeftDock #topCountrySearchWrapper.expanded { left:var(--ui-left)!important; right:auto!important; width:calc(100vw - var(--ui-left) - var(--ui-right))!important; height:44px!important; border-radius:22px!important; }
+ #unifiedTopLeftDock #topCountrySearchWrapper.expanded.has-query { height:var(--search-phone-height,calc(100dvh - var(--ui-top) - var(--ui-bottom)))!important; background:#151b18; border-radius:24px!important; }
+ #topCountrySearchInner { flex-basis:42px; height:42px; }
+ #topCountrySearchTriggerBtn { width:42px; min-width:42px; height:42px; }
+ #topCountrySearchWrapper.expanded #topCountrySearchInput { font-size:16px; }
  #unifiedTopLeftDock #topCountrySearchResults.map-search-results { padding:8px; }
  #topCountrySearchResults.map-search-results button { min-height:52px; }
  body.mobile-search-open #unifiedTopLeftDock { z-index:1500; }
