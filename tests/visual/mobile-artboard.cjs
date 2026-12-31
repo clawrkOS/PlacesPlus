@@ -18,7 +18,7 @@ await c.route('**/*',async r=>{
  if(h==='nominatim.openstreetmap.org'&&p.includes('/search')&&u.searchParams.get('q')==='Tokyo Tower, Japan')countryLookups++;
  if(h==='placesplus.test')f=path.join(root,p==='/'?'index.html':p.slice(1));
  else if(h==='unpkg.com')f=path.join(n,p.replace(/@\d+(?:\.\d+)+/,'').slice(1));
- if(process.env.QA_REGION==='1'&&h==='unpkg.com'&&p.endsWith('/leaflet.js')&&f&&fs.existsSync(f))return r.fulfill({contentType:'application/javascript',body:fs.readFileSync(f,'utf8')+'\n;(()=>{const orig=L.map;L.map=(...args)=>window.__qaMap=orig(...args);})();'});
+ if((process.env.QA_REGION==='1'||process.env.QA_HOVER==='1')&&h==='unpkg.com'&&p.endsWith('/leaflet.js')&&f&&fs.existsSync(f))return r.fulfill({contentType:'application/javascript',body:fs.readFileSync(f,'utf8')+'\n;(()=>{const orig=L.map;L.map=(...args)=>window.__qaMap=orig(...args);})();'});
 
  else if(h==='cdnjs.cloudflare.com'){
    if(p.includes('/font-awesome/')) f=path.join(n,'@fortawesome/fontawesome-free',p.includes('/webfonts/')?'webfonts/'+p.split('/').pop():'css/all.min.css');
@@ -58,6 +58,31 @@ if(process.env.QA_PIN_STROKES_ONLY==='1'){
  if(!rims.length)throw Error('No pin rims visible');
  if(Number(process.env.PHONE_W||390)>=768&&Number(process.env.QA_DPR||1)<1.5&&rims.some(r=>r.border!=='2px'))throw Error('Desktop rim still rounds down');
  console.log(JSON.stringify({dpr:Number(process.env.QA_DPR||1),rims,errors}));await b.close();return;
+}
+if(process.env.QA_HOVER==='1'){
+ await p.evaluate(()=>__qaMap.setView([36.15,138.2],7,{animate:false}));
+ await p.waitForTimeout(250);
+ const pos=await p.evaluate(()=>[__qaMap.latLngToContainerPoint([36.15,138.2]),__qaMap.latLngToContainerPoint([36.7,138.1])].map(p=>[p.x,p.y]));
+ const isDesktop=Number(process.env.PHONE_W||390)>=768;
+ await p.mouse.move(...pos[0]);
+ if(isDesktop){
+  await p.waitForFunction(()=>document.getElementById('countryHoverLabel').classList.contains('is-visible'),{},{timeout:3000});
+  if(await p.locator('#countryHoverLabel span').textContent()!=='Japan')throw Error('Wrong hover label');
+  await p.waitForTimeout(180);
+  const ty=()=>p.locator('#countryHoverLabel').evaluate(el=>new DOMMatrix(getComputedStyle(el).transform).m42);
+  const before=await ty();
+  await p.mouse.move(...pos[1]);
+  const immediate=await ty();
+  await p.waitForTimeout(260);
+  const after=await ty(),target=pos[1][1]-14;
+  if(Math.abs(before-after)<10||Math.abs(after-target)>1.1||Math.abs(immediate-target)<0.5)throw Error('Tooltip does not glide and settle');
+  await snap('01a Smooth country tooltip');
+  await p.evaluate(()=>__qaMap.setView([36.15,138.2],10,{animate:false}));
+  await p.waitForTimeout(180);
+  if(await p.locator('#countryHoverLabel').evaluate(el=>el.classList.contains('is-visible')))throw Error('Country tooltip remains visible at local zoom');
+ }else if(await p.locator('#countryHoverLabel').evaluate(el=>getComputedStyle(el).display)!=='none')throw Error('Touch tooltip visible');
+ if(errors.length)throw Error(errors.join('; '));
+ console.log('PASS: '+(isDesktop?'desktop label glides then settles, hides at local zoom':'no mobile pointer-follow label'));await b.close();return;
 }
 if(process.env.QA_REGION==='1'){
  const beforeData=await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'));

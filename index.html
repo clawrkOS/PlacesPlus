@@ -658,21 +658,6 @@
             color: #adf08b !important;
             text-decoration: underline;
         }
-        .country-glass-tooltip {
-            background: var(--surface-bg) !important;
-            backdrop-filter: var(--surface-blur) !important;
-            -webkit-backdrop-filter: var(--surface-blur) !important;
-            border: var(--surface-border) !important;
-            box-shadow: var(--surface-shadow) !important;
-            color: #daffd6 !important;
-            border-radius: 9999px !important;
-            padding: 4px 11px !important;
-            font-size: 12px !important;
-            font-weight: 500 !important;
-        }
-        .country-glass-tooltip::before {
-            display: none !important;
-        }
 
         /* Custom Cluster Badges */
         .custom-cluster-badge {
@@ -936,7 +921,7 @@
 
     <!-- Full-Bleed 100vw x 100vh Interactive World Map -->
     <main class="relative w-screen h-screen overflow-hidden">
-        <div id="worldMap"></div>
+        <div id="worldMap"><div id="countryHoverLabel" aria-hidden="true"><span></span></div></div>
         <button id="clearMapFocusBtn" type="button" class="glass-surface map-focus-pill" hidden aria-label="Show all saved map pins">
             <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><span id="mapFocusLabel"></span><span class="map-focus-clear" aria-hidden="true">×</span>
         </button>
@@ -1803,11 +1788,61 @@
                 if(fade===lastCountryOverlayFade)return;
                 lastCountryOverlayFade=fade;
                 countryStatusPane.style.opacity=String(fade);
-                if(fade===0&&geoJsonLayer)geoJsonLayer.eachLayer(layer=>layer.closeTooltip());
+                if(fade===0)hideCountryHover();
             }
+            const reduceMapMotion=matchMedia('(prefers-reduced-motion: reduce)');
+            const desktopHover=matchMedia('(min-width:768px) and (hover:hover) and (pointer:fine)');
+            const hoverLabel=document.getElementById('countryHoverLabel'),hoverText=hoverLabel.firstElementChild;
+            const mapElement=map.getContainer();
+            let hoverCountryName=null,hoverFrame=0,hoverTime=0,hoverX=0,hoverY=0,hoverTargetX=0,hoverTargetY=0,hoverHalfWidth=0,hoverHeight=0,hoverMoving=false;
+            let hoverRect=mapElement.getBoundingClientRect();
+            function hideCountryHover(){
+                hoverCountryName=null;hoverLabel.classList.remove('is-visible');
+                if(hoverFrame)cancelAnimationFrame(hoverFrame);
+                hoverFrame=0;hoverTime=0;
+            }
+            function paintCountryHover(x,y){hoverLabel.style.transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0)';}
+            function tickCountryHover(now){
+                hoverFrame=0;
+                if(!hoverCountryName||hoverMoving||!desktopHover.matches)return;
+                const dt=hoverTime?Math.min(50,Math.max(0,now-hoverTime)):16.67;
+                hoverTime=now;
+                const ease=reduceMapMotion.matches?1:1-Math.exp(-dt/38);
+                hoverX+=(hoverTargetX-hoverX)*ease;hoverY+=(hoverTargetY-hoverY)*ease;
+                if(Math.hypot(hoverTargetX-hoverX,hoverTargetY-hoverY)<=0.35){
+                    hoverX=hoverTargetX;hoverY=hoverTargetY;paintCountryHover(hoverX,hoverY);hoverTime=0;return;
+                }
+                paintCountryHover(hoverX,hoverY);hoverFrame=requestAnimationFrame(tickCountryHover);
+            }
+            function updateHoverTarget(event,instant=false){
+                if(!event||!Number.isFinite(event.clientX)||!Number.isFinite(event.clientY))return;
+                hoverTargetX=Math.max(hoverHalfWidth+8,Math.min(hoverRect.width-hoverHalfWidth-8,event.clientX-hoverRect.left));
+                hoverTargetY=Math.max(hoverHeight+8,event.clientY-hoverRect.top-14);
+                if(instant||reduceMapMotion.matches){hoverX=hoverTargetX;hoverY=hoverTargetY;paintCountryHover(hoverX,hoverY);return;}
+                if(!hoverFrame){hoverTime=0;hoverFrame=requestAnimationFrame(tickCountryHover);}
+            }
+            function showCountryHover(name,event){
+                if(!desktopHover.matches||hoverMoving||map.getZoom()>=localSelectionZoom||isPickingCoordsOnMap||event?.pointerType==='touch')return;
+                const fresh=!hoverCountryName;
+                if(hoverCountryName!==name){
+                    hoverCountryName=name;hoverText.textContent=name;
+                    hoverHalfWidth=hoverText.offsetWidth/2;hoverHeight=hoverText.offsetHeight;
+                    updateHoverTarget(event,fresh);
+                    hoverLabel.classList.add('is-visible');
+                }
+            }
+            mapElement.addEventListener('pointerenter',()=>{hoverRect=mapElement.getBoundingClientRect();});
+            mapElement.addEventListener('pointermove',event=>{
+                if(hoverCountryName&&desktopHover.matches&&event.pointerType==='mouse')updateHoverTarget(event);
+            },{passive:true});
+            mapElement.addEventListener('pointerleave',hideCountryHover);
+            mapElement.addEventListener('pointerdown',hideCountryHover,{passive:true});
+            map.on('movestart',()=>{hoverMoving=true;hideCountryHover();});
+            map.on('moveend',()=>{hoverMoving=false;});
+            map.on('resize',()=>{hoverRect=mapElement.getBoundingClientRect();hideCountryHover();});
+            desktopHover.addEventListener('change',hideCountryHover);
             updateCountryOverlay();
             map.on('zoom',updateCountryOverlay);
-            const reduceMapMotion=matchMedia('(prefers-reduced-motion: reduce)');
             function moveMapTo(center,zoom,options={}){
                 return reduceMapMotion.matches?map.setView(center,zoom,{...options,animate:false}):map.flyTo(center,zoom,options);
             }
@@ -2158,6 +2193,7 @@
 
             function renderGeoJsonCountries() {
                 if (!worldGeoJsonData) return;
+                hideCountryHover();
                 if (geoJsonLayer) map.removeLayer(geoJsonLayer);
                 countryLayerMap.clear();
 
@@ -2169,14 +2205,10 @@
                         const code = getFeatureCountryCode(feature);
                         countryLayerMap.set(name, { layer, feature, name, code });
 
-                        layer.bindTooltip(name, {
-                            sticky: true,
-                            direction: 'top',
-                            className: 'country-glass-tooltip'
-                        });
-
-                        layer.on('mouseover', () => {
-                            if(map.getZoom()>=localSelectionZoom){layer.closeTooltip();return;}
+                        layer.on('mousemove',e=>showCountryHover(name,e.originalEvent));
+                        layer.on('mouseover', e => {
+                            if(!desktopHover.matches||map.getZoom()>=localSelectionZoom)return;
+                            showCountryHover(name,e.originalEvent);
                             if (focusedCountryName && focusedCountryName !== name) return;
                             if (!focusedCountryName) {
                                 layer.setStyle({
@@ -2188,7 +2220,8 @@
                         });
 
                         layer.on('mouseout', () => {
-                            if (geoJsonLayer) geoJsonLayer.resetStyle(layer);
+                            if(hoverCountryName===name)hideCountryHover();
+                            if (desktopHover.matches&&geoJsonLayer) geoJsonLayer.resetStyle(layer);
                         });
 
                         layer.on('click', (e) => {
