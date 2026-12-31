@@ -11,9 +11,11 @@ const chromium=process.env.QA_SERVERLESS_CHROME==='1'?(await import(require('url
 const b=await pw.launch(chromium?{executablePath:await chromium.executablePath(),args:chromium.args,headless:true}:{headless:true});
 const c=await b.newContext({viewport:{width:Number(process.env.PHONE_W||390),height:Number(process.env.PHONE_H||844)},deviceScaleFactor:1,isMobile:true,hasTouch:true});
 await c.addInitScript(data=>{if(location.hostname==='placesplus.test')localStorage.setItem('places_plus_travel_data_v4',JSON.stringify(data));},fixture);
+let countryLookups=0;
 await c.route('**/*',async r=>{
  const u=new URL(r.request().url()), p=u.pathname, h=u.hostname;
  let f;
+ if(h==='nominatim.openstreetmap.org'&&p.includes('/search')&&u.searchParams.get('q')==='Tokyo Tower, Japan')countryLookups++;
  if(h==='placesplus.test')f=path.join(root,p==='/'?'index.html':p.slice(1));
  else if(h==='unpkg.com')f=path.join(n,p.replace(/@\d+(?:\.\d+)+/,'').slice(1));
  else if(h==='cdnjs.cloudflare.com'){
@@ -44,6 +46,7 @@ await p.locator('[data-search-add]').first().click();await p.locator('#spotNameI
 await click('#categoryPickerBtn');await snap('07 Category picker');await click('#customCategoryTab');await snap('08 Custom categories');await click('[data-edit-category="custom_12345678"]');await snap('08a Edit personal category');await p.locator('#customCategoryName').fill('Observation towers');await p.locator('#customCategoryColor').selectOption('#a0bedc');await click('#createCustomCategoryBtn');const renamed=await p.evaluate(()=>JSON.parse(localStorage.getItem('places_plus_travel_data_v4')).customCategories.find(c=>c.id==='custom_12345678').label);if(renamed!=='Observation towers')throw Error('Category ID changed or rename failed');const color=await p.evaluate(()=>JSON.parse(localStorage.getItem('places_plus_travel_data_v4')).customCategories.find(c=>c.id==='custom_12345678').color);if(color!=='#a0bedc')throw Error('Pin color did not persist');await click('#showCategoryCreateBtn');await snap('09 Create category');await click('#closeCategoryPickerBtn');
 await p.locator('#addNotesDetails summary').click();await snap('10 Notes and tags');await p.locator('#addNotesDetails summary').click();
 await click('#cancelEditSpotBtn');await snap('11 Country places');
+await p.locator('#countryLocalSearchInput').fill('Tokyo Tower');await p.waitForTimeout(600);if(countryLookups!==0)throw Error('Country search must not request on typing');await click('#submitCountryLocalSearchBtn');await p.locator('[data-local-save]').first().waitFor({state:'visible'});if(countryLookups!==1)throw Error('Explicit country search did not run');await snap('11a Country search results');await p.locator('#clearCountryLocalSearchBtn').click();
 await p.locator('[data-edit-spot]').first().click();await snap('12 Edit saved place');if(await p.locator('[data-preview-photo-idx]').count()){await p.locator('[data-preview-photo-idx]').first().click();await snap('13 Photo preview');await click('#closePhotoLightboxBtn');}await click('#cancelEditSpotBtn');await click('#closeInspectorBtn');
 await click('#brandLogoCapsule');await snap('14 Main menu');await click('#toggleAccountBtn');await snap('15 Account sign in');await click('#closeAccountPopoverBtn');
 await click('#brandLogoCapsule');const profile=p.getByRole('button',{name:'Travel Profile'});if(await profile.count()){await profile.click();await snap('16 Travel profile');await click('#closeWorldProgressModalBtn');}

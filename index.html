@@ -1045,7 +1045,7 @@
                 </div>
 
                 <!-- Backup & Data Management -->
-                <details class="map-source-details glass-card-inner"><summary>Map sources &amp; credits</summary><p>Street map: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors and <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>. Satellite imagery: <a href="https://goto.arcgisonline.com/maps/World_Imagery" target="_blank" rel="noopener noreferrer">Esri World Imagery</a>, Vantor, Earthstar Geographics and the GIS User Community.</p></details>
+                <details class="map-source-details glass-card-inner"><summary>Map sources &amp; credits</summary><p>Street map: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors and <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>. Satellite imagery: <a href="https://goto.arcgisonline.com/maps/World_Imagery" target="_blank" rel="noopener noreferrer">Esri World Imagery</a>, Vantor, Earthstar Geographics and the GIS User Community. Place lookup: <a href="https://operations.osmfoundation.org/policies/nominatim/" target="_blank" rel="noopener noreferrer">OSM Nominatim usage policy</a>.</p></details>
                 <div class="p-3.5 rounded-2xl glass-card-inner space-y-2">
                     <div class="text-[12px] font-semibold text-[#daffd6]">Local Data Backup</div>
                     <div class="grid grid-cols-2 gap-2">
@@ -1285,18 +1285,10 @@
             <div id="tabPanelExploreSaved" class="drawer-morph-fade flex-1 flex flex-col overflow-hidden px-4 pb-2">
                 <!-- Live Country-Scoped 42px Pill Search Bar -->
                 <div class="space-y-1.5 shrink-0">
-                    <div class="relative">
-                        <svg class="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#b0d881] pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="11" cy="11" r="8"></circle>
-                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                        </svg>
-                        <input id="countryLocalSearchInput" type="text" placeholder="Search cities, cafes, or sights..." autocomplete="off" class="w-full h-[42px] pl-9 pr-8 rounded-full text-[13px] glass-input" />
-                        <button id="clearCountryLocalSearchBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full inline-flex items-center justify-center text-[#dbdbdb]/60 hover:text-white">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <line x1="18" y1="6" x2="6" y2="18"></line>
-                                <line x1="6" y1="6" x2="18" y2="18"></line>
-                            </svg>
-                        </button>
+                    <div class="country-local-search-row">
+                        <input id="countryLocalSearchInput" type="search" placeholder="Search within country" aria-label="Search within country" enterkeyhint="search" autocomplete="off" class="glass-input" />
+                        <button id="clearCountryLocalSearchBtn" type="button" aria-label="Clear country search" class="hidden glass-btn country-local-clear">×</button>
+                        <button id="submitCountryLocalSearchBtn" type="button" aria-label="Search in this country" class="glass-btn country-local-submit" disabled><svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
                     </div>
                     <div id="countryLocalSearchResults" class="hidden rounded-2xl glass-card-inner p-1.5 space-y-1 max-h-48 overflow-y-auto no-scrollbar"></div>
                 </div>
@@ -1503,6 +1495,18 @@
             const MAP_STYLE_KEY = 'places_plus_map_style_v1';
             const CARTO_API_KEY = 'cb1_5fma_1_ff649e2ac5f25df048d47861';
 
+
+            let geocodeQueue=Promise.resolve(),lastGeocodeStart=0;
+            function nominatimFetch(url,options={}){
+                const next=geocodeQueue.then(async()=>{
+                    const wait=Math.max(0,1100-(Date.now()-lastGeocodeStart));
+                    if(wait)await new Promise(resolve=>setTimeout(resolve,wait));
+                    lastGeocodeStart=Date.now();
+                    return fetch(url,{...options,signal:options.signal||AbortSignal.timeout(15000)});
+                });
+                geocodeQueue=next.then(()=>{},()=>{});
+                return next;
+            }
 
             const categoryLibrary = window.PlacesCategories;
             const CATEGORY_META = categoryLibrary.builtins;
@@ -2904,6 +2908,7 @@
 
                 document.getElementById('inspectorCountryName').textContent = countryName;
                 document.getElementById('inspectorCountryCodeBadge').textContent = resolvedCode;
+                resetCountrySearchFor(countryName);
                 document.getElementById('countryLocalSearchInput').placeholder = `Search cities, cafes, or sights in ${countryName}...`;
 
                 updateInspectorStatusPills(countryName);
@@ -2956,6 +2961,7 @@
 
                 document.getElementById('inspectorCountryName').textContent = countryName;
                 document.getElementById('inspectorCountryCodeBadge').textContent = resolvedCode;
+                resetCountrySearchFor(countryName);
                 document.getElementById('countryLocalSearchInput').placeholder = `Search cities, cafes, or sights in ${countryName}...`;
                 updateInspectorStatusPills(countryName);
                 renderInspectorSpotsList(countryName);
@@ -3479,7 +3485,7 @@
                     let resolvedEntry = null;
                     if (!isNaN(latVal) && !isNaN(lngVal)) {
                         try {
-                            const rev = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latVal}&lon=${lngVal}&zoom=10&addressdetails=1`).then(r => r.json());
+                            const rev = await nominatimFetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latVal}&lon=${lngVal}&zoom=10&addressdetails=1`).then(r => r.json());
                             if (rev && rev.address) {
                                 resolvedEntry = findParentCountryEntry(rev);
                             }
@@ -3487,7 +3493,7 @@
                     }
                     if ((!resolvedEntry || isDraftCountryName(resolvedEntry.name)) && name) {
                         try {
-                            const searchArr = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(name)}&addressdetails=1&limit=1`).then(r => r.json());
+                            const searchArr = await nominatimFetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(name)}&addressdetails=1&limit=1`).then(r => r.json());
                             if (Array.isArray(searchArr) && searchArr[0]) {
                                 if (isNaN(latVal) || isNaN(lngVal)) {
                                     latVal = parseFloat(searchArr[0].lat);
@@ -3596,7 +3602,7 @@
 
                 const nameInput = document.getElementById('spotNameInput');
                 try {
-                    const rev = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latlng.lat}&lon=${latlng.lng}&zoom=16&addressdetails=1`).then(r => r.json());
+                    const rev = await nominatimFetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latlng.lat}&lon=${latlng.lng}&zoom=16&addressdetails=1`).then(r => r.json());
                     if (rev) {
                         if (rev.address && isDraftCountryName(activeInspectorCountry)) {
                             const entry = findParentCountryEntry(rev);
@@ -3741,11 +3747,8 @@
                     let results=worldLookupCache.get(key);
                     if(!results){
                         renderHybridTopSearchDropdown(local,[],true);
-                        const delay=Math.max(0,1100-(Date.now()-lastMapLookup));
-                        if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
                         if(generation!==mapSearchGeneration)return;
-                        lastMapLookup=Date.now();
-                        const res=await fetch('https://nominatim.openstreetmap.org/search?format=json&q='+encodeURIComponent(raw)+'&polygon_geojson=1&addressdetails=1&extratags=1&namedetails=1&accept-language=en&limit=5');
+                        const res=await nominatimFetch('https://nominatim.openstreetmap.org/search?format=json&q='+encodeURIComponent(raw)+'&polygon_geojson=1&addressdetails=1&extratags=1&namedetails=1&accept-language=en&limit=5');
                         if(!res.ok)throw new Error('Search unavailable');
                         results=await res.json();
                         if(!Array.isArray(results))throw new Error('Invalid results');
@@ -3896,71 +3899,55 @@
             const localSearchInput = document.getElementById('countryLocalSearchInput');
             const localSearchResults = document.getElementById('countryLocalSearchResults');
             const clearLocalSearchBtn = document.getElementById('clearCountryLocalSearchBtn');
-            let localSearchDebounce = null;
-
-            localSearchInput.addEventListener('input', () => {
-                const q = localSearchInput.value.trim();
-                clearLocalSearchBtn.classList.toggle('hidden', !q);
-                if (!q || !activeInspectorCountry) {
-                    localSearchResults.classList.add('hidden');
-                    localSearchResults.innerHTML = '';
-                    return;
+            let localSearchGeneration=0,localSearchCountry=null;
+            const localSearchCache=new Map(),localSearchSubmit=document.getElementById('submitCountryLocalSearchBtn');
+            function clearLocalResult(){
+                localSearchGeneration++;
+                localSearchResults.classList.add('hidden');localSearchResults.replaceChildren();
+                localSearchSubmit.disabled=!localSearchInput.value.trim();
+                localSearchSubmit.removeAttribute('aria-busy');
+                clearLocalSearchBtn.classList.toggle('hidden',!localSearchInput.value.trim());
+            }
+            function resetCountrySearchFor(country){
+                if(localSearchCountry===country)return;
+                localSearchCountry=country;localSearchInput.value='';clearLocalResult();
+            }
+            localSearchInput.addEventListener('input',clearLocalResult);
+            localSearchInput.addEventListener('keydown',e=>{
+                if(e.key==='Enter'){e.preventDefault();runCountryLocalSearch();}
+                if(e.key==='Escape'){localSearchInput.value='';clearLocalResult();}
+            });
+            localSearchSubmit.addEventListener('click',runCountryLocalSearch);
+            async function runCountryLocalSearch(){
+                const q=localSearchInput.value.trim(),country=activeInspectorCountry;
+                if(!q||isDraftCountryName(country)||localSearchSubmit.disabled)return;
+                const generation=++localSearchGeneration,fullQuery=q+', '+country,key=fullQuery.toLowerCase();
+                localSearchSubmit.disabled=true;localSearchSubmit.setAttribute('aria-busy','true');
+                localSearchResults.innerHTML='<p class="add-helper px-2 py-2">Searching…</p>';
+                localSearchResults.classList.remove('hidden');
+                try{
+                    let results=localSearchCache.get(key);
+                    if(!results){
+                        const response=await nominatimFetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(fullQuery)}&polygon_geojson=1&addressdetails=1&extratags=1&accept-language=en&limit=6`);
+                        if(!response.ok)throw Error('Search unavailable');
+                        results=await response.json();if(!Array.isArray(results))throw Error('Invalid results');
+                        if(localSearchCache.size>=40)localSearchCache.delete(localSearchCache.keys().next().value);localSearchCache.set(key,results);
+                    }
+                    if(generation!==localSearchGeneration||activeInspectorCountry!==country||localSearchInput.value.trim()!==q)return;
+                    if(!results.length){localSearchResults.innerHTML='<p class="add-helper px-2 py-2">No matching places in '+escapeHtml(country)+'.</p>';return;}
+                    localSearchResults.innerHTML=results.map((r,idx)=>{
+                        const title=r.name||(r.display_name||'').split(',')[0]||'Place';
+                        return `<div class="map-search-result-row"><button type="button" data-local-view="${idx}" class="map-search-view"><span class="map-search-result-title">${escapeHtml(title)}</span><span class="map-search-result-meta">${escapeHtml(r.type||'Place')}</span></button><button type="button" data-local-save="${idx}" class="glass-btn map-search-add" aria-label="Review ${escapeHtml(title)}">+</button></div>`;
+                    }).join('');
+                    localSearchResults.querySelectorAll('[data-local-view]').forEach(btn=>btn.addEventListener('click',()=>selectNominatimPlaceAndOutline(results[Number(btn.dataset.localView)])));
+                    localSearchResults.querySelectorAll('[data-local-save]').forEach(btn=>btn.addEventListener('click',()=>openPlaceDraftFromSearch(results[Number(btn.dataset.localSave)])));
+                }catch{
+                    if(generation===localSearchGeneration)localSearchResults.innerHTML='<p class="add-helper px-2 py-2">Search unavailable. Try again.</p>';
+                }finally{
+                    if(generation===localSearchGeneration){localSearchSubmit.disabled=false;localSearchSubmit.removeAttribute('aria-busy');}
                 }
-
-                clearTimeout(localSearchDebounce);
-                localSearchDebounce = setTimeout(() => {
-                    const fullQuery = `${q}, ${activeInspectorCountry}`;
-                    fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(fullQuery)}&polygon_geojson=1&addressdetails=1&extratags=1&accept-language=en&limit=6`)
-                        .then(r => r.json())
-                        .then(results => {
-                            if (!Array.isArray(results) || results.length === 0) {
-                                localSearchResults.innerHTML = `<div class="px-2.5 py-2 text-[12px] text-[#dbdbdb]/60">No results in ${escapeHtml(activeInspectorCountry)}</div>`;
-                                localSearchResults.classList.remove('hidden');
-                                return;
-                            }
-
-                            localSearchResults.innerHTML = results.map((r, idx) => {
-                                const title = (r.display_name || '').split(',')[0] || 'Place';
-                                const isBoundary = r.geojson && (r.geojson.type === 'Polygon' || r.geojson.type === 'MultiPolygon');
-                                return `
-                                    <div class="p-2 rounded-xl hover:bg-white/10 flex items-center justify-between gap-2 transition">
-                                        <button type="button" data-local-view="${idx}" class="text-left min-w-0 flex-1">
-                                            <div class="text-[12px] font-medium text-[#daffd6] truncate">${escapeHtml(title)}</div>
-                                            <div class="text-[10px] text-[#dbdbdb]/55 truncate">${escapeHtml(r.type || (isBoundary ? 'City / Boundary' : 'Spot'))}</div>
-                                        </button>
-                                        <button type="button" data-local-save="${idx}" class="px-2.5 py-1 rounded-lg bg-[#1cb60e] text-[#091408] font-semibold text-[11px] shrink-0">
-                                            + Add
-                                        </button>
-                                    </div>
-                                `;
-                            }).join('');
-                            localSearchResults.classList.remove('hidden');
-
-                            localSearchResults.querySelectorAll('[data-local-view]').forEach(btn => {
-                                btn.addEventListener('click', () => {
-                                    const r = results[parseInt(btn.getAttribute('data-local-view'), 10)];
-                                    if (!r) return;
-                                    selectNominatimPlaceAndOutline(r);
-                                });
-                            });
-
-                            localSearchResults.querySelectorAll('[data-local-save]').forEach(btn => {
-                                btn.addEventListener('click', () => {
-                                    const r = results[parseInt(btn.getAttribute('data-local-save'), 10)];
-                                    if (!r || !activeInspectorCountry) return;
-                                    openPlaceDraftFromSearch(r);
-                                });
-                            });
-                        });
-                }, 350);
-            });
-
-            clearLocalSearchBtn.addEventListener('click', () => {
-                localSearchInput.value = '';
-                clearLocalSearchBtn.classList.add('hidden');
-                localSearchResults.classList.add('hidden');
-                clearTownBoundaryAndPreview();
-            });
+            }
+            clearLocalSearchBtn.addEventListener('click',()=>{localSearchInput.value='';clearLocalResult();clearTownBoundaryAndPreview();});
 
             // Universal Google Maps & Apple Maps Link Resolver
             function guessCategoryFromText(text) {
@@ -4070,7 +4057,7 @@
                 // Step C: Nominatim fallback if only place name is known
                 if ((lat === null || lng === null) && name) {
                     try {
-                        const nomRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(name)}&addressdetails=1&limit=1`);
+                        const nomRes = await nominatimFetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(name)}&addressdetails=1&limit=1`);
                         const nomArr = await nomRes.json();
                         if (Array.isArray(nomArr) && nomArr[0]) {
                             lat = parseFloat(nomArr[0].lat);
@@ -4100,7 +4087,7 @@
                 let osmDisplayName = '';
 
                 try {
-                    const revRes = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1&extratags=1`);
+                    const revRes = await nominatimFetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1&extratags=1`);
                     const revData = await revRes.json();
                     if (revData) {
                         osmCategory = revData.category || '';
@@ -4127,7 +4114,7 @@
 
                 if (name) {
                     try {
-                        const poiRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(name)}&lat=${lat}&lon=${lng}&addressdetails=1&extratags=1&limit=1`);
+                        const poiRes = await nominatimFetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(name)}&lat=${lat}&lon=${lng}&addressdetails=1&extratags=1&limit=1`);
                         const poiArr = await poiRes.json();
                         if (Array.isArray(poiArr) && poiArr[0]) {
                             const poi = poiArr[0];
@@ -4295,11 +4282,8 @@
                     const key=query.toLowerCase();
                     let results=addPlaceSearchCache.get(key);
                     if (!results) {
-                        const delay = Math.max(0, 1100 - (Date.now()-lastAddPlaceSearch));
-                        if(delay) await new Promise(resolve=>setTimeout(resolve,delay));
                         if(generation!==addPlaceSearchRequest)return;
-                        lastAddPlaceSearch=Date.now();
-                        const response=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&limit=6&q='+encodeURIComponent(query));
+                        const response=await nominatimFetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&limit=6&q='+encodeURIComponent(query));
                         if(!response.ok)throw new Error('Search unavailable');
                         results=await response.json();
                         if(!Array.isArray(results))throw new Error('Invalid search results');
@@ -4352,7 +4336,7 @@
                 document.getElementById('quickPinCountryLabel').textContent = 'Locating...';
 
                 try {
-                    const rev = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${e.latlng.lat}&lon=${e.latlng.lng}&zoom=14&addressdetails=1`).then(r => r.json());
+                    const rev = await nominatimFetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${e.latlng.lat}&lon=${e.latlng.lng}&zoom=14&addressdetails=1`).then(r => r.json());
                     if(quickPinCoords!==requestCoords||quickPinPopover.classList.contains('hidden'))return;
                     const entry = findParentCountryEntry(rev);
                     quickPinCountry = entry.name;

@@ -561,3 +561,12 @@ body.map-in-motion:not(.solid-mode) .glass-surface:not(#topCountrySearchWrapper)
 #quickPinPopover #closeQuickPinBtn {width:34px;height:34px;}
 #quickPinPopover #quickPinSaveBtn,#quickPinPopover #quickPinStarBtn {min-height:42px;border-radius:12px;}
 #quickPinPopover #quickPinNameInput {min-height:44px;}
+.country-local-search-row {display:flex;align-items:center;gap:4px;padding:3px;border-radius:999px;background:var(--surface-input-bg);}
+.country-local-search-row input {min-width:0;flex:1;height:42px;padding:0 11px;border:none!important;background:none!important;font-size:13px;}
+.country-local-search-row input::-webkit-search-cancel-button {display:none;}
+.country-local-submit,.country-local-clear {display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border-radius:50%;color:var(--accent-soft);}
+.country-local-submit {background:var(--surface-selected-bg);}
+.country-local-submit:disabled {opacity:.4;}
+.country-local-clear {font-size:21px;background:transparent;}
+#countryLocalSearchResults .map-search-view {min-height:42px;}
+#countryLocalSearchResults .map-search-add {width:38px;height:38px;flex:0 0 38px;border-radius:50%;display:grid;place-items:center;font-size:19px;}
