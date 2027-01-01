@@ -2541,9 +2541,19 @@
                 requestAnimationFrame(updateIsoBadgeMorphVector);
             });
 
+            let inspectorCloseTimer=0;
+            function collapseInspectorSurface(){
+                const drawer=document.getElementById('countryInspectorDrawer');
+                if(!drawer||drawer.classList.contains('is-minimized'))return;
+                clearTimeout(inspectorCloseTimer);
+                const animate=window.innerWidth<768&&!reduceMapMotion.matches&&!document.body.classList.contains('viewport-resizing');
+                drawer.classList.toggle('closing-phone-sheet',animate);
+                drawer.classList.add('is-minimized');
+                if(animate)inspectorCloseTimer=setTimeout(()=>drawer.classList.remove('closing-phone-sheet'),210);
+            }
             function minimizeCountryInspector() {
                 if(hasUnsavedPlaceDraft()){
-                    inspectorDrawer.classList.add('is-minimized');syncTopRightCountryToggleUI();updateIsoBadgeMorphVector();return;
+                    collapseInspectorSurface();syncTopRightCountryToggleUI();updateIsoBadgeMorphVector();return;
                 }
                 const currentCountry = activeInspectorCountry;
                 isQuickImportDraftMode = false;
@@ -2555,7 +2565,7 @@
                 clearTownBoundaryAndPreview();
                 syncTopRightCountryToggleUI();
                 updateIsoBadgeMorphVector();
-                document.getElementById('countryInspectorDrawer').classList.add('is-minimized');
+                collapseInspectorSurface();
             }
 
             function exitCountryFocusMode() {
@@ -2566,7 +2576,7 @@
                 clearTownBoundaryAndPreview();
                 if (geoJsonLayer) geoJsonLayer.setStyle(styleCountryFeature);
                 syncTopRightCountryToggleUI();
-                document.getElementById('countryInspectorDrawer').classList.add('is-minimized');
+                collapseInspectorSurface();
             }
 
             // Organic auto-restore when zooming out to world level
@@ -2617,7 +2627,7 @@
                 if(!active){
                     closeNavigationMenu();
                     sidebar.classList.add('drawer-minimized');settingsPopover.classList.add('drawer-minimized');
-                    inspectorDrawer.classList.add('is-minimized');
+                    collapseInspectorSurface();
                     accountPopover.classList.remove('drawer-minimized');
                     accountPopover.inert=false;
                 }else if(wasLocked){
@@ -4159,7 +4169,7 @@
                 if(!settingsPopover.classList.contains('drawer-minimized'))settingsPopover.classList.add('drawer-minimized');
                 if(!accountPopover.classList.contains('drawer-minimized'))closeAccountPopover();
                 if(window.innerWidth<768&&!inspectorDrawer.classList.contains('is-minimized')){
-                    inspectorDrawer.classList.add('is-minimized');
+                    collapseInspectorSurface();
                     syncTopRightCountryToggleUI();
                 }
                 topSearchWrapper.classList.add('expanded');
@@ -4931,13 +4941,11 @@
 
             syncLeftDrawersTransformOrigin();
             window.addEventListener('load', syncLeftDrawersTransformOrigin);
-            let toolbarResizeEnd=0;
+            let viewportResizeEnd=0;
             window.addEventListener('resize',()=>{
-                if(matchMedia('(any-hover:hover) and (any-pointer:fine)').matches){
-                    if(!document.body.classList.contains('toolbar-resizing'))document.body.classList.add('toolbar-resizing');
-                    clearTimeout(toolbarResizeEnd);
-                    toolbarResizeEnd=setTimeout(()=>document.body.classList.remove('toolbar-resizing'),160);
-                }
+                if(!document.body.classList.contains('viewport-resizing'))document.body.classList.add('viewport-resizing');
+                clearTimeout(viewportResizeEnd);
+                viewportResizeEnd=setTimeout(()=>document.body.classList.remove('viewport-resizing'),160);
                 syncLeftDrawersTransformOrigin();
             });
             if (document.fonts && document.fonts.ready) {
@@ -4956,7 +4964,7 @@
                 settingsPopover.classList.add('drawer-minimized');
                 sidebar.classList.toggle('drawer-minimized',wasOpen);
                 if(!wasOpen && window.innerWidth<768){
-                    inspectorDrawer.classList.add('is-minimized');
+                    collapseInspectorSurface();
                     syncTopRightCountryToggleUI();
                 }
                 placesFilterPopover.classList.add('hidden');
@@ -5006,7 +5014,7 @@
                 if (willOpen) {
                     settingsPopover.classList.remove('drawer-minimized');
                     if (window.innerWidth < 768) {
-                        inspectorDrawer.classList.add('is-minimized');
+                        collapseInspectorSurface();
                         syncTopRightCountryToggleUI();
                     }
                 } else {
@@ -5030,7 +5038,7 @@
                 placesFilterPopover.classList.add('hidden');
                 if (!willOpen) { closeAccountPopover(); return; }
                 if (window.innerWidth < 768) {
-                    inspectorDrawer.classList.add('is-minimized');
+                    collapseInspectorSurface();
                     syncTopRightCountryToggleUI();
                 }
                 accountPopover.classList.remove('drawer-minimized');

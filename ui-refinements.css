@@ -1087,7 +1087,23 @@ body.access-locked .access-page-description{font-size:13px;line-height:1.5;color
 @media(any-hover:hover) and (any-pointer:fine){
  #brandLogoWordmark,#toggleSidebarBtn .explore-dock-label{flex-shrink:0;}
  #unifiedTopLeftDock #topCountrySearchWrapper:not(.expanded){transition-property:width,height,border-radius,background-color;}
- body.toolbar-resizing #unifiedTopLeftDock :is(#brandLogoCapsule,#toggleSidebarBtn,#topCountrySearchWrapper,#brandLogoIconWrap,#brandLogoWordmark,.brand-menu-chevron,.explore-dock-label){
+ body.viewport-resizing #unifiedTopLeftDock :is(#brandLogoCapsule,#toggleSidebarBtn,#topCountrySearchWrapper,#brandLogoIconWrap,#brandLogoWordmark,.brand-menu-chevron,.explore-dock-label){
   transition:none!important;
+ }
+}
+
+/* A desktop clipped pill becomes a hidden phone sheet at the breakpoint.
+   Do not interpolate those two different representations during a resize. */
+body.viewport-resizing :is(#countryInspectorDrawer,#countryInspectorMorphRim,#topRightCountryToggleBtn,#mobileInspectorTrigger,#inspectorCountryCodeBadge){transition:none!important;}
+@media(max-width:767px){
+ body.viewport-resizing #countryInspectorDrawer.is-minimized{opacity:0!important;visibility:hidden!important;transform:none!important;}
+}
+
+
+/* A closed phone sheet must be invisible from the very first layout frame.
+   The temporary closing class exists only for an intentional close action. */
+@media(max-width:767px){
+ #countryInspectorDrawer.is-minimized:not(.closing-phone-sheet){
+  opacity:0!important;visibility:hidden!important;transform:none!important;transition:none!important;
  }
 }

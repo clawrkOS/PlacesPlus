@@ -74,6 +74,21 @@ if(process.env.QA_RESTORE_NO_FLASH==='1'){
  if(await p.evaluate(()=>window.__qaLoginFlash||!window.__qaLoadingSeen||!window.__qaAllStars||window.__qaProgressBackwards||document.body.classList.contains('access-checking')))throw Error('Login flash after refresh');
  if(errors.length)throw Error(errors.join('; '));console.log('PASS: approved session restores on first load and refresh; centered 160px ring fills all 12 stars in order before map reveal and visible hold and fully white unoutlined hold and eased exit, sign-in never shown.');await b.close();return;
 }
+if(process.env.QA_INSPECTOR_RESIZE==='1'){
+ await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
+ const read=()=>p.evaluate(()=>{const el=document.getElementById('countryInspectorDrawer'),s=getComputedStyle(el),r=el.getBoundingClientRect();return {w:innerWidth,minimized:el.classList.contains('is-minimized'),opacity:Number(s.opacity),visible:s.visibility,clip:s.clipPath,rect:[r.x,r.y,r.width,r.height]};});
+ const samples=[];
+ for(const width of [1280,767,768,600,900,390,1280]){
+  await p.setViewportSize({width,height:800});samples.push(await read());await p.waitForTimeout(50);samples.push(await read());await p.waitForTimeout(300);samples.push(await read());
+ }
+ const bad=samples.filter(a=>!a.minimized||(a.w<768&&a.opacity>.01&&a.visible==='visible'&&a.clip==='none')||(a.w>=768&&a.opacity>.01&&a.visible==='visible'&&a.clip==='none'));
+ if(bad.length)throw Error('Closed drawer flashed '+JSON.stringify(bad));
+ await p.setViewportSize({width:1280,height:800});await p.waitForTimeout(250);await click('#topRightCountryToggleBtn');await p.locator('#spotNameInput').fill('Resize draft fixture');
+ await p.setViewportSize({width:600,height:800});await p.waitForTimeout(350);if((await read()).minimized||await p.locator('#spotNameInput').inputValue()!=='Resize draft fixture')throw Error('Open draft lost during resize');
+ await click('#closeInspectorBtn');await p.waitForTimeout(250);await p.setViewportSize({width:1280,height:800});await p.waitForTimeout(300);if(!(await read()).minimized)throw Error('Minimized draft reopened on resize');
+ await click('#topRightCountryToggleBtn');if(await p.locator('#spotNameInput').inputValue()!=='Resize draft fixture')throw Error('Explicit draft resume failed');
+ if(errors.length)throw Error(errors.join('; '));console.log('PASS: closed inspector no flash, open draft remains, minimized draft resumes only on click '+samples.length+' observations');await b.close();return;
+}
 if(process.env.QA_PILL_TEXT_RESIZE==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
  const geo=()=>p.evaluate(()=>{const rect=e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]};return {brand:rect(document.getElementById('brandLogoCapsule')),word:rect(document.getElementById('brandLogoWordmark')),icon:rect(document.getElementById('brandLogoIconWrap')),arrow:rect(document.querySelector('.brand-menu-chevron')),places:rect(document.getElementById('toggleSidebarBtn')),label:rect(document.querySelector('.explore-dock-label')),search:rect(document.getElementById('topCountrySearchWrapper'))};});
@@ -87,7 +102,7 @@ if(process.env.QA_PILL_TEXT_RESIZE==='1'){
   if(Math.abs(a.search[0]-(a.places[0]+a.places[2]+(width>=560?8:6)))>.05)throw Error('Search pill drags during reflow '+JSON.stringify({width,a}));
  }
  await p.waitForTimeout(220);
- if(await p.locator('body').evaluate(b=>b.classList.contains('toolbar-resizing')))throw Error('Resize state did not clear');
+ if(await p.locator('body').evaluate(b=>b.classList.contains('viewport-resizing')))throw Error('Resize state did not clear');
  await click('#topCountrySearchTriggerBtn');await p.waitForTimeout(280);if(!(await p.locator('#topCountrySearchWrapper').evaluate(e=>e.classList.contains('expanded'))))throw Error('Search morph stopped working');
  if(errors.length)throw Error(errors.join('; '));console.log('PASS: text/icon/chevron positions identical across desktop breakpoints; search pill reflows immediately and opens normally');await b.close();return;
 }
