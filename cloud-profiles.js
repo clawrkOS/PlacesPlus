@@ -133,7 +133,7 @@
           if(epoch!==sessionEpoch) return;
           revision=Number(unwrap(await client.rpc('save_travel_data',{p_data:data,p_revision:revision})));
           base=data;
-          if(pending===snapshot){pending=null;clearDraft();setStatus('All changes synced');}
+          if(pending===snapshot){pending=null;clearDraft();setStatus('All changes synced');hooks.saved?.(owner);}
           else {keepDraft();setStatus('More changes waiting…');}
         } catch(error) {
           if(epoch===sessionEpoch){
@@ -324,11 +324,15 @@
             if(conflict)setStatus('Unsynced edits recovered, but the server changed. Export a backup before resolving.');
             else schedule();
           }else setStatus(remote?'Your private map is synced':'Private map ready. Import existing local places if you want.');
+          hooks.restoreDraft?.(user?.id);
           await Promise.all([refreshPeople(),refreshInbox(),refreshRequests()]);
         }catch(error){fail(error);}
       }
       const controller={
         active:()=>!!user,
+        getApprovedUserId:()=>user?.id||null,
+        accountId:()=>user?.id||null,
+        canonicalPhotoId:src=>photoRefs.has(src)?refPrefix+photoRefs.get(src):src,
         async exportData(data){
           const output=canonical(data);
           for(const spot of photoEntries(output))if(Array.isArray(spot.photos)){
@@ -343,7 +347,7 @@
           }
           return output;
         },
-        changed(data){if(!user)return;pending=clone(data);keepDraft();if(!conflict)schedule();updateShareSource();},
+        changed(data){if(!user)return false;pending=clone(data);const backedUp=keepDraft();if(!conflict)schedule();updateShareSource();return backedUp;},
         async openShare(payload,title){
           if(!user)return false;
           panel.querySelector('[data-share-title]').value=title.slice(0,200);
@@ -425,8 +429,8 @@
         if(hooks.hasDraft?.()){setStatus('Save or cancel your current place draft before signing out.');return;}
         if(pending){setStatus('Unsynced edits remain. Export JSON before signing out.');return;}
         try{
-          unwrap(await client.auth.signOut());
-          epoch++;clearTimeout(timer);user=null;deferredRemoteRevision=null;inboxSignature=null;inboxLoading=null;requestsSignature=null;importingShares.clear();photoRefs.clear();
+          const owner=user.id;unwrap(await client.auth.signOut());
+          hooks.clearReloadDraft?.(owner);epoch++;clearTimeout(timer);user=null;deferredRemoteRevision=null;inboxSignature=null;inboxLoading=null;requestsSignature=null;importingShares.clear();photoRefs.clear();
           hooks.mode(false);hooks.replace(legacy||empty());legacy=null;
           login.hidden=false;panel.querySelector('[data-account-heading]').textContent='Sign in';account.hidden=true;inbox.replaceChildren();canReviewAccounts=false;panel.querySelector('[data-account-tab="admin"]').hidden=true;showAccountSection('identity');controller.sharePayload=null;panel.querySelector('[data-share-source]').textContent='Entire map';panel.querySelector('[data-share-title]').value='';
           setStatus('Signed out. Local map restored.');

@@ -1,0 +1,6 @@
+/* A small, inline list appears only while entering a matching saved tag. */
+.tag-autocomplete-list{background:var(--surface-bg,#282828);border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:3px;display:grid;gap:1px;margin-top:3px}
+.tag-autocomplete-list[hidden]{display:none!important}
+.tag-autocomplete-list [role=option]{min-height:34px;border-radius:9px;padding:7px 9px;display:flex;align-items:center;font-size:12px;color:var(--text,#dedede);cursor:pointer;overflow-wrap:anywhere;min-width:0}
+.tag-autocomplete-list [role=option][aria-selected=true],.tag-autocomplete-list [role=option]:hover{background:rgba(255,255,255,.09);color:#fff}
+@media(max-width:767px){.tag-autocomplete-list [role=option]{min-height:44px}}

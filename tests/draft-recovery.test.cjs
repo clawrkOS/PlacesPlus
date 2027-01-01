@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict');
+const {createStore,fingerprint,createRequestGate,FIELD_IDS}=require('../place-draft-recovery.js');
+const memory=()=>{const map=new Map;return {getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k),map}};
+const a=memory(),b=memory(),store=createStore(()=>a),otherTab=createStore(()=>b),now=Date.now();
+const base={fields:Object.fromEntries(FIELD_IDS.map(id=>[id,''])),photos:[{src:'https://example.test/image.jpg',credit:{title:'Example'}}],country:'Japan',category:'sight',minimized:true,baseline:'baseline'};
+base.planning={collectionIds:['folder_a','folder_a','<unsafe>'],initialCollectionIds:['folder_b'],inbox:true,initialInbox:false,accountId:'do-not-persist'};base.fields.spotNameInput='Draft A';base.fields.spotNotesInput='Notes';base.fields.spotTagsInput='#one #two';base.fields.spotLatInput='35.6';base.fields.spotLngInput='139.7';
+assert(store.write('account-a',base,now));const restored=store.read('account-a',now).snapshot;
+assert.equal(restored.fields.spotNameInput,'Draft A');assert(restored.minimized);assert.deepEqual(restored.planning,{collectionIds:['folder_a'],initialCollectionIds:['folder_b'],inbox:true,initialInbox:false});assert.equal(restored.photos[0].credit.title,'Example');
+assert.equal(store.read('account-b',now).state,'empty');assert.equal(otherTab.read('account-a',now).state,'empty');
+assert.equal(store.read(null,now).state,'empty');assert.equal(store.read('account-a',now+8*86400000).state,'invalid');
+assert(!store.write('account-a',{...base,country:'__proto__'},now));assert(!store.write('account-a',{...base,photos:[{src:'javascript:alert(1)'}]},now));
+assert(!createStore(()=>({setItem(){throw Error('quota')}})).write('account-a',base,now));
+const spot={id:'1',name:'A',photos:['https://signed.example/old']};const hash=fingerprint(spot,()=> 'places-photo:account-a/photo.jpg');
+assert.equal(hash,fingerprint({...spot,photos:['https://signed.example/new']},()=> 'places-photo:account-a/photo.jpg'));
+assert.notEqual(hash,fingerprint({...spot,name:'B'},()=> 'places-photo:account-a/photo.jpg'));
+assert(store.discard('account-a'));assert.equal(store.read('account-a',now).state,'empty');
+const gate=createRequestGate(),first=gate.begin(),second=gate.begin();assert(first.signal.aborted);assert(!gate.current(first));assert(gate.current(second));gate.cancel();assert(second.signal.aborted);assert(!gate.current(second));
+console.log('PASS: tab/account isolation, recovery, invalid/quota, photo identity, fingerprints and stale request gates');

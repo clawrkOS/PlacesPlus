@@ -1,9 +1,10 @@
 const fs=require('fs'),path=require('path'),{feature}=require('topojson-client'),{chromium:pw}=require('playwright');
-const root=path.resolve(__dirname,'../..'), out=process.env.ARTBOARD_OUT||path.join(root,'qa-artboard');
+const root=process.env.QA_ROOT||path.resolve(__dirname,'../..'), out=process.env.ARTBOARD_OUT||path.join(root,'qa-artboard');
 fs.mkdirSync(out,{recursive:true});
 const n=process.env.QA_NODE_MODULES||path.join(root,'node_modules'),atlas=require('world-atlas/countries-110m.json'),world=feature(atlas,atlas.objects.countries);
 const fixturePhoto=(color,label)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420"><rect width="600" height="420" fill="${color}"/><path d="M0 360L150 180 260 290 400 110 600 350V420H0Z" fill="#92a89a" opacity=".4"/><text x="300" y="390" fill="white" font-family="sans-serif" font-size="24" text-anchor="middle">${label} · QA</text></svg>`);
 const fixture={countries:{Japan:{code:'JPN',status:'want',spots:[{id:'qa-tokyo',name:'Tokyo Tower',category:'sight',starred:true,lat:35.6584,lng:139.7454,notes:'Evening city views',tags:['#architecture','#night'],photos:[fixturePhoto('#354b64','Tokyo'),fixturePhoto('#64504a','Tower')]},{id:'qa-coffee',name:'Kiyosumi Coffee',category:'cafe',starred:false,lat:35.681,lng:139.798,notes:'Quiet coffee stop',tags:['#coffee'],photos:[]}]},France:{code:'FRA',status:'visited',spots:[{id:'qa-paris',name:'Musée d’Orsay',category:'museum',starred:false,visited:true,lat:48.86,lng:2.326,notes:'Art and design',tags:['#architecture'],photos:[fixturePhoto('#765f54','Museum')]}]},Italy:{code:'ITA',status:'want',spots:[{id:'qa-rome',name:'Colosseum',category:'sight',starred:true,lat:41.89,lng:12.49,notes:'Morning visit',tags:['#architecture'],photos:[]}]}},customCategories:[{id:'custom_12345678',label:'Towers',emoji:'🗼',keywords:['tower']}]};
+if(process.env.QA_RELOAD_DRAFT==='1'){for(const country of Object.values(fixture.countries))for(const spot of country.spots)spot.photos=spot.photos.map((_,i)=>'https://qa-storage.invalid/draft-fixture-'+spot.id+'-'+i+'.png');}
 if(process.env.QA_LIBRARY_SCALE==='1'){
  const categories=['cafe','sight','museum','nature','food','architecture','custom_12345678'];
  const countries=['Japan','France','Italy'];
@@ -27,6 +28,7 @@ await c.route('**/*',async r=>{
  let f;
  if(native&&h==='unpkg.com'&&p.includes('maplibre-gl@'))return r.fulfill({path:path.join(nativeDir,p.split('/').pop()),contentType:type(p),headers:{'access-control-allow-origin':'*'}});
  if(native&&h==='tiles.openfreemap.org')return r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({version:8,sources:{},layers:[{id:'background',type:'background',paint:{'background-color':'#eeeeee'}}]})});
+ if(h==='placesplus.test'&&p==='/'&&(process.env.QA_VIEWPORT_FILTER==='1'||process.env.QA_SAVED_MAP_VIEWS==='1'))return r.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(root,'index.html'),'utf8').replace("const countryStatusPane=map.createPane","window.__qaMap=map; const countryStatusPane=map.createPane")});
  if(h==='placesplus.test')f=path.join(root,p==='/'?'index.html':p.slice(1));
  else if(h==='unpkg.com')f=path.join(n,p.replace(/@\d+(?:\.\d+)+/,'').slice(1));
  else if(h==='cdnjs.cloudflare.com'){
@@ -36,6 +38,7 @@ await c.route('**/*',async r=>{
  }else if(h==='fonts.googleapis.com')return r.fulfill({contentType:'text/css',body:[400,500,600,700].map(w=>`@font-face{font-family:Inter;font-style:normal;font-weight:${w};src:url('https://fonts.gstatic.com/test-inter-${w}.woff2') format('woff2')}`).join('')});
  else if(h==='fonts.gstatic.com')f=path.join(n,'@fontsource/inter/files/inter-latin-'+p.match(/(\d+)\.woff2/)?.[1]+'-normal.woff2');
  else if(h==='raw.githubusercontent.com')return r.fulfill({contentType:'application/json',body:JSON.stringify(world),headers:{'access-control-allow-origin':'*'}});
+ else if(h==='nominatim.openstreetmap.org'&&process.env.QA_RELOAD_DRAFT==='1'&&u.searchParams.get('q')==='Slow old place'){await new Promise(resolve=>setTimeout(resolve,800));return r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify([{name:'Old stale result',display_name:'Old stale result, Japan',lat:'35.66',lon:'139.75',address:{country:'Japan',country_code:'jp'}}])}).catch(()=>{});}
  else if(h==='nominatim.openstreetmap.org')return r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify([{name:'Tokyo Tower',display_name:'Tokyo Tower, Minato, Tokyo, Japan',lat:'35.6584',lon:'139.7454',class:'man_made',type:'tower',addresstype:'man_made',address:{country:'Japan',country_code:'jp',state:'Tokyo'},extratags:{'man_made':'tower'}}])});
  else if(h==='commons.wikimedia.org'&&process.env.QA_PHOTO_FALLBACK==='1'){
    const photo=(title,id)=>({title:'File:'+title+'.jpg',imageinfo:[{mime:'image/jpeg',thumburl:'https://qa-storage.invalid/'+id+'.png',descriptionurl:'https://commons.wikimedia.org/wiki/File:'+id+'.jpg',extmetadata:{ObjectName:{value:title},LicenseShortName:{value:'CC BY-SA 4.0'},LicenseUrl:{value:'https://creativecommons.org/licenses/by-sa/4.0/'},Artist:{value:'Fixture photographer'}}}]});
@@ -45,13 +48,13 @@ await c.route('**/*',async r=>{
  else if(h==='qa-storage.invalid')return r.fulfill({contentType:'image/png',body:emptyTile,headers:{'access-control-allow-origin':'*'}});
  else if(h==='tile.openstreetmap.org'||h.includes('cartocdn.com')||h.includes('arcgisonline.com'))return r.fulfill({contentType:'image/png',body:emptyTile});
  else if(h==='cdn.jsdelivr.net'&&p.includes('supabase-js'))return r.fulfill({contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:`
- const data=${JSON.stringify(fixture)};
- const loginWall=${process.env.QA_LOGIN_WALL==='1'};const restoreSlow=${process.env.QA_RESTORE_NO_FLASH==='1'};
- const me={id:'qa-me',username:'qa_owner',display_name:'QA owner',email:'qa@fixture.invalid'}, friend={id:'qa-friend',username:'qa_friend',display_name:'QA friend'};
+ const data=${JSON.stringify(fixture)};if(sessionStorage.getItem('qa-draft-remote-change'))data.countries.Japan.spots[0].name='Updated remotely';
+ const accountSwitch=${process.env.QA_ACCOUNT_SWITCH==='1'};const loginWall=${process.env.QA_LOGIN_WALL==='1'||process.env.QA_ACCOUNT_SWITCH==='1'};const restoreSlow=${process.env.QA_RESTORE_NO_FLASH==='1'};
+ const me={id:sessionStorage.getItem('qa-draft-owner')||'qa-me',username:'qa_owner',display_name:'QA owner',email:'qa@fixture.invalid'}, friend={id:'qa-friend',username:'qa_friend',display_name:'QA friend'};
  const profiles=[me,friend];
  const shared={countries:{France:data.countries.France},customCategories:[]};
- function query(table){let filters={};const q={select:()=>q,eq:(k,v)=>(filters[k]=v,q),neq:(k,v)=>(filters.not=v,q),order:()=>q,maybeSingle:async()=>({data:table==='profiles'?(loginWall&&!window.__qaApproved?null:me):table==='travel_data'?{data:window.__qaRemoteData||data,revision:window.__qaRemoteRevision||1}:null,error:null}),then(resolve){let rows=table==='profiles'?profiles.filter(p=>p.id!==filters.not):table==='place_shares'?[{id:'qa-share',title:'Weekend museums',sender_id:friend.id,recipient_id:me.id,payload:shared,created_at:'2026-12-30T12:00:00Z'}]:table==='account_requests'?(window.__qaReviewResult?[]:[{user_id:'qa-pending',username:'qa_pending',display_name:'QA pending'}]):[];return Promise.resolve({data:rows,error:null}).then(resolve);}};return q;}
- export const createClient=()=>({auth:{getSession:async()=>{if(restoreSlow)await new Promise(r=>setTimeout(r,1200));return{data:{session:loginWall?null:{user:me}},error:null}},signInWithPassword:async()=>({data:{user:me},error:null}),signOut:async()=>({data:{},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},from:query,storage:{from:()=>({upload:async(path)=>({data:{path},error:null}),createSignedUrl:async(path)=>({data:{signedUrl:'https://qa-storage.invalid/'+path},error:null})})},rpc:async(name,args)=>name==='review_places_access'?(await new Promise(r=>setTimeout(r,600)),window.__qaReviewResult=args,{data:true,error:null}):name==='save_travel_data'&&window.__qaConflict?{data:null,error:{message:'SYNC_CONFLICT'}}:{data:name==='request_places_access'?'pending':name==='is_places_admin',error:null}});
+ function query(table){let filters={};const q={select:()=>q,eq:(k,v)=>(filters[k]=v,q),neq:(k,v)=>(filters.not=v,q),order:()=>q,maybeSingle:async()=>({data:table==='profiles'?(loginWall&&!window.__qaApproved?null:(accountSwitch?profiles.find(person=>person.id===filters.id):me)):table==='travel_data'?{data:window.__qaRemoteData||(accountSwitch&&filters.owner_id===friend.id?{countries:{France:data.countries.France},customCategories:[]}:data),revision:window.__qaRemoteRevision||1}:null,error:null}),then(resolve){let rows=table==='profiles'?profiles.filter(p=>p.id!==filters.not):table==='place_shares'?[{id:'qa-share',title:'Weekend museums',sender_id:friend.id,recipient_id:me.id,payload:shared,created_at:'2026-12-30T12:00:00Z'}]:table==='account_requests'?(window.__qaReviewResult?[]:[{user_id:'qa-pending',username:'qa_pending',display_name:'QA pending'}]):[];return Promise.resolve({data:rows,error:null}).then(resolve);}};return q;}
+ export const createClient=()=>({auth:{getSession:async()=>{if(restoreSlow)await new Promise(r=>setTimeout(r,1200));return{data:{session:loginWall?null:{user:me}},error:null}},signInWithPassword:async({email}={})=>({data:{user:accountSwitch&&email?.startsWith('qa_friend@')?friend:me},error:null}),signOut:async()=>({data:{},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},from:query,storage:{from:()=>({upload:async(path)=>({data:{path},error:null}),createSignedUrl:async(path)=>({data:{signedUrl:'https://qa-storage.invalid/'+path},error:null})})},rpc:async(name,args)=>(accountSwitch&&name==='save_travel_data'&&(window.__qaPlanningCloudWrites=(window.__qaPlanningCloudWrites||0)+1),name==='save_travel_data'&&${process.env.QA_RELOAD_DRAFT==='1'}?(sessionStorage.setItem('qa-draft-save-count',String(Number(sessionStorage.getItem('qa-draft-save-count')||0)+1)),{data:2,error:null}):name==='review_places_access'?(await new Promise(r=>setTimeout(r,600)),window.__qaReviewResult=args,{data:true,error:null}):name==='save_travel_data'&&window.__qaConflict?{data:null,error:{message:'SYNC_CONFLICT'}}:{data:name==='request_places_access'?'pending':name==='is_places_admin',error:null})});
  `});
  if(f&&fs.existsSync(f)&&fs.statSync(f).isFile())return r.fulfill({path:f,contentType:type(f),headers:{'access-control-allow-origin':'*'}});
  return r.abort();
@@ -69,6 +72,63 @@ const file=label.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png';await p.screen
 await p.goto(native?'http://placesplus.test/':'http://placesplus.test/?mapEngine=leaflet',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container',{state:'attached'});if(native)await p.waitForSelector('[data-map-engine=maplibre]',{state:'attached',timeout:8000});await p.locator('[data-account]').waitFor({state:'attached'});await p.waitForTimeout(1000);
 const click=sel=>p.locator(sel).click({timeout:4000});
 const inspectorTrigger=Number(process.env.PHONE_W||390)<768?'#mobileInspectorTrigger':'#topRightCountryToggleBtn';
+if(process.env.QA_TRIP_BOARDS==='1'){
+ await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'),{},{timeout:12000});
+ const planning=p.locator('#profilePlanningArea');
+ const btn=name=>planning.getByRole('button',{name,exact:true});
+ const home=async()=>{await click('#brandLogoCapsule');await click('#openWorldProgressModalBtn');await planning.getByRole('button',{name:/^Trips/}).waitFor({state:'visible'});};
+ const trips=async()=>planning.getByRole('button',{name:/^Trips/}).click();
+ const trip=async()=>planning.getByRole('button',{name:/^January Japan/}).click();
+ const orig=await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'));
+ const pinCount=await p.locator('#statTotalPinsCount').textContent();
+ await home();await trips();await btn('New trip').click();
+ await planning.getByLabel('Trip name',{exact:true}).fill('January Japan');
+ await planning.getByLabel('Start date (optional)',{exact:true}).fill('2027-01-12');
+ await planning.getByLabel('End date (optional)',{exact:true}).fill('2027-01-11');
+ await btn('Save trip').click();await planning.getByRole('alert').waitFor();
+ await planning.getByLabel('End date (optional)',{exact:true}).fill('2027-01-18');
+ await btn('Save trip').click();await btn('Add places').waitFor();
+ await btn('Add places').click();
+ await planning.getByRole('checkbox',{name:/Tokyo Tower/}).check();
+ await planning.getByRole('checkbox',{name:/Musée d.Orsay/}).check();
+ await btn('Add 2 places').click();
+ if(await planning.locator('.plan-member').count()!==2)throw Error('Trip membership count');
+ await planning.getByRole('button',{name:'Move Tokyo Tower down',exact:true}).click();
+ const order=await planning.locator('.plan-member .plan-member-text').allTextContents();
+ if(!order[0].includes('Musée d’Orsay'))throw Error('Trip order not changed');
+ await snap('32 Private local trip detail');
+ await btn('Edit').click();await planning.getByLabel('Trip name',{exact:true}).fill('January Japan refined');
+ await btn('Save trip').click();if(await planning.locator('.plan-member').count()!==2)throw Error('Editing trip discarded references');
+ await btn('View on map').click();
+ await p.waitForFunction(()=>document.getElementById('mapFocusLabel').textContent.includes('January Japan refined')&&!document.getElementById('clearMapFocusBtn').hidden);
+ await click('#clearMapFocusBtn');
+ await p.reload({waitUntil:'domcontentloaded'});
+ await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'),{},{timeout:12000});
+ await home();await trips();await trip();
+ if(await planning.locator('.plan-member').count()!==2)throw Error('Trip did not persist across refresh');
+ await btn('Back').click();await btn('Back').click();
+ await planning.getByRole('button',{name:/^Travel timeline/}).click();
+ await planning.getByText('Undated visits',{exact:true}).waitFor();
+ await planning.getByRole('button',{name:/Add date for Musée/}).click();
+ await planning.getByLabel('Visit date',{exact:true}).fill('2024-03-09');
+ await btn('Save date').click();await planning.getByText(/March 2024/).waitFor();
+ await snap('33 Private travel timeline');
+ await click('#closeWorldProgressModalBtn');
+ await p.reload({waitUntil:'domcontentloaded'});
+ await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'),{},{timeout:12000});
+ await home();await planning.getByRole('button',{name:/^Travel timeline/}).click();await planning.getByText(/March 2024/).waitFor();
+ await planning.getByRole('button',{name:/Edit visit date for Musée/}).click();await btn('Clear date').click();
+ await planning.getByText('Undated visits',{exact:true}).waitFor();
+ await btn('Back').click();await trips();await trip();
+ await btn('Delete trip').click();await btn('Cancel').click();if(await planning.locator('.plan-member').count()!==2)throw Error('Cancel delete changed trip');
+ await btn('Delete trip').click();await btn('Delete trip').click();await planning.getByText('Create a trip and gather places you want to visit.').waitFor();
+ if(await p.locator('#statTotalPinsCount').textContent()!==pinCount)throw Error('Trip/timeline mutated saved map pin count');
+ if(await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'))!==orig)throw Error('Trip/timeline mutated original local map');
+ if(errors.length)throw Error(errors.join('; '));
+ console.log('PASS: isolated trip creation/validation, reference ordering, editing, map scope, refresh, private timeline date set/clear, cancel/delete, original data unchanged.');
+ await b.close();return;
+}
+
 if(process.env.QA_RESTORE_NO_FLASH==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'),{},{timeout:12000});
  if(await p.evaluate(()=>window.__qaLoginFlash||!window.__qaLoadingSeen||!window.__qaAllStars||window.__qaProgressBackwards||document.body.classList.contains('access-checking')))throw Error('Login flash or loading barrier missing');
@@ -163,6 +223,102 @@ if(process.env.QA_TOUCH_TOOLBAR==='1'){
  if(JSON.stringify(sizes)!==JSON.stringify([[60,44],[44,44],[44,44]])||errors.length)throw Error('Phone layout changed '+JSON.stringify({sizes,errors}));
  console.log('PASS: actual touch-mode toolbar remains compact '+JSON.stringify(sizes));await b.close();return;
 }
+if(process.env.QA_TAG_AUTOCOMPLETE==='1'){
+ await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
+ const originalCount=await p.locator('#statTotalPinsCount').textContent();
+ await click(inspectorTrigger);await click('#addNotesDetails summary');
+ const input=p.locator('#spotTagsInput'),options=p.locator('#placeTagSuggestions');
+ await input.fill('ar');await options.waitFor({state:'visible'});await p.waitForTimeout(250);if(!await input.evaluate(el=>document.activeElement===el)||!await options.isVisible())throw Error('Editor autofocus stole focus from tag input');
+ if(!(await options.textContent()).includes('#architecture'))throw Error('Existing architecture tag not suggested');
+ await snap('Tag autocomplete in place editor');
+ await input.press('ArrowDown');await input.press('Enter');
+ if(await input.inputValue()!=='#architecture ')throw Error('Keyboard selection did not complete current tag');
+ if(await p.locator('#statTotalPinsCount').textContent()!==originalCount)throw Error('Enter saved an unfinished draft');
+ await input.fill('#architecture ni');await options.waitFor({state:'visible'});
+ if((await options.textContent()).includes('#architecture')||!(await options.textContent()).includes('#night'))throw Error('Existing tag duplicated or matching tag missing');
+ const choice=options.getByRole('option',{name:'#night',exact:true});
+ await choice.click();
+ if(await input.inputValue()!=='#architecture #night ')throw Error('Click/touch selection did not preserve prior tag');
+ await input.fill('co');await options.waitFor({state:'visible'});
+ await p.evaluate(()=>window.__qaOldTag=document.querySelector('#placeTagSuggestions [role=option]'));
+ await input.fill('ar');await options.waitFor({state:'visible'});
+ await p.evaluate(()=>window.__qaOldTag.click());
+ if(await input.inputValue()!=='ar')throw Error('Detached suggestion altered current field');
+ await input.press('Escape');if(await options.isVisible())throw Error('Escape did not close tag suggestions');
+ await click('#cancelEditSpotBtn');
+ if(await p.locator('#statTotalPinsCount').textContent()!==originalCount)throw Error('Autocomplete mutated existing saved places');
+ if(errors.length)throw Error(errors.join('; '));console.log('PASS: existing tag suggestions, keyboard and click, duplicate exclusion, stale handler guard, Escape, no saved-place mutation');await b.close();return;
+}
+
+if(process.env.QA_LOCAL_PLANNING==='1'){
+ await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
+ const placeCount=()=>p.locator('#statTotalPinsCount').textContent();
+ const openSaved=async()=>{if(await p.locator('#bucketListSidebar').evaluate(el=>el.classList.contains('drawer-minimized')))await click('#toggleSidebarBtn');};
+ const selectCollections=async()=>{await openSaved();await click('#savedViewTrigger');await click('[data-saved-view=collections]');};
+ const group=p.locator('[data-saved-collection^="manual:"]');
+ const expand=async(locator)=>{if(await locator.getAttribute('aria-expanded')!=='true')await locator.click();};
+ const collectionSection=()=>group.locator('..');
+ const initialCount=await placeCount();
+ await selectCollections();await click('[data-planning-new]');
+ await p.locator('[data-planning-name]').fill('Weekend & <QA>');
+ await p.locator('[data-planning-candidates] [data-id=qa-tokyo]').check();
+ await p.locator('[data-planning-candidates] [data-id=qa-coffee]').check();
+ await p.locator('.planning-manager button[type=submit]').click();
+ await group.waitFor({state:'visible'});await expand(group);
+ if(await collectionSection().locator('[data-sidebar-spot]').count()!==2||await placeCount()!==initialCount)throw Error('Collection membership did not create two references');
+ if(!(await group.textContent()).includes('Weekend & <QA>'))throw Error('Collection name not escaped correctly');
+ await snap('Planning collection created');
+ // A reload preserves local collection metadata while map data remains unchanged.
+ await p.reload({waitUntil:'domcontentloaded'});
+ await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
+ await openSaved();await group.waitFor({state:'visible'});await expand(group);
+ if(await collectionSection().locator('[data-sidebar-spot]').count()!==2)throw Error('Collection did not survive reload');
+ await collectionSection().locator('[data-planning-manage]').click();
+ await p.evaluate(()=>{window.__qaDetachedManager=document.querySelector('.planning-manager');window.__qaDetachedManager.querySelector('[data-planning-name]').value='Stale replay';});
+ await click('[data-planning-cancel]');
+ await collectionSection().locator('[data-planning-manage]').click();
+ await p.evaluate(()=>window.__qaDetachedManager.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
+ if(!(await group.textContent()).includes('Weekend & <QA>'))throw Error('Detached same-account collection form replay mutated current collection');
+ await p.locator('[data-planning-name]').fill('Weekend updated');
+ await p.locator('[data-planning-search]').fill('Colosseum');
+ await p.locator('[data-planning-candidates] [data-id=qa-rome]').check();
+ await p.locator('.planning-manager button[type=submit]').click();
+ await expand(group);
+ if(await collectionSection().locator('[data-sidebar-spot]').count()!==3)throw Error('Manage collection lost two prior memberships');
+ // Existing private share flow receives only collection places, not planning state.
+ await collectionSection().locator('[data-share-collection]').click();
+ await p.locator('[data-share-count]').waitFor({state:'visible'});
+ if(!(await p.locator('[data-share-count]').textContent()).includes('3 places'))throw Error('Wrong share scope');
+ await click('#closeAccountPopoverBtn');
+ if(await p.locator('#bucketListSidebar').evaluate(el=>!el.classList.contains('drawer-minimized')))await click('#closeSidebarMobileBtn');
+ await p.locator('#worldMap').click({button:'right',position:{x:Math.round(p.viewportSize().width/2),y:Math.round(p.viewportSize().height*.65)}});
+ await p.locator('#quickPinPopover').waitFor({state:'visible'});await p.locator('#quickPinNameInput').fill('QA Inbox point');
+ await click('#quickPinInboxBtn');
+ await p.waitForFunction((n)=>Number(document.getElementById('statTotalPinsCount').textContent)===n+1,Number(initialCount),{timeout:15000});
+ await selectCollections();const inbox=p.locator('[data-saved-collection=local-inbox]');await inbox.waitFor({state:'visible'});await expand(inbox);
+ if(await inbox.locator('..').locator('[data-sidebar-spot]').count()!==1||await inbox.locator('..').locator('[data-share-collection]').count()!==0)throw Error('Inbox should contain one private reference');
+ await snap('Quick save Inbox');
+ await inbox.locator('..').locator('[data-planning-review]').click();
+ const flag=p.locator('[data-planning-inbox]');await flag.waitFor({state:'visible'});
+ if(!await flag.isChecked())throw Error('Review flag not retained in editor');
+ await p.evaluate(()=>{window.__qaDetachedInbox=document.querySelector('[data-planning-inbox]');});
+ await click('#cancelEditSpotBtn');
+ await selectCollections();await expand(inbox);await inbox.locator('..').locator('[data-planning-review]').click();
+ await p.locator('[data-planning-inbox]').waitFor({state:'visible'});
+ await p.evaluate(()=>{window.__qaDetachedInbox.checked=false;window.__qaDetachedInbox.dispatchEvent(new Event('change',{bubbles:true}));});
+ if(!await flag.isChecked())throw Error('Detached same-account editor changed new draft');
+ await flag.uncheck();
+ await p.locator('[data-planning-member]').first().check();
+ await click('#saveSpotSubmitBtn');
+ await selectCollections();if(await inbox.count())throw Error('Reviewed reference remains in Inbox');await expand(group);
+ if(await collectionSection().locator('[data-sidebar-spot]').count()!==4||Number(await placeCount())!==Number(initialCount)+1)throw Error('Review or membership lost place data');
+ await collectionSection().locator('[data-planning-manage]').click();await p.locator('[data-planning-delete]').click();
+ await p.locator('#placesConfirmDialog[open]').waitFor();await click('#placesConfirmAccept');
+ await group.waitFor({state:'detached'});
+ if(Number(await placeCount())!==Number(initialCount)+1)throw Error('Folder deletion removed a saved place');
+ if(errors.length)throw Error(errors.join('; '));console.log('PASS: local manual folder create, reload, edit, scoped share, quick-save Inbox, review, membership and delete-folder-only; saved places retained');await b.close();return;
+}
+
 if(process.env.QA_PROFILE_LIBRARY==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
  const count=()=>p.locator('#bucketListContainer [data-sidebar-spot]').count();
@@ -210,6 +366,76 @@ if(process.env.QA_SAVED_VIEW_RESTORE==='1'){
  await p.reload({waitUntil:'domcontentloaded'});await ready();await click('#toggleSidebarBtn');
  if(await p.locator('#savedViewLabel').textContent()!=='Categories'||errors.length)throw Error('Invalid view did not fall back '+errors.join('; '));
  console.log('PASS: browser restores last category/country/collection/nearby view after reload; invalid value safely falls back');await b.close();return;
+}
+
+if(process.env.QA_PLANNING_DRAFT==='1'){
+ const ready=()=>p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
+ await ready();await click('#toggleSidebarBtn');await click('#savedViewTrigger');await click('[data-saved-view=collections]');await click('[data-planning-new]');
+ await p.locator('[data-planning-name]').fill('Draft recovery QA');await p.locator('.planning-manager button[type=submit]').click();
+ await click('#closeSidebarMobileBtn');await click(inspectorTrigger);await p.locator('#spotNameInput').waitFor({state:'visible'});await p.locator('#autoFindPhotos').setChecked(false);await p.locator('#spotNameInput').fill('Unsaved local planning fixture');
+ await click('#libraryPlanningEditor summary');await p.locator('[data-planning-inbox]').check();await p.locator('[data-planning-member]').first().check();
+ await p.waitForFunction(()=>JSON.parse(sessionStorage.getItem('placesplus.editor-draft.v1.qa-me')||'null')?.planning?.inbox===true);
+ await click('#closeInspectorBtn');await p.waitForFunction(()=>JSON.parse(sessionStorage.getItem('placesplus.editor-draft.v1.qa-me')||'null')?.minimized===true);
+ await p.reload({waitUntil:'domcontentloaded'});await ready();
+ if(!await p.locator('#countryInspectorDrawer').evaluate(el=>el.classList.contains('is-minimized')))throw Error('Planning draft reopened minimized sheet');
+ await click(inspectorTrigger);await p.locator('#spotNameInput').waitFor({state:'visible',timeout:10000});if(await p.locator('#spotNameInput').inputValue()!=='Unsaved local planning fixture')throw Error('Planning draft name missing');
+ if(!await p.locator('#libraryPlanningEditor').evaluate(e=>e.open)){await p.locator('#libraryPlanningEditor summary').scrollIntoViewIfNeeded();await p.locator('#libraryPlanningEditor summary').click({timeout:10000});}
+ if(!await p.locator('[data-planning-inbox]').isChecked()||!await p.locator('[data-planning-member]').first().isChecked())throw Error('Unsaved collection/Inbox deltas were not restored');
+ if(await p.locator('#statTotalPinsCount').textContent()!=='4')throw Error('Draft recovery changed map records');
+ await click('#cancelEditSpotBtn');await p.waitForFunction(()=>!sessionStorage.getItem('placesplus.editor-draft.v1.qa-me'));
+ if(errors.length)throw Error(errors.join('; '));
+ console.log('PASS: unsaved Inbox and collection selection survive minimized refresh, cancel leaves data unchanged');await b.close();return;
+}
+
+if(process.env.QA_RELOAD_DRAFT==='1'){
+ const ready=()=>p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
+ await ready();await click(inspectorTrigger);await p.locator('#spotNameInput').waitFor({state:'visible'});
+ await p.locator('#autoFindPhotos').setChecked(false);
+ await p.locator('#spotNameInput').fill('Reload draft fixture');
+ await click('#addNotesDetails summary');await p.locator('#spotNotesInput').fill('Unsaved note');await p.locator('#spotTagsInput').fill('#fixture');
+ await click('#spotStarredToggleBtn');await click('#closeInspectorBtn');
+ await p.waitForFunction(()=>JSON.parse(sessionStorage.getItem('placesplus.editor-draft.v1.qa-me')||'null')?.minimized===true);
+ await p.reload({waitUntil:'domcontentloaded'});await ready();
+ if(!await p.locator('#countryInspectorDrawer').evaluate(el=>el.classList.contains('is-minimized')))throw Error('Minimized draft opened on reload');
+ const draftRead=await p.evaluate(()=>({name:document.getElementById('spotNameInput').value,notes:document.getElementById('spotNotesInput').value,tags:document.getElementById('spotTagsInput').value,starred:document.getElementById('spotStarredToggleBtn').getAttribute('aria-pressed'),draft:JSON.parse(sessionStorage.getItem('placesplus.editor-draft.v1.qa-me')||'null')?.fields,toast:document.getElementById('toastNotification')?.textContent}));
+ if(draftRead.name!=='Reload draft fixture'||draftRead.notes!=='Unsaved note'||draftRead.tags!=='#fixture'||draftRead.starred!=='true')throw Error('Incomplete draft restoration '+JSON.stringify(draftRead)+' errors '+errors.join('; '));
+ if(await p.evaluate(()=>Number(sessionStorage.getItem('qa-draft-save-count')||0)))throw Error('Reload wrote saved data');
+ await p.evaluate(()=>sessionStorage.setItem('qa-draft-owner','qa-other'));
+ await p.reload({waitUntil:'domcontentloaded'});await ready();if(await p.locator('#spotNameInput').inputValue())throw Error('Draft leaked to other account');
+ await p.evaluate(()=>sessionStorage.removeItem('qa-draft-owner'));await p.reload({waitUntil:'domcontentloaded'});await ready();
+ await click(inspectorTrigger);if(await p.locator('#spotNameInput').inputValue()!=='Reload draft fixture')throw Error('Original account draft lost');
+ await click('#cancelEditSpotBtn');await p.waitForFunction(()=>!sessionStorage.getItem('placesplus.editor-draft.v1.qa-me'));
+ await click(inspectorTrigger);await p.locator('#spotNameInput').waitFor({state:'visible'});await p.locator('#pasteMapsLinkInput').fill('Slow old place');await click('#resolveMapsLinkBtn');
+ await p.locator('#pasteMapsLinkInput').fill('Tokyo Tower');await click('#resolveMapsLinkBtn');await p.waitForFunction(()=>[...document.querySelectorAll('#addPlaceSearchResults button')].some(b=>b.textContent.includes('Tokyo Tower')));
+ if((await p.locator('#addPlaceSearchResults').textContent()).includes('Old stale result'))throw Error('Stale search returned');
+ await p.locator('#pasteMapsLinkInput').fill('');await click('#cancelEditSpotBtn');
+ await click('#toggleSidebarBtn');await click('#savedViewTrigger');await click('[data-saved-view=countries]');await click('[data-sidebar-open-country="Japan"]');
+ await click('[data-spot-card="qa-tokyo"] [data-card-actions] summary');await click('[data-edit-spot="qa-tokyo"]');
+ if(!await p.locator('#spotNotesInput').isVisible())await click('#addNotesDetails summary');
+ await p.locator('#spotNotesInput').fill('Reload edit draft');
+ await click('#closeInspectorBtn');await p.waitForFunction(()=>JSON.parse(sessionStorage.getItem('placesplus.editor-draft.v1.qa-me')||'null')?.fields.editingSpotId==='qa-tokyo');
+ await p.reload({waitUntil:'domcontentloaded'});await ready();await click(inspectorTrigger);
+ if(await p.locator('#spotNotesInput').inputValue()!=='Reload edit draft'||await p.locator('#photoCountLabel').textContent()!=='2 of 3'||await p.locator('#saveSpotSubmitBtn').textContent()!=='Save changes')throw Error('Existing-place draft or photo recovery broken');
+ await p.evaluate(()=>sessionStorage.setItem('qa-draft-remote-change','1'));
+ await p.reload({waitUntil:'domcontentloaded'});await ready();
+ if(await p.locator('#countryInspectorDrawer').evaluate(el=>el.classList.contains('is-minimized')))await click(inspectorTrigger);
+ if((await p.locator('#saveSpotSubmitBtn').textContent()).trim()!=='Save as new place')throw Error('Conflicted original is silently overwritable');
+ await click('#saveSpotSubmitBtn');await p.locator('#placesConfirmDialog[open]').waitFor({state:'visible'});
+ if(!(await p.locator('#placesConfirmDialog').textContent()).includes('original saved place changed'))throw Error('Missing explicit conflict copy review');
+ await p.locator('#placesConfirmDialog button[value=cancel]').click();await click('#cancelEditSpotBtn');
+ await p.evaluate(()=>sessionStorage.removeItem('qa-draft-remote-change'));
+ if(await p.evaluate(()=>Number(sessionStorage.getItem('qa-draft-save-count')||0)))throw Error('Draft or search wrote saved data');
+ if(await p.locator('#statTotalPinsCount').textContent()!=='4'||errors.length)throw Error('Regression '+errors.join('; '));
+ if(await p.locator('#countryInspectorDrawer').evaluate(el=>el.classList.contains('is-minimized')))await click(inspectorTrigger);if(!await p.locator('#spotNameInput').isVisible())await click('#inspectorFooterToggleTabBtn');
+ await p.locator('#pasteMapsLinkInput').fill('Tokyo Tower');await click('#resolveMapsLinkBtn');
+ await p.locator('#addPlaceSearchResults button[data-place-result]').first().click();
+ await p.locator('#spotNameInput').fill('Explicit saved draft fixture');
+ if(!await p.locator('#spotLatInput').isVisible())await click('#addCoordinatesDetails summary');
+ await p.locator('#spotLatInput').fill('36.123456');await p.locator('#spotLngInput').fill('140.123456');
+ await click('#saveSpotSubmitBtn');if(await p.locator('#placesConfirmDialog[open]').isVisible())await click('#placesConfirmAccept');
+ await p.waitForFunction(()=>Number(sessionStorage.getItem('qa-draft-save-count')||0)===1);
+ if(await p.evaluate(()=>sessionStorage.getItem('placesplus.editor-draft.v1.qa-me')))throw Error('Saved draft retained recovery record');
+ console.log('PASS: same-tab reload, minimized editor, fields, account isolation, edits/photos, conflict review, discard, stale search, explicit Save exactly once');await b.close();return;
 }
 if(process.env.QA_FINISHING_PASS==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
@@ -293,6 +519,55 @@ if(process.env.QA_LIBRARY_MENU==='1'){
  await click('#savedViewTrigger');await click('#togglePlacesFilterPopoverBtn');if(await menu.isVisible()||!await p.locator('#placesFilterPopover').isVisible())throw Error('Filter and browse menus overlap');
  if(errors.length)throw Error(errors.join('; '));console.log('PASS: charcoal rounded browse menu, six views, keyboard selection and dismissal '+JSON.stringify(shape));await b.close();return;
 }
+if(process.env.QA_SAVED_MAP_VIEWS==='1'){
+ await p.waitForFunction(()=>window.__qaMap&&!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
+ const backup=await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'));
+ const open=async()=>{await click('#brandLogoCapsule');await click('#toggleSettingsBtn');if(!await p.locator('#savedMapViewsPanel').evaluate(el=>el.open))await click('#savedMapViewsPanel summary');};
+ const rows=p.locator('[data-map-views-list] .map-view-row');
+ await p.evaluate(()=>window.__qaMap.setView([35.66,139.77],10));
+ await open();await click('[data-map-style=dark]');await p.locator('#savedMapViewsPanel input').fill('Tokyo weekend');await click('#savedMapViewsPanel button[type=submit]');
+ if(await rows.count()!==1)throw Error('Bookmark not saved');
+ await snap('01 Saved map views');
+ await p.evaluate(()=>window.__qaMap.setView([48.86,2.32],7));await click('[data-map-style=light]');await rows.locator('.map-view-open').click();
+ await p.waitForFunction(()=>Math.abs(window.__qaMap.getCenter().lat-35.66)<.001&&Math.abs(window.__qaMap.getCenter().lng-139.77)<.001&&Math.abs(window.__qaMap.getZoom()-10)<.001);
+ if(!await p.locator('[data-map-style=dark]').evaluate(el=>el.classList.contains('tonal-pill-selected')))throw Error('Map theme not restored');
+ await p.reload({waitUntil:'domcontentloaded'});await p.waitForFunction(()=>window.__qaMap&&!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
+ await open();await rows.first().waitFor({state:'visible',timeout:5000});if(await rows.count()!==1)throw Error('Bookmark disappeared on reload');
+ await rows.locator('button[aria-label^="Remove saved view"]').click();await click('#savedMapViewsPanel button[data-confirm-row]');if(await rows.count()!==0)throw Error('Bookmark removal failed');
+ if(await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'))!==backup||errors.length)throw Error('Real library changed or browser error: '+errors.join('; '));
+ console.log('PASS: account-scoped local saved map views; save, apply camera/style, refresh, confirmed removal and preserved library');await b.close();return;
+}
+if(process.env.QA_VIEWPORT_FILTER==='1'){
+ const sidebar=p.locator('#bucketListSidebar'),count=p.locator('#savedLibraryCount'),area=p.locator('#savedAreaFilterBtn');
+ const open=async()=>{if(await sidebar.evaluate(el=>el.classList.contains('drawer-minimized')))await click('#toggleSidebarBtn');};
+ const filters=async()=>{if(!await p.locator('#placesFilterPopover').isVisible())await click('#togglePlacesFilterPopoverBtn');};
+ const jump=async(lat,lng,zoom=10)=>{await p.evaluate(([lat,lng,zoom])=>window.__qaMap.setView([lat,lng],zoom),[lat,lng,zoom]);};
+ const camera=()=>p.evaluate(()=>{const map=window.__qaMap,center=map.getCenter();return [center.lat,center.lng,map.getZoom()];});
+ const rows=()=>p.locator('#bucketListContainer [data-sidebar-spot]').count();
+ const waitCount=text=>p.waitForFunction(text=>document.getElementById('savedLibraryCount').textContent===text,text);
+ await p.waitForFunction(()=>window.__qaMap&&!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
+ const before=await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'));
+ await jump(35.66,139.77);await open();await click('#savedViewTrigger');await click('[data-saved-view=name]');await filters();
+ if(!await area.isEnabled())throw Error('Area filter unavailable after map ready');
+ await area.click();await waitCount('2 of 4 saved places');if(await rows()!==2||await area.getAttribute('aria-checked')!=='true')throw Error('Area did not scope Japan pins');
+ await snap('01 Area filter');
+ await click('[data-choice-for=filterCategorySelect]');await click('#placesChoiceMenu [data-choice-value="cafe"]');await waitCount('1 of 4 saved places');
+ await click('#closePlacesFiltersBtn');await click('#savedSearchToggleBtn');await p.locator('#sidebarSearchInput').fill('coffee');await waitCount('1 of 4 saved places');
+ await p.locator('#sidebarSearchInput').fill('Tokyo');await waitCount('0 of 4 saved places');if(!await p.locator('#clearSavedAreaFilterBtn').isVisible())throw Error('Area empty action absent');
+ await click('#savedSearchToggleBtn');await filters();await click('#resetPlacesFiltersBtn');await waitCount('4 places · 3 countries');
+ if(await area.getAttribute('aria-checked')!=='false')throw Error('Reset failed to clear area');
+ await area.click();await waitCount('2 of 4 saved places');await click('#closePlacesFiltersBtn');
+ await jump(48.86,2.326);await waitCount('1 of 4 saved places');if(await rows()!==1)throw Error('Settled camera did not update area');
+ await click('#closeSidebarMobileBtn');await jump(41.89,12.49);await open();await waitCount('1 of 4 saved places');
+ if(!(await p.locator('#bucketListContainer').innerText()).includes('Colosseum'))throw Error('Closed drawer did not refresh on reopen');
+ const start=await camera();await click('#showFilteredMapBtn');await p.waitForTimeout(300);const end=await camera();
+ if(end.some((n,i)=>Math.abs(n-start[i])>.001))throw Error('Map action changed viewport');
+ await jump(0,-140);await open();await waitCount('0 of 4 saved places');await click('#clearSavedAreaFilterBtn');await waitCount('4 places · 3 countries');
+ if(await p.locator('#statTotalPinsCount').textContent()!=='4'||await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'))!==before||errors.length)throw Error('Saved data changed or browser error: '+errors.join('; '));
+ await filters();await area.click();await p.reload({waitUntil:'domcontentloaded'});await p.waitForFunction(()=>window.__qaMap&&!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));await open();await filters();
+ if(await area.getAttribute('aria-checked')!=='false')throw Error('Area filter persisted unexpectedly');
+ console.log('PASS: area scope, combined search/category, reset, settled pan, hidden drawer reopen, no camera feedback, empty CTA, refresh and no real data changes');await b.close();return;
+}
 if(process.env.QA_LARGE_LIBRARY==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
  await click('#toggleSidebarBtn');await p.waitForTimeout(250);
@@ -363,6 +638,46 @@ if(process.env.QA_SURFACE_MATCH==='1'){
  }
  if(errors.length)throw Error(errors.join('; '));console.log('PASS: glass mode matches surfaces with fixed 10px blur; solid mode matches opaque surfaces and no blur.');await b.close();return;
 }
+if(process.env.QA_DUPLICATES==='1'){
+ await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
+ let dialogs=0;p.on('dialog',async d=>{dialogs++;await d.dismiss()});
+ const backup=await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'));
+ const pending=await p.evaluate(()=>localStorage.getItem('placesplus.cloud.pending.qa-me'));
+ await click('#topCountrySearchTriggerBtn');await p.locator('#topCountrySearchInput').fill('Tokyo Tower');
+ await p.getByRole('button',{name:'Search for “Tokyo Tower”'}).click();await p.locator('[data-search-add]').first().click();
+ await p.locator('#spotNameInput').waitFor({state:'visible'});
+ const draftName=await p.locator('#spotNameInput').inputValue();
+ await click('#saveSpotSubmitBtn');await p.locator('#placesConfirmDialog[open]').waitFor();
+ if(await p.locator('#placesConfirmAccept').textContent()!=='Save separately')throw Error('Duplicate chooser absent');
+ await snap('00 Duplicate warning');
+ await click('#placesConfirmOpenExisting');
+ if(!await p.locator('#placesConfirmMessage').innerText().then(t=>t.includes('Evening city views')&&t.includes('2 saved photos')))throw Error('Read-only existing details absent');
+ await snap('01 Duplicate existing details');
+ await click('#placesConfirmDialog button[value=cancel]');
+ await p.locator('#placesConfirmDialog').waitFor({state:'hidden'});
+ if(await p.locator('#spotNameInput').inputValue()!==draftName)throw Error('Viewing saved details changed the current draft');
+ if(await p.evaluate(()=>localStorage.getItem('placesplus.cloud.pending.qa-me'))!==pending)throw Error('Viewing saved details wrote account data');
+ if(await p.locator('#statTotalPinsCount').textContent()!=='4')throw Error('Viewing saved details changed pin count');
+ await click('#saveSpotSubmitBtn');await p.locator('#placesConfirmDialog[open]').waitFor();await click('#placesConfirmOpenExisting');
+ await click('#placesConfirmAccept');
+ await p.locator('#placesConfirmDialog').waitFor({state:'hidden'});await p.locator('.spot-popup-card [data-popup-edit-spot=qa-tokyo]').waitFor({state:'visible',timeout:5000});
+ if(await p.locator('#countryInspectorDrawer').evaluate(d=>!d.classList.contains('is-minimized')))throw Error('Existing map pin should leave the draft minimized');
+ await click(inspectorTrigger);await p.locator('#spotNameInput').waitFor({state:'visible'});
+ if(await p.locator('#spotNameInput').inputValue()!==draftName)throw Error('Draft lost after opening saved pin');
+ if(await p.locator('#statTotalPinsCount').textContent()!=='4')throw Error('Opening saved pin changed count');
+ await click('#saveSpotSubmitBtn');await p.locator('#placesConfirmDialog[open]').waitFor();
+ await p.keyboard.press('Escape');await p.locator('#placesConfirmDialog').waitFor({state:'hidden'});
+ if(await p.locator('#statTotalPinsCount').textContent()!=='4')throw Error('Escape committed a duplicate');
+ await p.evaluate(()=>window.__qaConflict=true);
+ await click('#saveSpotSubmitBtn');await p.locator('#placesConfirmDialog[open]').waitFor();await click('#placesConfirmAccept');
+ await p.waitForFunction(()=>document.getElementById('statTotalPinsCount').textContent==='5');
+ const data=await p.evaluate(()=>JSON.parse(localStorage.getItem('placesplus.cloud.pending.qa-me')).data);
+ const saved=data.countries.Japan.spots.find(s=>s.id==='qa-tokyo');
+ const copies=data.countries.Japan.spots.filter(s=>s.name==='Tokyo Tower');
+ if(!saved||saved.notes!=='Evening city views'||saved.tags.join(' ')!=='#architecture #night'||saved.photos.length!==2||copies.length!==2)throw Error('Existing record or photos were modified by saving separately');
+ if(await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'))!==backup||errors.length||dialogs)throw Error('Local backup, native dialog or runtime error '+JSON.stringify({errors,dialogs}));
+ console.log('PASS: duplicate chooser, read-only details, map opening retains draft, Escape safe, explicit separate save preserves existing photos and notes.');await b.close();return;
+}
 if(process.env.QA_CONFIRM_DIALOG==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
  let dialogs=0;p.on('dialog',async d=>{dialogs++;await d.dismiss()});
@@ -425,6 +740,142 @@ if(process.env.QA_PHOTO_FALLBACK==='1'){
  await click('#cancelEditSpotBtn');
  if(errors.length)throw Error(errors.join('; '));console.log('PASS: old saved place receives confident Commons photo; nearby image requires explicit selection; no data saved.');await b.close();return;
 }
+if(process.env.QA_ACCOUNT_SWITCH==='1'){
+  const login=p.locator('[data-login]'),rootSidebar=p.locator('#bucketListContainer'),planning=p.locator('#profilePlanningArea');
+  const prefix='placesplus.planning-preview.v1.';
+  const sidecars=await p.evaluate(prefix=>{
+    // Test-only known synthetic values, bypass UI to simulate previous sessions.
+    const rows={
+      'qa-me':{
+        collections:[{id:'a_collection',name:'PRIVATE_A_COLLECTION',spotIds:['qa-tokyo'],createdAt:1,updatedAt:1}],
+        inbox:[{spotId:'qa-tokyo',createdAt:2}],
+        trips:[{id:'a_trip',name:'PRIVATE_A_TRIP',status:'planned',startDate:'',endDate:'',places:[{country:'Japan',spotId:'qa-tokyo'}]}],
+        visits:[{country:'France',spotId:'qa-paris',visitedOn:'2026-11-11'}],
+        mapViews:[{id:'same_view_id',name:'PRIVATE_A_VIEW',lat:35.6,lng:139.7,zoom:8,theme:'dark'}]
+      },
+      'qa-friend':{
+        collections:[{id:'b_collection',name:'PRIVATE_B_COLLECTION',spotIds:['qa-paris'],createdAt:1,updatedAt:1}],
+        inbox:[{spotId:'qa-paris',createdAt:2}],
+        trips:[{id:'b_trip',name:'PRIVATE_B_TRIP',status:'planned',startDate:'',endDate:'',places:[{country:'France',spotId:'qa-paris'}]}],
+        visits:[{country:'France',spotId:'qa-paris',visitedOn:'2026-10-10'}],
+        mapViews:[{id:'same_view_id',name:'PRIVATE_B_VIEW',lat:48.8,lng:2.3,zoom:8,theme:'light'}]
+      }
+    };
+    const snapshot={};
+    for(const [accountId,sections] of Object.entries(rows))for(const [section,records] of Object.entries(sections)){
+      const key=prefix+accountId+'.'+section,raw=JSON.stringify({version:1,accountId,section,revision:1,records});
+      localStorage.setItem(key,raw);snapshot[key]=raw;
+    }
+    return snapshot;
+  },prefix);
+  const backup=await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'));
+  const hasNoPlanningAccess=()=>p.evaluate(()=>{
+    const s=window.PlacesPlanning;
+    return s&&s.get('collections','qa-me')===null&&s.get('trips','qa-friend')===null&&
+      s.write('collections','qa-me',[]).error==='account-unavailable'&&
+      s.write('trips','qa-friend',[]).error==='account-unavailable';
+  });
+  const locked=()=>p.evaluate(()=>document.body.classList.contains('access-locked'));
+  const invariant=()=>p.evaluate(({sidecars,backup,prefix})=>{
+    return Object.entries(sidecars).every(([k,v])=>localStorage.getItem(k)===v)&&
+      Object.keys(localStorage).filter(k=>k.startsWith(prefix)).length===Object.keys(sidecars).length&&
+      localStorage.getItem('places_plus_travel_data_v4')===backup&&(window.__qaPlanningCloudWrites||0)===0;
+  },{sidecars,backup,prefix});
+  const signIn=async username=>{
+    await login.locator('[name=username]').fill(username);
+    await login.locator('[name=password]').fill('fixture-password');
+    await login.locator('[type=submit]').click();
+  };
+  const waitApproved=()=>p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'),{},{timeout:15000});
+  const signOut=async()=>{
+    if(await p.locator('#worldProgressModal').isVisible())await click('#closeWorldProgressModalBtn');
+    if(!(await p.locator('#bucketListSidebar').evaluate(el=>el.classList.contains('drawer-minimized'))))await click('#closeSidebarMobileBtn');
+    await click('#brandLogoCapsule');await click('#toggleAccountBtn');
+    await click('[data-logout]');await login.waitFor({state:'visible'});
+    await p.waitForFunction(()=>document.body.classList.contains('access-locked'));
+  };
+  const openCollections=async()=>{
+    await click('#toggleSidebarBtn');await click('#savedViewTrigger');
+    await click('[data-saved-view=collections]');
+    await rootSidebar.locator('[data-planning-new]').waitFor({state:'visible'});
+  };
+  const openProfileTrips=async()=>{
+    await click('#brandLogoCapsule');await click('#openWorldProgressModalBtn');
+    await planning.getByRole('button',{name:/^Trips/}).click();
+    await planning.getByRole('button',{name:'New trip',exact:true}).waitFor({state:'visible'});
+  };
+  const assertOwner=async (own,other,id,otherId)=>{
+    if(!(await p.evaluate(({own,other})=>{
+      const s=window.PlacesPlanning;
+      return s.get('collections',own)?.length===1&&s.get('mapViews',own)?.length===1&&
+        s.get('collections',other)===null&&s.get('trips',other)===null&&s.get('mapViews',other)===null&&
+        s.write('collections',other,[]).error==='account-unavailable';
+    },{own,other})))throw Error('Planning API cross-owner isolation failed '+id);
+    await openCollections();
+    await rootSidebar.locator('[data-saved-collection="manual:'+id.toLowerCase()+'_collection"]').waitFor({state:'visible'});
+    if(!(await rootSidebar.textContent()).includes('PRIVATE_'+id+'_COLLECTION')||(await rootSidebar.textContent()).includes('PRIVATE_'+otherId+'_COLLECTION'))throw Error('Collection DOM leaked across owners');
+    if(id==='A'){
+      await rootSidebar.locator('[data-planning-new]').click();
+      await rootSidebar.locator('[data-planning-name]').fill('PRIVATE_A_STALE_FORM');
+      await p.evaluate(()=>{window.__staleCollectionForm=document.querySelector('[data-planning-manager="new"] form');});
+    }
+    await click('#closeSidebarMobileBtn');
+    await click('#brandLogoCapsule');await click('#toggleSettingsBtn');
+    const views=p.locator('#savedMapViewsPanel');
+    if(!await views.evaluate(el=>el.open))await click('#savedMapViewsPanel summary');
+    await views.getByRole('button',{name:new RegExp('^PRIVATE_'+id+'_VIEW')}).waitFor({state:'visible'});
+    if(!(await views.textContent()).includes('PRIVATE_'+id+'_VIEW')||(await views.textContent()).includes('PRIVATE_'+otherId+'_VIEW'))throw Error('Map view DOM leaked across owners');
+    if(id==='A'){
+      await views.getByRole('button',{name:'Remove saved view PRIVATE_A_VIEW'}).click();
+      await p.evaluate(()=>window.__staleViewRemove=document.querySelector('#savedMapViewsPanel button[data-confirm-row]'));
+    }else{
+      // Same id in both sidecars ensures an old A callback cannot remove B's view.
+      await p.evaluate(()=>{const button=window.__staleViewRemove;if(!button||button.isConnected)throw Error('Stale map-view button not staged');button.click();});
+      if(!await invariant()||!(await views.textContent()).includes('PRIVATE_B_VIEW'))throw Error('Stale map-view handler changed other account');
+    }
+    await click('#closeSettingsPopoverBtn');
+    await openProfileTrips();
+    if(!(await planning.textContent()).includes('PRIVATE_'+id+'_TRIP')||(await planning.textContent()).includes('PRIVATE_'+otherId+'_TRIP'))throw Error('Trip DOM leaked across owners');
+    if(id==='A'){
+      await planning.getByRole('button',{name:'New trip',exact:true}).click();
+      await planning.getByLabel('Trip name',{exact:true}).fill('PRIVATE_A_STALE_TRIP');
+      await p.evaluate(()=>{window.__staleTripForm=document.querySelector('#profilePlanningArea .plan-form');});
+    }
+  };
+  await login.waitFor({state:'visible'});
+  if(!await locked()||!await hasNoPlanningAccess()||!await invariant())throw Error('Guest could access planning');
+  await signIn('qa_owner');await p.locator('[data-pending-logout]').waitFor({state:'visible'});
+  if(!await locked()||!await hasNoPlanningAccess()||!await invariant())throw Error('Pending profile could access planning');
+  await p.locator('[data-pending-logout]').click();await login.waitFor({state:'visible'});
+  await p.evaluate(()=>window.__qaApproved=true);
+  await signIn('qa_owner');await waitApproved();
+  await assertOwner('qa-me','qa-friend','A','B');
+  await signOut();
+  if(!await hasNoPlanningAccess()||!await invariant()||(await planning.textContent()).includes('PRIVATE_A')){
+    throw Error('Owner A data was visible/written after sign-out');
+  }
+  await signIn('qa_friend');await waitApproved();
+  await assertOwner('qa-friend','qa-me','B','A');
+  // Synthetic stale callback simulation before and after B renders its own UI.
+  // A detached event must never update B's itinerary or resurrect A's draft.
+  await p.evaluate(()=>{
+    for(const form of [window.__staleCollectionForm,window.__staleTripForm]){
+      if(!form||form.isConnected)throw Error('Stale-form test not staged');
+      form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
+    }
+  });
+  if(!await invariant()||(await planning.textContent()).includes('PRIVATE_A'))throw Error('Stale callback wrote or leaked previous-owner planning');
+  await signOut();
+  if(!await hasNoPlanningAccess()||!await invariant())throw Error('Owner B sign-out did not isolate sidecar');
+  // Same account later still sees its earlier local records.
+  await signIn('qa_owner');await waitApproved();
+  await openCollections();
+  if(!(await rootSidebar.textContent()).includes('PRIVATE_A_COLLECTION')||(await rootSidebar.textContent()).includes('PRIVATE_B_COLLECTION'))throw Error('A sidecar did not restore');
+  if(!await invariant()||errors.length)throw Error('Planning isolation mutated fixture data/cloud or raised a browser error: '+errors.join('; '));
+  console.log('PASS: guest and pending access denied; A→signout→B→signout→A planning isolation, cross-owner stale detached forms rejected, 10 per-owner sidecars and original cloud/local map preserved, no cloud writes.');
+  await b.close();return;
+}
+
 if(process.env.QA_LOGIN_WALL==='1'){
  const login=p.locator('[data-login]');await login.waitFor({state:'visible'});
  const locked=async()=>p.evaluate(()=>document.body.classList.contains('access-locked')&&getComputedStyle(document.getElementById('worldMap')).visibility==='hidden'&&getComputedStyle(document.getElementById('brandLogoCapsule')).visibility==='hidden'&&getComputedStyle(document.getElementById('closeAccountPopoverBtn')).display==='none');

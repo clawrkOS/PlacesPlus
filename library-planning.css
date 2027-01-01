@@ -1,0 +1,35 @@
+/* Private planning stays inside the existing Saved Places and editor panels. */
+.planning-collection-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 3px 2px;color:var(--text-muted,#aaa);font-size:11px;font-weight:650;text-transform:uppercase;letter-spacing:.045em}
+.planning-collection-header .planning-small-action{text-transform:none;letter-spacing:normal}
+.planning-hint{font-size:11px;line-height:1.45;color:var(--text-muted,#aaa);margin:3px 4px 7px;overflow-wrap:anywhere}
+.planning-small-action{height:32px;padding:0 10px;border-radius:10px;font-size:11px;font-weight:550;white-space:nowrap;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.planning-editor-content,.planning-manager{display:grid;gap:9px;margin-top:5px}
+.planning-manager{padding:11px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.planning-manager .add-field-label{display:grid;gap:5px}
+.planning-manager .add-field{width:100%;min-width:0}
+.planning-choice-label{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:650;color:var(--text-muted,#aaa);gap:6px}
+.planning-choice-label span,.planning-summary-note{font-size:11px;color:var(--text-muted,#aaa);font-weight:400;text-align:right}
+.planning-place-choices,.planning-memberships{overflow-y:auto;max-height:min(248px,36dvh);overscroll-behavior:contain;border-radius:10px}
+.planning-check{display:flex;align-items:center;gap:9px;padding:9px 6px;min-height:36px;color:var(--text,#dedede);font-size:12px;line-height:1.35;cursor:pointer}
+.planning-check input{flex-shrink:0;accent-color:#dedede;width:16px;height:16px}
+.planning-check span{min-width:0;overflow-wrap:anywhere}
+.planning-place-choice{border-bottom:1px solid rgba(255,255,255,.055)}
+.planning-place-choice strong,.planning-place-choice small{display:block;font-weight:550}
+.planning-place-choice small{font-weight:400;font-size:10px;color:var(--text-muted,#aaa)}
+.planning-manager-actions,.quick-pin-action-row{display:flex;align-items:center;gap:8px}
+.planning-manager-actions button,.quick-pin-action-row button{flex:1;height:38px;border-radius:11px;font-size:11px;font-weight:600}
+.planning-remove-button{width:100%;height:34px;border-radius:10px;font-size:11px;color:#d3a9a9}
+.planning-error{font-size:11px;color:#e8bcbc;min-height:0;margin:0;overflow-wrap:anywhere}
+.planning-error:empty{display:none}
+.planning-inbox-row{display:flex;align-items:center;gap:6px}
+.planning-inbox-row .saved-discovery-row{flex:1;min-width:0}
+.planning-inbox-row .planning-small-action{flex-shrink:0}
+#libraryPlanningEditor[hidden],#quickPinInboxBtn[hidden],[data-planning-more][hidden]{display:none!important}
+#libraryPlanningEditor>summary{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#libraryPlanningEditor>summary .planning-summary-note{margin-left:auto;min-width:0;overflow-wrap:anywhere}
+#quickPinInboxBtn{padding:0 9px;white-space:nowrap}
+@media(max-width:767px){
+  .planning-small-action,.planning-manager-actions button,.planning-remove-button,.quick-pin-action-row button{min-height:44px}
+  .planning-check{min-height:44px}
+}
+#quickPinPopover .quick-pin-action-row:has(> #quickPinInboxBtn[hidden]){display:none}

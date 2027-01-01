@@ -43,11 +43,18 @@
   const description=text(m.ImageDescription?.value),score=rank(name,country,title,description,nearby);if(!score)return null;
   return{src,source,licenseUrl,title,creator:text(m.Artist?.value)||'Unknown creator',license,provider:'Wikimedia Commons',score,nearby,confident:score>=100||(qualified&&score>=92)};
  }
- async function search({name,lat,lng,country,limit=3,exclude=[]},fetcher=fetch){
+ async function search({name,lat,lng,country,limit=3,exclude=[],signal},fetcher=fetch){
   name=String(name||'').trim();country=String(country||'').trim();
   const excluded=new Set(exclude),found=new Map(),failures=[];
   const add=items=>{for(const item of items)if(item&&!excluded.has(item.src)&&!excluded.has(item.source)){const old=found.get(item.src)||[...found.values()].find(x=>x.source===item.source);if(!old||item.score>old.score){if(old)found.delete(old.src);found.set(item.src,item)}}};
-  const get=async(url,provider)=>{try{const r=await fetcher(url,{signal:AbortSignal.timeout(5000)});if(!r.ok)throw Error(String(r.status));return await r.json();}catch{failures.push(provider);return null}};
+  const get=async(url,provider)=>{
+   if(signal?.aborted)throw new DOMException('Request superseded','AbortError');
+   const controller=new AbortController(),abort=()=>controller.abort(),timer=setTimeout(abort,5000);
+   signal?.addEventListener('abort',abort,{once:true});
+   try{if(signal?.aborted)abort();const r=await fetcher(url,{signal:controller.signal});if(!r.ok)throw Error(String(r.status));const data=await r.json();if(signal?.aborted)throw new DOMException('Request superseded','AbortError');return data;}
+   catch(e){if(signal?.aborted)throw e;failures.push(provider);return null}
+   finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}
+  };
   const openverse=async(query,qualified)=>{if(!query.trim())return;
    const p=new URLSearchParams({q:query.slice(0,180),page_size:'18',license:'cc0,pdm,by,by-sa',category:'photograph',mature:'false'});
    let d=await get('https://api.openverse.org/v1/images/?'+p,'Openverse');

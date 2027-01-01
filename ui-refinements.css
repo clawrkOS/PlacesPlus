@@ -1216,3 +1216,37 @@ body.access-locked #accountPopover h2{font-size:26px!important;}
 @supports(content-visibility:auto){
  #bucketListContainer.large-saved-list .saved-discovery-row{content-visibility:auto;contain-intrinsic-block-size:auto 60px;}
 }
+
+
+/* Viewport scope is an ordinary library filter; no new map toolbar control. */
+#savedAreaFilterBtn.saved-area-switch{
+ display:flex;width:100%;align-items:center;justify-content:space-between;
+ min-height:44px;padding:7px 10px;gap:10px;border-radius:12px;
+ font-size:12px;font-weight:600;text-align:left;color:var(--accent-soft);
+}
+#savedAreaFilterBtn .ios-switch{flex:0 0 44px;pointer-events:none;}
+#savedAreaFilterBtn:disabled{opacity:.48;cursor:default;}
+#savedAreaFilterBtn:focus-visible,.saved-area-clear:focus-visible{outline:2px solid var(--accent-soft);outline-offset:2px;}
+.saved-area-clear{min-height:42px;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:600;}
+@media(prefers-reduced-motion:reduce){#savedAreaFilterBtn .ios-switch,#savedAreaFilterBtn .ios-switch-thumb{transition:none;}}
+/* Duplicate warning reuses the standard confirmation surface. The draft stays intact. */
+#placesConfirmDialog.places-duplicate-dialog p{white-space:pre-wrap;}
+#placesConfirmDialog.places-duplicate-dialog .places-confirm-actions #placesConfirmAccept{grid-column:1/-1;}
+#placesConfirmDialog.places-duplicate-dialog [hidden]{display:none!important;}
+#placesConfirmDialog.places-duplicate-detail .places-confirm-actions{grid-template-columns:1fr 1fr;}
+#placesConfirmDialog.places-duplicate-detail .places-confirm-actions #placesConfirmAccept{grid-column:auto;}
+#placesConfirmDialog.places-duplicate-detail .places-confirm-actions:has(#placesConfirmAccept[hidden]){grid-template-columns:1fr;}
+
+
+/* Optional local map bookmarks are tucked inside Settings. */
+#savedMapViewsPanel .map-view-hint,.map-view-message{font-size:11px;line-height:1.45;color:var(--text-muted);overflow-wrap:anywhere;}
+.map-views-list{display:grid;gap:5px;margin:8px 0;}
+.map-view-row{display:flex;align-items:center;gap:5px;min-width:0;}
+.map-view-open{display:grid;gap:3px;flex:1;min-width:0;min-height:44px;padding:8px 10px;border-radius:10px;text-align:left;font-size:12px;font-weight:600;white-space:normal;overflow-wrap:anywhere;}
+.map-view-open small{font-weight:400;font-size:10px;color:var(--text-muted);}
+.map-view-action{min-height:44px;min-width:44px;padding:7px 10px;border-radius:10px;white-space:nowrap;font-size:11px;font-weight:600;}
+.map-views-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin:8px 0;}
+.map-views-form[hidden]{display:none;}
+.map-views-form input{min-height:44px;width:100%;min-width:0;}
+#savedMapViewsPanel .map-view-message:empty{display:none;}
+@media(max-width:360px){.map-views-form{grid-template-columns:1fr;}}
