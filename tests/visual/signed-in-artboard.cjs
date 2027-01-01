@@ -62,9 +62,17 @@ const inspectorTrigger=Number(process.env.PHONE_W||390)<768?'#mobileInspectorTri
 if(process.env.QA_RESTORE_NO_FLASH==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'),{},{timeout:12000});
  if(await p.evaluate(()=>window.__qaLoginFlash||!window.__qaLoadingSeen||!window.__qaAllStars||window.__qaProgressBackwards||document.body.classList.contains('access-checking')))throw Error('Login flash or loading barrier missing');
- await p.reload();await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'),{},{timeout:12000});
+ await p.reload({waitUntil:'domcontentloaded'});
+ await p.waitForFunction(()=>document.body.classList.contains('access-checking')&&document.querySelectorAll('#sessionLoadingGate .startup-star').length===12);
+ const ring=await p.locator('#sessionLoadingGate svg').boundingBox();
+ const size=p.viewportSize();if(!ring||ring.width!==124||Math.abs(ring.x+ring.width/2-size.width/2)>1||Math.abs(ring.y+ring.height/2-size.height/2)>1)throw Error('Star ring size/center incorrect');
+ await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'),{},{timeout:12000});
+ await p.waitForFunction(()=>{const g=document.getElementById('sessionLoadingGate');return Number(getComputedStyle(g,'::before').opacity)<.03&&Number(getComputedStyle(g.querySelector('svg')).opacity)>.25},{},{timeout:2000});
+ const exit=await p.locator('#sessionLoadingGate').evaluate(g=>({mapVisible:getComputedStyle(document.getElementById('worldMap')).visibility==='visible',pointer:getComputedStyle(g).pointerEvents,starFade:getComputedStyle(g.querySelector('svg')).transitionDuration}));
+ if(!exit.mapVisible||exit.pointer!=='none'||exit.starFade!=='0.78s')throw Error('Star overlay handoff failed: '+JSON.stringify(exit));
+ await p.screenshot({path:path.join(out,'stars-over-map.png')});await p.locator('#sessionLoadingGate').waitFor({state:'hidden'});
  if(await p.evaluate(()=>window.__qaLoginFlash||!window.__qaLoadingSeen||!window.__qaAllStars||window.__qaProgressBackwards||document.body.classList.contains('access-checking')))throw Error('Login flash after refresh');
- if(errors.length)throw Error(errors.join('; '));console.log('PASS: approved session restores on first load and refresh; centered 124px ring fills all 12 stars in order before 460ms fade, sign-in never shown.');await b.close();return;
+ if(errors.length)throw Error(errors.join('; '));console.log('PASS: approved session restores on first load and refresh; centered 124px ring fills all 12 stars in order before map reveal and independent 1.1s star exit, sign-in never shown.');await b.close();return;
 }
 if(process.env.QA_PHOTO_FALLBACK==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('access-locked'));

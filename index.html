@@ -10,12 +10,14 @@
       body.access-locked main > :not(#accountPopover):not(#toastNotification):not(#sessionLoadingGate),body.access-locked main > :not(#accountPopover):not(#toastNotification):not(#sessionLoadingGate) *{visibility:hidden!important;pointer-events:none!important}
       body.access-locked #accountPopover{visibility:visible!important;opacity:1!important;pointer-events:auto!important;transform:none!important}
       body.access-locked #closeAccountPopoverBtn{display:none!important}
-      #sessionLoadingGate{display:grid;position:fixed;inset:0;place-items:center;background:#121814;color:#dce6da;z-index:1600;opacity:0;visibility:hidden;pointer-events:none;transition:opacity 460ms cubic-bezier(.22,.61,.36,1),visibility 0s linear 460ms}
-      body.access-checking #sessionLoadingGate{opacity:1;visibility:visible;pointer-events:auto;transition:none}
-      #sessionLoadingGate svg{display:block;width:124px;height:124px;overflow:visible}
+      #sessionLoadingGate{display:grid;position:fixed;inset:0;place-items:center;color:#dce6da;z-index:1600;visibility:hidden;pointer-events:none;transition:visibility 0s linear 1100ms}
+      #sessionLoadingGate::before{content:"";position:absolute;inset:0;background:#121814;opacity:0;transition:opacity 320ms cubic-bezier(.22,.61,.36,1)}
+      #sessionLoadingGate svg{position:relative;display:block;width:124px;height:124px;overflow:visible;opacity:0;filter:drop-shadow(0 1px 2px #12181465);transition:opacity 780ms cubic-bezier(.22,.61,.36,1) 320ms}
+      body.access-checking #sessionLoadingGate{visibility:visible;pointer-events:auto;transition:none}
+      body.access-checking #sessionLoadingGate::before,body.access-checking #sessionLoadingGate svg{opacity:1;transition:none}
       .startup-star{fill:currentColor;opacity:.15;transition:opacity 90ms ease-out}
       .startup-star.is-filled{opacity:1}
-      @media(prefers-reduced-motion:reduce){#sessionLoadingGate{transition:none}.startup-star{transition:none;opacity:.82}}
+      @media(prefers-reduced-motion:reduce){#sessionLoadingGate,#sessionLoadingGate::before,#sessionLoadingGate svg{transition:none}.startup-star{transition:none;opacity:.82}}
       body.access-checking #accountPopover,body.access-checking #accountPopover *{visibility:hidden!important;pointer-events:none!important}
     </style>
 
