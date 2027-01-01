@@ -6304,52 +6304,80 @@
         const card='#bucketListContainer .saved-discovery-row,#bucketListContainer .country-library-main,#bucketListContainer .saved-folder-toggle,#bucketListContainer .saved-collection-toggle,#inspectorSpotsList [data-spot-card]';
         const secondary='.glass-btn.rounded-full,#addSpotForm .add-map-pick,#pickCoordsOnMapBtn,#categoryPickerBtn,#spotStarredToggleBtn,#spotVisitedToggleBtn,#inspectorFooterFocusMapBtn,#inspectorFooterToggleTabBtn,#inspectorFooterCancelBtn,#cancelEditSpotBtn,#closeInspectorBtn,#shareCurrentCountryBtn,#mapToolsPanel .mtp-close,#mapToolsHub .tools-hub-header-action';
         const keys=['--glass-light-x','--glass-light-y','--glass-light-alpha','--glass-pointer-x','--glass-pointer-y','--glass-face-alpha','--glass-edge-diffuse-live','--glass-ellipse-x','--glass-ellipse-y'];
-        const base={primary:[1,2,.19,.08,.065],secondary:[1,1,.094,.047,.05],card:[0,1,.085,.115,.05],panel:[1,2,.15,.07,.045]};
-        let active=null,frame=0,last=0;const lights=new Map();
+        const base={primary:[1,2,.19,.08,.083],secondary:[1,1,.094,.047,.063],card:[0,1,.085,.115,.061],panel:[1,2,.15,.07,.055]};
+        let pending=null,frame=0,last=0;const lights=new Map();
         const usable=()=>fine.matches&&!reduced.matches&&!document.body.classList.contains('solid-mode');
         function clear(el){el.removeAttribute('data-glass-light');for(const key of keys)el.style.removeProperty(key);}
-        function reset(){if(frame)cancelAnimationFrame(frame);frame=0;last=0;for(const el of lights.keys())clear(el);lights.clear();active=null;}
+        function reset(){if(frame)cancelAnimationFrame(frame);frame=0;last=0;for(const el of lights.keys())clear(el);lights.clear();pending=null;}
         const mix=(a,b,t)=>a+(b-a)*t;
         const clamp=(v,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v));
         function advance(now){
             frame=0;if(!usable()){reset();return;}
+            if(pending){const event=pending;pending=null;resolve(event,now);}
             const dt=last?Math.min(34,now-last):16;last=now;
             let unsettled=false;
             for(const [el,l] of lights){
-                if(!el.isConnected){lights.delete(el);if(active===el)active=null;continue;}
-                const desired=el===active&&now-l.entered>45?1:0;
+                if(!el.isConnected){lights.delete(el);continue;}
+                const desired=now-l.entered>45?l.target:0;
                 const t=1-Math.exp(-dt/(desired>l.level?90:105)),follow=1-Math.exp(-dt/70);
                 l.level=mix(l.level,desired,t);l.x=mix(l.x,l.tx,follow);l.y=mix(l.y,l.ty,follow);
-                if(el!==active&&l.level<.008){clear(el);lights.delete(el);continue;}
+                if(l.target===0&&l.level<.008){clear(el);lights.delete(el);continue;}
                 const [bx,by,ba,bd,fa]=base[l.kind],distance=Math.min(l.x,l.y,l.w-l.x,l.h-l.y);
                 const proximity=1-clamp(distance/Math.min(48,l.w/2,l.h/2));
                 // The same smoothly moving point lights the glass surface and
                 // produces more reflection on the closest bevel as it arrives.
-                const contact=l.level*proximity*proximity,dx=(.5-l.x/l.w)*3.2,dy=(.5-l.y/l.h)*3.2;
+                const contact=l.level*proximity*proximity,dx=(.5-clamp(l.x/l.w))*3.2,dy=(.5-clamp(l.y/l.h))*3.2;
                 const spreadX=clamp(l.w*.48,21,l.kind==='panel'?108:120),spreadY=clamp(l.h*.80,19,l.kind==='panel'?78:72);
                 const values=[mix(bx,dx,contact).toFixed(2)+'px',mix(by,dy,contact).toFixed(2)+'px',(ba+.05*contact+.012*l.level).toFixed(3),l.x.toFixed(2)+'px',l.y.toFixed(2)+'px',(fa*l.level*(.72+.28*proximity)).toFixed(3),(bd+.025*contact).toFixed(3),spreadX.toFixed(1)+'px',spreadY.toFixed(1)+'px'];
                 if(l.level>.002){if(!el.hasAttribute('data-glass-light'))el.setAttribute('data-glass-light',l.kind);keys.forEach((key,i)=>el.style.setProperty(key,values[i]));}
-                if(Math.abs(l.level-desired)>.008||Math.abs(l.x-l.tx)>.1||Math.abs(l.y-l.ty)>.1||(el===active&&desired===0))unsettled=true;
+                if(Math.abs(l.level-desired)>.008||Math.abs(l.x-l.tx)>.1||Math.abs(l.y-l.ty)>.1||(l.target>0&&desired===0))unsettled=true;
             }
             if(unsettled)frame=requestAnimationFrame(advance);else last=0;
         }
         function wake(){if(!frame)frame=requestAnimationFrame(advance);}
-        function leave(){active=null;wake();}
+        function leave(){pending=null;for(const l of lights.values())l.target=0;if(lights.size)wake();}
+        function control(target){
+            if(!(target instanceof Element))return null;
+            const el=target.closest(primary);if(el)return {el,kind:'primary'};
+            const sub=target.closest(secondary);if(sub)return {el:sub,kind:'secondary'};
+            const row=target.closest(card);if(row)return {el:row,kind:'card'};
+            return null;
+        }
+        function resolve(event,now){
+            const x=event.clientX,y=event.clientY,target=event.target instanceof Element?event.target:null;
+            const found=new Map(),panelEl=target?.closest(panel),direct=control(target);
+            function add(candidate){
+                if(!candidate||found.has(candidate.el))return;
+                if(direct&&candidate.el!==direct.el&&(candidate.el.contains(direct.el)||direct.el.contains(candidate.el)))return;
+                const {el,kind}=candidate,r=el.getBoundingClientRect();if(!r.width||!r.height)return;
+                const px=x-r.left,py=y-r.top,dx=Math.max(0,r.left-x,x-r.right),dy=Math.max(0,r.top-y,y-r.bottom),distance=Math.hypot(dx,dy);
+                if(distance>18)return;
+                let weight=1-clamp(distance/18);weight=weight*weight*(3-2*weight);
+                if(weight>.012)found.set(el,{el,kind,px,py,w:r.width,h:r.height,weight});
+            }
+            add(direct);
+            // Only sample small gaps next to real interface controls, never the
+            // entire map or every card in a large library.
+            if(direct||panelEl||lights.size||y<100){
+                const offsets=[[-15,0],[15,0],[0,-15],[0,15]];
+                for(const [dx,dy] of offsets)if(x+dx>=0&&y+dy>=0&&x+dx<innerWidth&&y+dy<innerHeight)add(control(document.elementFromPoint(x+dx,y+dy)));
+            }
+            let next=[...found.values()].sort((a,b)=>b.weight-a.weight).slice(0,2);
+            if(!next.length&&panelEl){const r=panelEl.getBoundingClientRect(),px=x-r.left,py=y-r.top,edge=Math.min(px,py,r.width-px,r.height-py);if(edge>=0&&edge<=32)next=[{el:panelEl,kind:'panel',px,py,w:r.width,h:r.height,weight:1}];}
+            const sum=next.reduce((n,v)=>n+v.weight,0),normalizer=Math.max(1,sum/1.15);
+            for(const l of lights.values())l.target=0;
+            for(const item of next){
+                let l=lights.get(item.el);
+                if(!l){l={kind:item.kind,x:item.px,y:item.py,tx:item.px,ty:item.py,w:item.w,h:item.h,level:0,entered:now,target:0};lights.set(item.el,l);}
+                l.tx=item.px;l.ty=item.py;l.w=item.w;l.h=item.h;l.target=item.weight/normalizer;
+            }
+            // Accommodate one departing reflection but keep paint work bounded.
+            if(lights.size>3)for(const [el,l] of [...lights].sort((a,b)=>a[1].level-b[1].level))if(lights.size>3&&l.target===0){clear(el);lights.delete(el);}
+        }
         document.addEventListener('pointermove',event=>{
             if(event.pointerType!=='mouse'||!usable()){if(lights.size)reset();return;}
-            const target=event.target instanceof Element?event.target:null;if(!target){leave();return;}
-            let el=target.closest(primary),kind='primary';
-            if(!el){el=target.closest(secondary);kind='secondary';}
-            if(!el){el=target.closest(card);kind='card';}
-            if(!el){el=target.closest(panel);kind='panel';}
-            if(!el){if(active)leave();return;}
-            const r=el.getBoundingClientRect(),x=event.clientX-r.left,y=event.clientY-r.top;
-            if(!r.width||!r.height||x<0||y<0||x>r.width||y>r.height||(kind==='panel'&&Math.min(x,y,r.width-x,r.height-y)>32)){if(active)leave();return;}
-            // Bound the effect to at most the current and previous surfaces.
-            if(active!==el){for(const e of lights.keys())if(e!==active&&e!==el){clear(e);lights.delete(e);}active=el;}
-            let l=lights.get(el);
-            if(!l){l={kind,x,y,tx:x,ty:y,w:r.width,h:r.height,level:0,entered:performance.now()};lights.set(el,l);}
-            l.tx=x;l.ty=y;l.w=r.width;l.h=r.height;wake();
+            pending={target:event.target,clientX:event.clientX,clientY:event.clientY};
+            wake();
         },{passive:true});
         document.documentElement.addEventListener('pointerleave',leave);
         window.addEventListener('blur',reset);
