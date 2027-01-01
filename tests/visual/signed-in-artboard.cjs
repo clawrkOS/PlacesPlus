@@ -247,6 +247,20 @@ if(process.env.QA_LIBRARY_SCALE==='1'){
  if(await p.locator('#statTotalPinsCount').textContent()!=='47'||errors.length)throw Error('Data changed '+errors.join('; '));
  console.log('PASS: 47 saved places organized into '+counts.length+' folders, category scope, custom categories and search');await b.close();return;
 }
+if(process.env.QA_EDITOR_GRAY==='1'){
+ await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
+ const backup=await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'));
+ const check=()=>p.evaluate(()=>[...document.querySelectorAll('#countryInspectorDrawer button,#countryInspectorDrawer input,#countryInspectorDrawer select,#countryInspectorDrawer .category-ui-glyph')].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility==='visible').flatMap(el=>{const c=getComputedStyle(el);return ['color','backgroundColor','borderTopColor'].flatMap(k=>{const m=c[k].match(/rgba?\((\d+), (\d+), (\d+)/);if(!m)return[];const [r,g,b]=m.slice(1).map(Number);return g>r+3&&g>b+3?[{id:el.id,k,value:c[k]}]:[];});}));
+ await click(inspectorTrigger);await p.locator('#spotNameInput').waitFor({state:'visible'});await p.waitForTimeout(350);
+ if(await p.locator('#saveSpotSubmitBtn').evaluate(el=>getComputedStyle(el).backgroundColor)!=='rgb(222, 222, 222)')throw Error('Save still not gray');
+ await click('#spotStarredToggleBtn');await click('#spotVisitedToggleBtn');if((await check()).length)throw Error('Green editor control '+JSON.stringify(await check()));
+ await snap('01 Fully gray editor');await click('#categoryPickerBtn');if((await check()).length)throw Error('Green category picker '+JSON.stringify(await check()));await snap('02 Neutral category symbols');
+ await click('#customCategoryTab');await click('[data-edit-category="custom_12345678"]');if(await p.locator('#customCategoryColor').count())throw Error('Redundant pin color is still exposed');await snap('03 Compact custom category editor');
+ const actions=await p.evaluate(()=>[...document.querySelectorAll('#sharedImportConfirmBtn,#quickPinSaveBtn,#cloudProfilesPanel [data-send],#cloudProfilesPanel form button[type=submit]')].map(el=>({id:el.id||el.tagName,background:getComputedStyle(el).backgroundColor})));
+ if(actions.some(x=>x.background!=='rgb(222, 222, 222)'))throw Error('Primary action is not neutral '+JSON.stringify(actions));
+ if(await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'))!==backup||errors.length)throw Error('Existing places changed '+errors.join('; '));
+ console.log('PASS: no green editor controls, neutral primary actions and category symbols, existing backup intact '+JSON.stringify(actions));await b.close();return;
+}
 if(process.env.QA_NEUTRAL_UI==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
  const check=async(ids)=>{const colors=await p.evaluate(ids=>ids.map(id=>{const el=document.getElementById(id),c=getComputedStyle(el);return{id,color:c.color,background:c.backgroundColor,blur:c.backdropFilter}}),ids);for(const v of colors){for(const key of ['color','background']){const m=v[key].match(/rgba?\((\d+), (\d+), (\d+)/);if(m&&Math.max(...m.slice(1).map(Number))-Math.min(...m.slice(1).map(Number))>1)throw Error('Nonneutral UI color '+JSON.stringify(v))}}return colors};
@@ -255,9 +269,9 @@ if(process.env.QA_NEUTRAL_UI==='1'){
  await click('#toggleSidebarBtn');await p.waitForTimeout(300);await check(['bucketListSidebar','explorePanelHeading']);await snap('03 Neutral saved places');await click('#closeSidebarMobileBtn');
  await click('#brandLogoCapsule');await click('#openWorldProgressModalBtn');await p.waitForTimeout(200);await check(['travelProfileTitle','modalWorldPercent']);if(await p.locator('#downloadMapSnapshotBtn').evaluate(el=>getComputedStyle(el).color)!=='rgb(222, 222, 222)')throw Error('Neutral snapshot action contrast');await snap('04 Neutral travel profile');await click('#closeWorldProgressModalBtn');
  await click('#topCountrySearchTriggerBtn');await p.locator('#topCountrySearchInput').fill('Tokyo Tower');await p.waitForTimeout(350);await check(['topCountrySearchWrapper','topCountrySearchInput']);await snap('05 Neutral search');
- await p.getByRole('button',{name:'Search for “Tokyo Tower”'}).click();await p.locator('[data-search-add]').first().click();await p.locator('#spotNameInput').waitFor({state:'visible'});await p.waitForTimeout(400);await check(['countryInspectorDrawer','inspectorCountryName','inspectorCountryCodeBadge','spotNameInput','resolveMapsLinkBtn','autoFetchSpotPhotosBtn','cancelEditSpotBtn']);await snap('06 Neutral editor, primary green');
- const save=await p.locator('#saveSpotSubmitBtn').evaluate(el=>getComputedStyle(el).backgroundColor);if(save!=='rgb(28, 182, 14)')throw Error('Primary action lost '+save);
- if(errors.length)throw Error(errors.join('; '));console.log('PASS: neutral settings, account, saved places, profile, search and editor; primary green retained; '+shots.length+' screenshots.');await b.close();return;
+ await p.getByRole('button',{name:'Search for “Tokyo Tower”'}).click();await p.locator('[data-search-add]').first().click();await p.locator('#spotNameInput').waitFor({state:'visible'});await p.waitForTimeout(400);await check(['countryInspectorDrawer','inspectorCountryName','inspectorCountryCodeBadge','spotNameInput','resolveMapsLinkBtn','autoFetchSpotPhotosBtn','cancelEditSpotBtn']);await snap('06 Neutral editor, neutral primary');
+ const save=await p.locator('#saveSpotSubmitBtn').evaluate(el=>getComputedStyle(el).backgroundColor);if(save!=='rgb(222, 222, 222)')throw Error('Primary action lost '+save);
+ if(errors.length)throw Error(errors.join('; '));console.log('PASS: neutral settings, account, saved places, profile, search and editor; primary gray retained; '+shots.length+' screenshots.');await b.close();return;
 }
 if(process.env.QA_SURFACE_MATCH==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));

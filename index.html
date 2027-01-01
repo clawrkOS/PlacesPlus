@@ -51,10 +51,10 @@
 
     <style>
         :root {
-            --accent-primary: #1cb60e;
+            --accent-primary: #dedede;
             --accent-soft: #f2f2f2;
-            --accent-visited: #adf08b;
-            --accent-want: #b0d881;
+            --accent-visited: #dedede;
+            --accent-want: #929292;
             --text-neutral: #dbdbdb;
             --text-muted: rgba(219, 219, 219, 0.58);
 
@@ -599,7 +599,7 @@
             box-shadow: none !important;
         }
         body:not(.solid-mode) .leaflet-popup-content-wrapper {
-            background: rgba(22, 26, 28, 0.78) !important;
+            background: rgba(24, 24, 24, 0.78) !important;
             backdrop-filter: blur(26px) saturate(210%) brightness(1.06) !important;
             -webkit-backdrop-filter: blur(26px) saturate(210%) brightness(1.06) !important;
             border: 1.5px solid rgba(255, 255, 255, 0.24) !important;
@@ -684,7 +684,7 @@
             background: var(--surface-bg);
             backdrop-filter: var(--surface-blur);
             -webkit-backdrop-filter: var(--surface-blur);
-            border: 1.5px solid rgba(173, 240, 139, 0.55);
+            border: 1.5px solid rgba(190, 190, 190, 0.55);
             box-shadow: var(--surface-shadow);
             color: #f2f2f2;
             border-radius: 9999px;
@@ -1025,7 +1025,7 @@
         <!-- Incoming Shared Travel List Banner (#share=...) -->
         <div id="sharedImportBanner" style="top: 82px; left: 50%; transform: translateX(-50%); z-index: 1350;" class="hidden fixed glass-surface rounded-full px-4 py-2.5 flex items-center gap-3">
             <span id="sharedImportBannerText" class="text-[13px] font-medium text-white">Shared travel list detected — Import places?</span>
-            <button id="sharedImportConfirmBtn" type="button" class="px-3 py-1 rounded-full bg-[#1cb60e] text-black text-[12px] font-semibold hover:brightness-110 transition">
+            <button id="sharedImportConfirmBtn" type="button" class="px-3 py-1 rounded-full ui-primary-action text-[12px] font-semibold hover:brightness-110 transition">
                 Merge with Mine
             </button>
             <button id="sharedImportDismissBtn" type="button" class="px-2.5 py-1 rounded-full glass-btn text-[12px]">
@@ -1356,7 +1356,7 @@
                     </div>
                     </div>
                     <div class="category-compact-row category-picker-full">
-                    <button type="button" id="categoryPickerBtn" class="glass-btn category-picker-trigger" aria-controls="categoryPicker" aria-expanded="false"><span id="categorySelectedLabel">🏛️ Sights</span><span aria-hidden="true">⌄</span></button>
+                    <button type="button" id="categoryPickerBtn" class="glass-btn category-picker-trigger" aria-controls="categoryPicker" aria-expanded="false"><span id="categorySelectedLabel"><span class="category-ui-glyph" aria-hidden="true"><i class="fa-solid fa-landmark"></i></span><span>Sights</span></span><span aria-hidden="true">⌄</span></button>
                     </div>
                     <section id="categoryPicker" class="category-picker" hidden aria-label="Choose category">
                         <div class="category-picker-tabs"><button id="builtinCategoryTab" type="button" class="glass-btn tonal-pill-selected" aria-pressed="true">Built-in</button><button id="customCategoryTab" type="button" class="glass-btn" aria-pressed="false">Custom</button><button type="button" id="closeCategoryPickerBtn" class="glass-btn" aria-label="Close categories">Done</button></div>
@@ -1366,7 +1366,7 @@
                             <button type="button" class="glass-btn new-category-button" id="showCategoryCreateBtn">+ New category</button>
                             <div id="newCategoryEditor" hidden class="category-create">
                                 <label>Name<input id="customCategoryName" type="text" maxlength="48" class="glass-input add-field" placeholder="e.g. Towers"/></label>
-                                <div class="category-style-row"><label>Icon<select id="customCategoryIcon" class="glass-input add-field" aria-label="Category icon"></select></label><label>Pin color<span class="category-color-field"><span id="customCategoryColorPreview" aria-hidden="true"></span><select id="customCategoryColor" class="glass-input add-field" aria-label="Category pin color"></select></span></label></div>
+                                <label>Icon<select id="customCategoryIcon" class="glass-input add-field" aria-label="Category icon"></select></label>
                                 <label>Match keywords <small>Optional; comma-separated</small><input id="customCategoryKeywords" type="text" maxlength="250" class="glass-input add-field" placeholder="tower, observation tower, man_made=tower"/></label>
                                 <p id="customCategoryMessage" role="status" class="add-helper" hidden></p><button id="createCustomCategoryBtn" type="button" class="glass-btn new-category-button">Save category</button>
                             </div>
@@ -1439,7 +1439,7 @@
                 <button id="quickPinStarBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] glass-btn flex items-center gap-1">
                     <i class="fa-solid fa-star"></i><span>Must-Visit</span>
                 </button>
-                <button id="quickPinSaveBtn" type="button" class="flex-1 py-1.5 rounded-xl bg-[#1cb60e] text-black font-semibold text-[12px] hover:brightness-110 transition">
+                <button id="quickPinSaveBtn" type="button" class="flex-1 py-1.5 rounded-xl ui-primary-action font-semibold text-[12px] hover:brightness-110 transition">
                     Review place
                 </button>
             </div>
@@ -1549,7 +1549,7 @@
       #cloudProfilesPanel button{padding:8px 10px;border-radius:10px;background:#ffffff12;color:#f2f2f2;font-size:12px;text-align:left}
       #cloudProfilesPanel button:hover{background:#ffffff24}
       #cloudProfilesPanel button:disabled{opacity:.4}
-      #cloudProfilesPanel [data-send],#cloudProfilesPanel form button{background:#1cb60e;color:#101010;font-weight:600}
+      #cloudProfilesPanel [data-send],#cloudProfilesPanel form button{background:var(--accent-primary);color:#101010;font-weight:600}
       #cloudProfilesPanel hr{border:0;border-top:1px solid #ffffff20}
       #cloudProfilesPanel h4{font-weight:600;font-size:12px;color:#f2f2f2}
       #cloudProfilesPanel [data-inbox],#cloudProfilesPanel p{font-size:11px;overflow-wrap:anywhere}
@@ -2049,6 +2049,9 @@
             // A consistent, accessible pin family: vector glyphs for built-in
             // categories, the chosen emoji for a personal category, and a distinct draft state.
             const placePinGlyphs={cafe:'mug-hot',food:'utensils',bakery:'bread-slice',nightlife:'music',sight:'landmark',museum:'images',architecture:'building',entertainment:'ticket',nature:'tree',viewpoint:'mountain',beach:'umbrella-beach',stay:'bed',shopping:'bag-shopping',transport:'train',other:'location-dot'};
+            function categoryUiGlyph(categoryId,category=getCategoryMeta(categoryId)){
+                return `<span class="category-ui-glyph" aria-hidden="true">${placePinGlyphs[categoryId]? `<i class="fa-solid fa-${placePinGlyphs[categoryId]}"></i>`:escapeHtml(category.emoji)}</span>`;
+            }
             function placePinIcon(categoryId,{starred=false,visited=false,draft=false}={}){
                 const cat=getCategoryMeta(categoryId);
                 const glyph=placePinGlyphs[categoryId]? `<i class="fa-solid fa-${placePinGlyphs[categoryId]}" aria-hidden="true"></i>` : `<span class="place-pin-emoji" aria-hidden="true">${escapeHtml(cat.emoji)}</span>`;
@@ -2800,7 +2803,7 @@
                                     <div class="spot-popup-body">
                                         ${photoCreditsHtml(photos,spot.photoCredits || {}) ? `<details class="spot-popup-credits"><summary>Photo credits</summary><div class="photo-credits">${photoCreditsHtml(photos,spot.photoCredits || {})}</div></details>` : ''}
                                         <div class="flex items-center justify-between gap-2">
-                                            <span class="text-[11px] font-medium text-[#dbdbdb]">${escapeHtml(cat.emoji)} ${escapeHtml(cat.label)}</span>
+                                            <span class="text-[11px] font-medium text-[#dbdbdb]">${categoryUiGlyph(spot.category,cat)} ${escapeHtml(cat.label)}</span>
                                             <span class="text-[10px] text-[#dbdbdb]/60">${escapeHtml(countryName)}</span>
                                         </div>
                                         <div class="text-[15px] font-semibold text-white leading-snug">
@@ -3590,9 +3593,8 @@
                         ? `<div class="flex flex-wrap gap-1 mt-1">${spot.tags.map(t => `<span class="px-2 py-0.5 rounded-full text-[10px] bg-white/10 text-[#dbdbdb]">${escapeHtml(t)}</span>`).join('')}</div>`
                         : '';
                     const photos=Array.isArray(spot.photos)?spot.photos.filter(Boolean).slice(0,3):[];
-                    const color=/^#[0-9a-f]{6}$/i.test(cat.color)?cat.color:'#b0d881';
-                    const categoryIcon=placePinGlyphs[spot.category]?`<i class="fa-solid fa-${placePinGlyphs[spot.category]}" aria-hidden="true"></i>`:escapeHtml(cat.emoji);
-                    const thumbnail=photos.length?`<button type="button" class="place-card-thumbnail has-photo" data-card-photo="${escapeHtml(spot.id)}" aria-label="View photos of ${escapeHtml(spot.name)}" style="--pin-color:${color}"><span class="place-thumbnail-fallback" aria-hidden="true">${categoryIcon}</span><img src="${escapeHtml(photos[0])}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="64" height="64"/>${photos.length>1?`<span class="place-thumb-count" aria-hidden="true">${photos.length}</span>`:''}</button>`:`<span class="place-card-thumbnail" style="--pin-color:${color}" aria-hidden="true">${categoryIcon}</span>`;
+                    const categoryIcon=categoryUiGlyph(spot.category,cat);
+                    const thumbnail=photos.length?`<button type="button" class="place-card-thumbnail has-photo" data-card-photo="${escapeHtml(spot.id)}" aria-label="View photos of ${escapeHtml(spot.name)}"><span class="place-thumbnail-fallback" aria-hidden="true">${categoryIcon}</span><img src="${escapeHtml(photos[0])}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="64" height="64"/>${photos.length>1?`<span class="place-thumb-count" aria-hidden="true">${photos.length}</span>`:''}</button>`:`<span class="place-card-thumbnail" aria-hidden="true">${categoryIcon}</span>`;
                     return `
                         <article data-spot-card="${escapeHtml(spot.id)}" class="glass-card-inner place-detail-card">
                             <div class="place-card-grid">
@@ -3740,7 +3742,7 @@
             function renderCategoryOptions(){
                 const q=categoryLibrary.norm(categorySearch.value);const items=categoryLibrary.registry(appData).filter(c=>(c.group==='Custom')===pickerCustom&&(!q||categoryLibrary.norm(c.label+' '+(c.keywords||[]).join(' ')).includes(q)));
                 const groups=[...new Set(items.map(c=>c.group))];
-                document.getElementById('categoryOptions').innerHTML=groups.map(g=>`<div class="category-option-group"><small>${escapeHtml(g)}</small>${items.filter(c=>c.group===g).map(c=>`<div class="category-choice-row"><button type="button" data-choose-category="${escapeHtml(c.id)}" aria-pressed="${c.id===selectedSpotCat}" class="glass-btn category-option${c.id===selectedSpotCat?' tonal-pill-selected':''}">${escapeHtml(c.emoji)} <span>${escapeHtml(c.label)}</span>${c.id===selectedSpotCat?' <span aria-hidden="true">✓</span>':''}</button>${c.group==='Custom'?`<button type="button" data-edit-category="${escapeHtml(c.id)}" class="glass-btn category-edit-button" aria-label="Edit category ${escapeHtml(c.label)}" title="Edit category"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>`:''}</div>`).join('')}</div>`).join('')||'<p class="add-helper">No matching categories. Create one in Custom.</p>';
+                document.getElementById('categoryOptions').innerHTML=groups.map(g=>`<div class="category-option-group"><small>${escapeHtml(g)}</small>${items.filter(c=>c.group===g).map(c=>`<div class="category-choice-row"><button type="button" data-choose-category="${escapeHtml(c.id)}" aria-pressed="${c.id===selectedSpotCat}" class="glass-btn category-option${c.id===selectedSpotCat?' tonal-pill-selected':''}">${categoryUiGlyph(c.id,c)} <span>${escapeHtml(c.label)}</span>${c.id===selectedSpotCat?' <span aria-hidden="true">✓</span>':''}</button>${c.group==='Custom'?`<button type="button" data-edit-category="${escapeHtml(c.id)}" class="glass-btn category-edit-button" aria-label="Edit category ${escapeHtml(c.label)}" title="Edit category"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>`:''}</div>`).join('')}</div>`).join('')||'<p class="add-helper">No matching categories. Create one in Custom.</p>';
             }
             function setCategoryScope(custom){editingCategoryId=null;categoryPicker.classList.remove('is-creating-category');document.getElementById('newCategoryEditor').hidden=true;document.getElementById('showCategoryCreateBtn').textContent='+ New category';pickerCustom=custom;categorySearch.value='';document.getElementById('builtinCategoryTab').classList.toggle('tonal-pill-selected',!custom);document.getElementById('customCategoryTab').classList.toggle('tonal-pill-selected',custom);document.getElementById('builtinCategoryTab').setAttribute('aria-pressed',String(!custom));document.getElementById('customCategoryTab').setAttribute('aria-pressed',String(custom));document.getElementById('newCategoryControls').hidden=!custom;renderCategoryOptions();}
             function closeCategoryPicker(){editingCategoryId=null;categoryPicker.classList.remove('is-creating-category');document.getElementById('saveSpotSubmitBtn').disabled=false;document.getElementById('showCategoryCreateBtn').textContent='+ New category';categoryPicker.hidden=true;document.getElementById('categoryPickerBtn').setAttribute('aria-expanded','false');document.getElementById('newCategoryEditor').hidden=true;}
@@ -3750,7 +3752,7 @@
                     const select=document.getElementById(id);if(!select)continue;
                     select.replaceChildren();
                     if(mode==='filter'){for(const [value,label] of [['all','All places'],['starred','★ Favorites'],['visited_place','✓ Visited places']]){const o=document.createElement('option');o.value=value;o.textContent=label;select.append(o);}}
-                    for(const group of [...new Set(registry.map(c=>c.group))]){const g=document.createElement('optgroup');g.label=group;for(const c of registry.filter(c=>c.group===group)){const o=document.createElement('option');o.value=c.id;o.textContent=c.emoji+' '+c.label;g.append(o);}select.append(g);}
+                    for(const group of [...new Set(registry.map(c=>c.group))]){const g=document.createElement('optgroup');g.label=group;for(const c of registry.filter(c=>c.group===group)){const o=document.createElement('option');o.value=c.id;o.textContent=c.label;g.append(o);}select.append(g);}
                     select.value=mode==='filter'?activeSidebarCatFilter:quickPinCat;if(!select.value)select.value=mode==='filter'?'all':'sight';
                 }
             }
@@ -3761,12 +3763,6 @@
             categorySearch.addEventListener('input',renderCategoryOptions);
             document.getElementById('categoryOptions').addEventListener('click',e=>{const edit=e.target.closest('[data-edit-category]');if(edit){openCategoryEditor(edit.dataset.editCategory);return;}const btn=e.target.closest('[data-choose-category]');if(!btn)return;selectedSpotCat=btn.dataset.chooseCategory;categoryWasChosen=true;updateSpotFormControls();closeCategoryPicker();});
             for(const icon of categoryLibrary.icons){const option=document.createElement('option');option.value=icon;option.textContent=icon;document.getElementById('customCategoryIcon').append(option);}
-            const categoryColorSelect=document.getElementById('customCategoryColor');
-            for(const [color,name] of Object.entries(categoryLibrary.colors)){
-                const option=document.createElement('option');option.value=color;option.textContent=name;categoryColorSelect.append(option);
-            }
-            function updateCategoryColorPreview(){document.getElementById('customCategoryColorPreview').style.background=categoryColorSelect.value;}
-            categoryColorSelect.addEventListener('change',updateCategoryColorPreview);
 
             function showCategoryMessage(message){
                 const el=document.getElementById('customCategoryMessage');el.textContent=message;el.hidden=!message;
@@ -3776,7 +3772,6 @@
                 const item=id?categoryLibrary.library(appData).find(c=>c.id===id):null;
                 document.getElementById('customCategoryName').value=item?.label||'';
                 document.getElementById('customCategoryIcon').value=item?.emoji||'📍';
-                categoryColorSelect.value=item?.color||'#b0d881';updateCategoryColorPreview();
                 document.getElementById('customCategoryKeywords').value=(item?.keywords||[]).join(', ');
                 document.getElementById('newCategoryEditor').hidden=false;
                 categoryPicker.classList.add('is-creating-category');
@@ -3795,7 +3790,7 @@
                 if(!label){showCategoryMessage('Enter a category name.');return;}
                 const duplicate=categoryLibrary.registry(appData).find(c=>c.id!==editingCategoryId&&categoryLibrary.norm(c.label)===categoryLibrary.norm(label));
                 if(duplicate){showCategoryMessage('A category with this name already exists.');return;}
-                const item=categoryLibrary.sanitize({id:editingCategoryId||'custom_'+crypto.randomUUID(),label,emoji:document.getElementById('customCategoryIcon').value,color:categoryColorSelect.value,keywords:document.getElementById('customCategoryKeywords').value.split(',')});
+                const item=categoryLibrary.sanitize({id:editingCategoryId||'custom_'+crypto.randomUUID(),label,emoji:document.getElementById('customCategoryIcon').value,color:editingCategoryId?(categoryLibrary.library(appData).find(c=>c.id===editingCategoryId)?.color||'#dbdbdb'):'#dbdbdb',keywords:document.getElementById('customCategoryKeywords').value.split(',')});
                 if(!item)return;
                 const wasEditing=!!editingCategoryId;
                 appData.customCategories=categoryLibrary.upsertCustomCategory(appData,item);
@@ -3807,7 +3802,7 @@
             document.getElementById('categoryPicker').addEventListener('keydown',e=>{if(e.key==='Enter' && e.target.matches('input,select'))e.preventDefault();});
             document.getElementById('spotNameInput').addEventListener('input',e=>{if(!categoryWasChosen){const detected=guessCategoryFromText(e.target.value);if(detected!=='other'){selectedSpotCat=detected;updateSpotFormControls();}}});
             function updateSpotFormControls() {
-                const category=getCategoryMeta(selectedSpotCat);document.getElementById('categorySelectedLabel').textContent=category.emoji+' '+category.label;
+                const category=getCategoryMeta(selectedSpotCat);document.getElementById('categorySelectedLabel').innerHTML=categoryUiGlyph(selectedSpotCat,category)+'<span>'+escapeHtml(category.label)+'</span>';
                 if(!categoryPicker.hidden) renderCategoryOptions();
                 const starBtn=document.getElementById('spotStarredToggleBtn');starBtn.classList.toggle('tonal-pill-selected',selectedSpotStarred);starBtn.setAttribute('aria-pressed',String(selectedSpotStarred));
                 const visitBtn=document.getElementById('spotVisitedToggleBtn');visitBtn.classList.toggle('tonal-pill-selected',selectedSpotVisited);visitBtn.setAttribute('aria-pressed',String(selectedSpotVisited));

@@ -524,10 +524,7 @@ body:not(.solid-mode) button.glass-surface:hover {
 .category-edit-button {flex:0 0 42px;width:42px;border-radius:10px;display:grid;place-items:center;font-size:13px;color:var(--text-muted);}
 #customCategoryMessage {color:#ffd2c7;font-size:12px;line-height:1.4;}
 #customCategoryMessage[hidden] {display:none;}
-.category-style-row {display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8px;}
-.category-color-field {display:flex;position:relative;align-items:center;min-width:0;}
-#customCategoryColorPreview {position:absolute;left:11px;top:50%;transform:translateY(-50%);width:14px;height:14px;border-radius:50%;border:1px solid #fff5;pointer-events:none;}
-#customCategoryColor {padding-left:31px;}
+
 .saved-collection-actions {display:flex;gap:4px;}
 .saved-collection-actions button {flex:1;min-width:0;padding:7px 4px;font-size:11px;}
 .country-spot-list .saved-discovery-row {min-height:46px;padding:5px 6px;gap:7px;background:rgba(255,255,255,.035);}
@@ -650,8 +647,8 @@ body:not(.solid-mode) button.glass-surface:hover {
 #inspectorSpotsList .place-card-grid{display:grid;grid-template-columns:60px minmax(0,1fr);gap:3px 10px;align-items:start;}
 #inspectorSpotsList [data-spot-card] .place-card-thumbnail{
  position:relative;display:grid;place-items:center;overflow:hidden;width:60px!important;min-width:60px!important;height:60px!important;
- border-radius:12px;background:color-mix(in srgb,var(--pin-color) 13%,transparent);color:var(--pin-color);
- border:1px solid color-mix(in srgb,var(--pin-color) 38%,transparent);font-size:23px;
+ border-radius:12px;background:#ffffff0c;color:#dcdcdc;
+ border:1px solid #ffffff20;font-size:23px;
 }
 .place-card-thumbnail img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
 .place-card-thumbnail img[hidden]{display:none!important;}
@@ -985,8 +982,8 @@ body.access-locked .access-page-description{font-size:13px;line-height:1.5;color
 /* Neutral secondary data and control palette. Map pins distinguish categories by glyph. */
 .ui-progress-visited{background:#dcdcdc;}
 .ui-progress-want{background:#777777;}
-/* Dark ink on the green primary actions preserves practical contrast. */
-:is(#sharedImportConfirmBtn,#quickPinSaveBtn,#downloadMapSnapshotBtn){color:#101010;}
+/* Neutral high-contrast primary action, distinct from quiet secondary controls. */
+.ui-primary-action{background:var(--accent-primary);color:#101010;}
 
 /* Saved places: a compact, actionable personal library, not a country-only list. */
 .saved-library-heading{flex:1;min-width:0;}
@@ -1160,3 +1157,11 @@ body.viewport-resizing :is(#countryInspectorDrawer,#countryInspectorMorphRim,#to
 .saved-toolbar #placesFilterActiveDot{top:5px;right:5px;width:6px;height:6px;}
 @media(hover:hover) and (pointer:fine){.saved-toolbar :is(.saved-toolbar-icon,.saved-view-trigger):hover{background:#ffffff0e;}}
 @media(max-width:767px){.saved-toolbar{height:48px;}.saved-toolbar-icon{height:44px;width:44px;flex-basis:44px;}.saved-toolbar-search input,.saved-toolbar .saved-view-trigger{height:44px;}}
+
+
+/* Category controls and fallback thumbnails use the exact monochrome pin
+   symbols. Photos themselves keep their original colors. */
+.category-ui-glyph{display:inline-grid;place-items:center;min-width:1.2em;line-height:1;color:inherit;filter:grayscale(1);flex-shrink:0;}
+#categorySelectedLabel{display:flex;align-items:center;gap:7px;min-width:0;}
+#categorySelectedLabel>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#customCategoryIcon{filter:grayscale(1);}
