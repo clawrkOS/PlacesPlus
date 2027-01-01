@@ -71,7 +71,7 @@
   const tripDates=t=>[dateText(t.startDate),dateText(t.endDate)].filter(Boolean).join(' – ');
   const nameOf=item=>String(item?.spot?.name||'Unnamed place');
   function create(options){
-    const {mount,getApprovedUserId,getPlaces,showMap,openPlace,onError}=options;
+    const {mount,getApprovedUserId,getPlaces,showMap,openPlace,onError,categoryGlyph}=options;
     const store=options.store||window.PlacesPlanning;
     if(!mount||typeof getApprovedUserId!=='function'||typeof getPlaces!=='function')throw TypeError('Trip board mount and account/place providers are required');
     let owner=null,mode='home',selectedTrip=null,activeEdit=null,renderVersion=0;
@@ -79,6 +79,17 @@
     const id=()=>options.makeId?.()||globalThis.crypto?.randomUUID?.()||('trip-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
     const node=(tag,cls='',text='')=>{const e=doc.createElement(tag);if(cls)e.className=cls;if(text!=='')e.textContent=text;return e;};
     const icon=name=>{const e=node('i','fa-solid fa-'+name);e.setAttribute('aria-hidden','true');return e;};
+    function thumbnail(item){
+      const frame=node('span','plan-thumbnail');frame.setAttribute('aria-hidden','true');
+      const glyph=categoryGlyph?.(item?.spot);
+      frame.append(glyph?.icon?icon(glyph.icon):glyph?.emoji?node('span','plan-category-emoji',glyph.emoji):icon('location-dot'));
+      const src=Array.isArray(item?.spot?.photos)?item.spot.photos.find(v=>typeof v==='string'&&v.trim()):null;
+      if(src){
+        const img=node('img');img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.width=44;img.height=44;
+        img.addEventListener('error',()=>img.remove(),{once:true});img.src=src;frame.append(img);
+      }
+      return frame;
+    }
     function bind(el,type,handler){
       const capturedOwner=owner,capturedVersion=renderVersion;
       el.addEventListener(type,event=>{
@@ -229,7 +240,7 @@
         const ordinal=node('span','plan-order',String(index+1));ordinal.setAttribute('aria-hidden','true');
         const text=node('div','plan-member-text');text.append(node('strong','',item?nameOf(item):'Unavailable saved place'),node('small','',item?item.countryName:'Remove this reference if it is no longer saved.'));
         if(item){const open=button(nameOf(item),()=>openExisting(item),'plan-text-btn');open.append(node('small','',item.countryName));text.replaceChildren(open);}
-        row.append(ordinal,text);
+        row.append(ordinal,thumbnail(item),text);
         const controls=node('div','plan-member-controls');
         const n=item?nameOf(item):'place '+(index+1);
         controls.append(iconButton('Move '+n+' up','chevron-up',()=>{if(updateTrip(tripId,refs=>moveRef(refs,ref,-1)))renderTrip(tripId);},index===0),iconButton('Move '+n+' down','chevron-down',()=>{if(updateTrip(tripId,refs=>moveRef(refs,ref,1)))renderTrip(tripId);},index===trip.places.length-1),iconButton('Remove '+n+' from trip','xmark',()=>{if(updateTrip(tripId,refs=>refs.filter(r=>refKey(r)!==refKey(ref))))renderTrip(tripId);}));
@@ -249,7 +260,7 @@
       const available=[...places().values()].filter(item=>!present.has(refKey(makeRef(item)))).sort((a,b)=>a.countryName.localeCompare(b.countryName)||nameOf(a).localeCompare(nameOf(b)));
       const input=node('input','glass-input plan-search');input.type='search';input.placeholder='Search saved places';input.setAttribute('aria-label','Search saved places');
       const selected=new Map();let limit=120;
-      const list=node('div','plan-list'),status=node('p','plan-device-note');status.setAttribute('aria-live','polite');
+      const list=node('div','plan-list'),status=node('p','plan-pick-count');status.setAttribute('aria-live','polite');
       const add=button('Add selected',()=>{
         if(!verified())return;
         const fresh=places(),chosen=[...selected.values()].filter(r=>fresh.has(refKey(r)));
@@ -265,12 +276,13 @@
         for(const item of matches.slice(0,limit)){
           const ref=makeRef(item),key=refKey(ref),row=node('label','plan-pick-row'),check=node('input');check.type='checkbox';check.checked=selected.has(key);
           const text=node('span','plan-row-text');text.append(node('strong','',nameOf(item)),node('small','',item.countryName));
-          row.append(check,text);bind(check,'change',()=>{if(!verified())return;if(check.checked)selected.set(key,ref);else selected.delete(key);recount();});
+          row.append(thumbnail(item),text,check);bind(check,'change',()=>{if(!verified())return;if(check.checked)selected.set(key,ref);else selected.delete(key);recount();});
           list.append(row);
         }
         if(matches.length>limit)list.append(button('Show more',()=>{limit+=120;fill();}));
       }
-      bind(input,'input',()=>{limit=120;fill();});mount.append(input,status,add,list);fill();focusFirst();
+      const toolbar=node('div','plan-picker-toolbar');toolbar.append(status,add);
+      bind(input,'input',()=>{limit=120;fill();});mount.append(input,toolbar,list);fill();focusFirst();
     }
     function currentTimeline(){
       const visits=read('visits');return visits===null?null:getTimeline([...places().values()],visits);

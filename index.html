@@ -5594,6 +5594,7 @@
                 mount:document.getElementById('profilePlanningArea'),
                 getApprovedUserId:()=>cloudController?.getApprovedUserId?.()||null,
                 getPlaces:()=>Object.entries(appData.countries||{}).filter(([countryName,c])=>!isDraftCountryName(countryName)&&c).flatMap(([countryName,c])=>(Array.isArray(c.spots)?c.spots:[]).map(spot=>({countryName,spot}))),
+                categoryGlyph:spot=>({icon:placePinGlyphs[spot?.category],emoji:getCategoryMeta(spot?.category).emoji}),
                 showMap:(items,label)=>{closeWorldProgress();showMapSelection(items,label);},
                 openPlace:({countryName,spot})=>{
                     closeWorldProgress();

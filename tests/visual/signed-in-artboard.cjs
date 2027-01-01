@@ -89,6 +89,16 @@ if(process.env.QA_TRIP_BOARDS==='1'){
  await planning.getByLabel('End date (optional)',{exact:true}).fill('2027-01-18');
  await btn('Save trip').click();await btn('Add places').waitFor();
  await btn('Add places').click();
+ const pickerSearch=planning.getByRole('searchbox',{name:'Search saved places'});
+ await pickerSearch.focus();await pickerSearch.fill('Tokyo');
+ const pickerStyle=await planning.evaluate(el=>{
+  const input=el.querySelector('.plan-search'),row=el.querySelector('.plan-pick-row'),check=row.querySelector('input'),thumb=row.querySelector('.plan-thumbnail'),toolbar=el.querySelector('.plan-picker-toolbar');
+  const a=input.getBoundingClientRect(),b=row.getBoundingClientRect(),c=toolbar.getBoundingClientRect();
+  return {focus:getComputedStyle(input).boxShadow,appearance:getComputedStyle(check).appearance,radius:getComputedStyle(check).borderRadius,thumb:!!thumb,aligned:Math.abs(a.left-b.left)<1&&Math.abs(a.right-b.right)<1&&Math.abs(a.left-c.left)<1&&Math.abs(a.right-c.right)<1};
+ });
+ if(!pickerStyle.focus.includes('inset')||pickerStyle.appearance!=='none'||pickerStyle.radius!=='7px'||!pickerStyle.thumb||!pickerStyle.aligned)throw Error('Picker styling/alignment: '+JSON.stringify(pickerStyle));
+ await snap('31 Trip place picker focused');
+ await pickerSearch.fill('');
  await planning.getByRole('checkbox',{name:/Tokyo Tower/}).check();
  await planning.getByRole('checkbox',{name:/Musée d.Orsay/}).check();
  await btn('Add 2 places').click();
