@@ -1,0 +1,28 @@
+/* The sketch overlay is over map fills, below pin/UI controls, and cannot
+   receive map gestures. Paired dark+light strokes remain visible on imagery. */
+.places-map-tools-overlay {
+  position:absolute!important; overflow:hidden!important; pointer-events:none!important;
+  user-select:none; -webkit-user-select:none; touch-action:none; display:block; transform-origin:0 0;
+}
+.places-map-tools-overlay[data-engine="generic"] { z-index:399; }
+.places-map-tools-overlay * { pointer-events:none!important; }
+.places-map-tools-overlay path,
+.places-map-tools-overlay circle { vector-effect:non-scaling-stroke; }
+.places-tools-casing,.places-tools-line {
+  fill:none; stroke-linecap:round; stroke-linejoin:round;
+}
+.places-tools-casing { stroke:#151515; stroke-width:5.5; opacity:.88; }
+.places-tools-line { stroke:#fff; stroke-width:2.4; opacity:.97; }
+.places-map-tools-route.is-flight .places-tools-line { stroke-width:2.6; stroke-dasharray:8 5; }
+.places-map-tools-route.is-flight .places-tools-casing { stroke-width:5.9; stroke-dasharray:8 5; }
+.places-map-tools-measure .places-tools-line { stroke-width:2.1; stroke-dasharray:2 5; }
+.places-map-tools-measure .places-tools-casing { stroke-width:4.6; stroke-dasharray:2 5; }
+.places-map-tools-polygon .places-tools-line { stroke-width:2; }
+.places-map-tools-polygon .places-tools-casing { stroke-width:4.7; }
+.places-tools-fill { fill:#bcbcbc; fill-opacity:.24; stroke:none; fill-rule:evenodd; }
+.places-tools-node { fill:#fff; stroke:#161616; stroke-width:1.6; }
+.places-tools-icon-disc { fill:#252525; stroke:#fff; stroke-width:1.05; }
+.places-tools-icon-stroke { fill:none; stroke:#fff; stroke-width:1.35; stroke-linecap:round; stroke-linejoin:round; }
+.places-tools-icon-fill { fill:#fff; stroke:none; }
+
+@media(prefers-reduced-motion:reduce){.places-map-tools-overlay{transition:none!important;}}

@@ -1,0 +1,82 @@
+/* Account-scoped route fixture. No real browser session or external network. */
+const assert=require('node:assert/strict');
+const {test}=require('node:test');
+const path=require('node:path');
+const {chromium}=require('playwright');
+const root=path.resolve(__dirname,'../..');
+const ids=['alpha','beta','gamma','delta'];
+const refs=ids.map(spotId=>({country:'Japan',spotId}));
+const items=ids.map((id,i)=>({countryName:'Japan',spot:{id,name:id[0].toUpperCase()+id.slice(1),lat:35+i,lng:139+i,visited:false}}));
+const leg=(from,to,mode,waypoints=[])=>({from,to,mode,waypoints});
+test('transport changes, route callbacks, reorder pruning, account isolation, legacy absence, delete preservation',async()=>{
+ const binary=process.env.CHROME_BIN||(require('node:fs').existsSync('/tmp/chromium')?'/tmp/chromium':undefined);
+ const browser=await chromium.launch({...(binary?{executablePath:binary}:{}),headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--disable-gpu']});
+ try{
+  const context=await browser.newContext({viewport:{width:Number(process.env.PHONE_W||390),height:844},hasTouch:true,isMobile:true});
+  await context.route('**/*',r=>{
+   if(r.request().url()==='http://trip-fixture.test/')return r.fulfill({contentType:'text/html',body:`<!doctype html><html><body style="background:#171717;color:#eee"><div class="profile-page" style="max-width:336px;margin:auto"><div class="profile-scroll" style="height:760px;overflow:auto"><div id="profilePlanningArea"></div></div></div></body></html>`});
+   return r.abort();
+  });
+  const page=await context.newPage();await page.goto('http://trip-fixture.test/');
+  for(const name of ['planning-store.js','trip-routes.js','trip-boards.js'])await page.addScriptTag({path:path.join(root,name)});
+  await page.addStyleTag({path:path.join(root,'trip-boards.css')});
+  await page.evaluate(({refs,items})=>{
+   window.fixtureOwner='owner-a';window.fixturePlaces=items;
+   window.PlacesPlanning.setAccountProvider(()=>window.fixtureOwner);
+   window.fixtureSnapshot=JSON.stringify(items);
+   const result=window.PlacesPlanning.update('trips','owner-a',()=>[{id:'trip-a',name:'Fixture trip',status:'planned',startDate:'',endDate:'',places:refs}]);
+   if(!result.ok)throw Error('fixture storage');
+   window.fixtureBoard=window.PlacesTripBoards.create({mount:document.getElementById('profilePlanningArea'),getApprovedUserId:()=>window.fixtureOwner,getPlaces:()=>window.fixturePlaces,showRoute:(id,trip,items)=>{window.routeCall={id,trip,items};},showMap:()=>{}});
+   window.fixtureBoard.openTrips();
+  },{refs,items});
+  const panel=page.locator('#profilePlanningArea');
+  await panel.getByRole('button',{name:/Fixture trip/}).click();
+  assert.equal(await panel.locator('.plan-leg').count(),3);
+  const initialToggle=panel.locator('.plan-leg-toggle').first();
+  await initialToggle.click();await initialToggle.press('ArrowDown');
+  assert.equal(await page.evaluate(()=>document.activeElement.textContent),'Walk');
+  await panel.getByRole('button',{name:'Walk',exact:true}).first().press('Escape');
+  assert.equal(await initialToggle.getAttribute('aria-expanded'),'false');
+  const stored=()=>page.evaluate(()=>window.PlacesPlanning.get('trips','owner-a'));
+  assert.equal(Object.hasOwn((await stored())[0],'legs'),false);
+  const mode=async(index,choice)=>{
+    const row=panel.locator('.plan-leg').nth(index);await row.locator('.plan-leg-toggle').click();
+    await row.getByRole('button',{name:choice,exact:true}).click();
+  };
+  await mode(0,'Train');await mode(1,'Flight');await mode(2,'Boat');
+  assert.deepEqual((await stored())[0].legs.map(l=>l.mode),['train','flight','boat']);
+  await page.evaluate(()=>{const state=window.PlacesPlanning.get('trips','owner-a')[0];window.PlacesPlanning.update('trips','owner-a',old=>old.map(t=>({...t,legs:window.PlacesTripRoutes.setWaypoints(t.places,t.legs,t.places[0],t.places[1],[{lat:35.5,lng:139.5}])})));window.fixtureBoard.refresh();});
+  assert.equal(await panel.locator('.plan-leg').nth(0).locator('.plan-leg-waypoint-count').textContent(),'1 waypoint');
+  assert.match(await panel.locator('.plan-leg-toggle').first().getAttribute('aria-label'),/1 waypoint/);
+  const noOverflow=await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1);
+  assert.equal(noOverflow,true);
+  await mode(0,'Car');
+  assert.deepEqual((await stored())[0].legs[0].waypoints,[{lat:35.5,lng:139.5}]);
+  await panel.getByRole('button',{name:'Move Gamma down',exact:true}).click();
+  let trip=(await stored())[0];
+  assert.deepEqual(trip.places.map(r=>r.spotId),['alpha','beta','delta','gamma']);
+  assert.deepEqual(trip.legs.map(l=>l.mode),['car']);
+  await panel.getByRole('button',{name:'Edit',exact:true}).click();
+  await panel.getByLabel('Trip name',{exact:true}).fill('Updated route');
+  await panel.getByRole('button',{name:'Save trip',exact:true}).click();
+  trip=(await stored())[0];assert.equal(trip.name,'Updated route');assert.deepEqual(trip.legs.map(l=>l.mode),['car']);
+  await panel.getByRole('button',{name:'Preview route',exact:true}).click();
+  const callback=await page.evaluate(()=>window.routeCall);
+  assert.equal(callback.id,'trip-a');assert.deepEqual(callback.items.map(x=>x.spot.id),['alpha','beta','delta','gamma']);assert.equal(callback.trip.legs[0].mode,'car');
+  await mode(0,'Not selected');
+  assert.deepEqual((await stored())[0].legs,[]);
+  await mode(0,'Walk');
+  const first=panel.locator('.plan-leg').first();await first.locator('.plan-leg-toggle').click();
+  await page.evaluate(()=>window.detachedOption=document.querySelector('#profilePlanningArea .plan-leg-option:nth-child(2)'));
+  await page.evaluate(()=>{window.fixtureOwner='owner-b';window.fixtureBoard.openTrips();window.detachedOption.click();});
+  assert.deepEqual(await page.evaluate(()=>window.PlacesPlanning.get('trips','owner-b')),[]);
+  await page.evaluate(()=>{window.fixtureOwner='owner-a';window.fixtureBoard.openTrips();});
+  await panel.getByRole('button',{name:/Updated route/}).click();
+  assert.equal((await stored())[0].legs[0].mode,'walk');
+  await panel.getByRole('button',{name:'Remove Beta from trip',exact:true}).click();
+  assert.deepEqual((await stored())[0].legs,[]);
+  await panel.getByRole('button',{name:'Delete trip',exact:true}).click();await panel.getByRole('button',{name:'Delete trip',exact:true}).click();
+  assert.deepEqual(await stored(),[]);
+  assert.equal(await page.evaluate(()=>JSON.stringify(window.fixturePlaces)===window.fixtureSnapshot),true);
+ }finally{await browser.close();}
+});

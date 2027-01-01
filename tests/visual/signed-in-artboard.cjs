@@ -502,12 +502,15 @@ if(process.env.QA_FINISHING_PASS==='1'){
  const width=p.viewportSize().width,phone=width<768,action=phone?44:42,title=phone?22:26,report=[];
  const within=(a,b)=>a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1;
  const layout=async(panelId,closeId,titleSelector,footerId=null)=>{
-  await p.waitForTimeout(340);
+  await p.waitForFunction(({closeId,action})=>{const el=document.querySelector(closeId),r=el?.getBoundingClientRect();return r&&Math.abs(r.width-action)<.75&&Math.abs(r.height-action)<.75&&getComputedStyle(el).visibility==='visible';},{closeId,action},{timeout:5000});
   const entry=await p.evaluate(({panelId,closeId,titleSelector,footerId})=>{const panel=document.querySelector(panelId),close=document.querySelector(closeId),title=document.querySelector(titleSelector),footer=footerId?document.querySelector(footerId):null;const r=e=>{const x=e.getBoundingClientRect();return{left:x.left,right:x.right,top:x.top,bottom:x.bottom,width:x.width,height:x.height};};return {panel:r(panel),close:r(close),title:r(title),font:getComputedStyle(title).fontSize,footer:footer?r(footer):null,window:{left:0,right:innerWidth,top:0,bottom:innerHeight}};},{panelId,closeId,titleSelector,footerId});
   if(!within(entry.panel,entry.window)||!within(entry.close,entry.panel)||!within(entry.title,entry.panel)||entry.footer&&!within(entry.footer,entry.panel)||Math.abs(entry.close.width-action)>1||Math.abs(entry.close.height-action)>1||entry.font!==title+'px'||entry.title.right>entry.close.left+1)throw Error('Panel alignment '+panelId+' '+JSON.stringify(entry));
   report.push({id:panelId,w:entry.panel.width,x:entry.panel.left,y:entry.panel.top,close:entry.close.width,title:entry.font});
  };
  const openNav=async id=>{await click('#brandLogoCapsule');await click(id);};
+ const toolGeo=await p.evaluate(({phone})=>{const t=document.getElementById('mapToolsTrigger').getBoundingClientRect(),a=document.getElementById(phone?'topCountrySearchWrapper':'topRightCountryToggleBtn').getBoundingClientRect();return {deltaY:Math.abs(t.y-a.y),height:Math.abs(t.height-a.height),overlap:t.left<a.right&&a.left<t.right};},{phone});
+ if(toolGeo.deltaY>1||toolGeo.height>1||toolGeo.overlap)throw Error('Tools toolbar alignment '+JSON.stringify(toolGeo));
+ await click('#mapToolsTrigger');await layout('#mapToolsPanel','#mapToolsPanel .mtp-close','#mapToolsPanel h2','#mapToolsPanel .mtp-footer');await snap('00 Map tools');await click('#mapToolsPanel .mtp-close');
  await openNav('#toggleSettingsBtn');await layout('#settingsPopover','#closeSettingsPopoverBtn','#settingsPopover h2');await snap('01 Settings');await click('#closeSettingsPopoverBtn');
  await openNav('#toggleAccountBtn');await layout('#accountPopover','#closeAccountPopoverBtn','#accountPopover h2');await snap('02 Account');await click('[data-account-tab=sharing]');await snap('03 Sharing');await click('[data-account-tab=admin]');await snap('04 Approvals');await click('#closeAccountPopoverBtn');
  await click('#toggleSidebarBtn');await layout('#bucketListSidebar','#closeSidebarMobileBtn','#explorePanelHeading','#exploreSavedFooter');await snap('05 Saved library');

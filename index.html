@@ -1286,6 +1286,11 @@
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
         </button>
 
+        <button id="mapToolsTrigger" class="glass-surface" type="button" aria-label="Map tools" aria-controls="mapToolsPanel" aria-expanded="false" title="Map tools">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="18" r="2.5"/><circle cx="12" cy="5" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="m6.2 15.8 4.6-8.5m2.4 0 4.6 8.5M7.5 18h9"/></svg><span>Tools</span>
+        </button>
+        <aside id="mapToolsPanel" class="glass-surface" aria-label="Map tools" hidden></aside>
+
         <!-- Unified Single-Container Morphing Top-Right Pill & Country Inspector Drawer -->
         <aside id="countryInspectorDrawer" class="is-minimized glass-surface flex flex-col">
             <!-- Continuous Specular Rim Tracking Clipped Pill / Full Drawer Perimeter -->
@@ -1590,6 +1595,13 @@
     <link rel="stylesheet" href="seasonal-snow.css">
     <script src="seasonal-snow.js" defer></script>
     <link rel="stylesheet" href="trip-boards.css">
+    <script src="trip-routes.js"></script>
+    <link rel="stylesheet" href="map-tools-overlay.css">
+    <script src="map-tools-overlay.js"></script>
+    <link rel="stylesheet" href="map-tools-panel.css">
+    <script src="map-tools-panel.js"></script>
+    <link rel="stylesheet" href="map-tools-shell.css">
+    <script src="map-tools-controller.js"></script>
     <script src="trip-boards.js"></script>
     <script src="ui-choice-menu.js"></script>
     <script src="planning-store.js"></script>
@@ -1678,6 +1690,7 @@
             let geoJsonLayer = null;
             let countryLayerMap = new Map(); // countryName -> layer
             let spotMarkerMap = new Map(); // spot.id -> Leaflet marker
+            let mapTools=null;
             let mapPinScope=null,filteredMapSelection=[],filteredMapSelectionLabel='Saved places';
             let focusedCountryName = null;
             let activeInspectorCountry = null;
@@ -2420,6 +2433,7 @@
                         });
 
                         layer.on('click', (e) => {
+                            if(mapTools?.tapPoint(e.latlng)){L.DomEvent.stopPropagation(e);return;}
                             if (isPickingCoordsOnMap) {
                                 handleMapCoordinatePick(e.latlng);
                                 return;
@@ -2718,6 +2732,7 @@
                 else finish();
             }
             function syncAccountEditingUI(active){
+                if(!active)mapTools?.close(false);else mapTools?.refresh();
                 if(!active)tagAutocomplete.close();
                 if(active)savedMapViewsUI?.refresh();else savedMapViewsUI?.clear();
                 libraryPlanning.resetAccount();
@@ -2761,6 +2776,7 @@
                 updateCountersAndMarkers();
                 if(resetScope)syncMapPinMembership();
                 renderBucketListSidebar();
+                mapTools?.refresh();
                 if(!worldProgressModal.classList.contains('hidden'))profilePlanning?.refresh();
                 if (geoJsonLayer) geoJsonLayer.setStyle(styleCountryFeature);
                 if (activeInspectorCountry && !isDraftCountryName(activeInspectorCountry)) {
@@ -2865,8 +2881,9 @@
                             if(oldKey&&oldKey.length===markerKey.length&&oldKey.every((value,i)=>value===markerKey[i]))return;
                             if(previous)removedMarkers.push(previous);
                             const icon=placePinIcon(spot.category,{starred:!!spot.starred,visited:!!spot.visited});
-                            const marker=L.marker([spot.lat,spot.lng],{icon,title:spot.name,alt:spot.name,keyboard:true,placesRenderKey:markerKey,hoverPreview:{name:spot.name,category:cat.label,country:countryName,glyph:placePinGlyphs[spot.category],emoji:cat.emoji,photo:Array.isArray(spot.photos)?spot.photos.find(v=>typeof v==='string'&&v.trim()):null}});
-                            marker.on('click',()=>configureSpotPopup(marker));
+                            const marker=L.marker([spot.lat,spot.lng],{icon,title:spot.name,alt:spot.name,keyboard:true,placesRenderKey:markerKey,placesSavedRef:{country:countryName,spotId:spot.id},hoverPreview:{name:spot.name,category:cat.label,country:countryName,glyph:placePinGlyphs[spot.category],emoji:cat.emoji,photo:Array.isArray(spot.photos)?spot.photos.find(v=>typeof v==='string'&&v.trim()):null}});
+                            marker.on('add',()=>{const el=marker.getElement();if(el)el.dataset.mapToolsPlace=JSON.stringify([countryName,spot.id]);});
+                            marker.on('click',e=>{if(!L.nativeEngine&&mapTools?.tapPlace({country:countryName,spotId:spot.id})){L.DomEvent.stopPropagation(e);queueMicrotask(()=>{if(mapTools?.active())map.closePopup();});return;}configureSpotPopup(marker);});
                             marker.on('popupopen',()=>marker.getElement()?.classList.add('is-pin-selected'));
                             marker.on('popupclose',()=>marker.getElement()?.classList.remove('is-pin-selected'));
                             const tagsHtml = Array.isArray(spot.tags) && spot.tags.length
@@ -2944,6 +2961,7 @@
             }
             document.addEventListener('keydown',event=>{
                 if(!activeDialog)return;
+                if(event.key==='Escape'&&event.target.closest?.('#profilePlanningArea .plan-leg-options:not([hidden]), #profilePlanningArea .plan-leg-toggle[aria-expanded="true"]'))return;
                 if(event.key==='Escape'){event.preventDefault();event.stopPropagation();activeDialog.close();return;}
                 if(event.key!=='Tab')return;
                 const controls=[...activeDialog.dialog.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]')].filter(el=>el.getClientRects().length&&!el.closest('[hidden],[inert]'));
@@ -3737,6 +3755,7 @@
             }
 
             function openFromInspectorTrigger(){
+                mapTools?.close(false);
                 if(hasUnsavedPlaceDraft()){resumePlaceDraft();return;}
                 const targetCountry=!isDraftCountryName(activeInspectorCountry)?activeInspectorCountry:(!isDraftCountryName(lastActiveCountry)?lastActiveCountry:null);
                 if(targetCountry){
@@ -4534,6 +4553,7 @@
             }
 
             map.on('click', (e) => {
+                if(mapTools?.tapPoint(e.latlng))return;
                 if (isPickingCoordsOnMap) {
                     handleMapCoordinatePick(e.latlng);
                     return;
@@ -5266,6 +5286,7 @@
             // Right-Click / Long-Press Quick Pin on Map
             const quickPinPopover = document.getElementById('quickPinPopover');
             map.on('contextmenu', async (e) => {
+                if(mapTools?.active())return;
                 if(isPickingCoordsOnMap||!requireAccountToEdit())return;
                 quickPinCoords = e.latlng;
                 const requestCoords=quickPinCoords,requestOwner=approvedUserId();
@@ -5450,6 +5471,7 @@
             });
 
             toggleSettingsBtnEl.addEventListener('click', () => {
+                mapTools?.close(false);
                 syncLeftDrawersTransformOrigin();
                 const willOpen = settingsPopover.classList.contains('drawer-minimized');
                 closeAccountPopover();
@@ -5475,6 +5497,7 @@
             });
 
             toggleAccountBtn.addEventListener('click', () => {
+                mapTools?.close(false);
                 syncLeftDrawersTransformOrigin();
                 const willOpen = accountPopover.classList.contains('drawer-minimized');
                 sidebar.classList.add('drawer-minimized');
@@ -5604,6 +5627,7 @@
                 getPlaces:()=>Object.entries(appData.countries||{}).filter(([countryName,c])=>!isDraftCountryName(countryName)&&c).flatMap(([countryName,c])=>(Array.isArray(c.spots)?c.spots:[]).map(spot=>({countryName,spot}))),
                 categoryGlyph:spot=>({icon:placePinGlyphs[spot?.category],emoji:getCategoryMeta(spot?.category).emoji}),
                 showMap:(items,label)=>{closeWorldProgress();showMapSelection(items,label);},
+                showRoute:(tripId,trip)=>{closeWorldProgress();mapTools?.open('routes',trip);},
                 openPlace:({countryName,spot})=>{
                     closeWorldProgress();
                     if(!activateCountryFocus(countryName,resolveIso3Code(countryName,appData.countries[countryName]?.code),null,false))return;
@@ -5620,6 +5644,7 @@
                 }
             })||null;
             function openTravelProfile() {
+                mapTools?.close(false);
                 if(!cloudController?.active())return;
                 closeNavigationMenu();closeGlobalSearch();
                 closeAccountPopover();
@@ -6117,6 +6142,24 @@
                     map.setView([view.lat,view.lng],zoom,{animate:false});return {ok:true};
                 }
             });
+            mapTools=window.PlacesMapTools?.create({
+                mount:document.getElementById('mapToolsPanel'),trigger:document.getElementById('mapToolsTrigger'),map,
+                getOwner:()=>cloudController?.getApprovedUserId?.()||null,store:window.PlacesPlanning,
+                getPlaces:()=>Object.entries(appData.countries||{}).filter(([country])=>!isDraftCountryName(country)).flatMap(([country,data])=>(data?.spots||[]).filter(s=>Number.isFinite(s.lat)&&Number.isFinite(s.lng)).map(s=>({id:s.id,name:s.name,country,lat:s.lat,lng:s.lng,category:getCategoryMeta(s.category).label,visited:!!s.visited,starred:!!s.starred,photos:Array.isArray(s.photos)?s.photos.slice(0,1):[],glyph:placePinGlyphs[s.category]||'location-dot'}))),
+                onOpen:()=>{
+                    if(!requireAccountToEdit())return false;
+                    if(hasUnsavedPlaceDraft()){showToast('Finish or cancel your place draft first');return false;}
+                    closeNavigationMenu();closeGlobalSearch();closeQuickPin();closeAccountPopover();
+                    sidebar.classList.add('drawer-minimized');settingsPopover.classList.add('drawer-minimized');placesFilterPopover.classList.add('hidden');
+                    if(!worldProgressModal.classList.contains('hidden'))closeWorldProgress();
+                    clearMapFocus();exitCountryFocusMode();map.closePopup();return true;
+                },onClose:()=>{},
+                onAreaPlaces:items=>{const ids=new Set(items.map(p=>JSON.stringify([p.country,p.id])));const selected=Object.entries(appData.countries||{}).flatMap(([countryName,c])=>(c?.spots||[]).filter(s=>ids.has(JSON.stringify([countryName,s.id]))).map(spot=>({countryName,spot})));showMapSelection(selected,'Drawn area');},
+                onPlace:p=>{const spot=(appData.countries[p.country]?.spots||[]).find(s=>s.id===p.id);if(!spot)return;const marker=spotMarkerMap.get(spot.id);if(!marker)return;const owner=approvedUserId(),stillCurrent=()=>owner&&owner===approvedUserId()&&spotMarkerMap.get(spot.id)===marker;const show=()=>{if(!stillCurrent())return;if(markerClusterGroup.hasLayer(marker))markerClusterGroup.zoomToShowLayer(marker,()=>{if(stillCurrent())openSpotPopup(marker);});else openSpotPopup(marker);};if(!reduceMapMotion.matches)map.once('moveend',show);moveToVisiblePin([spot.lat,spot.lng],15,{duration:.8});if(reduceMapMotion.matches)show();},
+                notify:showToast
+            })||null;
+            if(L.nativeEngine){map.toolActive=()=>!!mapTools?.active();map.toolTap=point=>!!mapTools?.tapPoint(point);map.toolPinTap=reference=>!!mapTools?.tapPlace(reference);}
+            for(const id of ['brandLogoCapsule','toggleSidebarBtn','topCountrySearchTriggerBtn'])document.getElementById(id)?.addEventListener('click',()=>mapTools?.close(false),{capture:true});
             syncAccountEditingUI(!!cloudController?.active());
             if(!cloudController)finishStartupLoading(false);
         });

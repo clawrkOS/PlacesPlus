@@ -28,7 +28,7 @@ export async function createMapFacade(L,defaultTheme='light'){
    this.gl.on('style.load',()=>{this.ready=true;for(const group of this.geoLayers)group.sync();});
    this.gl.on('idle',()=>{this.ready=true;for(const group of this.geoLayers)if(!this.gl.getSource(group.id)||!this.gl.getLayer(group.fillId))group.sync();else group.flush();});
    this.gl.on('click',e=>this.dispatch('click',e));
-   this.gl.on('mousemove',e=>{if(!this.desktopHover.matches||this.gl.isMoving())return;this.hoverEvent=e;if(!this.hoverFrame)this.hoverFrame=requestAnimationFrame(()=>{this.hoverFrame=0;const event=this.hoverEvent;this.hoverEvent=null;if(event&&!this.gl.isMoving())this.dispatch('mousemove',event)});});
+   this.gl.on('mousemove',e=>{if(!this.desktopHover.matches||this.gl.isMoving()||this.toolActive?.())return;this.hoverEvent=e;if(!this.hoverFrame)this.hoverFrame=requestAnimationFrame(()=>{this.hoverFrame=0;const event=this.hoverEvent;this.hoverEvent=null;if(event&&!this.gl.isMoving())this.dispatch('mousemove',event)});});
    this.gl.on('mouseout',e=>this.clearHover(e));
    this.gl.on('contextmenu',e=>{e.originalEvent?.preventDefault();this.fire('contextmenu',this.event(e))});
    this.gl.on('error',e=>{if(e.error)console.warn('Map source:',e.error.message);});
@@ -37,6 +37,7 @@ export async function createMapFacade(L,defaultTheme='light'){
   clearHover(e){if(this.hoverFrame)cancelAnimationFrame(this.hoverFrame);this.hoverFrame=0;this.hoverEvent=null;if(this.hovered){this.hovered.fire('mouseout',this.event(e||{}));this.hovered=null;}}
   dispatch(type,e){
    if(e.originalEvent?.target?.closest?.('.maplibregl-marker,.maplibregl-popup'))return;
+   if(type==='click'&&this.toolTap?.(this.event(e).latlng))return;
    let hit=null;
    for(const group of this.geoLayers){
     if(!group.interactive||!group.isHitEnabled()||!this.gl.getLayer(group.fillId))continue;
@@ -132,15 +133,15 @@ export async function createMapFacade(L,defaultTheme='light'){
  }
  class Marker extends L.Evented{
   constructor(coords,options={}){super();this.coords=ll(coords);this.options=options;this.el=document.createElement('div');this.el.classList.add('places-gl-pin');this.offset=[0,0];this.setIcon(options.icon);}
-  setIcon(icon){this.options.icon=icon;const o=icon?.options||icon||{},size=vec(o.iconSize||[40,46]),anchor=vec(o.iconAnchor||[size.x/2,size.y/2]);const nativeClasses=[...this.el.classList].filter(c=>c.startsWith('maplibregl-marker'));this.el.className=['places-gl-pin','leaflet-marker-icon',...nativeClasses,o.className||''].join(' ');this.el.innerHTML=o.html||'';this.el.style.width=size.x+'px';this.el.style.height=size.y+'px';this.el.style.zIndex=10+(this.options.zIndexOffset||0);this.offset=[size.x/2-anchor.x,size.y/2-anchor.y];this.el.title=this.options.hoverPreview?'':(this.options.title||'');if(this.options.interactive===false){this.el.style.pointerEvents='none';this.el.tabIndex=-1;}else{this.el.style.pointerEvents='auto';this.el.tabIndex=0;this.el.setAttribute('role','button');this.el.setAttribute('aria-label',this.options.title||this.el.textContent.trim()||'Map pin');}this.native?.setOffset(this.offset);return this}
+  setIcon(icon){this.options.icon=icon;const o=icon?.options||icon||{},size=vec(o.iconSize||[40,46]),anchor=vec(o.iconAnchor||[size.x/2,size.y/2]);const nativeClasses=[...this.el.classList].filter(c=>c.startsWith('maplibregl-marker'));this.el.className=['places-gl-pin','leaflet-marker-icon',...nativeClasses,o.className||''].join(' ');this.el.innerHTML=o.html||'';this.el.style.width=size.x+'px';this.el.style.height=size.y+'px';this.el.style.zIndex=10+(this.options.zIndexOffset||0);this.offset=[size.x/2-anchor.x,size.y/2-anchor.y];this.el.title=this.options.hoverPreview?'':(this.options.title||'');if(this.options.placesSavedRef)this.el.dataset.mapToolsPlace=JSON.stringify([this.options.placesSavedRef.country,this.options.placesSavedRef.spotId]);if(this.options.interactive===false){this.el.style.pointerEvents='none';this.el.tabIndex=-1;}else{this.el.style.pointerEvents='auto';this.el.tabIndex=0;this.el.setAttribute('role','button');this.el.setAttribute('aria-label',this.options.title||this.el.textContent.trim()||'Map pin');}this.native?.setOffset(this.offset);return this}
   getElement(){return this.el}
   getLatLng(){return this.coords}
   addTo(map){map.addLayer(this);return this}
-  onAdd(map){this.map=map;this.native=new GL.Marker({element:this.el,anchor:'center',offset:this.offset}).setLngLat(lnglat(this.coords)).addTo(map.gl);this.el.onclick=e=>{e.stopPropagation();if(this.options.interactive===false)return;map.hidePinPreview();this.fire('click',{originalEvent:e,latlng:this.coords});if(this.popup){if(this.popup.native?.isOpen())this.popup.native.remove();else this.openPopup()}};this.el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();this.el.click()}};this.el.onpointerenter=e=>{if(e.pointerType==='mouse')this.schedulePreview()};this.el.onpointerleave=()=>{if(map.hoverPreviewMarker===this)map.hidePinPreview()};return this}
+  onAdd(map){this.map=map;this.native=new GL.Marker({element:this.el,anchor:'center',offset:this.offset}).setLngLat(lnglat(this.coords)).addTo(map.gl);this.el.onclick=e=>{e.stopPropagation();if(this.options.interactive===false)return;map.hidePinPreview();if(this.options.placesSavedRef&&map.toolPinTap?.(this.options.placesSavedRef))return;this.fire('click',{originalEvent:e,latlng:this.coords});if(this.popup){if(this.popup.native?.isOpen())this.popup.native.remove();else this.openPopup()}};this.el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();this.el.click()}};this.el.onpointerenter=e=>{if(e.pointerType==='mouse')this.schedulePreview()};this.el.onpointerleave=()=>{if(map.hoverPreviewMarker===this)map.hidePinPreview()};return this}
   onRemove(){if(this.map?.hoverPreviewMarker===this)this.map.hidePinPreview();if(this.popup?.native?.isOpen())this.popup.native.remove();this.native?.remove();this.native=null;this.lastClusterOffset=null;this.map=null;}
   bindPopup(html,options){this.popup={html,options:{...options},getElement:()=>this.popup.native?.getElement()};this.el.setAttribute('aria-expanded','false');return this}
   getPopup(){return this.popup}
-  schedulePreview(){const map=this.map,info=this.options.hoverPreview;if(!map||!info||!map.desktopHover.matches||map.activePopup||map.gl.isMoving())return;
+  schedulePreview(){const map=this.map,info=this.options.hoverPreview;if(!map||!info||!map.desktopHover.matches||map.activePopup||map.gl.isMoving()||map.toolActive?.())return;
    map.hidePinPreview();map.hoverPreviewMarker=this;
    this.hoverTimer=setTimeout(()=>{this.hoverTimer=0;if(this.map!==map||map.hoverPreviewMarker!==this||map.activePopup||map.gl.isMoving()||!this.el.matches(':hover')){if(map.hoverPreviewMarker===this)map.hidePinPreview();return;}
     const card=document.createElement('div');card.className='places-pin-preview-card';card.setAttribute('aria-hidden','true');

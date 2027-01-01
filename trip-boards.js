@@ -30,8 +30,14 @@
     if(startDate&&endDate&&endDate<startDate)return {ok:false,error:'The end date must be on or after the start date.'};
     return {ok:true,trip:{id:previous?.id||form.id,name,status:form.status,startDate,endDate,places:uniqueRefs(previous?.places||[])}};
   }
-  function safeTrips(records){
-    return (Array.isArray(records)?records:[]).filter(t=>t&&typeof t.id==='string'&&t.id&&typeof t.name==='string'&&t.name.trim()).map(t=>({...t,places:uniqueRefs(t.places),startDate:validDate(t.startDate)?t.startDate:'',endDate:validDate(t.endDate)?t.endDate:'',status:STATUSES.includes(t.status)?t.status:'planned'}));
+  // Only explicit modes and waypoints survive on still-adjacent directed pairs.
+  // Leave pre-existing records untouched if the optional route module is unavailable.
+  function pruneTripLegs(trip,routeTools){
+    if(!trip||!routeTools?.explicitLegs||!Object.hasOwn(trip,'legs'))return trip;
+    return {...trip,legs:routeTools.explicitLegs(trip.places,trip.legs)};
+  }
+  function safeTrips(records,routeTools){
+    return (Array.isArray(records)?records:[]).filter(t=>t&&typeof t.id==='string'&&t.id&&typeof t.name==='string'&&t.name.trim()).map(t=>pruneTripLegs({...t,places:uniqueRefs(t.places),startDate:validDate(t.startDate)?t.startDate:'',endDate:validDate(t.endDate)?t.endDate:'',status:STATUSES.includes(t.status)?t.status:'planned'},routeTools));
   }
   function indexPlaces(items){
     const map=new Map();
@@ -71,8 +77,9 @@
   const tripDates=t=>[dateText(t.startDate),dateText(t.endDate)].filter(Boolean).join(' – ');
   const nameOf=item=>String(item?.spot?.name||'Unnamed place');
   function create(options){
-    const {mount,getApprovedUserId,getPlaces,showMap,openPlace,onError,categoryGlyph}=options;
+    const {mount,getApprovedUserId,getPlaces,showMap,showRoute,openPlace,onError,categoryGlyph}=options;
     const store=options.store||window.PlacesPlanning;
+    const routeTools=options.routes||(typeof window!=='undefined'?window.PlacesTripRoutes:null);
     if(!mount||typeof getApprovedUserId!=='function'||typeof getPlaces!=='function')throw TypeError('Trip board mount and account/place providers are required');
     let owner=null,mode='home',selectedTrip=null,activeEdit=null,renderVersion=0;
     const doc=mount.ownerDocument,scroll=mount.closest('.profile-scroll'),page=mount.closest('.profile-page');
@@ -126,7 +133,7 @@
       error.textContent=msg;onError?.(msg);
     }
     function places(){return verified()?indexPlaces(getPlaces()):new Map();}
-    function renderedTrips(){const value=read('trips');return value===null?null:safeTrips(value);}
+    function renderedTrips(){const value=read('trips');return value===null?null:safeTrips(value,routeTools);}
     function findTrip(id){return renderedTrips()?.find(t=>t.id===id)||null;}
     function header(title,back,action){
       const e=node('div','plan-subheader');
@@ -202,13 +209,13 @@
         const current=tripId?findTrip(tripId):null;if(tripId&&!current){showError('This trip no longer exists.',form);return;}
         const result=tripDraft({id:current?.id||id(),name:name.input.value,startDate:start.input.value,endDate:end.input.value,status},current);
         if(!result.ok){showError(result.error,form);return;}
-        if(change('trips',old=>current?old.map(t=>t?.id===current.id?{...t,...result.trip,places:uniqueRefs(t.places)}:t):[...old,result.trip]))renderTrip(result.trip.id);
+        if(change('trips',old=>current?old.map(t=>t?.id===current.id?pruneTripLegs({...t,...result.trip,places:uniqueRefs(t.places)},routeTools):t):[...old,result.trip]))renderTrip(result.trip.id);
       });
       mount.append(form);focusFirst();
     }
     function updateTrip(tripId,updater){
       const current=findTrip(tripId);if(!current)return false;
-      return change('trips',old=>old.map(t=>t?.id===tripId?{...t,places:uniqueRefs(updater(uniqueRefs(t.places)))}:t));
+      return change('trips',old=>old.map(t=>t?.id===tripId?pruneTripLegs({...t,places:uniqueRefs(updater(uniqueRefs(t.places)))},routeTools):t));
     }
     function openExisting(item){
       if(!verified())return;
@@ -222,7 +229,81 @@
       if(resolved.length)showMap?.(resolved,label);
       else showError('No saved places are available to show on the map.');
     }
-    function renderTrip(tripId){
+    const legKey=(from,to)=>routeTools?.legKey?.(from,to)||JSON.stringify([refKey(from),refKey(to)]);
+    const geocoded=item=>routeTools?.validPoint?routeTools.validPoint(item?.spot):Number.isFinite(item?.spot?.lat)&&Number.isFinite(item?.spot?.lng);
+    function hasRoutePair(trip,indexed){
+      return trip.places.some((ref,i)=>i+1<trip.places.length&&geocoded(indexed.get(refKey(ref)))&&geocoded(indexed.get(refKey(trip.places[i+1]))));
+    }
+    function previewRoute(tripId){
+      if(!verified()||!routeTools||typeof showRoute!=='function')return;
+      const latest=findTrip(tripId),indexed=places();
+      if(!latest||!hasRoutePair(latest,indexed)){showError('Two consecutive saved places need map coordinates to preview a route.');return;}
+      // Preserve reference order; the route renderer uses trip.places to keep gaps
+      // across unavailable or unlocated saved places rather than joining across them.
+      const resolved=latest.places.map(ref=>indexed.get(refKey(ref))).filter(Boolean);
+      showRoute(tripId,latest,resolved);
+    }
+    function updateLegMode(tripId,from,to,mode){
+      if(!verified()||!routeTools?.setMode)return false;
+      const trip=findTrip(tripId);
+      if(!trip)return false;
+      const result=routeTools.setMode(trip.places,trip.legs,from,to,mode);
+      if(!result){showError('This leg changed. Reopen the trip and try again.');return false;}
+      // Re-read current persisted refs inside the store updater, preventing a stale
+      // selector from changing a leg after another edit has changed adjacency.
+      return change('trips',old=>old.map(t=>{
+        if(t?.id!==tripId)return t;
+        const legs=routeTools.setMode(uniqueRefs(t.places),t.legs,from,to,mode);
+        if(legs===null)throw Error('Leg is no longer adjacent');
+        return {...t,legs};
+      }));
+    }
+    function renderLeg(tripId,leg,indexed,legControls){
+      const key=legKey(leg.from,leg.to),row=node('div','plan-leg');
+      const from=indexed.get(refKey(leg.from)),to=indexed.get(refKey(leg.to));
+      const routeName='Transport from '+(from?nameOf(from):'unavailable place')+' to '+(to?nameOf(to):'unavailable place');
+      const selected=routeTools.MODES.find(m=>m.id===leg.mode);
+      const modeLabel=selected?.label||'Choose transport';
+      const countLabel=leg.waypoints?.length?leg.waypoints.length+' '+(leg.waypoints.length===1?'waypoint':'waypoints'):'';
+      const toggle=node('button','glass-btn plan-leg-toggle');
+      toggle.type='button';toggle.setAttribute('aria-expanded','false');
+      toggle.setAttribute('aria-label',[modeLabel,countLabel,routeName].filter(Boolean).join(' · '));
+      const chooser=node('div','plan-leg-options');chooser.hidden=true;
+      chooser.id='plan-transport-'+renderVersion+'-'+legControls.size;
+      chooser.setAttribute('role','group');chooser.setAttribute('aria-label',routeName);
+      toggle.setAttribute('aria-controls',chooser.id);
+      const selectedIcon=selected?.icon||'route';
+      toggle.append(icon(selectedIcon.replace(/^fa-/,'')||'route'),node('span','plan-leg-mode',modeLabel));
+      if(countLabel)toggle.append(node('small','plan-leg-waypoint-count',countLabel));
+      toggle.append(icon('chevron-down'));
+      const close=()=>{chooser.hidden=true;toggle.setAttribute('aria-expanded','false');};
+      const choices=[...routeTools.MODES,{id:null,label:'Not selected',icon:'minus'}];
+      for(const choice of choices){
+        const option=button(choice.label,()=>{
+          if(updateLegMode(tripId,leg.from,leg.to,choice.id))renderTrip(tripId,key);
+        },'plan-leg-option',choice.icon.replace(/^fa-/,'')||'route');
+        option.setAttribute('aria-pressed',String((leg.mode||null)===choice.id));chooser.append(option);
+      }
+      bind(toggle,'click',()=>{
+        const opening=chooser.hidden;
+        for(const record of legControls.values())record.close();
+        if(opening){chooser.hidden=false;toggle.setAttribute('aria-expanded','true');}
+      });
+      bind(row,'keydown',event=>{
+        if(event.key==='Escape'&&!chooser.hidden){event.preventDefault();event.stopPropagation();close();toggle.focus();}
+        if(!chooser.hidden&&['ArrowDown','ArrowUp','ArrowRight','ArrowLeft','Home','End'].includes(event.key)){
+          const controls=[...chooser.querySelectorAll('button')],current=controls.indexOf(doc.activeElement);
+          event.preventDefault();
+          const n=controls.length,step=event.key==='ArrowUp'||event.key==='ArrowLeft'?-1:1;
+          const target=event.key==='Home'?0:event.key==='End'?n-1:current<0?(step>0?0:n-1):(current+step+n)%n;
+          controls[target]?.focus();
+        }
+      });
+      legControls.set(key,{toggle,close});
+      row.append(toggle,chooser);return row;
+    }
+    function renderTrip(tripId,restoreLegKey=null){
+      const previousScroll=restoreLegKey?scroll?.scrollTop:null;
       if(!begin('detail'))return;selectedTrip=tripId;activeEdit=null;
       const trip=findTrip(tripId);if(!trip){renderTrips();return;}
       mount.append(header(trip.name,renderTrips,button('Edit',()=>renderForm(tripId),'','pen')),hint());
@@ -232,8 +313,15 @@
       const actions=node('div','plan-actions');
       actions.append(button('Add places',()=>renderPicker(tripId),'plan-primary','plus'));
       const mapBtn=button('View on map',()=>mapEntries(resolved,trip.name),'','map-location-dot');mapBtn.disabled=!resolved.length;actions.append(mapBtn);
+      const routesEnabled=!!(routeTools?.legsFor&&routeTools?.setMode&&Array.isArray(routeTools?.MODES));
+      if(routesEnabled&&typeof showRoute==='function'&&trip.places.length>1){
+        const routeBtn=button('Preview route',()=>previewRoute(tripId),'plan-preview-route','route');
+        routeBtn.disabled=!hasRoutePair(trip,indexed);actions.append(routeBtn);
+        actions.classList.add('plan-route-actions');
+      }
       mount.append(actions);
       const list=node('div','plan-list');
+      const legControls=new Map(),legs=new Map((routesEnabled?routeTools.legsFor(trip.places,trip.legs):[]).map(leg=>[legKey(leg.from,leg.to),leg]));
       if(!trip.places.length)list.append(node('p','plan-empty','Add places to start your trip.'));
       trip.places.forEach((ref,index)=>{
         const item=indexed.get(refKey(ref)),row=node('div','plan-member');
@@ -245,12 +333,17 @@
         const n=item?nameOf(item):'place '+(index+1);
         controls.append(iconButton('Move '+n+' up','chevron-up',()=>{if(updateTrip(tripId,refs=>moveRef(refs,ref,-1)))renderTrip(tripId);},index===0),iconButton('Move '+n+' down','chevron-down',()=>{if(updateTrip(tripId,refs=>moveRef(refs,ref,1)))renderTrip(tripId);},index===trip.places.length-1),iconButton('Remove '+n+' from trip','xmark',()=>{if(updateTrip(tripId,refs=>refs.filter(r=>refKey(r)!==refKey(ref))))renderTrip(tripId);}));
         row.append(controls);list.append(row);
+        const nextRef=trip.places[index+1],leg=nextRef&&legs.get(legKey(ref,nextRef));
+        if(leg)list.append(renderLeg(tripId,leg,indexed,legControls));
       });
       mount.append(list);
       let confirming=false;
       const deletion=node('div','plan-delete');
       const ask=button('Delete trip',()=>{if(!verified()||confirming)return;confirming=true;deletion.replaceChildren(node('p','','Delete this trip? Your saved places and photos will stay.'),button('Cancel',()=>renderTrip(tripId)),button('Delete trip',()=>{if(change('trips',old=>old.filter(t=>t?.id!==tripId)))renderTrips();},'plan-danger'));deletion.querySelector('button')?.focus();},'plan-danger');
-      deletion.append(ask);mount.append(deletion);focusFirst();
+      deletion.append(ask);mount.append(deletion);
+      const restore=restoreLegKey&&legControls.get(restoreLegKey);
+      if(restore){restore.toggle.focus({preventScroll:true});if(scroll&&previousScroll!==null)scroll.scrollTop=previousScroll;}
+      else focusFirst();
     }
     function renderPicker(tripId){
       if(!begin('picker'))return;selectedTrip=tripId;
@@ -335,5 +428,5 @@
     }
     return {renderHome,clear,refresh,openTrips:()=>{renderHome();renderTrips();},openTimeline:()=>{renderHome();renderTimeline();}};
   }
-  return {create,validDate,tripDraft,uniqueRefs,moveRef,setVisitDate,getTimeline,indexPlaces,makeRef,refKey};
+  return {create,validDate,tripDraft,uniqueRefs,moveRef,setVisitDate,getTimeline,indexPlaces,makeRef,refKey,pruneTripLegs};
 });

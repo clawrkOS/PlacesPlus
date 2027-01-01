@@ -1,0 +1,19 @@
+#mapToolsTrigger{position:fixed;top:var(--ui-top);right:calc(var(--ui-right) + 58px);z-index:1008;display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:999px;padding:0 15px;min-width:94px;color:var(--text-neutral,#eee);font-size:13px;font-weight:550}
+#mapToolsTrigger svg{flex:none}
+#mapToolsTrigger[aria-expanded=true]{background:#dedede!important;color:#222!important;text-shadow:none!important}
+#mapToolsPanel{position:fixed;z-index:1005;left:var(--ui-left);top:calc(var(--ui-top) + 58px);bottom:var(--ui-bottom);width:min(400px,calc(100vw - var(--ui-left) - var(--ui-right)));border-radius:24px;display:flex;flex-direction:column;overflow:hidden}
+#mapToolsPanel[hidden],body.access-locked #mapToolsTrigger,body.access-checking #mapToolsTrigger,body.mobile-search-open #mapToolsTrigger,body:has(#countryInspectorDrawer:not(.is-minimized)) #mapToolsTrigger{display:none!important}
+body.map-tools-open #worldMap{cursor:crosshair}
+body.map-tools-open #worldMap .map-tool-selected .place-pin-silhouette path{stroke:#fff;stroke-width:3}
+body.map-tools-open #worldMap .map-tool-selected .place-pin{filter:drop-shadow(0 0 3px #fff7)}
+body.map-tools-open #mapCreditsShortcut{display:none!important}
+@media(max-width:767px){
+ #mapToolsTrigger{height:var(--mobile-dock-size,44px);width:var(--mobile-dock-size,44px);min-width:0;padding:0;right:calc(var(--ui-right) + 56px)}
+ #mapToolsTrigger span{display:none}
+ #mapToolsTrigger{right:auto;left:calc(var(--ui-left) + var(--mobile-dock-brand,60px) + 2 * var(--mobile-dock-size,44px) + 3 * var(--mobile-dock-gap,6px))}
+ #mobileInspectorTrigger{height:var(--mobile-dock-size,44px);min-width:var(--mobile-dock-size,44px)}
+ #mapToolsPanel{top:auto;left:var(--ui-left);right:var(--ui-right);bottom:var(--ui-bottom);width:auto;height:min(48dvh,440px);max-height:calc(100dvh - 112px);border-radius:24px}
+}
+@media(max-width:767px) and (any-hover:hover) and (any-pointer:fine){#mapToolsTrigger{left:auto;right:calc(var(--ui-right) + 58px);width:50px;height:50px}}
+
+@media(max-width:767px){body:has(#bucketListSidebar:not(.drawer-minimized),#settingsPopover:not(.drawer-minimized),#accountPopover:not(.drawer-minimized)) #mapToolsTrigger{visibility:hidden;pointer-events:none}}
