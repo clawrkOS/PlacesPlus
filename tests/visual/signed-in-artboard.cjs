@@ -74,6 +74,41 @@ if(process.env.QA_RESTORE_NO_FLASH==='1'){
  if(await p.evaluate(()=>window.__qaLoginFlash||!window.__qaLoadingSeen||!window.__qaAllStars||window.__qaProgressBackwards||document.body.classList.contains('access-checking')))throw Error('Login flash after refresh');
  if(errors.length)throw Error(errors.join('; '));console.log('PASS: approved session restores on first load and refresh; centered 160px ring fills all 12 stars in order before map reveal and visible hold and fully white unoutlined hold and eased exit, sign-in never shown.');await b.close();return;
 }
+if(process.env.QA_CONFIRM_DIALOG==='1'){
+ await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
+ let dialogs=0;p.on('dialog',async d=>{dialogs++;await d.dismiss()});
+ const backup=await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'));
+ await click('#topCountrySearchTriggerBtn');await p.locator('#topCountrySearchInput').fill('Tokyo Tower');
+ await p.getByRole('button',{name:'Search for “Tokyo Tower”'}).click();await p.locator('[data-search-add]').first().click();
+ await p.locator('#spotNameInput').waitFor({state:'visible'});await p.waitForTimeout(1200);
+ const position=await p.evaluate(()=>{const pin=document.querySelector('.place-pin-draft')?.getBoundingClientRect(),drawer=document.getElementById('countryInspectorDrawer').getBoundingClientRect();return pin?(innerWidth>=768?pin.right<drawer.left:pin.bottom<drawer.top):false});
+ if(!position)throw Error('Draft pin hidden behind panel');
+ await click('#saveSpotSubmitBtn');await p.locator('#placesConfirmDialog[open]').waitFor();await p.locator('#placesConfirmDialog button[value=cancel]').click();
+ if(await p.locator('#statTotalPinsCount').textContent()!=='4')throw Error('Duplicate save cancelled improperly');
+ await click('#cancelEditSpotBtn');if(await p.locator('#countryInspectorDrawer').evaluate(d=>!d.classList.contains('is-minimized')))await click('#closeInspectorBtn');
+ await click('#toggleSidebarBtn');await click('[data-sidebar-open-country="Japan"]');
+ await click('[data-spot-card="qa-coffee"] [data-card-actions] summary');await click('[data-delete-spot="qa-coffee"]');
+ await p.locator('#placesConfirmDialog[open]').waitFor();if(await p.locator('#statTotalPinsCount').textContent()!=='4')throw Error('Removed before confirmation');
+ await p.keyboard.press('Escape');await p.locator('#placesConfirmDialog').waitFor({state:'hidden'});
+ if(await p.locator('#statTotalPinsCount').textContent()!=='4')throw Error('Cancel removed place');
+ let deleteBtn=p.locator('[data-delete-spot="qa-coffee"]');if(!await deleteBtn.isVisible())await click('[data-spot-card="qa-coffee"] [data-card-actions] summary');await deleteBtn.click();
+ await p.locator('#placesConfirmDialog[open]').waitFor();await p.locator('#placesConfirmAccept').click();
+ await p.waitForFunction(()=>document.getElementById('statTotalPinsCount').textContent==='3');
+ if(dialogs||errors.length||await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'))!==backup)throw Error('Native modal or local backup regression '+JSON.stringify({dialogs,errors}));
+ console.log('PASS: nonblocking confirmation, Escape cancels, explicit removal affects only selected fixture place, original local backup unchanged.');await b.close();return;
+}
+if(process.env.QA_RIGHT_RAIL==='1'){
+ await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
+ await click('#topRightCountryToggleBtn');await p.locator('#spotNameInput').waitFor({state:'visible'});
+ const sizes=[];
+ for(const width of [1920,1280,1024,820]){
+  await p.setViewportSize({width,height:800});await p.waitForTimeout(360);
+  const r=await p.evaluate(()=>{const a=document.getElementById('countryInspectorDrawer').getBoundingClientRect(),b=document.getElementById('bucketListSidebar').getBoundingClientRect(),save=document.getElementById('inspectorSaveActions').getBoundingClientRect();return{rightWidth:a.width,leftWidth:parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--saved-rail-width')),rightInset:innerWidth-a.right,saveInside:save.right<=a.right&&save.left>=a.left&&save.bottom<=a.bottom+1}});
+  if(Math.abs(r.rightWidth-r.leftWidth)>1||!r.saveInside||r.rightInset!==16)throw Error('Right rail mismatch '+JSON.stringify({width,r}));
+  sizes.push({width,...r});
+ }
+ if(errors.length)throw Error(errors.join('; '));console.log('PASS: right editor rail matches left panels and Save fits at all 4 widths '+JSON.stringify(sizes));await b.close();return;
+}
 if(process.env.QA_REVIEW_INLINE==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
  let dialogs=0;p.on('dialog',async d=>{dialogs++;await d.dismiss()});

@@ -12,7 +12,7 @@ export async function createMapFacade(L,defaultTheme='light'){
  class NativeMap extends L.Evented{
   constructor(container,options){
    super();this.container=typeof container==='string'?document.getElementById(container):container;this.options=options;this.layers=new Set();this.panes=new Map();this.geoLayers=new Set();this.theme=defaultTheme;this.themeGen=0;this.activePopup=null;this.hovered=null;this.ready=false;this.hoverFrame=0;this.hoverEvent=null;this.desktopHover=matchMedia('(min-width: 768px) and (hover: hover) and (pointer: fine)');
-   this.gl=new GL.Map({container:this.container,style:initialStyle,center:lnglat(options.center),zoom:options.zoom-1,minZoom:options.minZoom-1,maxZoom:options.maxZoom-1,attributionControl:false,pitchWithRotate:false,dragRotate:false,touchPitch:false,maxPitch:0,renderWorldCopies:true});
+   this.gl=new GL.Map({container:this.container,style:initialStyle,center:lnglat(options.center),zoom:options.zoom-1,minZoom:options.minZoom-1,maxZoom:options.maxZoom-1,attributionControl:false,pitchWithRotate:false,dragRotate:false,touchPitch:false,maxPitch:0,renderWorldCopies:true,fadeDuration:180});
    // Wheel sensitivity is independent of the default trackpad and touch-pinch rates.
    this.gl.scrollZoom.setWheelZoomRate(1/310);
    this.gl.touchZoomRotate.disableRotation();
@@ -76,11 +76,22 @@ export async function createMapFacade(L,defaultTheme='light'){
   setCredits(mode){this.credit.innerHTML=(mode==='satellite'?'Powered by <a href="https://www.esri.com/">Esri</a> · Esri World Imagery and contributors · ':'')+'<a href="https://openfreemap.org/">OpenFreeMap</a> · © <a href="https://openmaptiles.org/">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}
   async setTheme(mode){
    const gen=++this.themeGen;if(mode===this.theme)return;await waitPaint();
-   try{const style=await styledMap(mode);if(gen!==this.themeGen)return;this.theme=mode;this.setCredits(mode);
-    // Keep all saved/region overlays through style diffs; their state remains
-    // independent of the basemap. Labels remain above the translucent fills.
+   try{const style=await styledMap(mode);if(gen!==this.themeGen)return;
+    // Street themes share every source, layer and layout. Recolor in place so
+    // switching light/dark cannot restart vector tile loading or rebuild overlays.
+    if(this.theme!=='satellite'&&mode!=='satellite'&&style.layers.every(layer=>this.gl.getLayer(layer.id))){
+     let recolored=false;
+     try{
+      for(const layer of style.layers)for(const [key,value] of Object.entries(layer.paint||{})){
+       if(key.endsWith('-color')&&JSON.stringify(this.gl.getPaintProperty(layer.id,key))!==JSON.stringify(value))this.gl.setPaintProperty(layer.id,key,value);
+      }
+      recolored=true;
+     }catch{}
+     if(recolored){this.theme=mode;this.setCredits(mode);return}
+    }
+    // Satellite changes the base imagery, while keeping saved/region overlays.
     for(const group of this.geoLayers)group.inject(style);
-    this.ready=false;this.gl.setStyle(style,{diff:true});
+    this.ready=false;this.gl.setStyle(style,{diff:true});this.theme=mode;this.setCredits(mode);
    }catch(e){console.warn('Map style unavailable',e)}
   }
   captureCanvas(){return new Promise((resolve,reject)=>{this.gl.once('render',()=>{try{resolve(this.gl.getCanvas().toDataURL('image/png'))}catch(e){reject(e)}});this.gl.triggerRepaint()})}
@@ -105,10 +116,11 @@ export async function createMapFacade(L,defaultTheme='light'){
   properties(f){const s=f.style;return{ppIndex:f.index,fillColor:s.fillColor||s.color||'#fff',strokeColor:s.color||'#fff',fillOpacity:s.fillOpacity??.1,lineOpacity:s.opacity??1,lineWidth:s.weight??1}}
   data(){return this.sourceData??=( {type:'FeatureCollection',features:this.features.map(f=>({type:'Feature',id:f.index,geometry:f.feature.geometry,properties:this.properties(f)}))} )}
   value(key){return ['coalesce',['feature-state',key],['get',key]]}
-  specs(){const opacity=this.opacity(),zoomLimit=this.options.pane==='countryStatusPane'?{maxzoom:7}:{};return[{id:this.fillId,type:'fill',source:this.id,...zoomLimit,paint:{'fill-color':this.value('fillColor'),'fill-opacity':['*',this.value('fillOpacity'),opacity]}},{id:this.lineId,type:'line',source:this.id,...zoomLimit,paint:{'line-color':this.value('strokeColor'),'line-opacity':['*',this.value('lineOpacity'),opacity],'line-width':this.value('lineWidth')}}]}
+  opacityExpression(key){return this.options.pane==='countryStatusPane'?['interpolate',['linear'],['zoom'],4,this.value(key),7,0]:['*',this.value(key),this.opacity()]}
+  specs(){const zoomLimit=this.options.pane==='countryStatusPane'?{maxzoom:7}:{};return[{id:this.fillId,type:'fill',source:this.id,...zoomLimit,paint:{'fill-color':this.value('fillColor'),'fill-opacity':this.opacityExpression('fillOpacity')}},{id:this.lineId,type:'line',source:this.id,...zoomLimit,paint:{'line-color':this.value('strokeColor'),'line-opacity':this.opacityExpression('lineOpacity'),'line-width':this.value('lineWidth')}}]}
   sourceSpec(){return{type:'geojson',data:this.data(),...(this.options.pane==='countryStatusPane'?{maxzoom:7}:{})}}
   inject(style){style.sources[this.id]=this.sourceSpec();for(const f of this.features)this.dirty.add(f);const i=style.layers.findIndex(l=>l.type==='symbol');style.layers.splice(i<0?style.layers.length:i,0,...this.specs())}
-  onAdd(map){this.map=map;this.pane=map.panes.get(this.options.pane);map.geoLayers.add(this);if(this.pane){this.observer=new MutationObserver(()=>this.updateOpacity());this.observer.observe(this.pane,{attributes:true,attributeFilter:['style','class']});}this.sync()}
+  onAdd(map){this.map=map;this.pane=map.panes.get(this.options.pane);map.geoLayers.add(this);if(this.pane&&this.options.pane!=='countryStatusPane'){this.observer=new MutationObserver(()=>this.updateOpacity());this.observer.observe(this.pane,{attributes:true,attributeFilter:['style','class']});}this.sync()}
   updateOpacity(){const gl=this.map?.gl;if(!gl)return;const o=this.opacity();if(gl.getLayer(this.fillId))gl.setPaintProperty(this.fillId,'fill-opacity',['*',this.value('fillOpacity'),o]);if(gl.getLayer(this.lineId))gl.setPaintProperty(this.lineId,'line-opacity',['*',this.value('lineOpacity'),o]);}
   sync(){const gl=this.map?.gl;if(!gl||!this.map.ready)return;try{if(!gl.getSource(this.id))gl.addSource(this.id,this.sourceSpec());const before=gl.getStyle().layers.find(l=>l.type==='symbol')?.id;for(const spec of this.specs())if(!gl.getLayer(spec.id))gl.addLayer(spec,before);this.flush();}catch(e){console.warn('Map overlay:',e.message)}}
   schedule(feature){this.dirty.add(feature);if(!this.map||this.frame)return;this.frame=requestAnimationFrame(()=>{this.frame=0;this.flush()});}

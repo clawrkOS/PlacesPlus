@@ -1501,6 +1501,30 @@
             </div>
         </div>
     </main>
+    <dialog id="placesConfirmDialog" aria-labelledby="placesConfirmTitle" aria-describedby="placesConfirmMessage">
+        <form method="dialog">
+            <h2 id="placesConfirmTitle">Confirm action</h2>
+            <p id="placesConfirmMessage"></p>
+            <div class="places-confirm-actions">
+                <button type="submit" value="cancel" autofocus>Cancel</button>
+                <button type="submit" value="confirm" id="placesConfirmAccept">Confirm</button>
+            </div>
+        </form>
+    </dialog>
+    <script>
+        window.confirmPlacesAction=(message,label='Confirm')=>{
+            const dialog=document.getElementById('placesConfirmDialog');
+            if(dialog.open)return Promise.resolve(false);
+            dialog.returnValue='cancel';
+            document.getElementById('placesConfirmMessage').textContent=message;
+            document.getElementById('placesConfirmAccept').textContent=label;
+            return new Promise(resolve=>{
+                dialog.addEventListener('close',()=>resolve(dialog.returnValue==='confirm'),{once:true});
+                dialog.showModal();
+            });
+        };
+    </script>
+
 
 
     <style>
@@ -1893,14 +1917,30 @@
             function moveMapTo(center,zoom,options={}){
                 return reduceMapMotion.matches?map.setView(center,zoom,{...options,animate:false}):map.flyTo(center,zoom,options);
             }
+            function desktopInspectorPadding(){
+                const drawer=document.getElementById('countryInspectorDrawer');
+                return Math.ceil(window.innerWidth-drawer.getBoundingClientRect().left+24);
+            }
             function moveMapBounds(bounds,options={}){
                 return reduceMapMotion.matches?map.fitBounds(bounds,{...options,animate:false}):map.flyToBounds(bounds,options);
             }
             function moveToVisiblePin(center,zoom,options={}){
-                if(window.innerWidth>=768||inspectorDrawer.classList.contains('is-minimized'))return moveMapTo(center,zoom,options);
+                if(inspectorDrawer.classList.contains('is-minimized'))return moveMapTo(center,zoom,options);
+                const size=map.getSize();
+                if(window.innerWidth>=768){
+                    const right=inspectorDrawer.getBoundingClientRect().left;
+                    const saved=document.getElementById('bucketListSidebar');
+                    const left=saved.classList.contains('drawer-minimized')?0:saved.getBoundingClientRect().right;
+                    // A narrow desktop can have two drawers open: prioritize the
+                    // active editor if both leave too little usable map area.
+                    const usableLeft=right-left>180?left:0;
+                    if(right-usableLeft<120)return moveMapTo(center,zoom,options);
+                    const targetX=(right+usableLeft)/2;
+                    return moveMapTo(map.unproject(map.project(center,zoom).add(L.point(size.x/2-targetX,0)),zoom),zoom,options);
+                }
                 // Keep a selected pin above an open phone sheet rather than hidden under it.
                 // Read geometry after the caller's deferred frame, not within the click.
-                const size=map.getSize(),sheetTop=inspectorDrawer.getBoundingClientRect().top,headerBottom=78;
+                const sheetTop=inspectorDrawer.getBoundingClientRect().top,headerBottom=78;
                 if(sheetTop-headerBottom<65)return moveMapTo(center,zoom,options);
                 const targetY=(sheetTop+headerBottom)/2;
                 const offset=L.point(0,size.y/2-targetY);
@@ -2304,7 +2344,7 @@
                 const isDesktop = window.innerWidth >= 768;
                 moveMapBounds(bounds, {
                     paddingTopLeft: isDesktop ? [60, 80] : [24, 76],
-                    paddingBottomRight: isDesktop ? [396, 40] : [24, 280],
+                    paddingBottomRight: isDesktop ? [desktopInspectorPadding(), 40] : [24, 280],
                     maxZoom: 12,
                     duration: 1.1
                 });
@@ -2655,7 +2695,9 @@
                 const phone=window.innerWidth<768;
                 if(phone&&!document.getElementById('bucketListSidebar').classList.contains('drawer-minimized'))document.getElementById('toggleSidebarBtn').click();
                 const bounds=L.latLngBounds(valid.map(({spot})=>[spot.lat,spot.lng]));
-                const options={paddingTopLeft:L.point(phone?30:380,90),paddingBottomRight:L.point(45,45),maxZoom:14,duration:.85};
+                const savedRail=document.getElementById('bucketListSidebar');
+                const leftPadding=phone?30:savedRail.classList.contains('drawer-minimized')?45:Math.ceil(savedRail.getBoundingClientRect().right+24);
+                const options={paddingTopLeft:L.point(leftPadding,90),paddingBottomRight:L.point(45,45),maxZoom:14,duration:.85};
                 moveMapBounds(bounds,options);
             }
 
@@ -3490,15 +3532,18 @@
                 });
 
                 listEl.querySelectorAll('[data-delete-spot]').forEach(btn => {
-                    btn.addEventListener('click', (e) => {
+                    btn.addEventListener('click', async (e) => {
                         e.stopPropagation();
                         if(!requireAccountToEdit())return;
                         const sId = btn.getAttribute('data-delete-spot');
                         const cObj = appData.countries[countryName];
                         if (!cObj || !Array.isArray(cObj.spots)) return;
                         const spot=cObj.spots.find(s=>s.id===sId);
-                        if(!spot || !confirm('Remove “'+spot.name+'” from your saved places?'))return;
-                        cObj.spots = cObj.spots.filter(s => s.id !== sId);
+                        if(!spot || !await window.confirmPlacesAction('Remove “'+spot.name+'” from your saved places?','Remove place'))return;
+                        if(!requireAccountToEdit())return;
+                        const current=appData.countries[countryName];
+                        if(!current?.spots?.some(s=>s.id===sId))return;
+                        current.spots = current.spots.filter(s => s.id !== sId);
                         resetSpotForm();
                         saveAppData();
                         showToast('Spot removed');
@@ -3909,7 +3954,11 @@
                 const editingId = document.getElementById('editingSpotId').value;
                 if(!requireAccountToEdit())return;
                 const duplicate=!editingId&&window.PlacesDiscovery.findDuplicate(appData,{name,lat:latVal,lng:lngVal});
-                if(duplicate&&!confirm('You already saved “'+duplicate.spot.name+'” in '+duplicate.countryName+'. Save another copy?'))return;
+                if(duplicate){
+                    const country=activeInspectorCountry;
+                    if(!await window.confirmPlacesAction('You already saved “'+duplicate.spot.name+'” in '+duplicate.countryName+'. Save another copy?','Save another'))return;
+                    if(!requireAccountToEdit()||activeInspectorCountry!==country||document.getElementById('spotNameInput').value.trim()!==name)return;
+                }
                 const resolvedCode = resolveIso3Code(activeInspectorCountry, appData.countries[activeInspectorCountry]?.code);
                 const cObj = appData.countries[activeInspectorCountry] || (appData.countries[activeInspectorCountry] = { code: resolvedCode, status: 'want', spots: [] });
                 cObj.code = resolvedCode;
@@ -4297,7 +4346,7 @@
                     }).addTo(map);
                     moveMapBounds(townBoundaryLayer.getBounds(), {
                         paddingTopLeft: isDesktop ? [60, 80] : [24, 76],
-                        paddingBottomRight: isDesktop ? [390, 40] : [24, 280],
+                        paddingBottomRight: isDesktop ? [desktopInspectorPadding(), 40] : [24, 280],
                         maxZoom: 14,
                         duration: 1.1
                     });
@@ -4308,7 +4357,7 @@
                     ];
                     moveMapBounds(b, {
                         paddingTopLeft: isDesktop ? [60, 80] : [24, 76],
-                        paddingBottomRight: isDesktop ? [390, 40] : [24, 280],
+                        paddingBottomRight: isDesktop ? [desktopInspectorPadding(), 40] : [24, 280],
                         maxZoom: 15,
                         duration: 1.1
                     });
@@ -4640,13 +4689,14 @@
             document.addEventListener('pointerdown',interruptDraftNavigation,true);
             document.addEventListener('keydown',e=>{if(e.key==='Escape')interruptDraftNavigation();},true);
 
-            function openPlaceDraftFromSearch(place) {
+            async function openPlaceDraftFromSearch(place) {
                 if(!requireAccountToEdit())return;
                 const country=findParentCountryEntry(place);
                 if(isDraftCountryName(country.name) || !Number.isFinite(Number(place.lat)) || !Number.isFinite(Number(place.lon)))return;
                 // Preserve drafts when switching from search; never persist until Save.
                 const hasDraft=hasUnsavedPlaceDraft();
-                if(hasDraft && !confirm('Replace the current unsaved place draft?'))return;
+                if(hasDraft && !await window.confirmPlacesAction('Replace the current unsaved place draft?','Replace draft'))return;
+                if(!requireAccountToEdit())return;
                 const fromMobileMapSearch=mapSearchActive && window.innerWidth<768 && !matchMedia('(prefers-reduced-motion: reduce)').matches;
                 closeGlobalSearch();
                 const token=++draftNavigationToken;draftNavigationPending=true;
@@ -4789,7 +4839,7 @@
             function closeQuickPin(){quickPinPopover.classList.add('hidden');quickPinCoords=null;}
             document.getElementById('closeQuickPinBtn').addEventListener('click',closeQuickPin);
             document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!quickPinPopover.classList.contains('hidden'))closeQuickPin();});
-            document.addEventListener('pointerdown',e=>{if(e.button!==2&&!quickPinPopover.classList.contains('hidden')&&!quickPinPopover.contains(e.target))closeQuickPin();});
+            document.addEventListener('pointerdown',e=>{if(e.button!==2&&!document.getElementById('placesConfirmDialog').open&&!quickPinPopover.classList.contains('hidden')&&!quickPinPopover.contains(e.target))closeQuickPin();});
 
             document.getElementById('quickPinCategorySelect').addEventListener('change',e=>quickPinCat=e.target.value);
 
@@ -4798,12 +4848,13 @@
                 e.currentTarget.classList.toggle('tonal-pill-selected', quickPinStarred);e.currentTarget.setAttribute('aria-pressed',String(quickPinStarred));
             });
 
-            document.getElementById('quickPinSaveBtn').addEventListener('click', () => {
+            document.getElementById('quickPinSaveBtn').addEventListener('click', async () => {
                 if(!quickPinCoords||!requireAccountToEdit())return;
                 const hasDraft=hasUnsavedPlaceDraft();
-                if(hasDraft&&!confirm('Replace the current unsaved place draft?'))return;
                 const coords=quickPinCoords,name=document.getElementById('quickPinNameInput').value.trim()||'Pinned place';
                 const country=quickPinCountry,category=quickPinCat,starred=quickPinStarred;
+                if(hasDraft&&!await window.confirmPlacesAction('Replace the current unsaved place draft?','Replace draft'))return;
+                if(!requireAccountToEdit())return;
                 quickPinPopover.classList.add('hidden');quickPinCoords=null;
                 clearTownBoundaryAndPreview();
                 openQuickAddSpotInspector(false);

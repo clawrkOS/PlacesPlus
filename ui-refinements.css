@@ -837,6 +837,7 @@ body:not(.solid-mode) .leaflet-popup-content-wrapper{backdrop-filter:none!import
  #toggleSidebarBtn{width:var(--saved-dock-places-width);padding-inline:12px;}
  #unifiedTopLeftDock #topCountrySearchWrapper:not(.expanded){width:var(--saved-dock-search-width);}
  :is(#bucketListSidebar,#settingsPopover,#accountPopover,#mainNavigationMenu){width:var(--saved-rail-width);top:calc(var(--ui-top) + 50px + var(--saved-dock-gap));}
+ #countryInspectorDrawer{width:var(--saved-rail-width);}
 }
 @media(min-width:768px) and (max-width:1050px){
  :root{--saved-rail-width:360px;--saved-dock-places-width:104px;}
@@ -983,3 +984,12 @@ body.access-locked .access-page-description{font-size:13px;line-height:1.5;color
 #cloudProfilesPanel [data-requests] [data-review-action="approve"]{color:var(--accent-soft);background:var(--surface-selected-bg);}
 #cloudProfilesPanel [data-requests] [data-review-action="decline"]{color:#f3b9b9;background:rgba(220,92,92,.10);}
 #cloudProfilesPanel [data-requests] button:disabled{opacity:.5;cursor:wait;}
+
+#placesConfirmDialog{position:fixed;inset:0;margin:auto;width:min(380px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:20px;color:#f3f5f2;background:#1a201d;border:1px solid #ffffff20;border-radius:22px;box-shadow:0 16px 55px #0008;overflow:auto;}
+#placesConfirmDialog::backdrop{background:#0008;}
+#placesConfirmDialog h2{font-size:19px;font-weight:650;letter-spacing:-.02em;margin:0 0 9px;}
+#placesConfirmDialog p{font-size:14px;line-height:1.5;color:#c5cec2;overflow-wrap:anywhere;margin:0;}
+.places-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px;}
+.places-confirm-actions button{min-height:44px;padding:10px 12px;border-radius:12px;background:#ffffff12;color:#edf2ea;font-size:13px;font-weight:600;}
+.places-confirm-actions #placesConfirmAccept{background:#dce8d3;color:#202a1d;}
+.places-confirm-actions button:focus-visible{outline:2px solid #b0d881;outline-offset:2px;}

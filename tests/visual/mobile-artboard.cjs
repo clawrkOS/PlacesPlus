@@ -55,7 +55,7 @@ await c.route('**/*',async r=>{
  if(f&&fs.existsSync(f)&&fs.statSync(f).isFile())return r.fulfill({path:f,contentType:type(f),headers:{'access-control-allow-origin':'*'}});
  return r.abort();
 });
-const p=await c.newPage(),errors=[],shots=[],accessibility=[];p.on('pageerror',e=>errors.push(e.message));
+const p=await c.newPage(),errors=[],shots=[],accessibility=[];p.on('pageerror',e=>{errors.push(e.message);if(process.env.QA_DIAG==='1')console.log('PAGE ERROR',e.message)});if(process.env.QA_DIAG==='1')p.on('console',m=>{if(['warning','error'].includes(m.type()))console.log('CONSOLE',m.text().slice(0,450))});
 async function snap(label){await p.waitForTimeout(400);
 if(process.env.AXE_AUDIT==='1' && /^(01 |02 |04 |06 |11a |11b |11d |13 |15 |16 |17 )/.test(label)){
  if(!(await p.evaluate(()=>!!window.axe)))await p.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
@@ -63,7 +63,7 @@ if(process.env.AXE_AUDIT==='1' && /^(01 |02 |04 |06 |11a |11b |11d |13 |15 |16 |
  accessibility.push({label,violations:report.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))});
 }
 const file=label.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png';await p.screenshot({path:path.join(out,file)});shots.push({label,file});}
-await p.goto(native?'http://placesplus.test/':'http://placesplus.test/?mapEngine=leaflet',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container',{state:'attached'});if(native){await p.waitForSelector('[data-map-engine=maplibre]',{state:'attached',timeout:8000});if(process.env.QA_GUEST!=='1')await p.waitForFunction(()=>__qaMap.gl.isStyleLoaded()&&__qaMap.geoLayers.size>0,{},{timeout:15000});}await p.waitForTimeout(700);await snap('01 Map and pins');
+await p.goto(native?'http://placesplus.test/':'http://placesplus.test/?mapEngine=leaflet',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container',{state:'attached'});if(native){await p.waitForSelector('[data-map-engine=maplibre]',{state:'attached',timeout:8000});if(process.env.QA_GUEST!=='1')await p.waitForFunction(()=>__qaMap.gl.isStyleLoaded()&&__qaMap.geoLayers.size>0,{},{timeout:15000}).catch(async e=>{if(process.env.QA_DIAG==='1')console.log(await p.evaluate(()=>({loaded:__qaMap.gl.isStyleLoaded(),geo:__qaMap.geoLayers.size,classes:document.body.className,status:document.querySelector('[data-status]')?.textContent,style:__qaMap.gl.getStyle()?.layers?.map(l=>l.id)})));throw e});}await p.waitForTimeout(700);await snap('01 Map and pins');
 if(process.env.QA_FAVORITE_BADGE==='1'){
  await p.evaluate(()=>__qaMap.setView([35.6584,139.7454],14,{animate:false}));await p.waitForTimeout(300);const pin=p.locator('.places-gl-pin[title="Tokyo Tower"]');await pin.waitFor({state:'visible'});const badge=await pin.locator('.place-pin-star').evaluate(el=>{const b=el.getBoundingClientRect(),v=el.querySelector('svg').getBoundingClientRect(),d=el.parentElement.querySelector('.place-pin-disc').getBoundingClientRect();return {width:b.width,height:b.height,offsetX:(b.left+b.right-v.left-v.right)/2,offsetY:(b.top+b.bottom-v.top-v.bottom)/2,radius:getComputedStyle(el).borderRadius,edgeDistance:Math.hypot((b.left+b.right-d.left-d.right)/2,(b.top+b.bottom-d.top-d.bottom)/2),discRadius:d.width/2}});
  if(Math.abs(badge.width-badge.height)>.2||Math.abs(badge.offsetX)>.5||Math.abs(badge.offsetY)>.5||badge.radius!=='50%'||Math.abs(badge.edgeDistance-badge.discRadius)>2)throw Error('Favorite badge geometry '+JSON.stringify(badge));
@@ -137,6 +137,26 @@ if(process.env.QA_NATIVE_STARTUP==='1'){
  if(group[0].source!==7||group[0].layer!==7)throw Error('Country geometry not bounded to country zoom');
  if(errors.length)throw Error(errors.join('; '));
  console.log('PASS: engine and style requests overlap by '+(350-Math.abs(engine.time-style.time))+'ms of injected 350ms latency; boundaries follow basemap; export/import libraries deferred; country overlay limited to its visible zoom range.');await b.close();return;
+}
+if(process.env.QA_THEME_STABLE==='1'){
+ const result=await p.evaluate(async()=>{const m=__qaMap,g=[...m.geoLayers][0],gl=m.gl,src=gl.getSource(g.id),original=gl.setStyle.bind(gl);let rebuilds=0;
+ gl.setStyle=(...a)=>{rebuilds++;return original(...a)};
+ const before={lat:m.getCenter().lat,lng:m.getCenter().lng,z:m.getZoom(),paint:gl.getPaintProperty('background','background-color')};
+ await m.setTheme('dark');const dark=gl.getPaintProperty('background','background-color');
+ await m.setTheme('light');return{rebuilds,sourceSame:src===gl.getSource(g.id),before,after:{lat:m.getCenter().lat,lng:m.getCenter().lng,z:m.getZoom(),paint:gl.getPaintProperty('background','background-color')},dark};
+ });
+ if(result.rebuilds||!result.sourceSame||JSON.stringify(result.before)!==JSON.stringify(result.after)||result.dark===result.before.paint||errors.length)throw Error('Street theme reset '+JSON.stringify({result,errors}));
+ console.log('PASS: light/dark paint-only switch preserves camera, country sources, and current base map '+JSON.stringify(result));await b.close();return;
+}
+if(process.env.QA_ZOOM_STYLE==='1'){
+ const stats=await p.evaluate(async()=>{const m=__qaMap,g=[...m.geoLayers][0],gl=m.gl,original=gl.setPaintProperty.bind(gl);let writes=0,events=0;
+ gl.setPaintProperty=(id,...rest)=>{if(id===g.fillId||id===g.lineId)writes++;return original(id,...rest);};
+ m.on('zoom',()=>events++);m.setView([35.5,138.5],5);await new Promise(r=>setTimeout(r,150));
+ writes=0;events=0;await new Promise(r=>{m.once('zoomend',r);m.flyTo([35.5,138.5],9,{duration:.7});});
+ return{writes,events,fill:gl.getPaintProperty(g.fillId,'fill-opacity'),line:gl.getPaintProperty(g.lineId,'line-opacity'),fade:gl._fadeDuration};
+ });
+ if(stats.writes!==0||stats.events<2||stats.fill[0]!=='interpolate'||stats.line[0]!=='interpolate'||errors.length)throw Error('Zoom wrote paint each frame '+JSON.stringify({stats,errors}));
+ console.log('PASS: native zoom-based country fade without per-frame paint-property writes '+JSON.stringify(stats));await b.close();return;
 }
 if(process.env.QA_NATIVE_WHEEL==='1'){
  if(!native)throw Error('Native engine expected');
@@ -397,7 +417,7 @@ p.on('dialog',accidentalDialog);
 await p.locator('#spotNameInput').press('Enter');await p.waitForTimeout(120);
 p.off('dialog',accidentalDialog);
 if(accidentalSubmit||await p.locator('#statTotalPinsCount').textContent()!=='4')throw Error('Keyboard Done implicitly saved a draft');
-let duplicatePrompt=false;p.once('dialog',async d=>{duplicatePrompt=d.type()==='confirm';await d.dismiss();});await click('#saveSpotSubmitBtn');await p.waitForTimeout(200);if(!duplicatePrompt||await p.locator('#statTotalPinsCount').textContent()!=='4')throw Error('Duplicate protection failed');
+await click('#saveSpotSubmitBtn');await p.locator('#placesConfirmDialog[open]').waitFor();await p.locator('#placesConfirmDialog button[value=cancel]').click();if(await p.locator('#statTotalPinsCount').textContent()!=='4')throw Error('Duplicate protection failed');
 await click('#categoryPickerBtn');await snap('07 Category picker');await click('#customCategoryTab');await snap('08 Custom categories');await click('[data-edit-category="custom_12345678"]');await snap('08a Edit personal category');await p.locator('#customCategoryName').fill('Observation towers');await p.locator('#customCategoryColor').selectOption('#a0bedc');await click('#createCustomCategoryBtn');const renamed=await p.evaluate(()=>JSON.parse(localStorage.getItem('places_plus_travel_data_v4')).customCategories.find(c=>c.id==='custom_12345678').label);if(renamed!=='Observation towers')throw Error('Category ID changed or rename failed');const color=await p.evaluate(()=>JSON.parse(localStorage.getItem('places_plus_travel_data_v4')).customCategories.find(c=>c.id==='custom_12345678').color);if(color!=='#a0bedc')throw Error('Pin color did not persist');await click('#showCategoryCreateBtn');await snap('09 Create category');await click('#closeCategoryPickerBtn');
 await p.locator('#addNotesDetails summary').click();await snap('10 Notes and tags');await p.locator('#addNotesDetails summary').click();
 await click('#cancelEditSpotBtn');await snap('11 Country places');

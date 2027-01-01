@@ -109,6 +109,7 @@
         for(const spot of photoEntries(output))if(Array.isArray(spot.photos)){
           for(let i=0;i<spot.photos.length;i++){const src=spot.photos[i];if(typeof src==='string'&&src.startsWith(refPrefix))refs.push({spot,i,path:src.slice(refPrefix.length)});}
         }
+        if(!refs.length)return output;
         const paths=[...new Set(refs.map(r=>r.path))],resolved=new Map(),bucket=client.storage.from('place-photos');
         // Batch signed URLs where the SDK supports it, instead of waiting for
         // every saved image sequentially before revealing the approved map.
@@ -386,10 +387,12 @@
         if(!user)return;
         try{unwrap(await client.from('profiles').update({display_name:panel.querySelector('[data-name]').value.trim()}).eq('id',user.id));setStatus('Profile updated');}catch(e){fail(e);}
       });
-      panel.querySelector('[data-import]').addEventListener('click',()=>{
+      panel.querySelector('[data-import]').addEventListener('click',async()=>{
         if(!user||!legacy)return;
         if(hooks.hasDraft?.()){setStatus('Save or cancel your current place draft before importing.');return;}
-        if(!confirm('Copy existing browser places into your private account? The original local data will remain unchanged.'))return;
+        const importOwner=user.id;
+        if(!await window.confirmPlacesAction('Copy existing browser places into your private account? The original local data will remain unchanged.','Copy places'))return;
+        if(user?.id!==importOwner||!legacy||hooks.hasDraft?.())return;
         hooks.replace(mergePlaces(hooks.current(),legacy));controller.changed(hooks.current());
       });
       function updateShareSource(){
