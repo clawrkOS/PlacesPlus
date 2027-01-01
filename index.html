@@ -10,9 +10,9 @@
       body.access-locked main > :not(#accountPopover):not(#toastNotification):not(#sessionLoadingGate),body.access-locked main > :not(#accountPopover):not(#toastNotification):not(#sessionLoadingGate) *{visibility:hidden!important;pointer-events:none!important}
       body.access-locked #accountPopover{visibility:visible!important;opacity:1!important;pointer-events:auto!important;transform:none!important}
       body.access-locked #closeAccountPopoverBtn{display:none!important}
-      #sessionLoadingGate{display:grid;position:fixed;inset:0;place-items:center;color:#dce6da;z-index:1600;visibility:hidden;pointer-events:none;transition:visibility 0s linear 2110ms}
-      #sessionLoadingGate::before{content:"";position:absolute;inset:0;background:#121814;opacity:0;transition:opacity 500ms cubic-bezier(.4,0,.2,1);will-change:opacity}
-      #sessionLoadingGate svg{position:relative;display:block;width:160px;height:160px;overflow:visible;opacity:0;filter:drop-shadow(0 1px 2px #121814a0);transition:opacity 460ms cubic-bezier(.4,0,.2,1) 1650ms;will-change:opacity}
+      #sessionLoadingGate{display:grid;position:fixed;inset:0;place-items:center;color:#fff;z-index:1600;visibility:hidden;pointer-events:none;transition:visibility 0s linear 1200ms}
+      #sessionLoadingGate::before{content:"";position:absolute;inset:0;background:#121814;opacity:0;transition:opacity 400ms cubic-bezier(.4,0,.2,1);will-change:opacity}
+      #sessionLoadingGate svg{position:relative;display:block;width:160px;height:160px;overflow:visible;opacity:0;filter:drop-shadow(0 1px 2px #121814a0);transition:opacity 350ms cubic-bezier(.4,0,.2,1) 850ms;will-change:opacity}
       body.access-checking #sessionLoadingGate{visibility:visible;pointer-events:auto;transition:none}
       body.access-checking #sessionLoadingGate::before,body.access-checking #sessionLoadingGate svg{opacity:1;transition:none}
       .startup-star{fill:currentColor;opacity:.15;transition:opacity 90ms ease-out}
