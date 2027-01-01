@@ -192,6 +192,20 @@ if(process.env.QA_PROFILE_LIBRARY==='1'){
  if(await p.locator('#statTotalPinsCount').textContent()!=='4'||errors.length)throw Error('Data changed or browser error '+errors.join('; '));
  console.log('PASS: category folders, contextual map, unified view selector, sorting, combined filters/search, collections and private profile shortcuts');await b.close();return;
 }
+if(process.env.QA_SAVED_VIEW_RESTORE==='1'){
+ const ready=()=>p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
+ await ready();await click('#toggleSidebarBtn');
+ for(const [view,label,selector] of [['countries','Countries','[data-sidebar-open-country]'],['collections','Collections','[data-saved-collection]'],['nearby','Nearest to map center','.saved-discovery-distance'],['category','Categories','[data-saved-group]']]){
+  await click('#savedViewTrigger');await click('[data-saved-view='+view+']');
+  await p.reload({waitUntil:'domcontentloaded'});await ready();await click('#toggleSidebarBtn');
+  if(await p.locator('#savedViewLabel').textContent()!==label||await p.locator('[data-saved-view='+view+']').getAttribute('aria-checked')!=='true'||!await p.locator(selector).count())throw Error('Last browser view not restored '+view);
+  if(await p.locator('#statTotalPinsCount').textContent()!=='4')throw Error('Saved data changed');
+ }
+ await p.evaluate(()=>localStorage.setItem('places_plus_saved_view_v1','invalid'));
+ await p.reload({waitUntil:'domcontentloaded'});await ready();await click('#toggleSidebarBtn');
+ if(await p.locator('#savedViewLabel').textContent()!=='Categories'||errors.length)throw Error('Invalid view did not fall back '+errors.join('; '));
+ console.log('PASS: browser restores last category/country/collection/nearby view after reload; invalid value safely falls back');await b.close();return;
+}
 if(process.env.QA_LIBRARY_MENU==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
  await click('#toggleSidebarBtn');await click('#savedViewTrigger');await p.waitForTimeout(250);

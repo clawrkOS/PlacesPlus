@@ -1585,6 +1585,9 @@
             const STORAGE_KEY = 'places_plus_travel_data_v4';
             const UI_MODE_KEY = 'places_plus_solid_mode_v1';
             const MAP_STYLE_KEY = 'places_plus_map_style_v1';
+            const SAVED_VIEW_KEY = 'places_plus_saved_view_v1';
+            const SAVED_VIEWS = new Set(['category','countries','collections','name','favorites','nearby']);
+            function readSavedView(){try{const view=localStorage.getItem(SAVED_VIEW_KEY);return SAVED_VIEWS.has(view)?view:'category';}catch{return 'category';}}
 
 
             let geocodeQueue=Promise.resolve(),lastGeocodeStart=0;
@@ -1620,7 +1623,8 @@
             let lastActiveCountry = null;
             let isQuickImportDraftMode = false;
             let activeSidebarStatusFilter = 'all';
-            let savedBrowseMode='places',savedSortMode='category',expandedSavedCategory=null;
+            const initialSavedView=readSavedView();
+            let savedBrowseMode=['countries','collections'].includes(initialSavedView)?initialSavedView:'places',savedSortMode=savedBrowseMode==='places'?initialSavedView:'category',expandedSavedCategory=null;
             const collapsedFilteredCategories=new Set();
             const expandedSavedCollections=new Set();
             let activeSidebarCatFilter = 'all';
@@ -3227,14 +3231,19 @@
                 savedViewMenu.hidden=false;savedViewTrigger.setAttribute('aria-expanded','true');
                 (savedViewOptions.find(b=>b.getAttribute('aria-checked')==='true')||savedViewOptions[0]).focus({preventScroll:true});
             }
-            function setSavedMode(mode,sort='category'){
-                savedBrowseMode=mode;savedSortMode=sort;
-                expandedSavedCategory=null;collapsedFilteredCategories.clear();
-                const selected=mode==='places'?sort:mode;
+            function syncSavedViewLabel(selected){
                 for(const btn of savedViewOptions){
                     const on=btn.dataset.savedView===selected;btn.setAttribute('aria-checked',String(on));
                     if(on){const name=btn.querySelector('span').textContent;document.getElementById('savedViewLabel').textContent=name;savedViewTrigger.setAttribute('aria-label','Browse saved places: '+name);}
                 }
+            }
+            syncSavedViewLabel(initialSavedView);
+            function setSavedMode(mode,sort='category'){
+                savedBrowseMode=mode;savedSortMode=sort;
+                expandedSavedCategory=null;collapsedFilteredCategories.clear();
+                const selected=mode==='places'?sort:mode;
+                syncSavedViewLabel(selected);
+                try{if(SAVED_VIEWS.has(selected))localStorage.setItem(SAVED_VIEW_KEY,selected);}catch{}
                 updatePlacesFilterIndicatorUI();renderBucketListSidebar();
                 document.getElementById('bucketListContainer').scrollTop=0;
             }
