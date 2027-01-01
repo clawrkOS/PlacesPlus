@@ -2,7 +2,7 @@
    No structural border or separate outline layer. */
 body:not(.solid-mode){
  --pill-glass-bg:rgba(34,34,34,.40);
- --pill-glass-blur:blur(10px) saturate(1) brightness(.63);
+ --pill-glass-blur:blur(7px) saturate(1) brightness(.68);
  --pill-glass-hover:rgba(42,42,42,.46);
  --pill-glass-selected:rgba(49,49,49,.50);
  --pill-glass-highlight:radial-gradient(ellipse at 22% 0%,rgba(255,255,255,.10),transparent 52%),linear-gradient(155deg,rgba(255,255,255,.03),transparent 48%,rgba(0,0,0,.11));
@@ -24,7 +24,7 @@ body:not(.solid-mode) :is(#brandLogoCapsule,#toggleSidebarBtn,#topCountrySearchW
  background-clip:border-box;
  backdrop-filter:var(--pill-glass-blur)!important;
  -webkit-backdrop-filter:var(--pill-glass-blur)!important;
- text-shadow:none;color:#fff!important;
+ text-shadow:none;color:#e4e4e4!important;
 }
 body:not(.solid-mode) :is(#brandLogoCapsule,#toggleSidebarBtn,#mapToolsTrigger,#rightPanelDock #topRightCountryToggleBtn,#rightPanelDock #mobileInspectorTrigger,#clearMapFocusBtn):hover{
  background-color:var(--pill-glass-hover)!important;
@@ -36,8 +36,8 @@ body:not(.solid-mode) #mapToolsTrigger[aria-expanded=true]{
  border-color:transparent!important;color:#222!important;
  box-shadow:inset 0 0 3px 2.5px #ffffff28,inset 1px 2px 4px 2px #ffffff48,inset -1px -2px 7px 0 #0000000d,0 4px 12px #0003!important;
 }
-body:not(.solid-mode) #topCountrySearchInput{color:#fff!important}
-body:not(.solid-mode) #topCountrySearchInput::placeholder{color:#fff;opacity:1}
+body:not(.solid-mode) #topCountrySearchInput{color:#e4e4e4!important}
+body:not(.solid-mode) #topCountrySearchInput::placeholder{color:#e4e4e4;opacity:1}
 /* Preserve the quiet opaque mode, including the exact same rim geometry.
    A transparent border prevents the avatar/icon from shifting by a pixel. */
 body.solid-mode :is(#brandLogoCapsule,#toggleSidebarBtn,#topCountrySearchWrapper:not(.has-query),#mapToolsTrigger,#rightPanelDock #topRightCountryToggleBtn,#rightPanelDock #mobileInspectorTrigger,#clearMapFocusBtn,#sharedImportBanner){
@@ -257,10 +257,10 @@ body.solid-mode :is(.place-pin-star,.place-pin-visit){background:#b9b9b9}
 .place-cluster-marker{display:grid;place-items:center}
 .custom-cluster-badge.place-cluster{
  width:var(--cluster-draw-size,var(--cluster-size));height:var(--cluster-draw-size,var(--cluster-size));box-sizing:border-box;
- border:0;border-radius:50%;font-size:12px;font-weight:650;color:#c5c5c5;text-shadow:none;
+ border:0;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:650;line-height:1;font-variant-numeric:tabular-nums;color:#d4d4d4;text-shadow:none;
  /* Bright upper surface falls gently into the body; no overlay or line. */
  background:linear-gradient(150deg,rgba(83,83,83,.96),rgba(55,55,55,.98) 54%,rgba(36,36,36,.99));
- box-shadow:0 2px 4px #0005;backdrop-filter:none!important;-webkit-backdrop-filter:none!important
+ box-shadow:inset 0 3px 7px rgba(255,255,255,.20),inset 0 -3px 7px rgba(0,0,0,.08),0 2px 4px #0005;backdrop-filter:none!important;-webkit-backdrop-filter:none!important
 }
 body.solid-mode .custom-cluster-badge.place-cluster{background:#343434}
 .custom-cluster-badge.place-cluster::after{content:none!important}
@@ -274,3 +274,25 @@ body.solid-mode :is(.is-pin-selected,.place-pin-marker:focus-visible) .place-pin
 body.map-tools-open #worldMap .map-tool-selected .place-pin-silhouette path{fill:#555;stroke:none!important}
 body.map-tools-open #worldMap .map-tool-selected .place-pin{filter:none}
 .place-pin-marker:focus-visible .place-pin-disc,.place-cluster-marker:focus-visible .place-cluster{color:#e0e0e0!important}
+
+/* Long descriptions keep their natural card height on a roomy map.
+   A scrollbar is only needed when the whole card cannot fit its viewport. */
+#worldMap .leaflet-popup-content{scrollbar-width:thin;scrollbar-color:#707070 transparent}
+#worldMap .leaflet-popup-content::-webkit-scrollbar{width:5px}
+#worldMap .leaflet-popup-content::-webkit-scrollbar-thumb{background:#707070;border-radius:6px}
+#worldMap .leaflet-popup-content::-webkit-scrollbar-track{background:transparent}
+#worldMap .leaflet-popup-content-wrapper{border:0!important}
+#worldMap .spot-popup-title{color:#e4e4e4}
+#worldMap .spot-popup-actions>a,#worldMap .spot-popup-actions>button{color:#dedede!important}
+.custom-cluster-badge.place-cluster>span{display:block;line-height:1;text-align:center;min-width:0}
+
+/* Keep the popup itself stable and reveal an entire note only on demand. */
+#worldMap .spot-popup-note{overflow:hidden;white-space:pre-wrap}
+#worldMap .spot-popup-read-note{align-self:flex-start;padding:0;border:0;background:none;color:#d7d7d7;font-size:11px;font-weight:650;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#worldMap .spot-popup-read-note[hidden]{display:none!important}
+.spot-note-dialog{max-width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 42px);padding:20px;border:0;border-radius:20px;background:#282828;color:#e4e4e4;box-shadow:0 16px 48px #0008;overflow:auto}
+.spot-note-dialog::backdrop{background:#0007}
+.spot-note-dialog header{display:flex;align-items:flex-start;gap:12px;justify-content:space-between;margin-bottom:14px}
+.spot-note-dialog h2{font-size:17px;font-weight:650;margin:0;line-height:1.3;overflow-wrap:anywhere}
+.spot-note-dialog button{padding:7px 12px;border:0;border-radius:999px;background:#454545;color:#e4e4e4;font-size:12px}
+.spot-note-dialog p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.6}

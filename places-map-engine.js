@@ -154,13 +154,18 @@ export async function createMapFacade(L,defaultTheme='light'){
   popupOffset(offset=this.lastClusterOffset||this.offset){return [offset[0],offset[1]-(this.el.offsetHeight||46)/2-8]}
   openPopup(){if(!this.map||!this.popup||this.popup.native?.isOpen())return this;const map=this.map,p=this.popup;map.closePopup();const body=document.createElement('div');body.className='leaflet-popup-content';body.innerHTML=p.html;
    const a=vec(p.options.autoPanPaddingTopLeft||[16,88]),b=vec(p.options.autoPanPaddingBottomRight||[16,16]);
-   body.style.setProperty('--spot-popup-max-height',Math.max(96,Math.min(420,map.getSize().y-a.y-b.y-(this.el.offsetHeight||46)-16))+'px');
-   const popup=new GL.Popup({closeButton:false,closeOnClick:false,focusAfterOpen:false,anchor:'bottom',offset:this.popupOffset(),maxWidth:(p.options.maxWidth||340)+'px',className:'places-gl-popup'}).setDOMContent(body).setLngLat(lnglat(this.coords)).addTo(map.gl);p.native=popup;map.activePopup=popup;this.el.setAttribute('aria-expanded','true');
+   body.style.setProperty('--spot-popup-max-height',Math.max(96,Math.min(680,map.getSize().y-a.y-b.y-(this.el.offsetHeight||46)-16))+'px');
+   // Let the native popup choose a side when a tall card cannot fit above its marker.
+   // Every anchor accounts for the original pin's true hitbox and gap.
+   const offset=this.lastClusterOffset||this.offset,halfH=(this.el.offsetHeight||46)/2+8,halfW=(this.el.offsetWidth||40)/2+8;
+   const [ox,oy]=offset,up=[ox,oy-halfH],down=[ox,oy+halfH],left=[ox-halfW,oy],right=[ox+halfW,oy];
+   const offsets={bottom:up,top:down,left:right,right:left,'bottom-left':[ox+halfW,oy-halfH],'bottom-right':[ox-halfW,oy-halfH],'top-left':[ox+halfW,oy+halfH],'top-right':[ox-halfW,oy+halfH],center:[ox,oy]};
+   const popup=new GL.Popup({closeButton:false,closeOnClick:false,focusAfterOpen:false,offset:offsets,maxWidth:(p.options.maxWidth||340)+'px',className:'places-gl-popup'}).setDOMContent(body).setLngLat(lnglat(this.coords)).addTo(map.gl);p.native=popup;map.activePopup=popup;this.el.setAttribute('aria-expanded','true');
    const el=popup.getElement(),content=el.querySelector('.maplibregl-popup-content');content?.classList.add('leaflet-popup-content-wrapper');
    const escape=e=>{if(e.key==='Escape'&&popup.isOpen()){e.preventDefault();e.stopPropagation();popup.remove();if(this.el.isConnected)this.el.focus({preventScroll:true})}};
    map.container.addEventListener('keydown',escape);
    popup.on('close',()=>{map.container.removeEventListener('keydown',escape);this.el.setAttribute('aria-expanded','false');if(map.activePopup===popup)map.activePopup=null;this.fire('popupclose',{popup:p});});this.fire('popupopen',{popup:p});map.fire('popupopen',{popup:p});
-   requestAnimationFrame(()=>{if(!popup.isOpen())return;const rect=el.getBoundingClientRect(),pin=this.el.getBoundingClientRect(),bounds=map.container.getBoundingClientRect();const top=Math.min(rect.top,pin.top),bottom=Math.max(rect.bottom,pin.bottom),left=Math.min(rect.left,pin.left),right=Math.max(rect.right,pin.right);let x=0,y=0;if(left<bounds.left+a.x)x=left-bounds.left-a.x;else if(right>bounds.right-b.x)x=right-bounds.right+b.x;if(top<bounds.top+a.y)y=top-bounds.top-a.y;else if(bottom>bounds.bottom-b.y)y=bottom-bounds.bottom+b.y;if(x||y)map.gl.panBy([x,y],{duration:200});});return this}
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!popup.isOpen()||map.gl.isMoving())return;const rect=el.getBoundingClientRect(),pin=this.el.getBoundingClientRect(),bounds=map.container.getBoundingClientRect();const top=Math.min(rect.top,pin.top),bottom=Math.max(rect.bottom,pin.bottom),left=Math.min(rect.left,pin.left),right=Math.max(rect.right,pin.right);let x=0,y=0;if(left<bounds.left+a.x)x=left-bounds.left-a.x;else if(right>bounds.right-b.x)x=right-bounds.right+b.x;if(top<bounds.top+a.y)y=top-bounds.top-a.y;else if(bottom>bounds.bottom-b.y)y=bottom-bounds.bottom+b.y;if(x||y)map.gl.panBy([x,y],{duration:200});}));return this}
 
  }
  class Cluster{

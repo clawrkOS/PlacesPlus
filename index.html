@@ -2378,10 +2378,10 @@
                 if (focusedCountryName) {
                     if (name === focusedCountryName) {
                         return {
-                            color: '#a0b891',
+                            color: '#bcbcbc',
                             weight: 1.1,
                             opacity: 0.58,
-                            fillColor: '#1cb60e',
+                            fillColor: '#a9a9a9',
                             fillOpacity: 0
                         };
                     }
@@ -2395,19 +2395,19 @@
 
                 if (status === 'visited') {
                     return {
-                        color: '#a0bc8b',
+                        color: '#b2b2b2',
                         weight: 1.1,
                         opacity: 0.66,
-                        fillColor: '#a0bc8b',
+                        fillColor: '#b2b2b2',
                         fillOpacity: 0.13
                     };
                 }
                 if (status === 'want') {
                     return {
-                        color: '#9bb980',
+                        color: '#999999',
                         weight: 1.1,
                         opacity: 0.65,
-                        fillColor: '#739b59',
+                        fillColor: '#909090',
                         fillOpacity: 0.12
                     };
                 }
@@ -2442,7 +2442,7 @@
                             if (!focusedCountryName) {
                                 layer.setStyle({
                                     weight: 1.35,
-                                    color: '#b0c79e',
+                                    color: '#c7c7c7',
                                     fillOpacity: mapVisibility.country&&['want','visited'].includes(appData.countries[name]?.status) ? 0.16 : 0.045
                                 });
                             }
@@ -2603,7 +2603,7 @@
                     activeMapRegion={name,latlng,zoom,releaseZoom,level};
                     if(hasBoundary){
                         // A real administrative polygon only; no fabricated rectangle.
-                        townBoundaryLayer=L.geoJSON(result.geojson,{pane:'regionVisualPane',interactive:false,style:{color:'#a5be90',weight:1.5,opacity:0.8,fillColor:'#86a375',fillOpacity:0.035}}).addTo(map);
+                        townBoundaryLayer=L.geoJSON(result.geojson,{pane:'regionVisualPane',interactive:false,style:{color:'#b8b8b8',weight:1.5,opacity:0.8,fillColor:'#999999',fillOpacity:0.035}}).addTo(map);
                     }
                     setRegionBadge(name,hasBoundary?(townScale?'Town':'Region'):(townScale?'Town':'Region')+' · boundary unavailable');
                 }catch(error){
@@ -2965,7 +2965,7 @@
                                             <div class="spot-popup-meta"><span class="spot-popup-category">${categoryUiGlyph(spot.category,cat)} <span>${escapeHtml(cat.label)}</span></span><span class="spot-popup-country">${escapeHtml(countryName)}</span></div>
                                         </header>
                                         ${spot.visited?'<div class="place-visited-badge">✓ Visited</div>':''}
-                                        ${spot.notes ? `<p class="text-[12.5px] text-[#dbdbdb]/80 leading-relaxed">${escapeHtml(spot.notes)}</p>` : ''}
+                                        ${spot.notes ? `<p class="spot-popup-note text-[12.5px] text-[#dbdbdb]/80 leading-relaxed">${escapeHtml(spot.notes)}</p><button type="button" class="spot-popup-read-note" hidden>Read full note</button>` : ''}
                                         ${tagsHtml}
                                         ${photoCreditsHtml(photos,spot.photoCredits || {}) ? `<details class="spot-popup-credits"><summary><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Photo credits</summary><div class="photo-credits">${photoCreditsHtml(photos,spot.photoCredits || {})}</div></details>` : ''}
                                         <div class="spot-popup-actions">
@@ -3071,6 +3071,35 @@
             map.on('popupopen', (e) => {
                 const popupEl = e.popup && e.popup.getElement ? e.popup.getElement() : null;
                 if (!popupEl) return;
+
+                // A map preview must fit, not become a scrolling window. Keep
+                // the full note on ordinary cards; provide a separate reading
+                // view only if this note would push the actions off-screen.
+                const note=popupEl.querySelector('.spot-popup-note'),noteButton=popupEl.querySelector('.spot-popup-read-note'),popupContent=popupEl.querySelector('.leaflet-popup-content');
+                if(note&&noteButton&&popupContent){
+                    const fitNote=()=>{
+                        if(!popupEl.isConnected)return;
+                        note.style.maxHeight='';noteButton.hidden=true;
+                        const excess=popupContent.scrollHeight-popupContent.clientHeight;
+                        if(excess>2){
+                            const full=note.getBoundingClientRect().height, line=parseFloat(getComputedStyle(note).lineHeight)||19;
+                            noteButton.hidden=false;
+                            const overflow=popupContent.scrollHeight-popupContent.clientHeight;
+                            note.style.maxHeight=Math.max(line,Math.floor((full-overflow-2)/line)*line)+'px';
+                        }
+                    };
+                    fitNote();
+                    popupEl.querySelector('.spot-popup-credits')?.addEventListener('toggle',fitNote);
+                    noteButton.addEventListener('click',ev=>{
+                        ev.stopPropagation();
+                        const dialog=document.createElement('dialog'),header=document.createElement('header'),title=document.createElement('h2'),close=document.createElement('button'),text=document.createElement('p');
+                        dialog.className='spot-note-dialog';dialog.setAttribute('aria-label','Place note');
+                        title.textContent=popupEl.querySelector('.spot-popup-title')?.textContent.trim()||'Place note';
+                        close.type='button';close.textContent='Close';text.textContent=note.textContent;
+                        header.append(title,close);dialog.append(header,text);document.body.append(dialog);
+                        close.addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{dialog.remove();if(noteButton.isConnected)noteButton.focus({preventScroll:true})},{once:true});dialog.showModal();
+                    });
+                }
 
                 const galleryItems=[...popupEl.querySelectorAll('.spot-bento-item')];
                 galleryItems.forEach((item,index)=>{
@@ -4847,9 +4876,9 @@
                     townBoundaryLayer = L.geoJSON(place.geojson, {
                         pane:'regionVisualPane',interactive:false,
                         style: {
-                            color: '#b0d881',
+                            color: '#c4c4c4',
                             weight: 2,
-                            fillColor: '#1cb60e',
+                            fillColor: '#a9a9a9',
                             fillOpacity: 0.06
                         }
                     }).addTo(map);
