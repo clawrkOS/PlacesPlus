@@ -77,12 +77,16 @@ if(process.env.QA_RESTORE_NO_FLASH==='1'){
 if(process.env.QA_SURFACE_MATCH==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
  const surfaces=()=>p.evaluate(()=>Object.fromEntries(['brandLogoCapsule','settingsPopover','topCountrySearchWrapper','countryInspectorDrawer'].map(id=>{const el=document.getElementById(id),s=getComputedStyle(el);return [id,{background:s.backgroundColor,blur:s.backdropFilter}]})));
- const match=(v)=>{const reference=v.settingsPopover;for(const id of ['topCountrySearchWrapper','countryInspectorDrawer'])if(v[id].background!==reference.background||v[id].blur!==reference.blur)throw Error('Surface mismatch '+JSON.stringify(v));};
- await p.mouse.move(200,250);await p.waitForTimeout(260);match(await surfaces());
- await click('#topCountrySearchTriggerBtn');await p.locator('#topCountrySearchInput').fill('Tokyo Tower');await p.waitForTimeout(300);match(await surfaces());
- await p.getByRole('button',{name:'Search for “Tokyo Tower”'}).click();await p.locator('[data-search-add]').first().click();await p.locator('#spotNameInput').waitFor({state:'visible'});await p.waitForTimeout(400);
- const final=await surfaces();match(final);await snap('Matched editor surface');
- if(errors.length)throw Error(errors.join('; '));console.log('PASS: search collapsed/expanded/results and place editor match Settings without live blur '+JSON.stringify(final));await b.close();return;
+ const match=(v,mode)=>{const reference=v.brandLogoCapsule;for(const id of ['topCountrySearchWrapper','countryInspectorDrawer'])if(v[id].background!==reference.background||v[id].blur!==reference.blur)throw Error('Surface mismatch '+JSON.stringify(v));if(mode==='glass'&&!reference.blur.includes('blur(10px)')||mode==='solid'&&reference.blur!=='none')throw Error('Wrong material '+JSON.stringify(v));};
+ for(const mode of ['glass','solid']){
+  await click('#brandLogoCapsule');await click('#toggleSettingsBtn');await p.waitForTimeout(300);
+  if((await p.evaluate(()=>document.body.classList.contains('solid-mode')))!==(mode==='solid'))await click('#liquidGlassToggleBtn');
+  await p.mouse.move(200,250);await p.waitForTimeout(400);const settings=await surfaces();match(settings,mode);if(JSON.stringify(settings.settingsPopover)!==JSON.stringify(settings.brandLogoCapsule))throw Error('Settings material unmatched '+JSON.stringify(settings));
+  await click('#closeSettingsPopoverBtn');await click('#topCountrySearchTriggerBtn');await p.locator('#topCountrySearchInput').fill('Tokyo Tower');await p.mouse.move(900,200);await p.waitForTimeout(300);match(await surfaces(),mode);
+  await p.getByRole('button',{name:'Search for “Tokyo Tower”'}).click();await p.locator('[data-search-add]').first().click();await p.locator('#spotNameInput').waitFor({state:'visible'});await p.waitForTimeout(400);
+  const final=await surfaces();match(final,mode);await snap('Matched '+mode+' editor surface');await click('#cancelEditSpotBtn');if(await p.locator('#countryInspectorDrawer').evaluate(d=>!d.classList.contains('is-minimized')))await click('#closeInspectorBtn');
+ }
+ if(errors.length)throw Error(errors.join('; '));console.log('PASS: glass mode matches surfaces with fixed 10px blur; solid mode matches opaque surfaces and no blur.');await b.close();return;
 }
 if(process.env.QA_CONFIRM_DIALOG==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));

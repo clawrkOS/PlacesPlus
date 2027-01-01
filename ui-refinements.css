@@ -167,7 +167,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 
 /* Location creation: one primary action, concise form, secondary fields disclosed on demand. */
 #inspectorSaveActions[hidden] { display:none!important; }
-#inspectorSaveActions { display:grid; grid-template-columns:minmax(82px,.75fr) minmax(0,1.25fr); gap:8px; }
+#inspectorSaveActions { position:relative;z-index:4; display:grid; grid-template-columns:minmax(82px,.75fr) minmax(0,1.25fr); gap:8px; }
 #inspectorSaveActions button { min-height:46px; border-radius:14px; font-size:14px; font-weight:600; }
 .add-save-button { background:var(--accent-primary); color:#091408; }
 #countryInspectorDrawer:has(#tabPanelAddSpot:not(.hidden)) #inspectorFooterBar,
@@ -401,30 +401,25 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 #photoLookupStatus:not(:empty) {padding:4px 2px;line-height:1.4;}
 @media(max-width:340px){.add-photo-actions {gap:3px;}.add-photo-actions button,.add-photo-actions label {font-size:11px;padding:5px 3px;}}
 
-/* Keep animated map overlays on a lightweight surface. The original rim,
-   shadow, color and geometry remain; live map pixels do not need re-blurring
-   on every resize or map frame. */
-body:not(.solid-mode) #unifiedTopLeftDock #topCountrySearchWrapper {
-  backdrop-filter:none!important;
-  -webkit-backdrop-filter:none!important;
+/* The Glass setting uses one restrained, stable frosted material.
+   Never toggle the effect on map move/zoom events. Solid mode stays opaque. */
+body:not(.solid-mode) {
+  --surface-bg:rgba(32,38,34,.86);
+  --surface-blur:blur(10px) saturate(115%);
+}
+body:not(.solid-mode) #unifiedTopLeftDock #topCountrySearchWrapper,
+body:not(.solid-mode) #countryInspectorDrawer {
+  backdrop-filter:var(--surface-blur)!important;
+  -webkit-backdrop-filter:var(--surface-blur)!important;
   background:var(--surface-bg);
 }
-body:not(.solid-mode) #countryInspectorDrawer {
-  backdrop-filter:none!important;
-  -webkit-backdrop-filter:none!important;
-  background:var(--surface-bg);
+body:not(.solid-mode) #countryInspectorDrawer{
   filter:none;
   contain:layout paint style;
 }
-body:not(.solid-mode) .drawer-minimized {
+body:not(.solid-mode) .drawer-minimized{
   backdrop-filter:none!important;
   -webkit-backdrop-filter:none!important;
-}
-/* Keep one surface in motion and at rest. Re-enabling a live blur on a
-   detailed light map caused a bright flash and an expensive composite. */
-body:not(.solid-mode) {
-  --surface-bg:#202622;
-  --surface-blur:none;
 }
 body:not(.solid-mode) #brandLogoCapsule:is(:hover,[aria-expanded=true]),
 body:not(.solid-mode) #toggleSidebarBtn:is(:hover,[aria-expanded=true]),
