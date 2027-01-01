@@ -4003,7 +4003,7 @@
                     select.value=mode==='filter'?activeSidebarCatFilter:quickPinCat;if(!select.value)select.value=mode==='filter'?'all':'sight';
                 }
             }
-            document.getElementById('categoryPickerBtn').addEventListener('click',()=>{if(!categoryPicker.hidden){closeCategoryPicker();return;}categoryPicker.hidden=false;document.getElementById('saveSpotSubmitBtn').disabled=true;document.getElementById('categoryPickerBtn').setAttribute('aria-expanded','true');setCategoryScope(selectedSpotCat.startsWith('custom_'));});
+            document.getElementById('categoryPickerBtn').addEventListener('click',()=>{if(!categoryPicker.hidden){closeCategoryPicker();return;}categoryPicker.hidden=false;document.getElementById('saveSpotSubmitBtn').disabled=true;document.getElementById('categoryPickerBtn').setAttribute('aria-expanded','true');setCategoryScope(selectedSpotCat.startsWith('custom_'));if(window.innerWidth<768)requestAnimationFrame(()=>{const scroller=document.getElementById('tabPanelAddSpot');const pickerRect=categoryPicker.getBoundingClientRect(),scrollRect=scroller.getBoundingClientRect();if(!categoryPicker.hidden&&pickerRect.bottom>scrollRect.bottom)scroller.scrollTop+=Math.min(pickerRect.top-scrollRect.top,pickerRect.bottom-scrollRect.bottom+8);});});
             document.getElementById('closeCategoryPickerBtn').addEventListener('click',()=>{closeCategoryPicker();document.getElementById('categoryPickerBtn').focus();});
             document.getElementById('builtinCategoryTab').addEventListener('click',()=>setCategoryScope(false));
             document.getElementById('customCategoryTab').addEventListener('click',()=>setCategoryScope(true));
