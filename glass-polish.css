@@ -7,7 +7,10 @@ body:not(.solid-mode){
  --pill-glass-selected:rgba(49,49,49,.50);
  --pill-glass-highlight:radial-gradient(ellipse at 22% 0%,rgba(255,255,255,.10),transparent 52%),linear-gradient(155deg,rgba(255,255,255,.03),transparent 48%,rgba(0,0,0,.11));
  --pill-glass-rim:0; /* Chrome backdrop filters leak a seam through transparent borders. */
- --pill-glass-shadow:inset 0 0 3px 2.5px rgba(255,255,255,.08),inset 1px 2px 4px 2px rgba(255,255,255,.19),inset -1px -2px 7px 0 rgba(0,0,0,.055),0 4px 12px rgba(0,0,0,.18);
+ --glass-edge-white:.19;
+ --glass-edge-diffuse:.08;
+ --glass-edge-shade:inset 0 0 2.5px 2.5px rgba(255,255,255,var(--glass-edge-diffuse)),inset 1px 2px 3.25px 2px rgba(255,255,255,var(--glass-edge-white)),inset -1px -2px 6px 0 rgba(0,0,0,.055);
+ --pill-glass-shadow:var(--glass-edge-shade),0 4px 12px rgba(0,0,0,.18);
 }
 /* Over an already-dark basemap, lift the upper and mid face slightly.
    Bright-map faces keep their original luminance for readable white labels. */
@@ -34,7 +37,7 @@ body:not(.solid-mode) #mapToolsTrigger[aria-expanded=true]{
  background-color:rgba(224,224,224,.82)!important;
  background-image:linear-gradient(170deg,#ffffff40,transparent 60%)!important;
  border-color:transparent!important;color:#222!important;
- box-shadow:inset 0 0 3px 2.5px #ffffff28,inset 1px 2px 4px 2px #ffffff48,inset -1px -2px 7px 0 #0000000d,0 4px 12px #0003!important;
+ box-shadow:inset 0 0 2.5px 2.5px #ffffff28,inset 1px 2px 3.25px 2px #ffffff48,inset -1px -2px 6px 0 #0000000d,0 4px 12px #0003!important;
 }
 body:not(.solid-mode) #topCountrySearchInput{color:#e4e4e4!important}
 body:not(.solid-mode) #topCountrySearchInput::placeholder{color:#e4e4e4;opacity:1}
@@ -68,7 +71,7 @@ body.solid-mode :is(#brandLogoCapsule,#toggleSidebarBtn,#topCountrySearchWrapper
 body:not(.solid-mode) :is(#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer,#worldProgressModal,#mapToolsHub,#mapToolsPanel) .glass-btn.rounded-full,
 body:not(.solid-mode) :is(#addSpotForm .add-map-pick,#pickCoordsOnMapBtn,#categoryPickerBtn,#spotStarredToggleBtn,#spotVisitedToggleBtn,#inspectorFooterFocusMapBtn,#inspectorFooterToggleTabBtn,#inspectorFooterCancelBtn,#cancelEditSpotBtn,#closeInspectorBtn,#shareCurrentCountryBtn,#mapToolsPanel .mtp-close,#mapToolsHub .tools-hub-header-action){
  background-image:linear-gradient(160deg,#ffffff05,transparent 70%)!important;
- box-shadow:none!important;
+ box-shadow:inset 0 0 2px 1px #ffffff0c,inset 1px 1px 3px 1px #ffffff18!important;
  border-radius:9999px!important;
 }
 body:not(.solid-mode) :is(#addSpotForm .maps-link-row,.add-location-source .maps-link-row){
@@ -105,11 +108,11 @@ body:not(.solid-mode){
  --surface-selected-bg:rgba(255,255,255,.135);
  --frost-panel-highlight:radial-gradient(ellipse 120% 95% at 10% -24%,rgba(255,255,255,.10),transparent 78%),linear-gradient(145deg,rgba(255,255,255,.015),transparent 45%,rgba(0,0,0,.045));
  --frost-panel-border:0;
- --frost-panel-shadow:inset 0 0 4px 2.5px rgba(255,255,255,.055),inset 1px 2px 5px 2px rgba(255,255,255,.105),inset -1px -2px 8px 0 rgba(0,0,0,.045),0 9px 26px rgba(0,0,0,.24);
+ --frost-panel-shadow:var(--glass-edge-shade),0 9px 26px rgba(0,0,0,.24);
  --surface-border:0;
  --surface-shadow:var(--frost-panel-shadow);
  --frost-menu-bg:rgba(32,32,32,.88);
- --frost-menu-shadow:0 7px 18px rgba(0,0,0,.3);
+ --frost-menu-shadow:var(--glass-edge-shade),0 7px 18px rgba(0,0,0,.3);
 }
 /* Existing dimensions, positions, corner radii, scroll and hidden states
    intentionally remain owned by each component, including the full-width
@@ -296,3 +299,26 @@ body.map-tools-open #worldMap .map-tool-selected .place-pin{filter:none}
 .spot-note-dialog h2{font-size:17px;font-weight:650;margin:0;line-height:1.3;overflow-wrap:anywhere}
 .spot-note-dialog button{padding:7px 12px;border:0;border-radius:999px;background:#454545;color:#e4e4e4;font-size:12px}
 .spot-note-dialog p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.6}
+
+/* Keep the same edge across standalone panels/menus and their actions.
+   Hover changes only the strength of the light; no white stroke or geometry shift. */
+body:not(.solid-mode) :is(#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer,#worldProgressModal .profile-page,#mapToolsHub,#mapToolsPanel,#placesChoiceMenu,.saved-view-menu,#mainNavigationMenu,#quickPinPopover,#topCountrySearchWrapper.has-query,#worldMap .leaflet-popup-content-wrapper,#worldMap .places-gl-hover-preview .maplibregl-popup-content){
+ --glass-edge-white:.15;
+ --glass-edge-diffuse:.07;
+ --glass-edge-shade:inset 0 0 2.5px 2.5px rgba(255,255,255,var(--glass-edge-diffuse)),inset 1px 2px 3.25px 2px rgba(255,255,255,var(--glass-edge-white)),inset -1px -2px 6px 0 rgba(0,0,0,.045);
+ --frost-panel-shadow:var(--glass-edge-shade),0 9px 26px rgba(0,0,0,.24);
+ --frost-menu-shadow:var(--glass-edge-shade),0 7px 18px rgba(0,0,0,.3);
+}
+@media(hover:hover) and (pointer:fine){
+ body:not(.solid-mode) :is(#brandLogoCapsule,#toggleSidebarBtn,#topCountrySearchWrapper:not(.has-query),#mapToolsTrigger:not([aria-expanded=true]),#rightPanelDock #topRightCountryToggleBtn,#rightPanelDock #mobileInspectorTrigger,#clearMapFocusBtn):hover{
+  box-shadow:inset 0 0 2.5px 2.5px rgba(255,255,255,.105),inset var(--glass-light-x,1px) var(--glass-light-y,2px) 3.25px 2px rgba(255,255,255,var(--glass-light-alpha,.225)),inset -1px -2px 6px 0 rgba(0,0,0,.045),0 4px 12px rgba(0,0,0,.18)!important;
+ }
+ body:not(.solid-mode) :is(#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer,#worldProgressModal,#mapToolsHub,#mapToolsPanel) .glass-btn.rounded-full:hover,
+ body:not(.solid-mode) :is(#addSpotForm .add-map-pick,#pickCoordsOnMapBtn,#categoryPickerBtn,#spotStarredToggleBtn,#spotVisitedToggleBtn,#inspectorFooterFocusMapBtn,#inspectorFooterToggleTabBtn,#inspectorFooterCancelBtn,#cancelEditSpotBtn,#closeInspectorBtn,#shareCurrentCountryBtn,#mapToolsPanel .mtp-close,#mapToolsHub .tools-hub-header-action):hover{
+  box-shadow:inset 0 0 2px 1px #ffffff13,inset var(--glass-light-x,1px) var(--glass-light-y,1px) 3px 1px rgba(255,255,255,var(--glass-light-alpha,.15))!important;
+ }
+ /* The cursor changes the same inner light, not a detached rim or halo. */
+ body:not(.solid-mode) [data-glass-light="panel"]{
+  --glass-edge-shade:inset 0 0 2.5px 2.5px rgba(255,255,255,.075),inset var(--glass-light-x,1px) var(--glass-light-y,2px) 3.25px 2px rgba(255,255,255,var(--glass-light-alpha,.15)),inset -1px -2px 6px 0 rgba(0,0,0,.045);
+ }
+}
