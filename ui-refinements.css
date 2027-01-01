@@ -1210,3 +1210,9 @@ body.viewport-resizing :is(#countryInspectorDrawer,#countryInspectorMorphRim,#to
 }
 
 body.access-locked #accountPopover h2{font-size:26px!important;}
+
+/* Large libraries retain their complete keyboard-accessible DOM while only
+   laying out list rows near the viewport. Short libraries are unchanged. */
+@supports(content-visibility:auto){
+ #bucketListContainer.large-saved-list .saved-discovery-row{content-visibility:auto;contain-intrinsic-block-size:auto 60px;}
+}

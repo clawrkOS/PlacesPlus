@@ -9,6 +9,9 @@ if(process.env.QA_LIBRARY_SCALE==='1'){
  const countries=['Japan','France','Italy'];
  for(let i=0;i<43;i++){const id=String(i).padStart(2,'0');fixture.countries[countries[i%3]].spots.push({id:'qa-extra-'+id,name:'Fixture '+id,category:categories[i%categories.length],lat:35+i*.002,lng:139+i*.002,photos:[],tags:[]});}
 }
+if(process.env.QA_LARGE_LIBRARY==='1'){
+ for(let i=0;i<500;i++){const countries=['Japan','France','Italy'];const id=String(i).padStart(3,'0');fixture.countries[countries[i%3]].spots.push({id:'stress-'+id,name:i===203?'A very long location name with a second long unbrokenword'.repeat(4):'Stress place '+id,category:['cafe','sight','museum','nature','food','architecture','custom_12345678'][i%7],lat:35+i*.001,lng:139+i*.001,photos:[],tags:['#qa']});}
+}
 const type=f=>f.endsWith('.css')?'text/css':(f.endsWith('.js')||f.endsWith('.mjs'))?'application/javascript':f.endsWith('.woff2')?'font/woff2':f.endsWith('.png')?'image/png':'text/html';
 const emptyTile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64');
 (async()=>{
@@ -289,6 +292,22 @@ if(process.env.QA_LIBRARY_MENU==='1'){
  await click('#savedViewTrigger');await p.keyboard.press('Tab');if(await menu.isVisible())throw Error('Tab did not dismiss menu');
  await click('#savedViewTrigger');await click('#togglePlacesFilterPopoverBtn');if(await menu.isVisible()||!await p.locator('#placesFilterPopover').isVisible())throw Error('Filter and browse menus overlap');
  if(errors.length)throw Error(errors.join('; '));console.log('PASS: charcoal rounded browse menu, six views, keyboard selection and dismissal '+JSON.stringify(shape));await b.close();return;
+}
+if(process.env.QA_LARGE_LIBRARY==='1'){
+ await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
+ await click('#toggleSidebarBtn');await p.waitForTimeout(250);
+ const counts=await p.locator('.saved-folder-count').allTextContents();
+ if(counts.reduce((n,c)=>n+Number(c),0)!==504)throw Error('Large library lost data');
+ const measures=[];const m=async(label,fn)=>{const t=Date.now();await fn();measures.push({label,ms:Date.now()-t});};
+ await m('open largest folder',async()=>{await click('[data-saved-group=sight]');await p.locator('[data-sidebar-spot]').first().waitFor({state:'visible'});});
+ await m('sort all 504',async()=>{await click('#savedViewTrigger');await click('[data-saved-view=name]');if(await p.locator('[data-sidebar-spot]').count()!==504)throw Error('Incorrect full list');});
+ const last=p.locator('[data-sidebar-spot]').last();await last.focus();await p.waitForTimeout(150);const lastVisible=await last.evaluate(el=>{const r=el.getBoundingClientRect(),list=document.getElementById('bucketListContainer').getBoundingClientRect();return document.activeElement===el&&r.top<list.bottom&&r.bottom>list.top;});if(!lastVisible)throw Error('Keyboard cannot reach last place');await p.locator('#savedSearchToggleBtn').scrollIntoViewIfNeeded();
+ await m('search unique item',async()=>{await click('#savedSearchToggleBtn');await p.locator('#sidebarSearchInput').fill('long unbrokenword');if(await p.locator('[data-sidebar-spot]').count()!==1)throw Error('Large search lost unique item');});
+ const overflow=await p.locator('#bucketListSidebar').evaluate(el=>el.scrollWidth>el.clientWidth+1);
+ if(overflow||errors.length)throw Error('Large library overflow or error '+errors.join('; '));
+ if(await p.locator('#bucketListContainer').evaluate(el=>el.classList.contains('large-saved-list')))throw Error('Large-list paint optimization not cleared after search');
+ if(await p.locator('#statTotalPinsCount').textContent()!=='504')throw Error('Large library mutated data');
+ console.log('PASS: 504 places, compact categories, full list sorting, unique search and long text, no overflow '+JSON.stringify(measures));await b.close();return;
 }
 if(process.env.QA_LIBRARY_SCALE==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));

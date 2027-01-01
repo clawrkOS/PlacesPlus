@@ -2958,8 +2958,7 @@
                 }
             }
 
-            function savedDiscoveryRow({countryName,spot,distance},subline){
-                const cat=getCategoryMeta(spot.category);
+            function savedDiscoveryRow({countryName,spot,distance},subline,cat=getCategoryMeta(spot.category)){
                 const icon=placePinGlyphs[spot.category]?`<i class="fa-solid fa-${placePinGlyphs[spot.category]}" aria-hidden="true"></i>`:escapeHtml(cat.emoji);
                 const photo=Array.isArray(spot.photos)?spot.photos.find(Boolean):null;
                 const detail=subline==null?countryName+' · '+cat.label:subline;
@@ -2970,6 +2969,9 @@
             function renderBucketListSidebar() {
                 const container = document.getElementById('bucketListContainer');
                 if (!container) return;
+                const registry=new Map(categoryLibrary.registry(appData).map(c=>[c.id,c]));
+                const categoryFor=id=>registry.get(id)||registry.get('other');
+                const row=(item,subline)=>savedDiscoveryRow(item,subline,categoryFor(item.spot.category));
 
                 const searchQ = (sidebarSearchInput ? sidebarSearchInput.value : '').trim().toLowerCase();
                 const allSavedEntries = Object.entries(appData.countries).filter(([countryName, cData]) => {
@@ -3011,7 +3013,7 @@
                         const spotsMatchingSearch = matchingSpots.filter(sp => {
                             const nameHit = (sp.name || '').toLowerCase().includes(searchQ);
                             const noteHit = (sp.notes || '').toLowerCase().includes(searchQ);
-                            const catMeta = getCategoryMeta(sp.category);
+                            const catMeta = categoryFor(sp.category);
                             const catHit = (catMeta.label || '').toLowerCase().includes(searchQ);
                             const tagHit = Array.isArray(sp.tags) && sp.tags.some(t => t.toLowerCase().includes(searchQ));
                             return nameHit || noteHit || catHit || tagHit;
@@ -3057,7 +3059,7 @@
                     const flat=filteredEntries.flatMap(({countryName,spots})=>spots.map(spot=>({countryName,spot})));
                     const byName=(a,b)=>String(a.spot.name||'').localeCompare(String(b.spot.name||''));
                     if(savedSortMode==='category'&&flat.length){
-                        const categories=new Map(),registry=new Map(categoryLibrary.registry(appData).map(c=>[c.id,c]));
+                        const categories=new Map();
                         for(const item of flat){
                             const key=registry.has(item.spot.category)?item.spot.category:'other',cat=registry.get(key);
                             if(!categories.has(key))categories.set(key,{key,cat,items:[]});
@@ -3080,7 +3082,7 @@
                             if(open){
                                 const countries=new Map();
                                 for(const item of g.items){if(!countries.has(item.countryName))countries.set(item.countryName,[]);countries.get(item.countryName).push(item);}
-                                children=[...countries.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([country,items])=>`${countries.size>1?`<div class="saved-folder-subheading">${escapeHtml(country)}</div>`:''}${items.sort(byName).map(item=>savedDiscoveryRow(item,countries.size>1?'':item.countryName)).join('')}`).join('');
+                                children=[...countries.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([country,items])=>`${countries.size>1?`<div class="saved-folder-subheading">${escapeHtml(country)}</div>`:''}${items.sort(byName).map(item=>row(item,countries.size>1?'':item.countryName)).join('')}`).join('');
                             }
                             return `<section class="saved-folder" data-folder-category="${escapeHtml(g.key)}"><button type="button" data-saved-group="${escapeHtml(g.key)}" aria-expanded="${open}" class="saved-folder-toggle"><span class="saved-folder-icon" aria-hidden="true">${glyph}</span><strong>${escapeHtml(g.cat.label)}</strong><span class="saved-folder-count">${g.items.length}</span><i class="fa-solid fa-chevron-${open?'up':'down'}" aria-hidden="true"></i></button>${open?`<div class="saved-folder-content">${children}</div>`:''}</section>`;
                         }).join('');
@@ -3098,13 +3100,13 @@
                         for(const item of flat)item.distance=window.PlacesDiscovery.distanceKm(center,item.spot);
                         flat.sort((a,b)=>a.distance-b.distance||byName(a,b));
                     }else flat.sort((a,b)=>savedSortMode==='country'?a.countryName.localeCompare(b.countryName)||byName(a,b):savedSortMode==='name'?byName(a,b):Number(!!b.spot.starred)-Number(!!a.spot.starred)||byName(a,b));
-                    container.innerHTML=flat.length?flat.map(item=>savedDiscoveryRow(item)).join(''):'<div class="saved-mode-note">No individual places yet. Switch to Countries to see your travel list.</div>';
+                    container.innerHTML=flat.length?flat.map(item=>row(item)).join(''):'<div class="saved-mode-note">No individual places yet. Switch to Countries to see your travel list.</div>';
                     }
                 }else if(savedBrowseMode==='collections'){
                     const groups=window.PlacesDiscovery.collections(filteredEntries);
                     container.innerHTML=(groups.length?groups.map(group=>{
                         const open=expandedSavedCollections.has(group.key)||!!searchQ;
-                        return `<section class="saved-collection glass-card-inner"><button type="button" class="saved-collection-toggle" data-saved-collection="${escapeHtml(group.key)}" aria-expanded="${open}"><span>${escapeHtml(group.icon)}</span><strong>${escapeHtml(group.key.startsWith('tag:')?group.label.slice(1):group.label)}</strong><small>${group.items.length}</small><i class="fa-solid fa-chevron-${open?'up':'down'}" aria-hidden="true"></i></button>${open?`<div class="saved-collection-list"><div class="saved-collection-actions"><button type="button" class="glass-btn saved-collection-share" data-map-collection="${escapeHtml(group.key)}"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> View on map</button>${cloudController?.active()?`<button type="button" class="glass-btn saved-collection-share" data-share-collection="${escapeHtml(group.key)}"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Share privately</button>`:''}</div>${group.items.map(item=>savedDiscoveryRow(item)).join('')}</div>`:''}</section>`;
+                        return `<section class="saved-collection glass-card-inner"><button type="button" class="saved-collection-toggle" data-saved-collection="${escapeHtml(group.key)}" aria-expanded="${open}"><span>${escapeHtml(group.icon)}</span><strong>${escapeHtml(group.key.startsWith('tag:')?group.label.slice(1):group.label)}</strong><small>${group.items.length}</small><i class="fa-solid fa-chevron-${open?'up':'down'}" aria-hidden="true"></i></button>${open?`<div class="saved-collection-list"><div class="saved-collection-actions"><button type="button" class="glass-btn saved-collection-share" data-map-collection="${escapeHtml(group.key)}"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> View on map</button>${cloudController?.active()?`<button type="button" class="glass-btn saved-collection-share" data-share-collection="${escapeHtml(group.key)}"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Share privately</button>`:''}</div>${group.items.map(item=>row(item)).join('')}</div>`:''}</section>`;
                     }).join(''):'<div class="saved-mode-note">Add tags or mark a must-visit to create a collection.</div>');
                     container.querySelectorAll('[data-saved-collection]').forEach(btn=>btn.addEventListener('click',()=>{const key=btn.dataset.savedCollection;if(expandedSavedCollections.has(key))expandedSavedCollections.delete(key);else expandedSavedCollections.add(key);renderBucketListSidebar();}));
                     container.querySelectorAll('[data-map-collection]').forEach(btn=>btn.addEventListener('click',()=>{
@@ -3133,7 +3135,7 @@
                     const spotsListHtml = isExpanded && spots.length > 0
                         ? `
                             <div class="mt-2 pt-2 space-y-1 country-spot-list" style="border-top: 1px solid rgba(255,255,255,0.06);">
-                                ${spots.map(sp=>savedDiscoveryRow({countryName,spot:sp},getCategoryMeta(sp.category).label)).join('')}
+                                ${spots.map(sp=>row({countryName,spot:sp},categoryFor(sp.category).label)).join('')}
                             </div>
                         `
                         : '';
@@ -3182,7 +3184,9 @@
                     });
                 });
 
-                container.querySelectorAll('[data-sidebar-spot]').forEach(btn => {
+                const placeRows=container.querySelectorAll('[data-sidebar-spot]');
+                container.classList.toggle('large-saved-list',placeRows.length>60);
+                placeRows.forEach(btn => {
                     btn.addEventListener('click', (e) => {
                         e.stopPropagation();
                         const cName = btn.getAttribute('data-sidebar-country');
