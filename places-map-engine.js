@@ -2,6 +2,7 @@
 // existing PlacesPlus map UI. Neither accounts nor saved-data logic lives here.
 import {styledMap} from './map-styles.js';
 const timeout=(p,ms)=>{let timer;return Promise.race([p,new Promise((_,reject)=>timer=setTimeout(()=>reject(Error('Map engine startup timed out')),ms))]).finally(()=>clearTimeout(timer))};
+import {groupNearbyPins} from './pin-clustering.js';
 export async function createMapFacade(L,defaultTheme='light'){
  if(new URLSearchParams(location.search).get('mapEngine')==='leaflet')return L;
  const [GL,initialStyle]=await Promise.all([timeout(import('https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.mjs'),8000),styledMap(defaultTheme)]);
@@ -134,7 +135,7 @@ export async function createMapFacade(L,defaultTheme='light'){
   getLatLng(){return this.coords}
   addTo(map){map.addLayer(this);return this}
   onAdd(map){this.map=map;this.native=new GL.Marker({element:this.el,anchor:'center',offset:this.offset}).setLngLat(lnglat(this.coords)).addTo(map.gl);this.el.onclick=e=>{e.stopPropagation();if(this.options.interactive===false)return;this.fire('click',{originalEvent:e,latlng:this.coords});if(this.popup)this.openPopup()};this.el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();this.el.click()}};return this}
-  onRemove(){if(this.popup?.native?.isOpen())this.popup.native.remove();this.native?.remove();this.native=null;this.map=null;}
+  onRemove(){if(this.popup?.native?.isOpen())this.popup.native.remove();this.native?.remove();this.native=null;this.lastClusterOffset=null;this.map=null;}
   bindPopup(html,options){this.popup={html,options:{...options},getElement:()=>this.popup.native?.getElement()};return this}
   getPopup(){return this.popup}
   openPopup(){if(!this.map||!this.popup)return this;const map=this.map,p=this.popup;map.closePopup();const body=document.createElement('div');body.className='leaflet-popup-content';body.innerHTML=p.html;
@@ -144,25 +145,48 @@ export async function createMapFacade(L,defaultTheme='light'){
    requestAnimationFrame(()=>{if(!popup.isOpen())return;const rect=el.getBoundingClientRect(),bounds=map.container.getBoundingClientRect(),a=vec(p.options.autoPanPaddingTopLeft||[16,88]),b=vec(p.options.autoPanPaddingBottomRight||[16,16]);let x=0,y=0;if(rect.left<bounds.left+a.x)x=rect.left-bounds.left-a.x;else if(rect.right>bounds.right-b.x)x=rect.right-bounds.right+b.x;if(rect.top<bounds.top+a.y)y=rect.top-bounds.top-a.y;else if(rect.bottom>bounds.bottom-b.y)y=rect.bottom-bounds.bottom+b.y;if(x||y)map.gl.panBy([x,y],{duration:200});});return this}
  }
  class Cluster{
-  constructor(opts){this.options=opts;this.markers=new Set();this.visible=new Set();this.clusterMarkers=[];this.forced=null;this.expanded=null;}
-  onAdd(map){this.map=map;this.refreshBound=()=>{if(!this.forced?.popup?.native?.isOpen())this.forced=null;this.expanded=null;this.refresh()};map.on('moveend',this.refreshBound);this.refresh()}
-  onRemove(map){map.off('moveend',this.refreshBound);for(const m of this.visible)m.onRemove();for(const m of this.clusterMarkers)m.onRemove();this.visible.clear();this.clusterMarkers=[];this.map=null;}
+  constructor(opts){this.options=opts;this.markers=new Set();this.visible=new Set();this.clusterMarkers=new Map();this.ids=new WeakMap();this.nextId=0;this.forced=null;this.expanded=null;}
+  onAdd(map){this.map=map;
+   this.moveStart=()=>{this.expanded=null;if(!this.forced?.popup?.native?.isOpen())this.forced=null;};
+   this.refreshBound=()=>this.refresh();
+   map.on('movestart',this.moveStart);map.on('zoom moveend resize',this.refreshBound);this.refresh();
+  }
+  onRemove(map){map.off('movestart',this.moveStart);map.off('zoom moveend resize',this.refreshBound);this.map=null;this.forced=null;this.expanded=null;for(const m of this.visible)m.onRemove();for(const m of this.clusterMarkers.values())m.onRemove();this.visible.clear();this.clusterMarkers.clear();this.map=null;}
   hasLayer(m){return this.markers.has(m)}
-  addLayers(arr){for(const m of arr)this.markers.add(m);this.refresh();return this}
-  removeLayers(arr){for(const m of arr)this.markers.delete(m);this.refresh();return this}
+  addLayers(arr){for(const m of arr){this.markers.add(m);if(!this.ids.has(m)){this.ids.set(m,++this.nextId);m.on('popupclose',()=>{if(this.forced===m)this.forced=null;queueMicrotask(()=>{if(this.map&&this.markers.has(m))this.refresh();});});}}this.refresh();return this}
+  removeLayers(arr){for(const m of arr){this.markers.delete(m);if(this.forced===m)this.forced=null;}this.expanded=null;this.refresh();return this}
   zoomToShowLayer(m,done){this.forced=m;this.refresh();done();}
-  refresh(){if(!this.map)return;const map=this.map,r=this.options.maxClusterRadius||42,s=map.getSize(),cells=new Map(),desired=new Set();
-   for(const m of this.clusterMarkers)m.onRemove();this.clusterMarkers=[];
-   for(const m of this.markers){const p=map.latLngToContainerPoint(m.coords);if(m===this.forced||m.popup?.native?.isOpen()||this.expanded?.includes(m)){desired.add(m);continue;}if(p.x< -r||p.y< -r||p.x>s.x+r||p.y>s.y+r)continue;const id=Math.floor(p.x/r)+':'+Math.floor(p.y/r);if(!cells.has(id))cells.set(id,[]);cells.get(id).push(m);}
-   for(const batch of cells.values()){
-    if(batch.length===1){desired.add(batch[0]);continue;}
-    const center=L.latLng(batch.reduce((n,m)=>n+m.coords.lat,0)/batch.length,batch.reduce((n,m)=>n+m.coords.lng,0)/batch.length);
-    const icon=this.options.iconCreateFunction({getChildCount:()=>batch.length}),marker=new Marker(center,{icon,title:batch.length+' saved places'});marker.on('click',()=>{if(map.getZoom()>=16){this.expanded=batch;this.refresh();}else map.flyTo(center,Math.min(18,map.getZoom()+2),{duration:.55})});marker.onAdd(map);this.clusterMarkers.push(marker);
+  refresh(){if(!this.map)return;const map=this.map,r=this.options.maxClusterRadius||42,s=map.getSize(),desired=new Set(),points=[];
+   // Spatial hash is only a neighbor lookup, never the grouping boundary.
+   // Use fractional zoom and compare actual screen distances across adjacent cells.
+   for(const m of this.markers){if(m===this.forced||m.popup?.native?.isOpen()||this.expanded?.includes(m)){desired.add(m);continue;}
+    const p=map.latLngToContainerPoint(m.coords);if(p.x< -2*r||p.y< -2*r||p.x>s.x+2*r||p.y>s.y+2*r)continue;
+    points.push({m,x:p.x,y:p.y});
    }
+   const groups=groupNearbyPins(points,r);
+   const next=new Map();
+   for(const batch of groups){
+    if(batch.length===1){desired.add(batch[0].m);continue;}
+    const members=batch.map(p=>p.m);
+    const key=members.map(m=>this.ids.get(m)).sort((a,b)=>a-b).join(',');
+    let marker=this.clusterMarkers.get(key);
+    if(!marker){
+     const cx=batch.reduce((n,p)=>n+p.x,0)/batch.length,cy=batch.reduce((n,p)=>n+p.y,0)/batch.length;
+     const center=map.containerPointToLatLng([cx,cy]);
+     const icon=this.options.iconCreateFunction({getChildCount:()=>members.length});
+     marker=new Marker(center,{icon,title:members.length+' saved places'});
+     marker.on('click',()=>{if(map.getZoom()>=16){this.expanded=members;this.refresh();}else map.flyTo(marker.coords,Math.min(18,map.getZoom()+2),{duration:.55})});
+    }
+    next.set(key,marker);
+   }
+   // Remove outgoing representations before adding incoming ones: never display
+   // an individual pin and its cluster in the same frame. Reuse unchanged bubbles.
    for(const m of this.visible)if(!desired.has(m))m.onRemove();
+   for(const [key,m] of this.clusterMarkers)if(!next.has(key))m.onRemove();
    for(const m of desired)if(!this.visible.has(m))m.onAdd(map);
-   this.visible=desired;
-   for(const m of desired){let offset=m.offset;if(this.expanded?.includes(m)){const i=this.expanded.indexOf(m),count=this.expanded.length,angle=(i/count)*Math.PI*2-Math.PI/2,radius=Math.max(40,count*8);offset=[m.offset[0]+Math.cos(angle)*radius,m.offset[1]+Math.sin(angle)*radius];}m.native?.setOffset(offset);}
+   for(const [key,m] of next)if(!this.clusterMarkers.has(key))m.onAdd(map);
+   this.visible=desired;this.clusterMarkers=next;
+   for(const m of desired){let offset=m.offset;if(this.expanded?.includes(m)){const i=this.expanded.indexOf(m),count=this.expanded.length,angle=(i/count)*Math.PI*2-Math.PI/2,radius=Math.max(40,count*8);offset=[m.offset[0]+Math.cos(angle)*radius,m.offset[1]+Math.sin(angle)*radius];}if(!m.lastClusterOffset||offset[0]!==m.lastClusterOffset[0]||offset[1]!==m.lastClusterOffset[1]){m.native?.setOffset(offset);m.lastClusterOffset=offset;}}
   }
  }
  const facade=Object.create(L);

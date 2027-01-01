@@ -4,6 +4,7 @@ fs.mkdirSync(out,{recursive:true});
 const n=process.env.QA_NODE_MODULES||path.join(root,'node_modules'),atlas=require('world-atlas/countries-110m.json'),world=feature(atlas,atlas.objects.countries);
 const fixturePhoto=(color,label)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420"><rect width="600" height="420" fill="${color}"/><path d="M0 360L150 180 260 290 400 110 600 350V420H0Z" fill="#92a89a" opacity=".4"/><text x="300" y="390" fill="white" font-family="sans-serif" font-size="24" text-anchor="middle">${label} · QA</text></svg>`);
 const fixture={countries:{Japan:{code:'JPN',status:'want',spots:[{id:'qa-tokyo',name:'Tokyo Tower',category:'sight',starred:true,lat:35.6584,lng:139.7454,notes:'Evening city views',mapsUrl:'javascript:alert(1)',tags:['#architecture','#night'],photos:[fixturePhoto('#354b64','Tokyo'),fixturePhoto('#64504a','Tower')]},{id:'qa-coffee',name:'Kiyosumi Coffee',category:'cafe',starred:false,lat:35.681,lng:139.798,notes:'Quiet coffee stop',tags:['#coffee'],photos:[]}]},France:{code:'FRA',status:'visited',spots:[{id:'qa-paris',name:'Musée d’Orsay',category:'museum',starred:false,visited:true,lat:48.86,lng:2.326,notes:'Art and design',tags:['#architecture'],photos:[fixturePhoto('#765f54','Museum')]}]},Italy:{code:'ITA',status:'want',spots:[{id:'qa-rome',name:'Colosseum',category:'sight',starred:true,lat:41.89,lng:12.49,notes:'Morning visit',tags:['#architecture'],photos:[]}]}},customCategories:[{id:'custom_12345678',label:'Towers',emoji:'🗼',keywords:['tower']}]};
+if(process.env.QA_CLUSTER_ZOOM==='1')fixture.countries.Japan.spots.push({id:'qa-close',name:'Close Landmark',category:'sight',lat:35.6584,lng:139.7461,photos:[]});
 const type=f=>f.endsWith('.css')?'text/css':(f.endsWith('.js')||f.endsWith('.mjs'))?'application/javascript':f.endsWith('.woff2')?'font/woff2':f.endsWith('.png')?'image/png':'text/html';
 const emptyTile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64');
 (async()=>{
@@ -64,6 +65,22 @@ if(process.env.AXE_AUDIT==='1' && /^(01 |02 |04 |06 |11a |11b |11d |13 |15 |16 |
 }
 const file=label.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png';await p.screenshot({path:path.join(out,file)});shots.push({label,file});}
 await p.goto(native?'http://placesplus.test/':'http://placesplus.test/?mapEngine=leaflet',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container',{state:'attached'});if(native){await p.waitForSelector('[data-map-engine=maplibre]',{state:'attached',timeout:8000});if(process.env.QA_GUEST!=='1')await p.waitForFunction(()=>__qaMap.gl.isStyleLoaded()&&__qaMap.geoLayers.size>0,{},{timeout:15000}).catch(async e=>{if(process.env.QA_DIAG==='1')console.log(await p.evaluate(()=>({loaded:__qaMap.gl.isStyleLoaded(),geo:__qaMap.geoLayers.size,classes:document.body.className,status:document.querySelector('[data-status]')?.textContent,style:__qaMap.gl.getStyle()?.layers?.map(l=>l.id)})));throw e});}await p.waitForTimeout(700);await snap('01 Map and pins');
+if(process.env.QA_CLUSTER_ZOOM==='1'){
+ await p.evaluate(()=>__qaMap.setView([35.6584,139.74575],14,{animate:false}));await p.waitForTimeout(250);
+ const result=await p.evaluate(async()=>{
+  const map=__qaMap,group=[...map.layers].find(l=>l.markers instanceof Set),a=[...group.markers].find(m=>m.options.title==='Tokyo Tower'),b=[...group.markers].find(m=>m.options.title==='Close Landmark');
+  if(!a||!b)throw Error('Missing cluster fixtures');
+  const snapshot=()=>({distance:map.latLngToContainerPoint(a.coords).distanceTo(map.latLngToContainerPoint(b.coords)),a:group.visible.has(a),b:group.visible.has(b),cluster:[...group.clusterMarkers.values()].some(m=>m.options.title==='2 saved places')});
+  const initial=snapshot(),bubble=[...group.clusterMarkers.values()].find(m=>m.options.title==='2 saved places');
+  if(initial.a||initial.b||!initial.cluster)throw Error('Nearby pins not grouped '+JSON.stringify(initial));
+  map.gl.panBy([30,0],{duration:0});if(![...group.clusterMarkers.values()].includes(bubble))throw Error('Unchanged cluster was recreated on pan');
+  let frames=0,violations=[];const verify=()=>{const t=snapshot();frames++;if(t.distance<41.8&&(t.a||t.b)||t.distance>42.2&&(!t.a||!t.b))violations.push(t);};
+  map.on('zoom',verify);
+  for(const z of [18,14,18,14]){await new Promise(resolve=>{map.gl.once('moveend',resolve);map.gl.easeTo({zoom:z-1,center:[139.74575,35.6584],duration:350});});verify();}
+  map.off('zoom',verify);if(violations.length)throw Error('Cluster inconsistency '+JSON.stringify(violations.slice(0,6)));
+  return {initial,frames,final:snapshot()};
+ });await snap('02 Stable clustered pins');if(errors.length)throw Error(errors.join('; '));console.log('PASS: distance-based clusters across zoom frames '+JSON.stringify(result));await b.close();return;
+}
 if(process.env.QA_PIN_PALETTE==='1'){
  const check=async loc=>{const colors=await loc.evaluate(el=>{
  const disc=el.querySelector('.place-pin-disc'),shape=el.querySelector('.place-pin-silhouette path'),badge=el.querySelector('.place-pin-star,.place-pin-visit');
