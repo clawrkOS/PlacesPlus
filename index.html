@@ -6304,10 +6304,27 @@
         const card='#bucketListContainer .saved-discovery-row,#bucketListContainer .country-library-main,#bucketListContainer .saved-folder-toggle,#bucketListContainer .saved-collection-toggle,#inspectorSpotsList [data-spot-card]';
         const secondary='.glass-btn.rounded-full,#addSpotForm .add-map-pick,#pickCoordsOnMapBtn,#categoryPickerBtn,#spotStarredToggleBtn,#spotVisitedToggleBtn,#inspectorFooterFocusMapBtn,#inspectorFooterToggleTabBtn,#inspectorFooterCancelBtn,#cancelEditSpotBtn,#closeInspectorBtn,#shareCurrentCountryBtn,#mapToolsPanel .mtp-close,#mapToolsHub .tools-hub-header-action';
         const keys=['--glass-light-x','--glass-light-y','--glass-light-alpha','--glass-pointer-x','--glass-pointer-y','--glass-face-alpha','--glass-edge-diffuse-live','--glass-ellipse-x','--glass-ellipse-y'];
-        const base={primary:[1,2,.19,.08,.083],secondary:[1,1,.094,.047,.063],card:[0,1,.085,.115,.061],panel:[1,2,.15,.07,.055]};
-        let pending=null,frame=0,last=0;const lights=new Map();
+        const base={primary:[1,2,.19,.08,.083],secondary:[1,1,.094,.047,.063],card:[0,1,.085,.115,.061],panel:[1,2,.15,.07,.055],pin:[1,2,.19,.08,.115],cluster:[0,2,.20,.08,.100]};
+        let pending=null,frame=0,last=0,paintId=0;const lights=new Map();
+        const svgNS='http://www.w3.org/2000/svg';
         const usable=()=>fine.matches&&!reduced.matches&&!document.body.classList.contains('solid-mode');
-        function clear(el){el.removeAttribute('data-glass-light');for(const key of keys)el.style.removeProperty(key);}
+        function clear(el){const l=lights.get(el);if(l?.reflection){l.reflection.path.remove();l.reflection.defs.remove();}el.removeAttribute('data-glass-light');for(const key of keys)el.style.removeProperty(key);}
+        function paintPin(el,l,face){
+            if(!l.reflection){
+                const svg=el.querySelector('.place-pin-silhouette'),shape=svg?.querySelector('path');
+                if(!shape)return;
+                const defs=document.createElementNS(svgNS,'defs'),gradient=document.createElementNS(svgNS,'radialGradient'),id='pinLight-'+(++paintId);
+                gradient.id=id;gradient.setAttribute('gradientUnits','userSpaceOnUse');gradient.setAttribute('r','24');
+                for(const [offset,opacity] of [['0','1'],['45%','.52'],['100%','0']]){
+                    const stop=document.createElementNS(svgNS,'stop');stop.setAttribute('offset',offset);stop.setAttribute('stop-color','#fff');stop.setAttribute('stop-opacity',opacity);gradient.append(stop);
+                }
+                const path=shape.cloneNode(false);path.classList.add('place-pin-reflection');path.style.setProperty('--pin-light-paint','url(#'+id+')');
+                defs.append(gradient);svg.append(defs,path);l.reflection={defs,gradient,path};
+            }
+            const {gradient,path}=l.reflection;
+            gradient.setAttribute('cx',(l.x/l.w*40).toFixed(2));gradient.setAttribute('cy',(l.y/l.h*46).toFixed(2));
+            path.setAttribute('opacity',face.toFixed(3));
+        }
         function reset(){if(frame)cancelAnimationFrame(frame);frame=0;last=0;for(const el of lights.keys())clear(el);lights.clear();pending=null;}
         const mix=(a,b,t)=>a+(b-a)*t;
         const clamp=(v,lo=0,hi=1)=>Math.max(lo,Math.min(hi,v));
@@ -6329,7 +6346,7 @@
                 const contact=l.level*proximity*proximity,dx=(.5-clamp(l.x/l.w))*3.2,dy=(.5-clamp(l.y/l.h))*3.2;
                 const spreadX=clamp(l.w*.48,21,l.kind==='panel'?108:120),spreadY=clamp(l.h*.80,19,l.kind==='panel'?78:72);
                 const values=[mix(bx,dx,contact).toFixed(2)+'px',mix(by,dy,contact).toFixed(2)+'px',(ba+.05*contact+.012*l.level).toFixed(3),l.x.toFixed(2)+'px',l.y.toFixed(2)+'px',(fa*l.level*(.72+.28*proximity)).toFixed(3),(bd+.025*contact).toFixed(3),spreadX.toFixed(1)+'px',spreadY.toFixed(1)+'px'];
-                if(l.level>.002){if(!el.hasAttribute('data-glass-light'))el.setAttribute('data-glass-light',l.kind);keys.forEach((key,i)=>el.style.setProperty(key,values[i]));}
+                if(l.level>.002){if(!el.hasAttribute('data-glass-light'))el.setAttribute('data-glass-light',l.kind);keys.forEach((key,i)=>el.style.setProperty(key,values[i]));if(l.kind==='pin')paintPin(el,l,Number(values[5]));}
                 if(Math.abs(l.level-desired)>.008||Math.abs(l.x-l.tx)>.1||Math.abs(l.y-l.ty)>.1||(l.target>0&&desired===0))unsettled=true;
             }
             if(unsettled)frame=requestAnimationFrame(advance);else last=0;
@@ -6341,6 +6358,7 @@
             const el=target.closest(primary);if(el)return {el,kind:'primary'};
             const sub=target.closest(secondary);if(sub)return {el:sub,kind:'secondary'};
             const row=target.closest(card);if(row)return {el:row,kind:'card'};
+            const marker=target.closest('.place-pin-marker,.place-cluster-marker');if(marker){const pin=marker.querySelector('.place-pin'),cluster=marker.querySelector('.place-cluster');if(pin)return {el:pin,kind:'pin'};if(cluster)return {el:cluster,kind:'cluster'};}
             return null;
         }
         function resolve(event,now){

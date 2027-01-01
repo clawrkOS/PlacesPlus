@@ -265,9 +265,8 @@ body.solid-mode :is(.place-pin-star,.place-pin-visit){background:#b9b9b9}
 body.solid-mode .custom-cluster-badge.place-cluster{background:#343434}
 .custom-cluster-badge.place-cluster::after{content:none!important}
 @media(hover:hover) and (pointer:fine){
- body:not(.solid-mode) .place-pin-marker:hover .place-pin-silhouette path{fill:url(#pinGlassDraftFill)}
  body.solid-mode .place-pin-marker:hover .place-pin-silhouette path{fill:#515151}
- .place-cluster-marker:hover .place-cluster{background:linear-gradient(150deg,#626262,#414141 55%,#2c2c2c)}
+ body.solid-mode .place-cluster-marker:hover .place-cluster{background:#414141}
 }
 body:not(.solid-mode) :is(.is-pin-selected,.place-pin-marker:focus-visible) .place-pin-silhouette path{fill:url(#pinGlassDraftFill)}
 body.solid-mode :is(.is-pin-selected,.place-pin-marker:focus-visible) .place-pin-silhouette path{fill:#515151}
@@ -371,4 +370,23 @@ body.solid-mode #inspectorSpotsList [data-spot-card]{background-color:#303030!im
 
 @media(hover:hover) and (pointer:fine){
  body:not(.solid-mode) :is(#brandLogoCapsule,#toggleSidebarBtn,#mapToolsTrigger,#rightPanelDock #topRightCountryToggleBtn,#rightPanelDock #mobileInspectorTrigger,#clearMapFocusBtn)[data-glass-light="primary"]{transition-property:background-color,color,transform,opacity,visibility}
+}
+
+/* Marker faces participate in the same damped reflection. They retain their
+   vector silhouette, muted icon/count and stable hit targets. The pin's
+   local vector light only exists while the marker is illuminated. */
+body:not(.solid-mode) .place-pin-silhouette path.place-pin-reflection{
+ fill:var(--pin-light-paint)!important;stroke:none!important;pointer-events:none;transition:none!important;
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ body:not(.solid-mode) .custom-cluster-badge.place-cluster[data-glass-light="cluster"]{
+  background-image:radial-gradient(ellipse var(--glass-ellipse-x) var(--glass-ellipse-y) at var(--glass-pointer-x) var(--glass-pointer-y),rgba(255,255,255,var(--glass-face-alpha)),rgba(255,255,255,calc(var(--glass-face-alpha)*.4)) 55%,transparent 100%),linear-gradient(150deg,rgba(83,83,83,.96),rgba(55,55,55,.98) 54%,rgba(36,36,36,.99))!important;
+  box-shadow:inset var(--glass-light-x,0px) var(--glass-light-y,2px) 7px rgba(255,255,255,var(--glass-light-alpha,.20)),inset 0 -3px 7px rgba(0,0,0,.08),0 2px 4px #0005!important;
+ }
+}
+@media(hover:hover) and (pointer:fine){
+ body:not(.solid-mode) .place-pin-marker:hover .place-pin-silhouette path:not(.place-pin-reflection){fill:url(#pinGlassFill)}
+ body:not(.solid-mode) .place-pin-marker:hover .place-pin-visited .place-pin-silhouette path:not(.place-pin-reflection){fill:url(#pinGlassVisitedFill)}
+ body:not(.solid-mode) :is(.place-pin-marker:hover .place-pin-draft,.place-pin-marker.is-pin-selected:hover .place-pin) .place-pin-silhouette path:not(.place-pin-reflection){fill:url(#pinGlassDraftFill)}
+ body:not(.solid-mode) .place-cluster-marker:hover .place-cluster{background:linear-gradient(150deg,rgba(83,83,83,.96),rgba(55,55,55,.98) 54%,rgba(36,36,36,.99))}
 }
