@@ -13,9 +13,10 @@ const args=chromium?chromium.args:[];const launchArgs=native?[...args.filter(a=>
 const b=await pw.launch(chromium?{executablePath:await chromium.executablePath(),args:launchArgs,headless:true}:{headless:true,args:launchArgs});
 const c=await b.newContext({viewport:{width:Number(process.env.PHONE_W||390),height:Number(process.env.PHONE_H||844)},deviceScaleFactor:Number(process.env.QA_DPR||1),isMobile:Number(process.env.PHONE_W||390)<768,hasTouch:Number(process.env.PHONE_W||390)<768,reducedMotion:process.env.QA_REDUCED_MOTION==='1'?'reduce':'no-preference'});
 await c.addInitScript(data=>{if(location.hostname==='placesplus.test')localStorage.setItem('places_plus_travel_data_v4',JSON.stringify(data));},fixture);
-let countryLookups=0;
+let countryLookups=0;const startupRequests=[];
 await c.route('**/*',async r=>{
  const u=new URL(r.request().url()), p=u.pathname, h=u.hostname;
+ if(process.env.QA_NATIVE_STARTUP==='1'){startupRequests.push({host:h,path:p,time:Date.now()});if(p.endsWith('/maplibre-gl.mjs')||h==='tiles.openfreemap.org')await new Promise(resolve=>setTimeout(resolve,350));}
  let f;
  if(native&&h==='placesplus.test'&&p==='/')return r.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(root,'index.html'),'utf8').replace("const countryStatusPane=map.createPane","window.__qaMap=map; const countryStatusPane=map.createPane")});
  if(native&&h==='unpkg.com'&&p.includes('maplibre-gl@'))return r.fulfill({path:path.join(nativeDir,p.split('/').pop()),contentType:type(p),headers:{'access-control-allow-origin':'*'}});
@@ -60,6 +61,16 @@ if(process.env.AXE_AUDIT==='1' && /^(01 |02 |04 |06 |11a |11b |11d |13 |15 |16 |
 }
 const file=label.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png';await p.screenshot({path:path.join(out,file)});shots.push({label,file});}
 await p.goto(native?'http://placesplus.test/':'http://placesplus.test/?mapEngine=leaflet',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container');if(native){await p.waitForSelector('[data-map-engine=maplibre]',{timeout:8000});await p.waitForFunction(()=>__qaMap.gl.isStyleLoaded()&&__qaMap.geoLayers.size>0,{},{timeout:10000});}await p.waitForTimeout(700);await snap('01 Map and pins');
+if(process.env.QA_NATIVE_STARTUP==='1'){
+ const engine=startupRequests.find(r=>r.path.endsWith('/maplibre-gl.mjs')),style=startupRequests.find(r=>r.host==='tiles.openfreemap.org'),countries=startupRequests.find(r=>r.host==='raw.githubusercontent.com');
+ if(!engine||!style||!countries||Math.abs(engine.time-style.time)>300)throw Error('Engine and style requests did not overlap '+JSON.stringify({engine,style,countries}));
+ if(countries.time<Math.max(engine.time,style.time)+300)throw Error('Country geometry requested before basemap startup');
+ if(startupRequests.some(r=>/html2canvas|lz-string/.test(r.path)))throw Error('Optional libraries blocked map boot');
+ const group=await p.evaluate(()=>{const g=[...__qaMap.geoLayers][0];return [{source:__qaMap.gl.getStyle().sources[g.id].maxzoom,layer:__qaMap.gl.getLayer(g.fillId).maxzoom},__qaMap.getZoom()]});
+ if(group[0].source!==7||group[0].layer!==7)throw Error('Country geometry not bounded to country zoom');
+ if(errors.length)throw Error(errors.join('; '));
+ console.log('PASS: engine and style requests overlap by '+(350-Math.abs(engine.time-style.time))+'ms of injected 350ms latency; boundaries follow basemap; export/import libraries deferred; country overlay limited to its visible zoom range.');await b.close();return;
+}
 if(process.env.QA_NATIVE_WHEEL==='1'){
  if(!native)throw Error('Native engine expected');
  const zoom=()=>p.evaluate(()=>__qaMap.getZoom());

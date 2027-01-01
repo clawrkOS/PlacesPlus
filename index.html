@@ -16,6 +16,11 @@
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
+    <!-- Begin map dependencies while the remaining UI markup is parsed. -->
+    <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
+    <link rel="modulepreload" href="https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.mjs" crossorigin>
+    <link rel="modulepreload" href="./places-map-engine.js">
+    <link rel="preload" href="https://tiles.openfreemap.org/styles/positron" as="fetch" crossorigin>
     <!-- Leaflet CSS & JS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.css" />
@@ -26,9 +31,6 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 
-    <!-- Legacy incoming link decoder and map snapshots -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
     <style>
         :root {
@@ -1493,6 +1495,18 @@
             try{const saved=localStorage.getItem('places_plus_map_style_v1');if(['light','dark','satellite'].includes(saved))initialMapTheme=saved;}catch{}
             try{const {createMapFacade}=await import('./places-map-engine.js');L=await createMapFacade(window.L,initialMapTheme);}
             catch(error){console.warn('Using compatible raster map:',error.message);}
+            // Rarely-used legacy import and image export libraries need not block map startup.
+            const deferredScripts=new Map();
+            function loadExternalScript(url,globalName){
+                if(window[globalName])return Promise.resolve(window[globalName]);
+                if(!deferredScripts.has(url)){
+                    deferredScripts.set(url,new Promise((resolve,reject)=>{
+                        const script=document.createElement('script');script.src=url;script.async=true;
+                        script.onload=()=>resolve(window[globalName]);script.onerror=()=>reject(Error('Optional library unavailable'));document.head.append(script);
+                    }).catch(error=>{deferredScripts.delete(url);throw error}));
+                }
+                return deferredScripts.get(url);
+            }
             const STORAGE_KEY = 'places_plus_travel_data_v4';
             const UI_MODE_KEY = 'places_plus_solid_mode_v1';
             const MAP_STYLE_KEY = 'places_plus_map_style_v1';
@@ -2070,7 +2084,7 @@
             }
 
             // Load World Countries GeoJSON (Prioritizing Natural Earth de-jure / UN boundaries + Crimea normalization)
-            fetch('https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson')
+            Promise.resolve(map.basemapReady).then(()=>fetch('https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson'))
                 .then(r => r.json())
                 .then(data => {
                     worldGeoJsonData = normalizeCrimeaInWorldGeoJson(data);
@@ -5102,7 +5116,8 @@
                             map.getContainer().querySelector('.maplibregl-canvas')?.after(captured);
                             await captured.decode();
                         }
-                        const canvas=await html2canvas(document.body,{useCORS:true,logging:false});
+                        const renderSnapshot=await loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','html2canvas');
+                        const canvas=await renderSnapshot(document.body,{useCORS:true,logging:false});
                         const a=document.createElement('a');a.download='places-plus-world-map.png';a.href=canvas.toDataURL('image/png');a.click();
                     }catch{showToast('Map snapshot unavailable. Please try again.');}
                     finally{captured?.remove();}
@@ -5166,7 +5181,8 @@
                     const decompressedBuffer = await new Response(stream).arrayBuffer();
                     return new TextDecoder().decode(decompressedBuffer);
                 }
-                return LZString.decompressFromEncodedURIComponent(token);
+                const decoder=await loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js','LZString');
+                return decoder.decompressFromEncodedURIComponent(token);
             }
 
             function normalizeSpotName(str) {

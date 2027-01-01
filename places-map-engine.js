@@ -4,8 +4,7 @@ import {styledMap} from './map-styles.js';
 const timeout=(p,ms)=>{let timer;return Promise.race([p,new Promise((_,reject)=>timer=setTimeout(()=>reject(Error('Map engine startup timed out')),ms))]).finally(()=>clearTimeout(timer))};
 export async function createMapFacade(L,defaultTheme='light'){
  if(new URLSearchParams(location.search).get('mapEngine')==='leaflet')return L;
- const GL=await timeout(import('https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.mjs'),8000);
- const initialStyle=await styledMap(defaultTheme);
+ const [GL,initialStyle]=await Promise.all([timeout(import('https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.mjs'),8000),styledMap(defaultTheme)]);
  const vec=point=>L.point(point||[0,0]),ll=coords=>L.latLng(coords),lnglat=coords=>{const p=ll(coords);return[p.lng,p.lat]};
  const boundsOf=b=>L.latLngBounds(b), glBounds=b=>{b=boundsOf(b);return[[b.getWest(),b.getSouth()],[b.getEast(),b.getNorth()]]};
  let uid=0;
@@ -16,7 +15,8 @@ export async function createMapFacade(L,defaultTheme='light'){
    this.gl=new GL.Map({container:this.container,style:initialStyle,center:lnglat(options.center),zoom:options.zoom-1,minZoom:options.minZoom-1,maxZoom:options.maxZoom-1,attributionControl:false,pitchWithRotate:false,dragRotate:false,touchPitch:false,maxPitch:0,renderWorldCopies:true});
    // Wheel sensitivity is independent of the default trackpad and touch-pinch rates.
    this.gl.scrollZoom.setWheelZoomRate(1/310);
-   this.gl.touchZoomRotate.disableRotation();this.container.classList.add('places-gl-map','leaflet-container');this.container.dataset.mapEngine='maplibre';
+   this.gl.touchZoomRotate.disableRotation();
+   this.basemapReady=new Promise(resolve=>{let timer;const done=()=>{clearTimeout(timer);this.gl.off('load',done);resolve()};this.gl.once('load',done);timer=setTimeout(done,1800)});this.container.classList.add('places-gl-map','leaflet-container');this.container.dataset.mapEngine='maplibre';
    this.attributionControl={setPrefix:()=>this.attributionControl};this.credit=document.createElement('div');this.credit.className='leaflet-control-attribution places-gl-credit';this.container.append(this.credit);this.setCredits(defaultTheme);
    for(const type of ['movestart','moveend','zoom','zoomend','resize'])this.gl.on(type,e=>{if(type==='movestart')this.clearHover(e);this.fire(type,e)});
    this.gl.on('style.load',()=>{this.ready=true;for(const group of this.geoLayers)group.sync();});
@@ -100,11 +100,12 @@ export async function createMapFacade(L,defaultTheme='light'){
   properties(f){const s=f.style;return{ppIndex:f.index,fillColor:s.fillColor||s.color||'#fff',strokeColor:s.color||'#fff',fillOpacity:s.fillOpacity??.1,lineOpacity:s.opacity??1,lineWidth:s.weight??1}}
   data(){return this.sourceData??=( {type:'FeatureCollection',features:this.features.map(f=>({type:'Feature',id:f.index,geometry:f.feature.geometry,properties:this.properties(f)}))} )}
   value(key){return ['coalesce',['feature-state',key],['get',key]]}
-  specs(){const opacity=this.opacity();return[{id:this.fillId,type:'fill',source:this.id,paint:{'fill-color':this.value('fillColor'),'fill-opacity':['*',this.value('fillOpacity'),opacity]}},{id:this.lineId,type:'line',source:this.id,paint:{'line-color':this.value('strokeColor'),'line-opacity':['*',this.value('lineOpacity'),opacity],'line-width':this.value('lineWidth')}}]}
-  inject(style){style.sources[this.id]={type:'geojson',data:this.data()};for(const f of this.features)this.dirty.add(f);const i=style.layers.findIndex(l=>l.type==='symbol');style.layers.splice(i<0?style.layers.length:i,0,...this.specs())}
+  specs(){const opacity=this.opacity(),zoomLimit=this.options.pane==='countryStatusPane'?{maxzoom:7}:{};return[{id:this.fillId,type:'fill',source:this.id,...zoomLimit,paint:{'fill-color':this.value('fillColor'),'fill-opacity':['*',this.value('fillOpacity'),opacity]}},{id:this.lineId,type:'line',source:this.id,...zoomLimit,paint:{'line-color':this.value('strokeColor'),'line-opacity':['*',this.value('lineOpacity'),opacity],'line-width':this.value('lineWidth')}}]}
+  sourceSpec(){return{type:'geojson',data:this.data(),...(this.options.pane==='countryStatusPane'?{maxzoom:7}:{})}}
+  inject(style){style.sources[this.id]=this.sourceSpec();for(const f of this.features)this.dirty.add(f);const i=style.layers.findIndex(l=>l.type==='symbol');style.layers.splice(i<0?style.layers.length:i,0,...this.specs())}
   onAdd(map){this.map=map;this.pane=map.panes.get(this.options.pane);map.geoLayers.add(this);if(this.pane){this.observer=new MutationObserver(()=>this.updateOpacity());this.observer.observe(this.pane,{attributes:true,attributeFilter:['style','class']});}this.sync()}
   updateOpacity(){const gl=this.map?.gl;if(!gl)return;const o=this.opacity();if(gl.getLayer(this.fillId))gl.setPaintProperty(this.fillId,'fill-opacity',['*',this.value('fillOpacity'),o]);if(gl.getLayer(this.lineId))gl.setPaintProperty(this.lineId,'line-opacity',['*',this.value('lineOpacity'),o]);}
-  sync(){const gl=this.map?.gl;if(!gl||!this.map.ready)return;try{if(!gl.getSource(this.id))gl.addSource(this.id,{type:'geojson',data:this.data()});const before=gl.getStyle().layers.find(l=>l.type==='symbol')?.id;for(const spec of this.specs())if(!gl.getLayer(spec.id))gl.addLayer(spec,before);this.flush();}catch(e){console.warn('Map overlay:',e.message)}}
+  sync(){const gl=this.map?.gl;if(!gl||!this.map.ready)return;try{if(!gl.getSource(this.id))gl.addSource(this.id,this.sourceSpec());const before=gl.getStyle().layers.find(l=>l.type==='symbol')?.id;for(const spec of this.specs())if(!gl.getLayer(spec.id))gl.addLayer(spec,before);this.flush();}catch(e){console.warn('Map overlay:',e.message)}}
   schedule(feature){this.dirty.add(feature);if(!this.map||this.frame)return;this.frame=requestAnimationFrame(()=>{this.frame=0;this.flush()});}
   flush(){const gl=this.map?.gl;if(!gl?.getSource(this.id))return;for(const f of this.dirty)gl.setFeatureState({source:this.id,id:f.index},this.properties(f));this.dirty.clear();}
   onRemove(map){this.observer?.disconnect();if(this.frame)cancelAnimationFrame(this.frame);this.frame=0;map.geoLayers.delete(this);const gl=map.gl;for(const id of [this.lineId,this.fillId])if(gl.getLayer(id))gl.removeLayer(id);if(gl.getSource(this.id))gl.removeSource(this.id);this.map=null;}
