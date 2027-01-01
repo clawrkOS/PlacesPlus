@@ -1104,7 +1104,7 @@
                         <p data-email></p>
                         <div class="account-name-row"><label>Display name<input data-name maxlength="80" required></label><button type="button" data-rename>Save</button></div>
                         <button type="button" data-import>Copy local places into account</button>
-                        <section data-planning-sync class="planning-sync-card"><strong>Planning sync</strong><p data-planning-status role="status">On this device only. Enable to upload existing planning to your private account.</p><button type="button" class="glass-btn" data-planning-toggle>Enable sync</button><div data-planning-conflicts></div></section>
+                        <section data-planning-sync class="planning-sync-card"><strong>Planning sync</strong><p data-planning-status role="status">Planning sync pending…</p><button type="button" class="glass-btn" data-planning-toggle>Pause sync</button><div data-planning-conflicts></div></section>
                         <button type="button" data-logout>Sign out</button>
                         </section>
                         <section data-account-section="sharing" class="account-content-section" hidden>
@@ -1211,6 +1211,9 @@
                 <span>In this map area</span><span class="ios-switch" aria-hidden="true"><span class="ios-switch-thumb"></span></span>
             </button>
             <div class="saved-filter-fields">
+                <label data-country-filter class="saved-filter-field"><span>Saved places</span>
+                    <select id="filterCountryScopeSelect" aria-label="Filter countries by saved places" class="glass-input add-field"><option value="with">With saved places</option><option value="all">All countries</option><option value="without">No saved places</option></select>
+                </label>
                 <label data-country-filter class="saved-filter-field"><span>Continent</span>
                     <select id="filterContinentSelect" aria-label="Filter continent" class="glass-input add-field">
                         <option value="all">All continents</option><option>Europe</option><option>Asia</option><option>North America</option><option>South America</option><option>Africa</option><option>Oceania</option>
@@ -1427,7 +1430,6 @@
                         <div class="add-photo-heading">
                             <div class="photo-heading-title"><h3 class="add-field-label">Photos</h3><span id="photoCountLabel">0 of 3</span></div>
                             <div class="photo-heading-tools">
-                                <label class="add-auto-photo" title="Automatically find matching photos"><input id="autoFindPhotos" type="checkbox" checked aria-label="Automatically find matching photos"/><span class="photo-switch" aria-hidden="true"></span> Auto</label>
                                 <details id="photoCreditMenu" class="photo-credit-menu"><summary aria-label="Photo credits" title="Photo credits"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></summary><div class="photo-credit-panel"><strong>Photo credits</strong><div id="spotPhotoCredits" class="photo-credits"></div><p class="add-helper">Made with Openverse; not endorsed by Openverse.</p></div></details>
                             </div>
                         </div>
@@ -1435,21 +1437,28 @@
                         <div class="add-photo-actions">
                             <button id="autoFetchSpotPhotosBtn" type="button" title="Find place photos" class="glass-btn"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span id="photoFindLabel">Find photos</span></button>
                             <label title="Upload Photo" class="glass-btn add-upload"><i class="fa-solid fa-arrow-up-from-bracket"></i> Upload<input id="spotPhotoFileInput" type="file" accept="image/*" multiple class="hidden"/></label>
-                            <button type="button" id="togglePhotoLinkBtn" class="glass-btn" aria-controls="addPhotoLinkRow" aria-expanded="false"><i class="fa-solid fa-link"></i> Link</button>
+                            <button type="button" id="togglePhotoLinkBtn" class="glass-btn" aria-controls="addPhotoLinkRow" aria-expanded="false"><i class="fa-solid fa-link"></i> Web photo</button>
                         </div>
-                        <div id="addPhotoLinkRow" class="add-photo-link" hidden><input id="spotPhotoInput" type="text" aria-label="Image URL" placeholder="Image URL or paste image" autocomplete="off" class="glass-input add-field"/><button id="addSpotPhotoUrlBtn" type="button" title="Add Image URL" class="glass-btn">Add</button></div>
+                        <div id="addPhotoLinkRow" class="add-photo-link" hidden><a id="photoGoogleSearch" class="glass-btn photo-google-search" target="_blank" rel="noopener noreferrer" hidden>Search Google Images <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a><div class="photo-link-input-row"><input id="spotPhotoInput" type="text" aria-label="Image URL" placeholder="Paste image address" autocomplete="off" class="glass-input add-field"/><button id="addSpotPhotoUrlBtn" type="button" title="Add Image URL" class="glass-btn">Add</button></div><p id="photoLinkStatus" class="add-helper" role="status"></p></div>
                         <p id="photoLookupStatus" role="status" class="add-helper"></p>
-                        <section id="photoSuggestionPicker" hidden aria-label="Optional photo suggestions"><div class="photo-suggestion-heading"><span>Photo suggestions</span><button type="button" id="closePhotoSuggestionsBtn" class="glass-btn" aria-label="Close suggestions"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div><p class="add-helper">Select photos that match the place.</p><div id="photoSuggestionGrid"></div></section>
+                        <section id="photoSuggestionPicker" hidden aria-label="Photo suggestions"><div class="photo-suggestion-heading"><span>Choose photos</span><span id="photoSuggestionCount" role="status">0 selected</span></div><p class="add-helper">Check the location before adding. Suggestions are not verified.</p><div id="photoSuggestionGrid"></div><button type="button" id="morePhotoSuggestionsBtn" class="glass-btn" hidden>Show more</button><div class="photo-suggestion-actions"><button type="button" id="closePhotoSuggestionsBtn" class="glass-btn">Cancel</button><button type="button" id="addPhotoSuggestionsBtn" class="glass-btn" disabled>Add selected</button></div></section>
                     </section>
-                    <details id="addNotesDetails" class="add-details"><summary>Notes &amp; tags</summary>
-                        <label class="add-field-label" for="spotNotesInput">Notes</label><textarea id="spotNotesInput" rows="3" placeholder="What do you want to remember?" class="glass-input add-field"></textarea>
-                        <label class="add-field-label" for="spotTagsInput">Tags</label><input id="spotTagsInput" type="text" autocomplete="off" enterkeyhint="done" placeholder="#sunset #coffee" class="glass-input add-field"/>
+                    <section id="addNotesDetails" class="place-content-section" aria-labelledby="placeContentHeading">
+                        <h3 id="placeContentHeading" class="add-field-label">Notes &amp; tags</h3>
+                        <div class="place-content-card glass-card-inner">
+                            <label class="sr-only" for="spotNotesInput">Notes</label><textarea id="spotNotesInput" rows="3" placeholder="What do you want to remember?" class="add-field"></textarea>
+                            <div class="place-content-tags">
+                                <label for="spotTagsInput" class="place-content-tag-label"><i class="fa-solid fa-hashtag" aria-hidden="true"></i><span>Tags</span></label><input id="spotTagsInput" type="text" autocomplete="off" enterkeyhint="done" placeholder="sunset, coffee" class="add-field"/>
+                            </div>
+                        </div>
+                    </section>
+                    <details id="addCoordinatesDetails" class="add-details place-advanced"><summary>Advanced</summary>
+                        <div class="add-coordinates">
+                            <label>Latitude<input id="spotLatInput" type="number" step="any" placeholder="e.g. 48.8584" class="glass-input add-field"/></label>
+                            <label>Longitude<input id="spotLngInput" type="number" step="any" placeholder="e.g. 2.2945" class="glass-input add-field"/></label>
+                        </div>
+                        <details id="libraryPlanningEditor" class="add-details place-organize" hidden></details>
                     </details>
-                    <details id="libraryPlanningEditor" class="add-details" hidden></details>
-                    <details id="addCoordinatesDetails" class="add-details"><summary>Coordinates</summary><div class="add-coordinates">
-                        <label>Latitude<input id="spotLatInput" type="number" step="any" placeholder="e.g. 48.8584" class="glass-input add-field"/></label>
-                        <label>Longitude<input id="spotLngInput" type="number" step="any" placeholder="e.g. 2.2945" class="glass-input add-field"/></label>
-                    </div></details>
                 </form>
             </div>
             <div id="inspectorSaveActions" hidden class="drawer-morph-fade shrink-0 px-4 pb-4 pt-2">
@@ -1627,6 +1636,7 @@
     </style>
     <link rel="stylesheet" href="ui-refinements.css">
     <link rel="stylesheet" href="profile-shell.css">
+    <link rel="stylesheet" href="editor-content.css">
     <link rel="stylesheet" href="profile-avatar.css">
     <script src="profile-avatar.js"></script>
     <link rel="stylesheet" href="private-circle.css">
@@ -1746,7 +1756,7 @@
             let activeInspectorCountry = null;
             let lastActiveCountry = null;
             let isQuickImportDraftMode = false;
-            let activeSidebarStatusFilter = 'all';
+            let activeSidebarStatusFilter = 'all',activeCountryScope='with';
             const initialSavedView=readSavedView();
             let savedBrowseMode=initialSavedView,savedSortMode=readSavedSort();
             const expandedSavedCollections=new Set();
@@ -1759,7 +1769,7 @@
                 editorPanel:document.getElementById('libraryPlanningEditor'),
                 onChange:key=>{if(key)expandedSavedCollections.add(key);renderBucketListSidebar();},
                 notify:showToast,confirm:(message,action)=>window.confirmPlacesAction(message,action),
-                openPlace:(country,id)=>{openEditSpotInInspector(country,id);if(document.getElementById('editingSpotId').value===id)document.getElementById('libraryPlanningEditor').open=true;}
+                openPlace:(country,id)=>{openEditSpotInInspector(country,id);if(document.getElementById('editingSpotId').value===id){document.getElementById('addCoordinatesDetails').open=true;document.getElementById('libraryPlanningEditor').open=true;}}
             });
             let activeSidebarCatFilter = 'all',activePlaceStatusFilter='all';
             let activeSidebarContinentFilter = 'all';
@@ -1770,7 +1780,7 @@
             let selectedSpotVisited = false;
             let currentSpotPhotos = [];
             let currentSpotPhotoCredits = {};
-            let photoLookupGeneration=0, lastAutomaticPhotoQuery='';
+            let photoLookupGeneration=0;
             const draftApi=window.PlacesDraftRecovery;
             const draftStore=draftApi.createStore(()=>sessionStorage);
             const requestGates=Object.fromEntries(['global','country','add','import','pick','photo'].map(key=>[key,draftApi.createRequestGate()]));
@@ -1807,9 +1817,15 @@
                             canvas.height = targetH;
                             const ctx = canvas.getContext('2d');
                             ctx.drawImage(img, 0, 0, targetW, targetH);
-                            const dataUrl = canvas.toDataURL('image/jpeg', quality);
                             URL.revokeObjectURL(objectUrl);
-                            resolve(dataUrl);
+                            if(!canvas.toBlob){resolve(canvas.toDataURL('image/jpeg',quality));return;}
+                            canvas.toBlob(blob=>{
+                                if(!blob){reject(Error('Image encoding failed'));return;}
+                                const reader=new FileReader();
+                                reader.onload=()=>resolve(String(reader.result));
+                                reader.onerror=()=>reject(Error('Image read failed'));
+                                reader.readAsDataURL(blob);
+                            },'image/jpeg',quality);
                         } catch (err) {
                             URL.revokeObjectURL(objectUrl);
                             reject(err);
@@ -1823,15 +1839,12 @@
                 });
             }
 
-            async function uploadImageDataUrlToCloud(dataUrl) { return dataUrl; }
-
             function renderSpotPhotoPreviewStrip() {
                 const strip = document.getElementById('spotPhotoPreviewStrip');
                 if (!strip) return;
                 const count = currentSpotPhotos.length;
                 document.getElementById('photoCountLabel').textContent = `${count} of 3`;
                 document.getElementById('spotPhotoCredits').innerHTML = photoCreditsHtml(currentSpotPhotos, photoCreditsFor(currentSpotPhotos,currentSpotPhotoCredits));
-                if(count && !document.getElementById('autoFetchSpotPhotosBtn').disabled) document.getElementById('photoLookupStatus').textContent='';
                 strip.classList.remove('hidden');
                 strip.innerHTML = currentSpotPhotos.slice(0, 3).map((src, idx) => `
                     <div class="spot-photo-thumb">
@@ -1854,6 +1867,7 @@
                         }
                     });
                 });
+                if(!document.getElementById('photoSuggestionPicker').hidden)updatePhotoChoices();
                 scheduleReloadDraft();
             }
 
@@ -1868,30 +1882,6 @@
                 currentSpotPhotos.push(clean);
                 renderSpotPhotoPreviewStrip();
                 return true;
-            }
-
-            function extractMapsLinkImage(htmlString) {
-                if (!htmlString || typeof htmlString !== 'string') return '';
-                const patterns = [
-                    /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i,
-                    /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i,
-                    /<meta[^>]+(?:name|property)=["']twitter:image["'][^>]+content=["']([^"']+)["']/i,
-                    /<meta[^>]+content=["']([^"']+)["'][^>]+(?:name|property)=["']twitter:image["']/i
-                ];
-                for (const rx of patterns) {
-                    const m = htmlString.match(rx);
-                    if (m && m[1]) {
-                        const url = m[1].replace(/&amp;/g, '&').trim();
-                        if (
-                            /^https?:\/\//i.test(url) &&
-                            /(?:lh3\.googleusercontent\.com|lh5\.googleusercontent\.com|streetviewpixels)/i.test(url) &&
-                            !/(?:maps\.gstatic\.com|staticmap|googlelogo)/i.test(url)
-                        ) {
-                            return url.replace(/^http:\/\//i, 'https://');
-                        }
-                    }
-                }
-                return '';
             }
 
             const fetchedPhotoCredits = new Map();
@@ -1917,33 +1907,6 @@
                 }
                 return result;
             }
-            async function fetchPlacePhotosAuto(name,lat,lng,countryName='',limit=3){
-                const result=await searchPlacePhotos(name,lat,lng,countryName,limit);
-                return result.matches.map(item=>item.src);
-            }
-
-            async function backgroundAutoFetchPhotosForSpot(countryName, spotId) {
-                if (!countryName || !spotId || !cloudController?.active()) return;
-                const cObj = appData.countries[countryName];
-                if (!cObj || !Array.isArray(cObj.spots)) return;
-                const spot = cObj.spots.find(s => s.id === spotId);
-                const owner=approvedUserId();
-                if (!spot || (Array.isArray(spot.photos) && spot.photos.length > 0)) return;
-
-                try {
-                    const fetched = await fetchPlacePhotosAuto(spot.name, spot.lat, spot.lng, countryName, 3);
-                    if (!owner || approvedUserId()!==owner || !Array.isArray(fetched) || fetched.length === 0) return;
-                    const currentCountryObj = appData.countries[countryName];
-                    const liveSpot = currentCountryObj && Array.isArray(currentCountryObj.spots)
-                        ? currentCountryObj.spots.find(s => s.id === spotId)
-                        : null;
-                    if (!liveSpot || liveSpot.name!==spot.name || liveSpot.lat!==spot.lat || liveSpot.lng!==spot.lng || (Array.isArray(liveSpot.photos) && liveSpot.photos.length > 0)) return;
-                    liveSpot.photos = fetched.slice(0, 3);
-                    liveSpot.photoCredits = photoCreditsFor(liveSpot.photos);
-                    saveAppData();
-                } catch (err) {}
-            }
-
             function isDraftCountryName(name) {
                 if (!name || typeof name !== 'string') return true;
                 const clean = name.trim();
@@ -2766,6 +2729,7 @@
             }
             function syncAccountEditingUI(active){
                 const nextOwner=active?approvedUserId():null;
+                if(nextOwner!==mapVisibilityOwner){activeCountryScope=readCountryScope(nextOwner);document.getElementById('filterCountryScopeSelect').value=activeCountryScope;}
                 if(!active||nextOwner!==mapVisibilityOwner){closeMapToolSurfaces(false);resetMapVisibility();}
                 mapVisibilityOwner=nextOwner;
                 if(active){mapTools?.refresh();mapToolsHub?.refresh();}
@@ -3184,7 +3148,7 @@
 
             function updatePlacesFilterIndicatorUI() {
                 window.PlacesSelects?.syncAll();
-                const hasActiveFilters = savedBrowseMode==='countries'?(activeSidebarStatusFilter!=='all'||activeSidebarContinentFilter!=='all'):savedBrowseMode==='places'?(activeSidebarCatFilter!=='all'||activePlaceStatusFilter!=='all'||savedAreaFilter.enabled||savedSortMode==='nearby'):false;
+                const hasActiveFilters = savedBrowseMode==='countries'?(activeCountryScope!=='with'||activeSidebarStatusFilter!=='all'||activeSidebarContinentFilter!=='all'):savedBrowseMode==='places'?(activeSidebarCatFilter!=='all'||activePlaceStatusFilter!=='all'||savedAreaFilter.enabled||savedSortMode==='nearby'):false;
                 if (placesFilterActiveDot) {
                     placesFilterActiveDot.classList.toggle('hidden', !hasActiveFilters);
                 }
@@ -3223,8 +3187,9 @@
                 container.dataset.libraryTask=savedBrowseMode;
                 document.getElementById('bucketListSidebar').dataset.libraryTask=savedBrowseMode;
                 container.classList.remove('saved-folder-library');
+                const scopedCountryEntries=allSavedEntries.filter(([,c])=>activeCountryScope==='all'||(activeCountryScope==='with')===(Array.isArray(c.spots)&&c.spots.length>0));
                 const filteredEntries = [], preSearchEntries=[];
-                allSavedEntries.forEach(([countryName, cData]) => {
+                (savedBrowseMode==='countries'?scopedCountryEntries:allSavedEntries).forEach(([countryName, cData]) => {
                     if (savedBrowseMode==='countries'&&activeSidebarStatusFilter !== 'all' && cData.status !== activeSidebarStatusFilter) {
                         return;
                     }
@@ -3273,25 +3238,30 @@
                 filteredMapSelection=filteredEntries.flatMap(({countryName,spots})=>spots.map(spot=>({countryName,spot}))).filter(({spot})=>Number.isFinite(spot.lat)&&Number.isFinite(spot.lng));
                 filteredMapSelectionLabel=savedBrowseMode==='places'&&savedAreaFilter.enabled?'In this map area':searchQ||activeSidebarStatusFilter!=='all'||activeSidebarCatFilter!=='all'||activePlaceStatusFilter!=='all'||activeSidebarContinentFilter!=='all'?'Filtered places':'Saved places';
                 const matchedPlaces=filteredEntries.reduce((n,e)=>n+e.spots.length,0);
-                const countText=savedBrowseMode==='countries'?(filteredEntries.length===allSavedEntries.length?filteredEntries.length+' countries':filteredEntries.length+' of '+allSavedEntries.length+' countries'):matchedPlaces===libraryCount?libraryCount+' '+(libraryCount===1?'place':'places'):matchedPlaces+' of '+libraryCount+' saved places';
+                const countryCount=filteredEntries.length===scopedCountryEntries.length?filteredEntries.length+' '+(filteredEntries.length===1?'country':'countries'):filteredEntries.length+' of '+scopedCountryEntries.length+' countries';
+                const countryScopeText=activeCountryScope==='with'?' with places':activeCountryScope==='without'?' without places':'';
+                const countText=savedBrowseMode==='countries'?countryCount+countryScopeText:matchedPlaces===libraryCount?libraryCount+' '+(libraryCount===1?'place':'places'):matchedPlaces+' of '+libraryCount+' saved places';
                 const countEl=document.getElementById('savedLibraryCount');if(countEl.textContent!==countText)countEl.textContent=countText;
                 const showFilteredMapBtn=document.getElementById('showFilteredMapBtn');
                 syncSavedMapFooter();
 
                 if (filteredEntries.length === 0 && savedBrowseMode!=='collections') {
                     const emptyArea=savedAreaFilter.enabled&&allSavedEntries.length>0;
+                    const emptyCountryScope=savedBrowseMode==='countries'&&activeCountryScope!=='all'&&allSavedEntries.length>0;
                     const emptyText = (savedBrowseMode==='places'?libraryCount===0:allSavedEntries.length===0)
                         ? 'Click any country on the map or use the top-right pin button to start building your Places list.'
-                        : emptyArea?'No saved places in this area match your filters.':'No saved places match your current search or filters.';
+                        : emptyArea?'No saved places in this area match your filters.':emptyCountryScope?'Try the other country scope.':savedBrowseMode==='countries'?'No countries match your current search or filters.':'No saved places match your current search or filters.';
                     container.innerHTML = `
                         <div class="p-5 rounded-2xl glass-card-inner text-center space-y-1.5">
                             <div class="text-[13px] font-medium text-white">${(savedBrowseMode==='places'?libraryCount===0:allSavedEntries.length===0)?'Nothing saved yet':savedBrowseMode==='countries'?'No matching countries':'No matching places'}</div>
                             <p class="text-[12px] text-[#dbdbdb]/60 leading-relaxed">${emptyText}</p>
                             ${emptyArea?'<button id="clearSavedAreaFilterBtn" type="button" class="glass-btn saved-area-clear">Clear area filter</button>':''}
+                            ${emptyCountryScope?'<button id="showAllSavedCountriesBtn" type="button" class="glass-btn saved-area-clear">Show all countries</button>':''}
                         </div>
                     `;
                     container.classList.remove('large-saved-list');
                     savedLibrary.refresh();
+                    container.querySelector('#showAllSavedCountriesBtn')?.addEventListener('click',()=>{setCountryScope('all',true);document.getElementById('togglePlacesFilterPopoverBtn').focus({preventScroll:true});});
                     container.querySelector('#clearSavedAreaFilterBtn')?.addEventListener('click',()=>{
                         setSavedAreaFilter(false);
                         document.getElementById('togglePlacesFilterPopoverBtn').focus({preventScroll:true});
@@ -3355,14 +3325,16 @@
                     }));
 
                 }else{
-                    const statusGroups=[['want','Want to go'],['visited','Visited'],['none','Other saved countries']];
-                    container.innerHTML=statusGroups.map(([status,label])=>{
-                        const entries=filteredEntries.filter(({cData})=>status==='none'?!['want','visited'].includes(cData.status):cData.status===status);
+                    const placeGroups=[['with','With saved places'],['without','No saved places']];
+                    container.innerHTML=placeGroups.map(([scope,label])=>{
+                        const entries=filteredEntries.filter(({cData})=>(scope==='with')===(Array.isArray(cData.spots)&&cData.spots.length>0));
                         if(!entries.length)return '';
-                        return '<section class="country-library-group"><h3>'+label+' <span>'+entries.length+'</span></h3>'+entries.map(({countryName,cData,spots})=>{
+                        return '<section class="country-library-group" data-country-group="'+scope+'"><h3>'+label+' <span>'+entries.length+'</span></h3>'+entries.map(({countryName,cData,spots})=>{
                             const expanded=expandedCountriesInDrawer.has(countryName)||Boolean(searchQ);
                             const count=spots.length+' '+(spots.length===1?'place':'places');
-                            return `<article class="country-library-row"><div class="country-library-main"><button type="button" data-sidebar-open-country="${escapeHtml(countryName)}" aria-label="Open ${escapeHtml(countryName)} on map"><strong>${escapeHtml(countryName)}</strong></button>${spots.length?`<button type="button" data-sidebar-toggle-country="${escapeHtml(countryName)}" class="country-library-expand" aria-expanded="${expanded}" aria-label="${expanded?'Collapse':'Expand'} ${escapeHtml(countryName)}, ${count}"><span>${count}</span><i class="fa-solid fa-chevron-${expanded?'up':'down'}" aria-hidden="true"></i></button>`:`<span class="country-library-empty">0 places</span>`}</div>${expanded&&spots.length?`<div class="country-spot-list">${spots.map(spot=>row({countryName,spot},categoryFor(spot.category).label)).join('')}</div>`:''}</article>`;
+                            const statusLabel=cData.status==='want'?'Want to go':cData.status==='visited'?'Visited':'';
+                            const status=statusLabel?`<span class="country-library-status" data-country-status="${cData.status}">${statusLabel}</span>`:'';
+                            return `<article class="country-library-row"><div class="country-library-main"><button type="button" data-sidebar-open-country="${escapeHtml(countryName)}" aria-label="Open ${escapeHtml(countryName)} on map${statusLabel?', '+statusLabel:''}"><strong>${escapeHtml(countryName)}</strong>${scope==='with'?status:''}</button>${scope==='with'?`<button type="button" data-sidebar-toggle-country="${escapeHtml(countryName)}" class="country-library-expand" aria-expanded="${expanded}" aria-label="${expanded?'Collapse':'Expand'} ${escapeHtml(countryName)}, ${count}"><span>${count}</span><i class="fa-solid fa-chevron-${expanded?'up':'down'}" aria-hidden="true"></i></button>`:status}</div>${expanded&&spots.length?`<div class="country-spot-list">${spots.map(spot=>row({countryName,spot},categoryFor(spot.category).label)).join('')}</div>`:''}</article>`;
                         }).join('')+'</section>';
                     }).join('');
                 }
@@ -3450,13 +3422,23 @@
                 document.getElementById('savedFilterHeading').textContent=selected==='countries'?'Filter countries':'Filter places';
                 document.getElementById('savedSortSelect').value=savedSortMode;
                 document.getElementById('filterPlaceStatusSelect').value=activePlaceStatusFilter;
+                document.getElementById('filterCountryScopeSelect').value=activeCountryScope;
+            }
+            function validCountryScope(value){return ['all','with','without'].includes(value)?value:'with';}
+            function readCountryScope(owner=cloudController?.getApprovedUserId?.()||null){
+                if(!owner)return 'with';try{return validCountryScope(localStorage.getItem('placesplus.country-scope.v1.'+owner));}catch{return 'with';}
+            }
+            function setCountryScope(value,persist=false){
+                activeCountryScope=validCountryScope(value);document.getElementById('filterCountryScopeSelect').value=activeCountryScope;
+                if(persist){const owner=cloudController?.getApprovedUserId?.();if(owner)try{localStorage.setItem('placesplus.country-scope.v1.'+owner,activeCountryScope);}catch{}}
+                updatePlacesFilterIndicatorUI();renderBucketListSidebar();
             }
             function resetTaskFilters(){
-                activeSidebarStatusFilter='all';activeSidebarCatFilter='all';activePlaceStatusFilter='all';activeSidebarContinentFilter='all';
+                activeSidebarStatusFilter='all';activeSidebarCatFilter='all';activePlaceStatusFilter='all';activeSidebarContinentFilter='all';activeCountryScope=readCountryScope();
                 savedAreaFilter.set(false);syncSavedAreaFilter();clearMapFocus();
                 if(sidebarStatusThumb)sidebarStatusThumb.style.transform='translateX(0%)';
                 document.querySelectorAll('.sidebar-filter-btn').forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'));
-                document.getElementById('filterCategorySelect').value='all';document.getElementById('filterContinentSelect').value='all';document.getElementById('filterPlaceStatusSelect').value='all';
+                document.getElementById('filterCategorySelect').value='all';document.getElementById('filterContinentSelect').value='all';document.getElementById('filterPlaceStatusSelect').value='all';document.getElementById('filterCountryScopeSelect').value=activeCountryScope;
             }
             function setSavedMode(mode){
                 if(!SAVED_VIEWS.has(mode))mode='places';
@@ -3557,12 +3539,14 @@
                 activeSidebarCatFilter=event.target.value;updatePlacesFilterIndicatorUI();renderBucketListSidebar();
             });
 
+            document.getElementById('filterCountryScopeSelect').addEventListener('change',event=>setCountryScope(event.target.value,true));
             document.getElementById('filterContinentSelect').addEventListener('change',event=>{
                 activeSidebarContinentFilter=event.target.value;updatePlacesFilterIndicatorUI();renderBucketListSidebar();
             });
 
             document.getElementById('resetPlacesFiltersBtn').addEventListener('click', () => {
                 resetTaskFilters();
+                if(savedBrowseMode==='countries'){setCountryScope('with',true);return;}
                 if(savedBrowseMode==='places'){savedSortMode='name';document.getElementById('savedSortSelect').value='name';try{localStorage.setItem('places_plus_saved_sort_v1','name');}catch{}}
                 updatePlacesFilterIndicatorUI();renderBucketListSidebar();
             });
@@ -3940,8 +3924,7 @@
                 renderSpotPhotoPreviewStrip();
                 updateSpotFormControls();
                 document.getElementById('saveSpotSubmitBtn').textContent = 'Save changes';
-                document.getElementById('addCoordinatesDetails').open = spot.lat != null && spot.lng != null;
-                document.getElementById('addNotesDetails').open = Boolean(spot.notes || spot.tags?.length);
+                document.getElementById('addCoordinatesDetails').open = false;
                 libraryPlanning.renderEditor(spot.id);
 
                 switchInspectorTab('add');
@@ -4039,129 +4022,124 @@
             const addSpotPhotoUrlBtn = document.getElementById('addSpotPhotoUrlBtn');
             const photoLinkToggle = document.getElementById('togglePhotoLinkBtn');
             const photoLinkRow = document.getElementById('addPhotoLinkRow');
+            const photoGoogleSearch=document.getElementById('photoGoogleSearch'),photoLinkStatus=document.getElementById('photoLinkStatus');
+            function updateGooglePhotoLink(){
+                const name=document.getElementById('spotNameInput').value.trim(),country=!isDraftCountryName(activeInspectorCountry)?activeInspectorCountry:'';
+                photoGoogleSearch.hidden=!name;
+                if(name)photoGoogleSearch.href='https://www.google.com/search?'+new URLSearchParams({tbm:'isch',q:[name,country].filter(Boolean).join(' ')});
+                else photoGoogleSearch.removeAttribute('href');
+            }
             function setPhotoLinkOpen(open,focus=true) {
                 photoLinkRow.hidden = !open;
                 photoLinkToggle.setAttribute('aria-expanded',String(open));
                 photoLinkToggle.classList.toggle('tonal-pill-selected',open);
-                if(open&&focus) spotPhotoInputEl.focus();
+                photoLinkStatus.textContent='';
+                if(open){updateGooglePhotoLink();if(focus)spotPhotoInputEl.focus();}
             }
+            photoGoogleSearch.addEventListener('click',e=>{updateGooglePhotoLink();if(photoGoogleSearch.hidden)e.preventDefault();});
+            document.getElementById('spotNameInput').addEventListener('input',()=>{if(!photoLinkRow.hidden)updateGooglePhotoLink();});
             photoLinkToggle.addEventListener('click',()=>setPhotoLinkOpen(photoLinkRow.hidden));
             document.addEventListener('click',e=> {
                 const credits=document.getElementById('photoCreditMenu');
                 if(credits.open && !credits.contains(e.target)) credits.open=false;
             });
-
             const spotPhotoFileInputEl = document.getElementById('spotPhotoFileInput');
             const autoFetchSpotPhotosBtn = document.getElementById('autoFetchSpotPhotosBtn');
-            const autoFindPhotos = document.getElementById('autoFindPhotos');
-            try { autoFindPhotos.checked = localStorage.getItem('placesplus_auto_find_photos') !== 'off'; } catch {}
-            autoFindPhotos.addEventListener('change', () => {
-                try { localStorage.setItem('placesplus_auto_find_photos',autoFindPhotos.checked?'on':'off'); } catch {}
-                renderSpotPhotoPreviewStrip();
+            let photoWork=null;
+            const newPhotoWork=()=>({owner:approvedUserId(),context:photoDraftContext()});
+            const photoWorkCurrent=work=>work&&work===photoWork&&work.owner&&approvedUserId()===work.owner&&photoDraftContext()===work.context&&currentInspectorTab==='add';
+            function photoWorkBusy(){return photoWorkCurrent(photoWork);}
+            function finishPhotoWork(work){if(photoWork===work){photoWork=null;spotPhotoFileInputEl.disabled=false;addSpotPhotoUrlBtn.disabled=false;}}
+            function startPhotoWork(){if(photoWorkBusy())return null;const work=newPhotoWork();if(!work.owner)return null;photoWork=work;spotPhotoFileInputEl.disabled=true;addSpotPhotoUrlBtn.disabled=true;return work;}
+            async function tryAddSpotPhotoUrlFromInput() {
+                const val=spotPhotoInputEl.value.trim();
+                if(!val)return;
+                let url;try{url=new URL(val);if(!['http:','https:'].includes(url.protocol)||!url.hostname||url.username||url.password)throw Error();}catch{photoLinkStatus.textContent='Paste a valid image URL.';return;}
+                if(currentSpotPhotos.length>=3){photoLinkStatus.textContent='Remove a photo to add another.';return;}
+                if(currentSpotPhotos.includes(url.href)){photoLinkStatus.textContent='This image is already added.';return;}
+                const work=startPhotoWork();if(!work)return;photoLinkStatus.textContent='Checking image…';
+                try{
+                    await new Promise((resolve,reject)=>{const image=new Image(),timer=setTimeout(()=>{image.src='';reject(Error('Image timed out'));},8000);image.onload=()=>{clearTimeout(timer);resolve();};image.onerror=()=>{clearTimeout(timer);reject(Error('Image could not load'));};image.referrerPolicy='no-referrer';image.src=url.href;});
+                    if(!photoWorkCurrent(work)||spotPhotoInputEl.value.trim()!==val)return;
+                    if(addPhotoToCurrentSpot(url.href)){spotPhotoInputEl.value='';photoLinkStatus.textContent='';}
+                }catch{if(photoWorkCurrent(work)&&spotPhotoInputEl.value.trim()===val)photoLinkStatus.textContent='That link does not load an image. Copy the image address instead.';}
+                finally{finishPhotoWork(work);}
+            }
+            async function preparePhotoFiles(files){
+                const status=document.getElementById('photoLookupStatus');
+                const slots=3-currentSpotPhotos.length;
+                if(!slots){status.textContent='Remove a photo to upload another.';return;}
+                const work=startPhotoWork();if(!work)return;
+                const selected=files.slice(0,slots);let added=0,failed=0;
+                try{
+                    for(const file of selected){
+                        if(!photoWorkCurrent(work)||currentSpotPhotos.length>=3)break;
+                        status.textContent='Preparing '+(added+failed+1)+' of '+selected.length+'…';
+                        try{
+                            const dataUrl=await compressImageFileToDataUrl(file,960,0.8);
+                            if(!photoWorkCurrent(work))break;
+                            if(addPhotoToCurrentSpot(dataUrl))added++;else failed++;
+                        }catch{if(photoWorkCurrent(work))failed++;}
+                    }
+                    if(photoWorkCurrent(work))status.textContent=failed?added+' added · '+failed+' could not be read':files.length>selected.length?added+' added · 3-photo limit':'';
+                }finally{finishPhotoWork(work);}
+            }
+            spotPhotoInputEl.addEventListener('paste',e=>{
+                const img=Array.from(e.clipboardData?.items||[]).find(item=>item.type.startsWith('image/'));
+                if(img){e.preventDefault();const file=img.getAsFile();if(file)preparePhotoFiles([file]);}
+                // Plain text is pasted into the field normally; never auto-add.
             });
-
-            function tryAddSpotPhotoUrlFromInput() {
-                if (!spotPhotoInputEl) return;
-                const val = spotPhotoInputEl.value.trim();
-                if (!val) return;
-                if (/^(?:https?:\/\/|data:image\/)/i.test(val)) {
-                    if (addPhotoToCurrentSpot(val)) {
-                        spotPhotoInputEl.value = '';
-                    }
-                }
-            }
-
-            if (spotPhotoInputEl) {
-                spotPhotoInputEl.addEventListener('paste', async (e) => {
-                    const items = e.clipboardData && e.clipboardData.items ? Array.from(e.clipboardData.items) : [];
-                    const imgItem = items.find(it => it.type && it.type.startsWith('image/'));
-                    if (imgItem) {
-                        e.preventDefault();
-                        if (currentSpotPhotos.length >= 3) {
-                            showToast('Max 3 photos per spot');
-                            return;
-                        }
-                        const file = imgItem.getAsFile();
-                        if (!file) return;
-                        const owner=approvedUserId(),epoch=draftEditEpoch;
-                        try {
-                            const dataUrl = await compressImageFileToDataUrl(file, 960, 0.8);
-                            showToast('Preparing photo…');
-                            const finalUrl = await uploadImageDataUrlToCloud(dataUrl);
-                            if(!owner||approvedUserId()!==owner||draftEditEpoch!==epoch||currentInspectorTab!=='add')return;
-                            if (addPhotoToCurrentSpot(finalUrl)) {
-                                showToast('Image added to draft');
-                            }
-                        } catch (err) {
-                            showToast('Could not read pasted image');
-                        }
-                        return;
-                    }
-
-                    const plainText = (e.clipboardData && e.clipboardData.getData('text/plain') || '').trim();
-                    if (/^https?:\/\//i.test(plainText)) {
-                        const owner=approvedUserId(),epoch=draftEditEpoch;
-                        setTimeout(() => {
-                            if(!owner||approvedUserId()!==owner||draftEditEpoch!==epoch||currentInspectorTab!=='add')return;
-                            if (addPhotoToCurrentSpot(plainText)) {
-                                spotPhotoInputEl.value = '';
-                            }
-                        }, 30);
-                    }
-                });
-
-                spotPhotoInputEl.addEventListener('keydown', (e) => {
-                    if (e.key === 'Enter') {
-                        e.preventDefault();
-                        tryAddSpotPhotoUrlFromInput();
-                    }
-                });
-            }
-
-            if (addSpotPhotoUrlBtn) {
-                addSpotPhotoUrlBtn.addEventListener('click', tryAddSpotPhotoUrlFromInput);
-            }
-
-            if (spotPhotoFileInputEl) {
-                spotPhotoFileInputEl.addEventListener('change', async (e) => {
-                    const files = Array.from(e.target.files || []),owner=approvedUserId(),epoch=draftEditEpoch;
-                    for (const file of files) {
-                        if (currentSpotPhotos.length >= 3) {
-                            showToast('Max 3 photos per spot');
-                            break;
-                        }
-                        try {
-                            const dataUrl = await compressImageFileToDataUrl(file, 960, 0.8);
-                            showToast('Preparing photo…');
-                            const finalUrl = await uploadImageDataUrlToCloud(dataUrl);
-                            if(!owner||approvedUserId()!==owner||draftEditEpoch!==epoch||currentInspectorTab!=='add')break;
-                            addPhotoToCurrentSpot(finalUrl);
-                        } catch (err) {}
-                    }
-                    e.target.value = '';
-                });
-            }
-
+            spotPhotoInputEl.addEventListener('input',()=>{photoLinkStatus.textContent='';});
+            spotPhotoInputEl.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();tryAddSpotPhotoUrlFromInput();}});
+            addSpotPhotoUrlBtn.addEventListener('click',tryAddSpotPhotoUrlFromInput);
+            spotPhotoFileInputEl.addEventListener('change',e=>{const files=Array.from(e.target.files||[]);e.target.value='';if(files.length)preparePhotoFiles(files);});
             const suggestionPicker=document.getElementById('photoSuggestionPicker'),suggestionGrid=document.getElementById('photoSuggestionGrid');
-            function clearPhotoSuggestions(){suggestionPicker.hidden=true;suggestionGrid.replaceChildren();}
+            const suggestionAdd=document.getElementById('addPhotoSuggestionsBtn'),suggestionMore=document.getElementById('morePhotoSuggestionsBtn'),suggestionCount=document.getElementById('photoSuggestionCount');
+            let photoCandidates=[],photoChosen=new Set(),photoVisible=6,photoCandidateOwner=null,photoCandidateContext='';
+            const candidateCurrent=()=>photoCandidateOwner&&approvedUserId()===photoCandidateOwner&&photoDraftContext()===photoCandidateContext&&currentInspectorTab==='add';
+            function clearPhotoSuggestions(){suggestionPicker.hidden=true;suggestionGrid.replaceChildren();photoCandidates=[];photoChosen.clear();photoCandidateOwner=null;photoCandidateContext='';photoVisible=6;}
+            function updatePhotoChoices(){
+                const remaining=Math.max(0,3-currentSpotPhotos.length);
+                for(const src of [...photoChosen])if(currentSpotPhotos.includes(src))photoChosen.delete(src);
+                while(photoChosen.size>remaining)photoChosen.delete([...photoChosen].at(-1));
+                suggestionCount.textContent=remaining?photoChosen.size+' selected · '+remaining+' available':'Remove a photo above to add another';
+                suggestionAdd.disabled=!candidateCurrent()||!photoChosen.size;
+                suggestionAdd.textContent=photoChosen.size?'Add selected ('+photoChosen.size+')':'Add selected';
+                suggestionGrid.querySelectorAll('button[data-photo-candidate]').forEach(btn=>{const src=photoCandidates[Number(btn.dataset.photoCandidate)]?.src,chosen=photoChosen.has(src);btn.setAttribute('aria-pressed',String(chosen));btn.disabled=currentSpotPhotos.includes(src)||(!chosen&&photoChosen.size>=remaining);});
+                suggestionMore.hidden=photoVisible>=photoCandidates.length;
+            }
             document.getElementById('closePhotoSuggestionsBtn').addEventListener('click',clearPhotoSuggestions);
-            function showPhotoSuggestions(items){
+            suggestionAdd.addEventListener('click',()=>{
+                if(!candidateCurrent())return clearPhotoSuggestions();
+                updatePhotoChoices();
+                const selected=new Set(photoChosen);for(const item of photoCandidates)if(selected.has(item.src)&&currentSpotPhotos.length<3)addPhotoToCurrentSpot(item.src);
                 clearPhotoSuggestions();
-                const candidates=items.filter(item=>!currentSpotPhotos.includes(item.src)).slice(0,9);
-                if(!candidates.length||currentSpotPhotos.length>=3)return false;
-                for(const item of candidates){
-                    const button=document.createElement('button');button.type='button';button.className='photo-suggestion';button.title=item.title+' · '+item.provider;
-                    const img=document.createElement('img');img.src=item.src;img.alt=item.title;img.loading='lazy';
+            });
+            function renderPhotoSuggestions(){
+                suggestionGrid.replaceChildren();
+                for(const [i,item] of photoCandidates.slice(0,photoVisible).entries()){
+                    const card=document.createElement('div');card.className='photo-suggestion-card';
+                    const button=document.createElement('button');button.type='button';button.className='photo-suggestion';button.dataset.photoCandidate=i;button.title=item.title+' · '+item.provider;button.setAttribute('aria-pressed','false');
+                    const img=document.createElement('img');img.src=item.src;img.alt='';img.loading='lazy';
                     const title=document.createElement('span');title.textContent=item.title||'Possible match';
-                    const badge=document.createElement('small');badge.textContent=item.nearby?'Nearby':item.provider;
-                    button.append(img,title,badge);button.addEventListener('click',()=>{
-                        if(addPhotoToCurrentSpot(item.src)){button.remove();if(!suggestionGrid.children.length||currentSpotPhotos.length>=3)clearPhotoSuggestions();}
-                    });suggestionGrid.append(button);
+                    const badge=document.createElement('small');badge.textContent=item.nearby?'Nearby · check location':item.confident?'Name match · check location':'Possible match · check location';
+                    button.setAttribute('aria-label',(item.title||'Photo')+' — '+badge.textContent);
+                    const credit=document.createElement('a');credit.className='photo-suggestion-source';credit.href=item.source;credit.target='_blank';credit.rel='noopener noreferrer';credit.textContent=item.provider+' · '+item.license+' · '+(item.creator||'Unknown creator');credit.title=(item.creator||'Unknown creator')+' · '+item.license;
+                    button.append(img,title,badge);button.addEventListener('click',()=>{if(!candidateCurrent()||!button.isConnected)return;if(photoChosen.has(item.src))photoChosen.delete(item.src);else if(photoChosen.size<3-currentSpotPhotos.length&&!currentSpotPhotos.includes(item.src))photoChosen.add(item.src);updatePhotoChoices();});
+                    img.addEventListener('error',()=>{photoChosen.delete(item.src);button.disabled=true;card.hidden=true;updatePhotoChoices();},{once:true});
+                    card.append(button,credit);suggestionGrid.append(card);
                 }
-                suggestionPicker.hidden=false;return true;
+                updatePhotoChoices();
+            }
+            suggestionMore.addEventListener('click',()=>{if(!candidateCurrent())return clearPhotoSuggestions();photoVisible+=6;renderPhotoSuggestions();});
+            function showPhotoSuggestions(items,owner,context){
+                clearPhotoSuggestions();
+                photoCandidates=items.filter(item=>!currentSpotPhotos.includes(item.src)).slice(0,24);
+                if(!photoCandidates.length){setPhotoLinkOpen(true,false);return false;}
+                photoCandidateOwner=owner;photoCandidateContext=context;suggestionPicker.hidden=false;renderPhotoSuggestions();return photoCandidates.length>0;
             }
             function cancelDraftPhotoLookup(){
-                requestGates.photo.cancel();photoLookupGeneration++;lastAutomaticPhotoQuery='';
+                requestGates.photo.cancel();photoLookupGeneration++;photoLinkStatus.textContent='';if(photoWork){photoWork=null;spotPhotoFileInputEl.disabled=false;addSpotPhotoUrlBtn.disabled=false;}
                 clearPhotoSuggestions();
                 const button=document.getElementById('autoFetchSpotPhotosBtn'),icon=button?.querySelector('i');
                 if(icon)icon.className='fa-solid fa-wand-magic-sparkles';
@@ -4171,7 +4149,6 @@
             }
             async function runDraftPhotoLookup(){
                 const status=document.getElementById('photoLookupStatus');
-                if(currentSpotPhotos.length>=3){status.textContent='All 3 photo slots are filled. Remove one to find more.';return;}
                 if(autoFetchSpotPhotosBtn.disabled)return;
                 const nameVal=document.getElementById('spotNameInput').value.trim(),latVal=parseFloat(document.getElementById('spotLatInput').value),lngVal=parseFloat(document.getElementById('spotLngInput').value);
                 const countryVal=!isDraftCountryName(activeInspectorCountry)?activeInspectorCountry:'',generation=++photoLookupGeneration,owner=approvedUserId();
@@ -4183,23 +4160,14 @@
                 const iconEl=autoFetchSpotPhotosBtn.querySelector('i');if(iconEl)iconEl.className='fa-solid fa-circle-notch fa-spin';
                 autoFetchSpotPhotosBtn.disabled=true;autoFetchSpotPhotosBtn.setAttribute('aria-busy','true');document.getElementById('photoFindLabel').textContent='Finding…';status.textContent='Searching for matching photos…';
                 try{
-                    const result=await searchPlacePhotos(nameVal,latVal,lngVal,countryVal,3-currentSpotPhotos.length,[...currentSpotPhotos],ticket.signal);
+                    const result=await searchPlacePhotos(nameVal,latVal,lngVal,countryVal,12,[...currentSpotPhotos],ticket.signal);
                     if(!current())return;
-                    let added=0;for(const item of result.matches)if(currentSpotPhotos.length<3&&addPhotoToCurrentSpot(item.src))added++;
-                    const suggestions=showPhotoSuggestions(result.suggestions);
-                    status.textContent=suggestions?'':added?'':result.failures.length?'Photo search is temporarily limited. Try again or upload your own.':currentSpotPhotos.length?'No additional matching photos. Try an upload or link.':'No matching photos. Upload or add a link.';
-                }catch{if(current())status.textContent='Photo search unavailable. Try again or upload your own.'}
+                    const suggestions=showPhotoSuggestions([...result.matches,...result.suggestions],owner,context);
+                    status.textContent=suggestions?'':result.failures.length?'Photo search is temporarily limited. Try again or upload your own.':currentSpotPhotos.length?'No additional matching photos. Try an upload or link.':'No matching photos. Upload or add a link.';
+                }catch{if(current()){showPhotoSuggestions([],owner,context);status.textContent='Photo search unavailable. Try again or upload your own.';}}
                 finally{if(requestGates.photo.current(ticket)&&photoLookupGeneration===generation){if(iconEl)iconEl.className='fa-solid fa-wand-magic-sparkles';autoFetchSpotPhotosBtn.disabled=false;autoFetchSpotPhotosBtn.setAttribute('aria-busy','false');document.getElementById('photoFindLabel').textContent='Find photos';}}
             }
             autoFetchSpotPhotosBtn.addEventListener('click',runDraftPhotoLookup);
-
-            function prefetchDraftPhotos(){
-                const name=document.getElementById('spotNameInput').value.trim();
-                if(!autoFindPhotos.checked||name.length<3||currentSpotPhotos.length||document.getElementById('editingSpotId').value||autoFetchSpotPhotosBtn.disabled)return;
-                const key=name+'|'+(activeInspectorCountry||'');if(key===lastAutomaticPhotoQuery)return;lastAutomaticPhotoQuery=key;
-                autoFetchSpotPhotosBtn.click();
-            }
-            document.getElementById('spotNameInput').addEventListener('change',prefetchDraftPhotos);
 
             function hasUnsavedPlaceDraft(){
                 return (
@@ -4217,7 +4185,7 @@
                     code:resolveIso3Code(activeInspectorCountry,appData.countries[activeInspectorCountry]?.code||recoveredCountryCode),
                     category:selectedSpotCat,categoryChosen:categoryWasChosen,starred:selectedSpotStarred,visited:selectedSpotVisited,
                     baseline:draftBaseline,conflict:restoredDraftConflict,minimized:currentInspectorTab!=='add'||inspectorDrawer.classList.contains('is-minimized'),
-                    notesOpen:document.getElementById('addNotesDetails').open,coordinatesOpen:document.getElementById('addCoordinatesDetails').open,photoLinkOpen:!document.getElementById('addPhotoLinkRow').hidden};
+                    notesOpen:true,coordinatesOpen:document.getElementById('addCoordinatesDetails').open,photoLinkOpen:!document.getElementById('addPhotoLinkRow').hidden};
             }
             function persistReloadDraft(){
                 clearTimeout(reloadDraftTimer);
@@ -4268,7 +4236,7 @@
                         currentSpotPhotos.push(src);if(item.credit)currentSpotPhotoCredits[src]=item.credit;
                     }
                     selectedSpotCat=d.category;categoryWasChosen=d.categoryChosen;selectedSpotStarred=d.starred;selectedSpotVisited=d.visited;
-                    document.getElementById('addNotesDetails').open=d.notesOpen;document.getElementById('addCoordinatesDetails').open=d.coordinatesOpen;
+                    document.getElementById('addCoordinatesDetails').open=d.coordinatesOpen;
                     setPhotoLinkOpen(d.photoLinkOpen,false);switchInspectorTab('add');renderSpotPhotoPreviewStrip();updateSpotFormControls();
                     document.getElementById('saveSpotSubmitBtn').textContent=restoredDraftConflict?'Save as new place':d.fields.editingSpotId?'Save changes':'Save place';
                     inspectorDrawer.classList.toggle('is-minimized',d.minimized);inspectorDrawer.classList.remove('mobile-sheet-peeking');
@@ -4326,7 +4294,7 @@
                 selectedSpotVisited = false;
                 updateSpotFormControls();
                 document.getElementById('saveSpotSubmitBtn').textContent = 'Save place';
-                for (const id of ['addCoordinatesDetails','addNotesDetails']) document.getElementById(id).open=false;
+                document.getElementById('addCoordinatesDetails').open=false;
                 if (isPickingCoordsOnMap) {
                     isPickingCoordsOnMap = false;
                     const pickBtn = document.getElementById('pickCoordsOnMapBtn');
@@ -4358,7 +4326,7 @@
                 if(!requireAccountToEdit())return;
                 const name = document.getElementById('spotNameInput').value.trim();
                 if (!name) return;
-                cancelDraftPhotoLookup();const draftSubmitOwner=approvedUserId();let submitSignature=editorDraftSignature();
+                if(photoWorkBusy()){showToast('Wait for the photo to finish preparing.');return;}cancelDraftPhotoLookup();const draftSubmitOwner=approvedUserId();let submitSignature=editorDraftSignature();
                 const draftSubmitStillCurrent=()=>approvedUserId()===draftSubmitOwner&&!!draftSubmitOwner&&editorDraftSignature()===submitSignature;
                 const planningDraft=libraryPlanning.editorSnapshot(), directInboxSave=quickInboxSave;
                 let latVal = parseFloat(document.getElementById('spotLatInput').value);
@@ -4455,8 +4423,7 @@
 
                 const submittedPhotos = currentSpotPhotos.slice(0, 3);
                 const submittedCredits = photoCreditsFor(submittedPhotos,currentSpotPhotoCredits);
-                let createdSpotIdForAutoFetch = null, savedPlanningSpotId=null;
-                const savedCountryName = activeInspectorCountry;
+                let savedPlanningSpotId=null;
 
                 if (editingId) {
                     const existing = cObj.spots.find(s => s.id === editingId);
@@ -4493,9 +4460,6 @@
                     };
                     if (mapsUrlVal) newSpot.mapsUrl = mapsUrlVal;
                     cObj.spots.push(newSpot);savedPlanningSpotId=newSpot.id;
-                    if (newSpot.photos.length === 0 && autoFindPhotos.checked && !(directInboxSave&&planningDraft?.inbox)) {
-                        createdSpotIdForAutoFetch = newSpot.id;
-                    }
                     if (newSpot.lat !== null && newSpot.lng !== null) {
                         moveMapTo([newSpot.lat, newSpot.lng], 14, { duration: 1.0 });
                     }
@@ -4515,9 +4479,6 @@
                 else if(!planningResult.ok)showToast(planningResult.error);
                 else if(planningResult.inboxAdded)showToast('Saved to Inbox on this browser');
                 else if(planningResult.inboxCleared)showToast('Place reviewed');
-                if (createdSpotIdForAutoFetch) {
-                    backgroundAutoFetchPhotosForSpot(savedCountryName, createdSpotIdForAutoFetch);
-                }
                 switchInspectorTab('explore');
                 }finally{placeSaveInProgress=false;}
             });
@@ -4565,7 +4526,6 @@
                     }
                 } catch (e) {}
                 if(!current())return;scheduleReloadDraft();
-                prefetchDraftPhotos();
                 showToast('Coordinates captured');
             }
 
@@ -5010,7 +4970,6 @@
 
                 let workingUrl = trimmed;
                 let extractedTitle = '';
-                let extractedMapsPhoto = '';
 
                 // Step A: Short link expansion via CORS proxy fallback chain
                 if (/maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/kgs/i.test(trimmed)) {
@@ -5022,7 +4981,6 @@
                                 workingUrl = data.status.url;
                             }
                             if (data.contents) {
-                                extractedMapsPhoto = extractMapsLinkImage(data.contents);
                                 const ogMatch = data.contents.match(/property=["']og:title["']\s+content=["']([^"']+)["']/i) ||
                                                 data.contents.match(/<title>([^<]+)<\/title>/i);
                                 if (ogMatch && ogMatch[1]) {
@@ -5154,16 +5112,12 @@
                 if (spotPhotoInputEl) spotPhotoInputEl.value = '';
                 currentSpotPhotos = [];
                 currentSpotPhotoCredits = {};
-                if (extractedMapsPhoto) {
-                    addPhotoToCurrentSpot(extractedMapsPhoto);
-                } else {
-                    renderSpotPhotoPreviewStrip();
-                }
+                renderSpotPhotoPreviewStrip();
                 selectedSpotCat = detectedCat;
                 updateSpotFormControls();
 
                 // Async results are tied to this draft and add nothing to saved data.
-                if(autoFindPhotos.checked)runDraftPhotoLookup();
+
 
                 // Show preview marker and fly to coordinates
                 if (previewSearchMarker) {
@@ -5261,7 +5215,6 @@
                 };
                 if(deferFlight)setTimeout(flyToDraft,340);
                 else requestAnimationFrame(flyToDraft);
-                prefetchDraftPhotos();
                 // The populated form itself provides feedback; no toast over Save.
             }
             async function searchOrImportAddPlace() {
@@ -5384,7 +5337,7 @@
                     if(!libraryPlanning.markInboxDraft()){showToast('Inbox unavailable; your place draft is still open');return;}
                     quickInboxSave=true;
                     document.getElementById('addSpotForm').requestSubmit(document.getElementById('saveSpotSubmitBtn'));
-                }else prefetchDraftPhotos();
+                }
             }
             document.getElementById('quickPinSaveBtn').addEventListener('click',()=>saveQuickPin());
             document.getElementById('quickPinInboxBtn').addEventListener('click',()=>saveQuickPin(true));
@@ -5782,6 +5735,7 @@
                 setSavedMode(key==='collections'?'collections':key==='want'||key==='visited-countries'?'countries':'places');
                 activePlaceStatusFilter=key==='favorites'?'starred':key==='visited-places'?'visited_place':'all';
                 activeSidebarStatusFilter=key==='want'?'want':key==='visited-countries'?'visited':'all';
+                if(key==='want'||key==='visited-countries'){activeCountryScope='all';document.getElementById('filterCountryScopeSelect').value='all';}
                 document.getElementById('filterPlaceStatusSelect').value=activePlaceStatusFilter;
                 const statuses=['all','want','visited'];if(sidebarStatusThumb)sidebarStatusThumb.style.transform='translateX('+statuses.indexOf(activeSidebarStatusFilter)*100+'%)';
                 document.querySelectorAll('.sidebar-filter-btn').forEach(b=>b.classList.toggle('active',b.dataset.filter===activeSidebarStatusFilter));
@@ -6168,8 +6122,18 @@
             cloudController = window.PlacesCloud?.install({
                 current: () => appData,
                 hasDraft: hasUnsavedPlaceDraft,
-                hasPlanningDraft:()=>hasUnsavedPlaceDraft()||!document.getElementById('bucketListSidebar').classList.contains('drawer-minimized')||!document.getElementById('settingsPopover').classList.contains('drawer-minimized')||!document.getElementById('worldProgressModal').classList.contains('hidden')||!!mapTools?.active()||!!mapToolsHub?.active(),
-                planningChanged:()=>{if(document.getElementById('bucketListSidebar').classList.contains('drawer-minimized'))renderBucketListSidebar();},
+                hasPlanningDraft:section=>{
+                    if(section==='collections'||section==='inbox')return hasUnsavedPlaceDraft()||!!document.querySelector('#bucketListContainer .planning-manager');
+                    if(section==='trips')return !!mapTools?.active()||!!document.querySelector('#toolsTripsMount .plan-form');
+                    if(section==='visits')return !!document.querySelector('#profilePlanningArea .plan-form');
+                    return false;
+                },
+                planningChanged:section=>{
+                    if(section==='collections'||section==='inbox')renderBucketListSidebar();
+                    if(section==='trips'&&mapToolsHub?.active()&&mapToolsHub.getSection()==='trips')toolsTripsPlanning?.refresh();
+                    if(section==='visits'&&!worldProgressModal.classList.contains('hidden'))profilePlanning?.refresh();
+                    if(section==='mapViews')savedMapViewsUI?.refresh();
+                },
                 restoreDraft: restoreReloadDraft,
                 clearReloadDraft,
                 saved: owner=>{if(draftCommitAwaiting===owner&&!hasUnsavedPlaceDraft())clearReloadDraft(owner);},

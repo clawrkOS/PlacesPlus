@@ -71,15 +71,27 @@
       let pendingSession=null, requestMode=false, deferredRemoteRevision=null;
       const setStatus = text => {msg.textContent=text;};
       const planningMount=panel.querySelector('[data-planning-sync]');
-      let planningEnabled=false,planningSync=null,planningState=[],planningChoice=null;
+      let planningEnabled=false,planningSync=null,planningState=[],planningChoice=null,planningPreference=null,planningLegacySections=new Set(),planningMigrationOwner=null;
       function consentKey(owner){return 'placesplus.planning-sync-consent.v1.'+owner;}
-      function readPlanningConsent(owner){try{return localStorage.getItem(consentKey(owner))==='enabled';}catch{return false;}}
+      function readPlanningPreference(owner){try{return localStorage.getItem(consentKey(owner));}catch{return null;}}
+      function preparePlanningPreference(){
+        if(!user)return;
+        planningPreference=readPlanningPreference(user.id);
+        planningMigrationOwner=user.id;
+        const authorized=planningPreference==='enabled'||planningPreference==='paused';
+        const migration=authorized?{sections:[]}:window.PlacesPlanningSync?.prepareMigration({storage:localStorage,store:window.PlacesPlanning,owner:user.id})||{sections:window.PlacesPlanningSync?.SECTIONS||[]};
+        planningLegacySections=new Set(migration.sections);
+      }
+      function allowPlanningMigration(section,owner){
+        return owner===planningMigrationOwner&&(planningPreference==='enabled'||!planningLegacySections.has(section));
+      }
       function renderPlanning(){
         if(!planningMount)return;
         const toggle=planningMount.querySelector('[data-planning-toggle]'),summary=planningMount.querySelector('[data-planning-status]'),list=planningMount.querySelector('[data-planning-conflicts]');
-        toggle.textContent=planningEnabled?'Pause sync':'Enable sync';toggle.disabled=!user;
-        summary.textContent=!planningEnabled?'On this device only. Enable to upload existing planning to your private account.':
+        toggle.textContent=planningEnabled?'Pause sync':'Resume sync';toggle.disabled=!user;
+        summary.textContent=!planningEnabled?'Planning sync paused on this device.':
           planningState.some(x=>x.state==='conflict')?'Planning conflict. Choose which copy to keep.':
+          planningState.some(x=>x.state==='migration')?'Existing device-only planning needs a one-time import. Other planning syncs automatically.':
           planningState.some(x=>x.state==='local-error')?'Local planning storage unavailable. Copies are retained.':
           planningState.some(x=>x.state==='invalid')?'Cloud planning needs attention. Local copies are retained.':
           planningState.some(x=>x.state==='denied')?'Planning sync access unavailable. Local copies are retained.':
@@ -89,6 +101,16 @@
           planningState.length&&planningState.every(x=>x.state==='synced')?'Planning synced across devices.':'Planning sync pending…';
         list.replaceChildren();
         if(!planningEnabled)return;
+        const migrations=planningState.filter(x=>x.state==='migration');
+        if(migrations.length){
+          const card=document.createElement('div');card.className='planning-sync-conflict';
+          const detail=document.createElement('small');detail.textContent=migrations.map(x=>x.label+' ('+x.localCount+')').join(' · ')+' will be uploaded to your private account. Existing cloud copies are not replaced.';card.append(detail);
+          const approve=document.createElement('button');approve.type='button';approve.className='glass-btn';approve.dataset.planningImport='';approve.textContent='Import local planning';
+          const migrationOwner=user?.id;approve.addEventListener('click',()=>{if(!user||user.id!==migrationOwner||!planningEnabled||!card.isConnected)return;
+            try{localStorage.setItem(consentKey(user.id),'enabled');}catch{hooks.notify?.('Could not save import approval.');return;}
+            preparePlanningPreference();planningSync?.requestSync();renderPlanning();
+          });card.append(approve);list.append(card);
+        }
         for(const item of planningState.filter(x=>x.state==='conflict')){
           const card=document.createElement('div');card.className='planning-sync-conflict';
           const title=document.createElement('strong');title.textContent=item.label;card.append(title);
@@ -120,20 +142,22 @@
           store:window.PlacesPlanning,getOwner:()=>planningEnabled?user?.id||null:null,storage:localStorage,validate:(records,section)=>window.PlacesPlanningSync.validateSection(section,records,window.PlacesPlanningValidate),
           readRemote:async(section,owner)=>{if(!user||user.id!==owner)throw Error('Account changed');const value=unwrap(await client.from('places_planning').select('schema_version,revision,records').eq('owner_id',owner).eq('section',section).maybeSingle());return value===null?null:value;},
           saveRemote:async(section,records,expectedRevision,owner)=>{if(!user||user.id!==owner)throw Error('Account changed');const value=unwrap(await client.rpc('save_places_planning',{p_section:section,p_schema_version:1,p_records:records,p_expected_revision:expectedRevision}));const row=Array.isArray(value)?value[0]:value;return {revision:row?.revision};},
-          canApplyRemote:()=>!hooks.hasPlanningDraft?.(),
+          canApplyRemote:section=>!hooks.hasPlanningDraft?.(section),
+          canMigrate:allowPlanningMigration,
           onStatus:state=>{planningState=state;renderPlanning();},
           onApplied:section=>hooks.planningChanged?.(section)
         });
       }
       function startPlanning(){
-        ensurePlanning();planningChoice=null;planningEnabled=!!user&&readPlanningConsent(user.id);planningState=[];
-        if(planningEnabled)planningSync?.start();else planningSync?.stop();renderPlanning();
+        ensurePlanning();planningChoice=null;preparePlanningPreference();planningEnabled=!!user&&!['paused','paused-auto'].includes(planningPreference);planningState=[];
+        if(planningEnabled){planningState=planningSync?.state()||[];planningSync?.sync();}else planningSync?.stop();renderPlanning();
       }
       planningMount?.querySelector('[data-planning-toggle]').addEventListener('click',()=>{
         if(!user)return;ensurePlanning();if(!planningSync)return;
-        try{localStorage.setItem(consentKey(user.id),planningEnabled?'paused':'enabled');}catch{hooks.notify?.('Could not save your sync preference.');return;}
-        planningEnabled=!planningEnabled;planningChoice=null;
-        if(planningEnabled)planningSync.start();else planningSync.stop();renderPlanning();
+        const explicit=planningPreference==='enabled'||planningPreference==='paused';
+        const next=planningEnabled?(explicit?'paused':'paused-auto'):(explicit?'enabled':'auto');
+        try{localStorage.setItem(consentKey(user.id),next);}catch{hooks.notify?.('Could not save your sync preference.');return;}
+        startPlanning();
       });
       let canReviewAccounts=false, accountSection='identity';
       function showAccountSection(section){
@@ -572,6 +596,7 @@
         legacy=clone(hooks.current());
         user=sessionUser;epoch++;shareSource=null;sendingShare=false;resetFriendState();deferredRemoteRevision=null;inboxSignature=null;inboxLoading=null;requestsSignature=null;importingShares.clear();revision=Number(remote?.revision||0);base=remote?.data||empty();
         try{
+          preparePlanningPreference();
           hooks.mode(true);
           hooks.replace(restored);
           login.hidden=true;account.hidden=false;panel.querySelector('[data-account-heading]').textContent='Your account';showAccountSection('identity');updateShareSource();
@@ -791,7 +816,7 @@
         if(pending){setStatus('Unsynced edits remain. Export JSON before signing out.');return;}
         try{
           const owner=user.id;unwrap(await client.auth.signOut());
-          hooks.clearReloadDraft?.(owner);planningEnabled=false;planningSync?.stop();planningChoice=null;planningState=[];epoch++;clearTimeout(timer);user=null;deferredRemoteRevision=null;inboxSignature=null;inboxLoading=null;requestsSignature=null;importingShares.clear();photoRefs.clear();
+          hooks.clearReloadDraft?.(owner);planningEnabled=false;planningSync?.stop();planningChoice=null;planningState=[];planningPreference=null;planningLegacySections.clear();planningMigrationOwner=null;epoch++;clearTimeout(timer);user=null;deferredRemoteRevision=null;inboxSignature=null;inboxLoading=null;requestsSignature=null;importingShares.clear();photoRefs.clear();
           hooks.mode(false);hooks.replace(legacy||empty());legacy=null;
           login.hidden=false;panel.querySelector('[data-account-heading]').textContent='Sign in';account.hidden=true;inbox.replaceChildren();canReviewAccounts=false;panel.querySelector('[data-account-tab="admin"]').hidden=true;showAccountSection('identity');shareSource=null;sendingShare=false;resetFriendState();recipient.replaceChildren();panel.querySelector('[data-share-title]').value='';updateShareSource();
           setStatus('Signed out. Local map restored.');

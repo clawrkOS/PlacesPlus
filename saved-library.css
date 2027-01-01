@@ -105,3 +105,10 @@
 #bucketListContainer[data-library-task=collections] [data-planning-new]{min-height:38px}
 @media(pointer:coarse){#bucketListContainer[data-library-task=collections] [data-planning-new]{min-height:42px}}
 #exploreSavedFooter[hidden]{display:none!important}
+/* Country order follows actual saved places; travel status remains meaningful
+   in both sections without repeating zero-place counts on every row. */
+.country-library-group[data-country-group=without]{margin-top:15px}
+.country-library-status{display:inline-flex;align-items:center;min-width:0;border-radius:6px;font-size:10px;font-weight:500;line-height:1.2;padding:3px 5px;background:#ffffff0c;color:#c7c7c7;white-space:nowrap}
+.country-library-status[data-country-status=visited]{background:#ffffff16;color:#e6e6e6}
+.country-library-main>button:first-child .country-library-status{margin-top:3px}
+.country-library-group[data-country-group=without] .country-library-main>.country-library-status{flex:none;margin-right:4px}

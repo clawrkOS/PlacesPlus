@@ -62,3 +62,33 @@ test('section semantic validation rejects malformed rows without rewriting legac
  assert.ok(check('mapViews',[{id:'id',name:'Home',lat:0,lng:0,zoom:2,theme:'light'}]));
  assert.ok(!check('mapViews',[{id:'bad',name:'Bad',lat:999,lng:0,zoom:2,theme:'dark'}]));
 });
+test('default migration snapshots only pre-existing local-only sections and does not gate new planning',async()=>{
+ const {createStore,validRecords}=require('../planning-store.js');
+ const {create,prepareMigration}=require('../planning-sync.js');
+ const memory=new Map(),storage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)};
+ const store=createStore({storage,getAccountId:()=> 'owner'});
+ const legacy=[{id:'legacy'}];
+ store.write('trips','owner',legacy);
+ const marker=prepareMigration({storage,store,owner:'owner'});
+ assert.deepEqual(marker,{ok:true,sections:['trips']});
+ store.write('collections','owner',[{id:'brand-new'}]);
+ assert.deepEqual(prepareMigration({storage,store,owner:'owner'}),marker);
+ let approved=false;const remote=new Map(),writes=[];
+ const sync=create({store,getOwner:()=> 'owner',storage,validate:validRecords,canMigrate:s=>approved||!marker.sections.includes(s),
+ readRemote:async s=>remote.get(s)||null,
+ saveRemote:async(s,records,revision)=>{writes.push(s);remote.set(s,{schema_version:1,records,revision:revision+1});return {revision:revision+1};},
+ schedule:()=>1,cancel:()=>{}});
+ await sync.sync();assert.deepEqual(writes,['collections']);assert.equal(sync.state().find(s=>s.section==='trips').state,'migration');
+ approved=true;await sync.sync();assert.deepEqual(writes,['collections','trips']);assert.deepEqual(remote.get('trips').records,legacy);
+});
+test('migration marker excludes already synced sections; storage corruption conservatively gates upload',()=>{
+ const {createStore}=require('../planning-store.js');
+ const {prepareMigration,SECTIONS}=require('../planning-sync.js');
+ const memory=new Map(),storage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)};
+ const store=createStore({storage,getAccountId:()=> 'owner'});
+ store.write('trips','owner',[{id:'already-synced'}]);
+ storage.setItem('placesplus.planning-sync.v1.owner.trips.cursor',JSON.stringify({version:1,localRevision:1,remoteRevision:1}));
+ assert.deepEqual(prepareMigration({storage,store,owner:'owner'}),{ok:true,sections:[]});
+ storage.setItem('placesplus.planning-sync.v1.owner.migration','bad JSON');
+ assert.deepEqual(prepareMigration({storage,store,owner:'owner'}),{ok:false,sections:[...SECTIONS]});
+});

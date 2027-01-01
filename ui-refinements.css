@@ -1307,3 +1307,32 @@ body.access-locked #accountPopover h2{font-size:26px!important;}
 #bucketListContainer .saved-collection+.saved-collection{margin-top:5px}
 #bucketListContainer .saved-collection-toggle:hover{background:#ffffff0b}
 @media(max-width:767px){#inspectorStatusSwitchTrack .places-choice-trigger{min-height:44px}}
+
+/* Explicit photo chooser: thumbnails are toggle buttons, source credit separate. */
+#photoSuggestionPicker{display:grid;gap:7px}
+#photoSuggestionGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:310px;overflow-y:auto;overscroll-behavior:contain;padding:2px}
+.photo-suggestion-card{display:grid;min-width:0;gap:3px;border-radius:11px;background:var(--surface-elevated-bg,#ffffff0a);overflow:hidden}
+.photo-suggestion-card[hidden]{display:none}
+.photo-suggestion{position:relative;width:100%;border:1px solid transparent;border-radius:11px}
+.photo-suggestion[aria-pressed=true]{border-color:#ddd;background:var(--surface-selected-bg,#ffffff18)}
+.photo-suggestion[aria-pressed=true]::after{content:'✓';position:absolute;right:6px;top:6px;display:grid;place-items:center;border-radius:50%;background:#eee;color:#111;width:24px;height:24px;font-weight:700}
+.photo-suggestion:focus-visible{outline:2px solid #eee;outline-offset:-2px}
+.photo-suggestion:disabled{opacity:.55}
+.photo-suggestion span,.photo-suggestion small{white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-height:22px}
+.photo-suggestion-source{font-size:10px;color:var(--text-muted,#bbb);padding:3px 6px 7px;overflow-wrap:anywhere}
+.photo-suggestion-actions{display:grid;grid-template-columns:1fr 1.5fr;gap:6px}
+.photo-suggestion-actions button,#morePhotoSuggestionsBtn{min-height:42px;font-size:12px;border-radius:10px}
+#addPhotoSuggestionsBtn:not(:disabled){background:#dedede;color:#161616;font-weight:650}
+#photoSuggestionCount{font-size:11px;font-weight:400;color:var(--text-muted,#bbb)}
+#morePhotoSuggestionsBtn[hidden]{display:none}
+
+#photoGoogleSearch{min-height:40px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;font-size:12px;text-decoration:none}
+#photoGoogleSearch[hidden]{display:none!important}
+
+/* Compact three-method row; Google search and paste are one web-photo path. */
+.add-photo-actions{grid-template-columns:1.15fr .9fr 1.1fr}
+#addPhotoLinkRow{grid-template-columns:1fr;gap:6px;padding:7px 0 0}
+.photo-link-input-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px}
+#photoGoogleSearch{min-height:38px;justify-content:flex-start;padding-inline:10px;font-size:12px;border:1px solid #ffffff14}
+#photoLinkStatus:empty{display:none}
+.add-upload:has(input:disabled){opacity:.55;cursor:wait;pointer-events:none}

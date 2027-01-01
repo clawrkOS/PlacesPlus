@@ -30,7 +30,26 @@
    if(section==='trips')return records.every(r=>id(r.id)&&name(r.name,80)&&Array.isArray(r.places)&&r.places.every(ref)&&unique(r.places,refKey)&&(!r.startDate||date(r.startDate))&&(!r.endDate||date(r.endDate))&&(!Object.hasOwn(r,'legs')||(Array.isArray(r.legs)&&r.legs.every(l=>l&&ref(l.from)&&ref(l.to)&&[null,'car','bus','train','walk','flight','boat'].includes(l.mode)&&(!Object.hasOwn(l,'waypoints')||Array.isArray(l.waypoints)&&l.waypoints.every(point))))))&&unique(records,r=>r.id);
    return false;
  }
- function create({store,getOwner,readRemote,saveRemote,storage,validate,canApplyRemote=()=>true,onStatus=()=>{},onApplied=()=>{},schedule=(fn,ms)=>setTimeout(fn,ms),cancel=id=>clearTimeout(id)}){
+ // Freeze the legacy import boundary before the signed-in editor is unlocked.
+ // New sections created after this snapshot are ordinary account-sync changes.
+ function prepareMigration({storage,store,owner}){
+   if(!safeOwner(owner))return {ok:false,sections:SECTIONS.slice()};
+   const key=PREFIX+'.'+owner+'.migration';
+   function parse(raw){const value=JSON.parse(raw);if(value?.version!==1||!Array.isArray(value.sections)||value.sections.some(x=>!SECTIONS.includes(x)))throw Error('migration marker');return [...new Set(value.sections)];}
+   try{
+     const prior=storage.getItem(key);if(prior!==null)return {ok:true,sections:parse(prior)};
+     const sections=SECTIONS.filter(section=>{
+       if(storage.getItem(PREFIX+'.'+owner+'.'+section+'.cursor')!==null)return false;
+       const row=store.read(section,owner);return !row?.ok||row.value.length>0;
+     });
+     const latest=storage.getItem(key);if(latest!==null)return {ok:true,sections:parse(latest)};
+     storage.setItem(key,JSON.stringify({version:1,sections}));
+     const recorded=storage.getItem(key);if(recorded===null)throw Error('migration marker not saved');
+     // If two tabs initialize concurrently, block the union for this session.
+     return {ok:true,sections:[...new Set([...sections,...parse(recorded)])]};
+   }catch{return {ok:false,sections:SECTIONS.slice()};}
+ }
+ function create({store,getOwner,readRemote,saveRemote,storage,validate,canApplyRemote=()=>true,canMigrate=()=>true,onStatus=()=>{},onApplied=()=>{},schedule=(fn,ms)=>setTimeout(fn,ms),cancel=id=>clearTimeout(id)}){
   let owner=null,epoch=0,timer=null,running=false,queued=false,closed=false;
   let statuses={},conflicts=new Map();
   function state(){return SECTIONS.map(section=>({section,label:labels[section],...(statuses[section]||{state:'waiting'})}));}
@@ -97,7 +116,7 @@
     }
     if(!base){
       if(current.revision===0){pull(section,current,remote,s);return;}
-      if(remote.revision===0){await push(section,current,remote,s);return;}
+      if(remote.revision===0){if(!canMigrate(section,s.owner)){status(section,'migration',{localCount:current.value.length});return;}await push(section,current,remote,s);return;}
       conflict(section,current,remote);return;
     }
     // A vanished/reset remote row is not evidence of intentional deletion.
@@ -147,5 +166,5 @@
   function dispose(){closed=true;stop();unsub();}
   return {start,stop,sync,resolve,backup,state,dispose,requestSync:retry};
  }
- const api={create,SECTIONS,labels,validateSection};if(typeof module==='object'&&module.exports)module.exports=api;else root.PlacesPlanningSync=api;
+ const api={create,SECTIONS,labels,validateSection,prepareMigration};if(typeof module==='object'&&module.exports)module.exports=api;else root.PlacesPlanningSync=api;
 })(typeof window==='object'?window:globalThis);
