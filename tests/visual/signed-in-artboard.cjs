@@ -174,9 +174,9 @@ if(process.env.QA_PROFILE_LIBRARY==='1'){
  await snap('02 Open category folder');
  await click('#savedViewTrigger');await click('[data-saved-view=name]');if((await names())[0]!=='Colosseum')throw Error('A to Z sort failed');
  await click('#savedViewTrigger');await click('[data-saved-view=nearby]');if(await p.locator('.saved-discovery-distance').count()!==4)throw Error('Nearby sort failed');
- await filter();await p.locator('#filterCategorySelect').selectOption('starred');if(await count()!==2)throw Error('Favorite filter failed');await done();
+ await filter();await click('[data-choice-for=filterCategorySelect]');await click('#placesChoiceMenu [data-choice-value="starred"]');if(await count()!==2)throw Error('Favorite filter failed');await done();
  await click('#savedSearchToggleBtn');await p.locator('#sidebarSearchInput').fill('Tokyo');if(await count()!==1)throw Error('Search and filter do not compose');
- await click('#savedSearchToggleBtn');await filter();await p.locator('#filterCategorySelect').selectOption('visited_place');if(await count()!==1)throw Error('Visited filter failed');
+ await click('#savedSearchToggleBtn');await filter();await click('[data-choice-for=filterCategorySelect]');await click('#placesChoiceMenu [data-choice-value="visited_place"]');if(await count()!==1)throw Error('Visited filter failed');
  await click('#resetPlacesFiltersBtn');if(await p.locator('[data-saved-view=nearby]').getAttribute('aria-checked')!=='true'||await count()!==4)throw Error('Reset changed view or failed');await done();
  await click('#savedViewTrigger');await click('[data-saved-view=countries]');if(await p.locator('[data-sidebar-open-country]').count()!==3)throw Error('Country library missing');
  await click('#savedViewTrigger');await click('[data-saved-view=collections]');if(await p.locator('[data-saved-collection="tag:architecture"]').count()!==1)throw Error('Tag collection missing');
@@ -205,6 +205,59 @@ if(process.env.QA_SAVED_VIEW_RESTORE==='1'){
  await p.reload({waitUntil:'domcontentloaded'});await ready();await click('#toggleSidebarBtn');
  if(await p.locator('#savedViewLabel').textContent()!=='Categories'||errors.length)throw Error('Invalid view did not fall back '+errors.join('; '));
  console.log('PASS: browser restores last category/country/collection/nearby view after reload; invalid value safely falls back');await b.close();return;
+}
+if(process.env.QA_FINISHING_PASS==='1'){
+ await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
+ const width=p.viewportSize().width,phone=width<768,action=phone?44:42,title=phone?22:26,report=[];
+ const within=(a,b)=>a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1;
+ const layout=async(panelId,closeId,titleSelector,footerId=null)=>{
+  await p.waitForTimeout(340);
+  const entry=await p.evaluate(({panelId,closeId,titleSelector,footerId})=>{const panel=document.querySelector(panelId),close=document.querySelector(closeId),title=document.querySelector(titleSelector),footer=footerId?document.querySelector(footerId):null;const r=e=>{const x=e.getBoundingClientRect();return{left:x.left,right:x.right,top:x.top,bottom:x.bottom,width:x.width,height:x.height};};return {panel:r(panel),close:r(close),title:r(title),font:getComputedStyle(title).fontSize,footer:footer?r(footer):null,window:{left:0,right:innerWidth,top:0,bottom:innerHeight}};},{panelId,closeId,titleSelector,footerId});
+  if(!within(entry.panel,entry.window)||!within(entry.close,entry.panel)||!within(entry.title,entry.panel)||entry.footer&&!within(entry.footer,entry.panel)||Math.abs(entry.close.width-action)>1||Math.abs(entry.close.height-action)>1||entry.font!==title+'px'||entry.title.right>entry.close.left+1)throw Error('Panel alignment '+panelId+' '+JSON.stringify(entry));
+  report.push({id:panelId,w:entry.panel.width,x:entry.panel.left,y:entry.panel.top,close:entry.close.width,title:entry.font});
+ };
+ const openNav=async id=>{await click('#brandLogoCapsule');await click(id);};
+ await openNav('#toggleSettingsBtn');await layout('#settingsPopover','#closeSettingsPopoverBtn','#settingsPopover h2');await snap('01 Settings');await click('#closeSettingsPopoverBtn');
+ await openNav('#toggleAccountBtn');await layout('#accountPopover','#closeAccountPopoverBtn','#accountPopover h2');await snap('02 Account');await click('[data-account-tab=sharing]');await snap('03 Sharing');await click('[data-account-tab=admin]');await snap('04 Approvals');await click('#closeAccountPopoverBtn');
+ await click('#toggleSidebarBtn');await layout('#bucketListSidebar','#closeSidebarMobileBtn','#explorePanelHeading','#exploreSavedFooter');await snap('05 Saved library');
+ await click('#togglePlacesFilterPopoverBtn');await snap('06 Saved filters');await click('#closePlacesFiltersBtn');await click('#closeSidebarMobileBtn');
+ await openNav('#openWorldProgressModalBtn');await layout('#worldProgressModal .profile-page','#closeWorldProgressModalBtn','#travelProfileTitle','#downloadMapSnapshotBtn');
+ if(await p.locator('.profile-stat').count()!==6)throw Error('Profile tiles missing');await snap('07 Profile');await click('#closeWorldProgressModalBtn');
+ await click(inspectorTrigger);await p.locator('#spotNameInput').waitFor({state:'visible'});await layout('#countryInspectorDrawer','#closeInspectorBtn','#inspectorCountryName','#inspectorSaveActions');await snap('08 Place editor');
+ await click('#categoryPickerBtn');await snap('09 Place categories');await click('#closeCategoryPickerBtn');await click('#addNotesDetails summary');await click('#addCoordinatesDetails summary');await layout('#countryInspectorDrawer','#closeInspectorBtn','#inspectorCountryName','#inspectorSaveActions');await snap('10 Editor expanded details');
+ await click('#cancelEditSpotBtn');if(await p.locator('#countryInspectorDrawer').evaluate(el=>!el.classList.contains('is-minimized')))await click('#closeInspectorBtn');
+ await click('#topCountrySearchTriggerBtn');await p.locator('#topCountrySearchInput').fill('Tokyo Tower');await p.waitForTimeout(500);await snap('11 Map search');await click('#topCountrySearchClearBtn');
+ if(await p.locator('#statTotalPinsCount').textContent()!=='4'||errors.length)throw Error('Data or browser error '+errors.join('; '));
+ console.log('PASS: release layout matrix '+JSON.stringify(report));await b.close();return;
+}
+if(process.env.QA_CHOICE_MENUS==='1'){
+ await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
+ const menu=p.locator('#placesChoiceMenu'),backup=await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'));
+ const start=async id=>{await click('[data-choice-for='+id+']');await menu.waitFor({state:'visible'});};
+ const select=async(id,value)=>{await start(id);await click('#placesChoiceMenu [data-choice-value="'+value+'"]');if(await menu.isVisible())throw Error('Choice did not close');};
+ const geometry=await p.locator('.places-choice-trigger').count();if(geometry!==5)throw Error('Not all native selects enhanced '+geometry);
+ await click('#toggleSidebarBtn');await click('#togglePlacesFilterPopoverBtn');await start('filterContinentSelect');await snap('01 Continent menu');
+ if(await menu.locator('[role=menuitemradio]').count()!==7)throw Error('Continent choices lost');
+ await p.keyboard.press('ArrowDown');await p.keyboard.press('Enter');if(await p.locator('#filterContinentSelect').inputValue()!=='Europe')throw Error('Keyboard filter selection failed');
+ await select('filterCategorySelect','museum');if(await p.locator('#statTotalPinsCount').textContent()!=='4'||!(await p.locator('#showFilteredMapBtn').textContent()).includes('1 pin'))throw Error('Combined filter scope incorrect');
+ await start('filterCategorySelect');await snap('02 Grouped category menu');await p.keyboard.press('Escape');if(await menu.isVisible()||!await p.locator('#placesFilterPopover').isVisible())throw Error('Menu escape closed entire filter');
+ await start('filterContinentSelect');await p.keyboard.press('Tab');if(await menu.isVisible()||!await p.locator('#placesFilterPopover').isVisible())throw Error('Tab did not close choice menu safely');
+ await click('#resetPlacesFiltersBtn');if(await p.locator('[data-choice-for=filterContinentSelect]').innerText()!=='All continents')throw Error('Reset did not update visible control');
+ await click('#closePlacesFiltersBtn');await click('#closeSidebarMobileBtn');
+ await click(inspectorTrigger);await p.locator('#spotNameInput').waitFor({state:'visible'});await click('#categoryPickerBtn');await click('#customCategoryTab');await click('#showCategoryCreateBtn');await start('customCategoryIcon');await snap('03 Icon picker menu');
+ await click('#placesChoiceMenu [data-choice-value="🗼"]');if(await p.locator('#customCategoryIcon').inputValue()!=='🗼')throw Error('Icon selection lost');
+ await click('#closeCategoryPickerBtn');await click('#closeInspectorBtn');await p.waitForTimeout(300);
+ await click('#brandLogoCapsule');await click('#toggleAccountBtn');await click('[data-account-tab="sharing"]');await start('recipient');await snap('04 Sharing recipient menu');await click('#placesChoiceMenu [data-choice-value="qa-friend"]');
+ if(await p.locator('[data-recipient]').inputValue()!=='qa-friend'||!await p.locator('[data-send]').isEnabled())throw Error('Recipient select no longer works');
+ await click('#closeAccountPopoverBtn');await p.waitForTimeout(300);
+ if(Number(process.env.PHONE_W||390)>=768){
+  await p.locator('#worldMap').click({button:'right',position:{x:Math.round((p.viewportSize().width)/2),y:Math.round(p.viewportSize().height*.65)}});
+  await p.locator('#quickPinPopover').waitFor({state:'visible'});await start('quickPinCategorySelect');await snap('05 Quick pin picker menu');await click('#placesChoiceMenu [data-choice-value="cafe"]');
+  if(await p.locator('#quickPinCategorySelect').inputValue()!=='cafe'||!await p.locator('#quickPinPopover').isVisible())throw Error('Quick pin selector closed the parent or failed');
+  await click('#closeQuickPinBtn');
+ }
+ if(await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'))!==backup||errors.length)throw Error('Existing data changed '+errors.join('; '));
+ console.log('PASS: unified choices for continent, category, custom icon, recipient and quick pin, keyboard and reset; no data writes');await b.close();return;
 }
 if(process.env.QA_LIBRARY_TOOLBAR==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
@@ -299,7 +352,7 @@ if(process.env.QA_CONFIRM_DIALOG==='1'){
  await click('#saveSpotSubmitBtn');await p.locator('#placesConfirmDialog[open]').waitFor();await p.locator('#placesConfirmDialog button[value=cancel]').click();
  if(await p.locator('#statTotalPinsCount').textContent()!=='4')throw Error('Duplicate save cancelled improperly');
  await click('#cancelEditSpotBtn');if(await p.locator('#countryInspectorDrawer').evaluate(d=>!d.classList.contains('is-minimized')))await click('#closeInspectorBtn');
- await click('#toggleSidebarBtn');await click('[data-sidebar-open-country="Japan"]');
+ await click('#toggleSidebarBtn');await click('#savedViewTrigger');await click('[data-saved-view=countries]');await click('[data-sidebar-open-country="Japan"]');
  await click('[data-spot-card="qa-coffee"] [data-card-actions] summary');await click('[data-delete-spot="qa-coffee"]');
  await p.locator('#placesConfirmDialog[open]').waitFor();if(await p.locator('#statTotalPinsCount').textContent()!=='4')throw Error('Removed before confirmation');
  await p.keyboard.press('Escape');await p.locator('#placesConfirmDialog').waitFor({state:'hidden'});
@@ -338,7 +391,7 @@ if(process.env.QA_REVIEW_INLINE==='1'){
 }
 if(process.env.QA_PHOTO_FALLBACK==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('access-locked'));
- await click('#toggleSidebarBtn');await click('[data-sidebar-open-country="Japan"]');
+ await click('#toggleSidebarBtn');await click('#savedViewTrigger');await click('[data-saved-view=countries]');await click('[data-sidebar-open-country="Japan"]');
  await click('[data-spot-card="qa-coffee"] [data-card-actions] summary');await click('[data-edit-spot="qa-coffee"]');
  const initial=await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'));
  await click('#autoFetchSpotPhotosBtn');await p.waitForFunction(()=>document.getElementById('photoCountLabel').textContent==='1 of 3'&&!document.getElementById('photoSuggestionPicker').hidden,{},{timeout:20000});
@@ -393,7 +446,7 @@ if(process.env.QA_DRAFT_SYNC==='1'){
  await p.locator('[data-status]').filter({hasText:'New cloud changes are waiting'}).waitFor({state:'visible',timeout:5000});
  if(await p.locator('#spotNameInput').inputValue()!=='Unsaved QA place'||await p.locator('#statTotalPinsCount').textContent()!=='4')throw Error('Remote refresh replaced an unsaved draft');
  await snap('27 Cloud refresh deferred for draft');
- await click('#closeAccountPopoverBtn');await click(inspectorTrigger);
+ await click('#closeAccountPopoverBtn');if(await p.locator('#countryInspectorDrawer').evaluate(el=>el.classList.contains('is-minimized')))await click(inspectorTrigger);
  if(await p.locator('#spotNameInput').inputValue()!=='Unsaved QA place')throw Error('Account navigation lost the draft');
  await click('#cancelEditSpotBtn');
  await click('#brandLogoCapsule');await click('#toggleAccountBtn');await click('[data-account-tab=sharing]');await click('[data-refresh]');

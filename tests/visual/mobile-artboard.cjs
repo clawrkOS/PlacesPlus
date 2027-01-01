@@ -374,7 +374,7 @@ if(!(await p.locator('#clearMapFocusBtn').isHidden())||await p.evaluate(()=>loca
 if(Number(process.env.PHONE_W||390)<768)await click('#toggleSidebarBtn');
 await click('#savedViewTrigger');await click('[data-saved-view=countries]');
 await click('#togglePlacesFilterPopoverBtn');await snap('03 Saved filters');
-await p.locator('#filterContinentSelect').selectOption('Asia');await p.locator('#filterCategorySelect').selectOption('starred');if(!(await p.locator('#showFilteredMapBtn').textContent()).includes('1 pin'))throw Error('Combined continent and category filter did not narrow to one');await p.locator('#filterContinentSelect').selectOption('all');await click('#showFilteredMapBtn');await p.waitForTimeout(1100);await snap('03a Filtered map pins');
+await click('[data-choice-for=filterContinentSelect]');await click('#placesChoiceMenu [data-choice-value="Asia"]');await click('[data-choice-for=filterCategorySelect]');await click('#placesChoiceMenu [data-choice-value="starred"]');if(!(await p.locator('#showFilteredMapBtn').textContent()).includes('1 pin'))throw Error('Combined continent and category filter did not narrow to one');await click('[data-choice-for=filterContinentSelect]');await click('#placesChoiceMenu [data-choice-value="all"]');await click('#showFilteredMapBtn');await p.waitForTimeout(1100);await snap('03a Filtered map pins');
 if(await p.locator('#mapFocusLabel').textContent()!=='Filtered places · 2 pins'||await markerCount()!==2)throw Error('Filter did not isolate two must-visit pins');
 await click('#clearMapFocusBtn');
 if(Number(process.env.PHONE_W||390)<768)await click('#toggleSidebarBtn');
@@ -425,7 +425,7 @@ if((process.env.QA_INTERRUPTION==='1'||process.env.QA_COLLAPSE==='1')&&Number(pr
  await snap('06c Minimized draft');
  await click(inspectorTrigger);
  if(await p.locator('#spotNameInput').inputValue()!=='Tokyo Tower')throw Error('Minimizing a populated draft discarded it');
- await click('#toggleSidebarBtn');await click('[data-sidebar-open-country="France"]');
+ await click('#toggleSidebarBtn');await click('#savedViewTrigger');await click('[data-saved-view=countries]');await click('[data-sidebar-open-country="France"]');
  if(await p.locator('#spotNameInput').inputValue()!=='Tokyo Tower'||await p.locator('#inspectorCountryName').textContent()!=='Japan')throw Error('Country navigation silently replaced draft');
 }
 

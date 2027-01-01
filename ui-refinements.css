@@ -904,6 +904,7 @@ body.raster-dark-fallback #worldMap .leaflet-tile-pane{filter:invert(100%) hue-r
    top:calc(var(--mobile-visual-top,0px) + 8px)!important;
    height:auto!important;
  }
+ #worldProgressModal{padding:var(--ui-top) var(--ui-right) var(--ui-bottom) var(--ui-left);}
  #worldProgressModal>div{max-width:none;max-height:100%!important;height:100%;}
  #worldProgressModal .overflow-y-auto{flex:1;min-height:0;}
  body:not(.mobile-keyboard-open) #countryInspectorDrawer.is-place-editor:not(.is-minimized){
@@ -1165,3 +1166,47 @@ body.viewport-resizing :is(#countryInspectorDrawer,#countryInspectorMorphRim,#to
 #categorySelectedLabel{display:flex;align-items:center;gap:7px;min-width:0;}
 #categorySelectedLabel>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 #customCategoryIcon{filter:grayscale(1);}
+
+/* One finished selection system for filter fields, icons, quick pins and sharing. */
+.places-native-select[hidden]{display:none!important;}
+.places-choice-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;min-height:42px;padding:9px 11px;border-radius:12px;background:#ffffff09;border:1px solid #ffffff0e;color:#e7e7e7;font-size:13px;font-weight:500;text-align:left;}
+.places-choice-label{display:flex;align-items:center;gap:7px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.places-choice-label>span:last-child{overflow:hidden;text-overflow:ellipsis;}
+.places-choice-trigger>i{flex:none;font-size:10px;color:#bdbdbd;transition:transform 140ms ease;}
+.places-choice-trigger[aria-expanded=true]>i{transform:rotate(180deg);}
+.places-choice-trigger[aria-expanded=true]{background:#ffffff14;border-color:#ffffff20;}
+.places-choice-trigger:disabled{opacity:.5;cursor:default;}
+.saved-filter-fields .places-choice-trigger{font-size:12px;}
+.places-choice-menu{position:fixed!important;transform:none!important;top:auto;right:auto;left:auto;z-index:1565!important;max-height:336px;overscroll-behavior:contain;background:#282828;}
+.places-choice-menu button{min-height:36px;}
+.places-choice-option-label{display:flex;align-items:center;gap:8px;min-width:0;overflow-wrap:anywhere;}
+.places-choice-glyph{font-size:16px;filter:grayscale(1);line-height:1;}
+@media(hover:hover) and (pointer:fine){.places-choice-trigger:hover{background:#ffffff12;}}
+@media(max-width:767px){.places-choice-trigger{min-height:44px;}.places-choice-menu button{min-height:44px;}}
+@media(prefers-reduced-motion:reduce){.places-choice-trigger>i{transition:none;}}
+
+/* Shared panel rhythm: consistent titles, close targets, compact navigation.
+   Login retains its own centered title; informational and editor layouts
+   otherwise use a single typographic and sizing standard. */
+:root{--panel-title-size:26px;--panel-action-size:42px;}
+:is(#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer) h2,#travelProfileTitle{
+ font-size:var(--panel-title-size)!important;font-weight:600;line-height:1.15!important;letter-spacing:-.025em;
+}
+:is(#closeSidebarMobileBtn,#closeSettingsPopoverBtn,#closeAccountPopoverBtn,#closeInspectorBtn,#closeWorldProgressModalBtn,#shareCurrentCountryBtn):not(.hidden):not([hidden]){
+ width:var(--panel-action-size)!important;height:var(--panel-action-size)!important;min-width:var(--panel-action-size)!important;
+ border-radius:50%!important;display:inline-flex;align-items:center;justify-content:center;padding:0!important;flex-shrink:0;
+}
+#mainNavigationMenu .main-nav-item{min-height:48px;}
+#mainNavigationMenu .main-nav-item span{display:flex;align-items:center;gap:0;}
+#cloudProfilesPanel:has([data-account]:not([hidden])) [data-account-heading]{display:none;}
+#countryInspectorDrawer.is-quick-add-header .inspector-mode-label{display:none!important;}
+#closeQuickPinBtn{min-width:36px;width:36px;height:36px;}
+#quickPinNameInput{min-height:42px;}
+#quickPinPopover :is(#quickPinStarBtn,#quickPinSaveBtn){min-height:42px;}
+@media(max-width:767px){
+ :root{--panel-title-size:22px;--panel-action-size:44px;}
+ #closeQuickPinBtn{width:44px;height:44px;min-width:44px;}
+ #quickPinPopover :is(#quickPinNameInput,#quickPinStarBtn,#quickPinSaveBtn){min-height:44px;}
+}
+
+body.access-locked #accountPopover h2{font-size:26px!important;}

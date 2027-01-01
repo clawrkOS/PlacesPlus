@@ -1007,18 +1007,18 @@
 <button id="openWorldProgressModalBtn" type="button" title="Profile" aria-label="Profile" class="main-nav-item glass-btn">
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>
-                </svg><span><strong>Profile</strong><small>Your places and travel statistics</small></span>
+                </svg><span><strong>Profile</strong></span>
             </button>
 <button id="toggleAccountBtn" type="button" title="Account" aria-label="Account" aria-controls="accountPopover" aria-expanded="false" class="main-nav-item glass-btn">
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M12 3 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/>
-                </svg><span><strong>Account</strong><small>Sign-in, sharing and approvals</small></span>
+                </svg><span><strong>Account</strong></span>
             </button>
 <button id="toggleSettingsBtn" type="button" aria-controls="settingsPopover" aria-expanded="false" title="Settings & Data" class="main-nav-item glass-btn">
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="3"></circle>
                     <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                </svg><span><strong>Settings</strong><small>Appearance and map preferences</small></span>
+                </svg><span><strong>Settings</strong></span>
             </button>
         </nav>
 
@@ -1049,8 +1049,7 @@
                 <!-- Liquid Glass Mode Switch -->
                 <div class="p-3.5 rounded-2xl glass-card-inner flex items-center justify-between gap-3">
                     <div>
-                        <div class="text-[13px] font-semibold text-white">Liquid Glass UI</div>
-                        <div class="text-[11px] text-[#dbdbdb]/60">Optical frosted blur vs. solid slate</div>
+                        <div class="text-[13px] font-semibold text-white">Liquid Glass</div>
                     </div>
                     <button id="liquidGlassToggleBtn" type="button" aria-label="Liquid Glass interface" role="switch" aria-checked="true" class="ios-switch active shrink-0">
                         <span class="ios-switch-thumb"></span>
@@ -1059,7 +1058,7 @@
 
                 <!-- 3-Way Map Style Selector -->
                 <div class="p-3.5 rounded-2xl glass-card-inner space-y-2">
-                    <div class="text-[12px] font-semibold text-white">Map Surface Style</div>
+                    <div class="text-[12px] font-semibold text-white">Map style</div>
                     <div class="grid grid-cols-3 gap-1.5">
                         <button type="button" data-map-style="dark" class="map-style-btn py-2 rounded-xl text-[12px] font-medium glass-btn tonal-pill-selected">Dark</button>
                         <button type="button" data-map-style="light" class="map-style-btn py-2 rounded-xl text-[12px] font-medium glass-btn">Light</button>
@@ -1070,7 +1069,7 @@
                 <!-- Backup & Data Management -->
                 <details id="mapSourceDetails" class="map-source-details glass-card-inner"><summary>Map sources &amp; credits</summary><p>Street map: <a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>, <a href="https://openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a>, and <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors. Satellite imagery: Powered by <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>. <a href="https://goto.arcgisonline.com/maps/World_Imagery" target="_blank" rel="noopener noreferrer">Esri World Imagery</a>, Vantor, Earthstar Geographics and the GIS User Community. Place lookup: <a href="https://operations.osmfoundation.org/policies/nominatim/" target="_blank" rel="noopener noreferrer">OSM Nominatim usage policy</a>.</p></details>
                 <div class="p-3.5 rounded-2xl glass-card-inner space-y-2">
-                    <div class="text-[12px] font-semibold text-white">Local Data Backup</div>
+                    <div class="text-[12px] font-semibold text-white">Backup</div>
                     <div class="grid grid-cols-2 gap-2">
                         <button id="exportDataBtn" type="button" class="py-2 px-3 rounded-xl glass-btn text-[12px] font-medium flex items-center justify-center gap-1.5">
                             <i class="fa-solid fa-download text-xs"></i>
@@ -1121,7 +1120,7 @@
                         </section>
                         <section data-account-section="sharing" class="account-content-section" hidden>
                         <h4>Share places</h4>
-                        <div class="share-source-card"><span class="share-source-icon" aria-hidden="true"><i class="fa-solid fa-location-dot"></i></span><div><small>Sharing</small><strong data-share-source>Entire map</strong><small data-share-count></small></div><button type="button" data-share-reset hidden title="Share entire map instead">Reset</button></div>
+                        <div class="share-source-card"><span class="share-source-icon" aria-hidden="true"><i class="fa-solid fa-location-dot"></i></span><div><strong data-share-source>Entire map</strong><small data-share-count></small></div><button type="button" data-share-reset hidden title="Share entire map instead">Reset</button></div>
                         <label>Recipient<select data-recipient></select></label>
                         <label>Collection title<input data-share-title maxlength="200" placeholder="My places"></label>
                         <button type="button" data-send>Share privately</button>
@@ -1207,7 +1206,7 @@
                 </button><button id="closePlacesFiltersBtn" type="button" class="glass-btn filter-done">Done</button></div>
             </div>
 
-            <div class="space-y-1.5"><div class="text-[10px] font-semibold uppercase tracking-wider text-[#dbdbdb]/55">Travel status</div>                <!-- Continuous Pill-Shaped Apple Liquid Glass Sliding Switch -->
+            <div class="space-y-1.5"><div class="text-[10px] font-semibold uppercase tracking-wider text-[#dbdbdb]/55">Country status</div>                <!-- Continuous Pill-Shaped Apple Liquid Glass Sliding Switch -->
                 <div class="liquid-segmented-track">
                     <div id="sidebarStatusThumb" class="liquid-segmented-thumb" style="transform: translateX(0%);"></div>
                     <button type="button" data-filter="all" data-idx="0" class="sidebar-filter-btn liquid-segmented-btn active">
@@ -1388,13 +1387,13 @@
                         </div>
                         <div id="addPhotoLinkRow" class="add-photo-link" hidden><input id="spotPhotoInput" type="text" aria-label="Image URL" placeholder="Image URL or paste image" autocomplete="off" class="glass-input add-field"/><button id="addSpotPhotoUrlBtn" type="button" title="Add Image URL" class="glass-btn">Add</button></div>
                         <p id="photoLookupStatus" role="status" class="add-helper"></p>
-                        <section id="photoSuggestionPicker" hidden aria-label="Optional photo suggestions"><div class="photo-suggestion-heading"><span>Review possible matches</span><button type="button" id="closePhotoSuggestionsBtn" class="glass-btn" aria-label="Close suggestions">×</button></div><p class="add-helper">Some images are nearby rather than an exact match. Choose only the right place.</p><div id="photoSuggestionGrid"></div></section>
+                        <section id="photoSuggestionPicker" hidden aria-label="Optional photo suggestions"><div class="photo-suggestion-heading"><span>Review possible matches</span><button type="button" id="closePhotoSuggestionsBtn" class="glass-btn" aria-label="Close suggestions">×</button></div><p class="add-helper">Nearby photos may not match. Choose only the right place.</p><div id="photoSuggestionGrid"></div></section>
                     </section>
-                    <details id="addNotesDetails" class="add-details"><summary>Notes &amp; tags <span>Optional</span></summary>
+                    <details id="addNotesDetails" class="add-details"><summary>Notes &amp; tags</summary>
                         <label class="add-field-label" for="spotNotesInput">Notes</label><textarea id="spotNotesInput" rows="3" placeholder="What do you want to remember?" class="glass-input add-field"></textarea>
                         <label class="add-field-label" for="spotTagsInput">Tags</label><input id="spotTagsInput" type="text" autocomplete="off" enterkeyhint="done" placeholder="#sunset #coffee" class="glass-input add-field"/>
                     </details>
-                    <details id="addCoordinatesDetails" class="add-details"><summary>Advanced <span>Coordinates</span></summary><div class="add-coordinates">
+                    <details id="addCoordinatesDetails" class="add-details"><summary>Coordinates</summary><div class="add-coordinates">
                         <label>Latitude<input id="spotLatInput" type="number" step="any" placeholder="e.g. 48.8584" class="glass-input add-field"/></label>
                         <label>Longitude<input id="spotLngInput" type="number" step="any" placeholder="e.g. 2.2945" class="glass-input add-field"/></label>
                     </div></details>
@@ -1413,7 +1412,7 @@
                             <circle cx="12" cy="12" r="10"></circle>
                             <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
                         </svg>
-                        <span>Focus on Map</span>
+                        <span>Show on map</span>
                     </button>
                     <button id="inspectorFooterToggleTabBtn" type="button" style="height: 42px; border-radius: 9999px; flex: 1;" class="tonal-pill-selected glass-btn px-3.5 text-[12px] font-semibold inline-flex items-center justify-center gap-1.5">
                         <span id="inspectorFooterToggleTabLabel">+ Add place</span>
@@ -1451,7 +1450,7 @@
                 <div class="profile-page-header flex items-center justify-between shrink-0">
                     <div>
                         <h3 id="travelProfileTitle" class="text-white">Profile</h3>
-                        <p class="text-[12px] text-[#dbdbdb]/65">Your personal travel journal</p>
+                        
                     </div>
                     <button id="closeWorldProgressModalBtn" type="button" aria-label="Close profile" class="w-8 h-8 rounded-full glass-btn flex items-center justify-center text-xs">
                         <i class="fa-solid fa-xmark"></i>
@@ -1556,6 +1555,7 @@
       #cloudProfilesPanel .cloud-share{display:grid;gap:6px;padding:8px;background:#ffffff0c;border-radius:10px;margin-bottom:5px}
     </style>
     <link rel="stylesheet" href="ui-refinements.css">
+    <script src="ui-choice-menu.js"></script>
     <script src="category-library.js"></script>
     <script src="saved-discovery.js"></script>
     <script src="place-search.js"></script>
@@ -2945,6 +2945,7 @@
             const sidebarStatusThumb = document.getElementById('sidebarStatusThumb');
 
             function updatePlacesFilterIndicatorUI() {
+                window.PlacesSelects?.syncAll();
                 const hasActiveFilters = activeSidebarStatusFilter!=='all' || activeSidebarCatFilter !== 'all' || activeSidebarContinentFilter !== 'all';
                 if (placesFilterActiveDot) {
                     placesFilterActiveDot.classList.toggle('hidden', !hasActiveFilters);
@@ -3101,7 +3102,7 @@
                     }
                 }else if(savedBrowseMode==='collections'){
                     const groups=window.PlacesDiscovery.collections(filteredEntries);
-                    container.innerHTML='<div class="saved-mode-note">Collections are built from your saved tags and must-visits.</div>'+ (groups.length?groups.map(group=>{
+                    container.innerHTML=(groups.length?groups.map(group=>{
                         const open=expandedSavedCollections.has(group.key)||!!searchQ;
                         return `<section class="saved-collection glass-card-inner"><button type="button" class="saved-collection-toggle" data-saved-collection="${escapeHtml(group.key)}" aria-expanded="${open}"><span>${escapeHtml(group.icon)}</span><strong>${escapeHtml(group.key.startsWith('tag:')?group.label.slice(1):group.label)}</strong><small>${group.items.length}</small><i class="fa-solid fa-chevron-${open?'up':'down'}" aria-hidden="true"></i></button>${open?`<div class="saved-collection-list"><div class="saved-collection-actions"><button type="button" class="glass-btn saved-collection-share" data-map-collection="${escapeHtml(group.key)}"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> View on map</button>${cloudController?.active()?`<button type="button" class="glass-btn saved-collection-share" data-share-collection="${escapeHtml(group.key)}"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Share privately</button>`:''}</div>${group.items.map(item=>savedDiscoveryRow(item)).join('')}</div>`:''}</section>`;
                     }).join(''):'<div class="saved-mode-note">Add tags or mark a must-visit to create a collection.</div>');
@@ -3419,6 +3420,7 @@
 
             function setInspectorDraftHeaderVisibility(isDraft) {
                 isQuickImportDraftMode = Boolean(isDraft);
+                document.getElementById('countryInspectorDrawer').classList.toggle('is-quick-add-header',isQuickImportDraftMode);
                 const badgeEl = document.getElementById('inspectorCountryCodeBadge');
                 const shareBtn = document.getElementById('shareCurrentCountryBtn');
                 const statusSwitch = document.getElementById('inspectorStatusSwitchTrack');
@@ -3771,7 +3773,7 @@
                 editingCategoryId=id;
                 const item=id?categoryLibrary.library(appData).find(c=>c.id===id):null;
                 document.getElementById('customCategoryName').value=item?.label||'';
-                document.getElementById('customCategoryIcon').value=item?.emoji||'📍';
+                document.getElementById('customCategoryIcon').value=item?.emoji||'📍';window.PlacesSelects?.sync(document.getElementById('customCategoryIcon'));
                 document.getElementById('customCategoryKeywords').value=(item?.keywords||[]).join(', ');
                 document.getElementById('newCategoryEditor').hidden=false;
                 categoryPicker.classList.add('is-creating-category');
