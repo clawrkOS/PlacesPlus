@@ -96,7 +96,7 @@
                     const result=applyView(selected);
                     if(result?.ok===false)announce(result.error||'Could not open this view.');
                 },'glass-btn map-view-open');
-                const caption=document.createElement('small');caption.textContent=view.theme[0].toUpperCase()+view.theme.slice(1)+' · Zoom '+Math.round(view.zoom);
+                const caption=document.createElement('small');caption.textContent=view.theme[0].toUpperCase()+view.theme.slice(1);
                 open.append(caption);row.append(open);
                 if(confirmId===view.id){
                     row.append(button('Cancel',()=>{confirmId=null;refresh();}),button('Remove',()=>{
@@ -104,8 +104,8 @@
                         const result=model.remove(view.id);confirmId=null;refresh();announce(result.ok?'Saved view removed.':result.error);
                     }));
                 }else{
-                    const remove=button('×',()=>{confirmId=view.id;refresh();list.querySelector('[data-confirm-row]')?.focus();});
-                    remove.setAttribute('aria-label','Remove saved view '+view.name);row.append(remove);
+                    const remove=button('',()=>{confirmId=view.id;refresh();list.querySelector('[data-confirm-row]')?.focus();});
+                    const glyph=document.createElement('i');glyph.className='fa-solid fa-xmark';glyph.setAttribute('aria-hidden','true');remove.append(glyph);remove.setAttribute('aria-label','Remove saved view '+view.name);row.append(remove);
                 }
                 if(confirmId===view.id)row.lastElementChild.dataset.confirmRow='';
                 list.append(row);

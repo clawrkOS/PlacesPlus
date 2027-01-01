@@ -270,7 +270,11 @@ if(process.env.QA_LOCAL_PLANNING==='1'){
  const collectionSection=()=>group.locator('..');
  const initialCount=await placeCount();
  await selectCollections();await click('[data-planning-new]');
- await p.locator('[data-planning-name]').fill('Weekend & <QA>');
+ const collectionField=p.locator('[data-planning-name]');await collectionField.focus();
+ const collectionPickerStyle=await p.locator('.planning-manager').evaluate(el=>({appearance:getComputedStyle(el.querySelector('input[type=checkbox]')).appearance,thumb:!!el.querySelector('.planning-thumb'),shadow:getComputedStyle(el.querySelector('[data-planning-name]')).boxShadow}));
+ if(collectionPickerStyle.appearance!=='none'||!collectionPickerStyle.thumb||!collectionPickerStyle.shadow.includes('inset'))throw Error('Collection picker styling '+JSON.stringify(collectionPickerStyle));
+ await snap('Collection picker focused');
+ await collectionField.fill('Weekend & <QA>');
  await p.locator('[data-planning-candidates] [data-id=qa-tokyo]').check();
  await p.locator('[data-planning-candidates] [data-id=qa-coffee]').check();
  await p.locator('.planning-manager button[type=submit]').click();
@@ -535,7 +539,8 @@ if(process.env.QA_SAVED_MAP_VIEWS==='1'){
  const open=async()=>{await click('#brandLogoCapsule');await click('#toggleSettingsBtn');if(!await p.locator('#savedMapViewsPanel').evaluate(el=>el.open))await click('#savedMapViewsPanel summary');};
  const rows=p.locator('[data-map-views-list] .map-view-row');
  await p.evaluate(()=>window.__qaMap.setView([35.66,139.77],10));
- await open();await click('[data-map-style=dark]');await p.locator('#savedMapViewsPanel input').fill('Tokyo weekend');await click('#savedMapViewsPanel button[type=submit]');
+ await open();await click('#mapSourceDetails summary');if(await p.locator('#mapSourceDetails .map-source-group').count()!==3)throw Error('Missing source groups');await snap('00 Map sources and credits');await click('#mapSourceDetails summary');
+ await click('[data-map-style=dark]');await p.locator('#savedMapViewsPanel input').fill('Tokyo weekend');await click('#savedMapViewsPanel button[type=submit]');
  if(await rows.count()!==1)throw Error('Bookmark not saved');
  await snap('01 Saved map views');
  await p.evaluate(()=>window.__qaMap.setView([48.86,2.32],7));await click('[data-map-style=light]');await rows.locator('.map-view-open').click();

@@ -92,7 +92,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 #addSpotForm { min-width:0; }
 #addSpotForm > div:last-child { position:sticky; bottom:0; z-index:2; padding-top:8px; background:var(--surface-bg); border-radius:14px; }
 #pasteMapsLinkInput:focus-visible, #spotPhotoInput:focus-visible, #topCountrySearchInput:focus-visible { outline:none; }
-#tabPanelAddSpot .glass-input:focus-within, #topCountrySearchWrapper:focus-within { box-shadow:0 0 0 2px rgba(255,255,255,.26); }
+#tabPanelAddSpot .glass-input:focus-within { box-shadow:inset 0 0 0 2px rgba(255,255,255,.26); }
+#topCountrySearchWrapper:focus-within { box-shadow:0 0 0 2px rgba(255,255,255,.26); }
+.glass-input:focus-visible{outline-offset:-2px;}
 #bucketListContainer [data-sidebar-open-country], #bucketListContainer [data-sidebar-spot] { min-height:36px; }
 #bucketListContainer [data-sidebar-spot] > span:first-child { white-space:normal; overflow-wrap:anywhere; }
 #inspectorSpotsList [data-spot-card] > div > div:first-child > div:first-child { white-space:normal; overflow-wrap:anywhere; font-size:14px; }
@@ -534,9 +536,20 @@ body:not(.solid-mode) button.glass-surface:hover {
 /* Provider credits stay readable and out of the main controls. */
 #worldMap .leaflet-control-attribution {background:rgba(15,15,15,.80);color:#d5d5d5;border-radius:5px 5px 0 0;font-size:10px;line-height:1.4;padding:3px 7px;max-width:calc(100vw - 20px);position:fixed;left:50%;right:auto;bottom:0;transform:translateX(-50%);margin:0;white-space:normal;text-align:center;}
 #worldMap .leaflet-control-attribution a,.map-source-details a {color:#d2d2d2;text-decoration:underline;text-underline-offset:2px;}
-.map-source-details {padding:10px 14px;border-radius:14px;font-size:12px;color:var(--text-muted);}
-.map-source-details summary {cursor:pointer;min-height:28px;display:list-item;color:var(--accent-soft);font-weight:600;}
-.map-source-details p {line-height:1.5;margin:6px 0 0;}
+.map-source-details {padding:0 14px;border-radius:16px;font-size:12px;color:var(--text-muted);}
+.map-source-details summary {cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#f2f2f2;font-size:13px;font-weight:600;list-style:none;border-radius:10px}
+.map-source-details summary::-webkit-details-marker {display:none}
+.map-source-details summary::after {content:"";width:7px;height:7px;border-right:1.7px solid #c6c6c6;border-bottom:1.7px solid #c6c6c6;transform:rotate(45deg);margin:0 4px 3px 0;flex:0 0 7px}
+.map-source-details[open] summary::after {transform:rotate(225deg);margin-bottom:0}
+.map-source-details summary:focus-visible {outline:2px solid var(--accent-soft);outline-offset:-2px}
+.map-source-details[open]{padding-bottom:14px}
+.map-source-details p {line-height:1.5;margin:0}
+.map-source-groups {display:grid;gap:8px}
+.map-source-group {padding:11px 12px;border-radius:12px;background:var(--surface-elevated-bg)}
+.map-source-group h3 {display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#ededed;margin:0 0 5px}
+.map-source-group h3 i {color:#c7c7c7;width:15px;text-align:center}
+.map-source-group p {font-size:11px;line-height:1.6;overflow-wrap:anywhere}
+
 #worldMap .leaflet-control-attribution {width:max-content;}
 .category-compact-row.category-picker-full {grid-template-columns:1fr;}
 .place-flag-row {display:grid;grid-template-columns:1fr 1fr;gap:6px;}
@@ -1245,7 +1258,7 @@ body.access-locked #accountPopover h2{font-size:26px!important;}
 .map-view-open{display:grid;gap:3px;flex:1;min-width:0;min-height:44px;padding:8px 10px;border-radius:10px;text-align:left;font-size:12px;font-weight:600;white-space:normal;overflow-wrap:anywhere;}
 .map-view-open small{font-weight:400;font-size:10px;color:var(--text-muted);}
 .map-view-action{min-height:44px;min-width:44px;padding:7px 10px;border-radius:10px;white-space:nowrap;font-size:11px;font-weight:600;}
-.map-views-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin:8px 0;}
+.map-views-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin:8px 0 0;}
 .map-views-form[hidden]{display:none;}
 .map-views-form input{min-height:44px;width:100%;min-width:0;}
 #savedMapViewsPanel .map-view-message:empty{display:none;}

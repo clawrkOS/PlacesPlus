@@ -135,7 +135,7 @@
       if(action)e.append(action);
       return e;
     }
-    function hint(text='On this device · Private preview'){
+    function hint(text='On this device only'){
       return node('p','plan-device-note',text);
     }
     function listRow(title,subtitle,handler,glyph='chevron-right'){
@@ -234,7 +234,7 @@
       const mapBtn=button('View on map',()=>mapEntries(resolved,trip.name),'','map-location-dot');mapBtn.disabled=!resolved.length;actions.append(mapBtn);
       mount.append(actions);
       const list=node('div','plan-list');
-      if(!trip.places.length)list.append(node('p','plan-empty','Add places from your saved library to plan your route.'));
+      if(!trip.places.length)list.append(node('p','plan-empty','Add places to start your trip.'));
       trip.places.forEach((ref,index)=>{
         const item=indexed.get(refKey(ref)),row=node('div','plan-member');
         const ordinal=node('span','plan-order',String(index+1));ordinal.setAttribute('aria-hidden','true');
@@ -289,10 +289,10 @@
     }
     function renderTimeline(){
       if(!begin('timeline'))return;selectedTrip=null;activeEdit=null;
-      mount.append(header('Travel timeline',home),hint('Visit dates stay private on this device.'));
+      mount.append(header('Travel timeline',home),hint('On this device only'));
       const timeline=currentTimeline();
       if(!timeline){showError('Visit-date storage is unavailable.');return;}
-      if(!timeline.months.length&&!timeline.undated.length)mount.append(node('p','plan-empty','Your visited places will appear here. No dates are guessed.'));
+      if(!timeline.months.length&&!timeline.undated.length)mount.append(node('p','plan-empty','Mark a place visited to start your timeline.'));
       for(const group of timeline.months){
         const section=node('section','plan-timeline-group'),heading=node('h5','plan-month',monthText(group.month));
         const mapLink=button('View on map',()=>mapEntries(group.entries,monthText(group.month)),'plan-small-link','map-location-dot');
@@ -314,7 +314,7 @@
     function renderVisitEdit(ref,date){
       if(!begin('visit-edit'))return;activeEdit=ref;
       const item=places().get(refKey(ref));if(!item||item.spot.visited!==true){renderTimeline();return;}
-      mount.append(header('Visit date',renderTimeline),hint('This date does not change the saved place or cloud data.'),node('p','plan-summary',nameOf(item)+' · '+item.countryName));
+      mount.append(header('Visit date',renderTimeline),hint('On this device only'),node('p','plan-summary',nameOf(item)+' · '+item.countryName));
       const form=node('form','plan-form');const field=labelInput('Visit date',validDate(date)?date:'','date');field.input.max=todayISO();
       const save=node('button','glass-btn plan-btn plan-primary','Save date');save.type='submit';
       function saveDate(value){
