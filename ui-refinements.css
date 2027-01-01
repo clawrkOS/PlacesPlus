@@ -857,3 +857,17 @@ body.map-in-motion:not(.solid-mode) .leaflet-popup-content-wrapper{backdrop-filt
  #toggleSidebarBtn svg,#topCountrySearchTriggerBtn svg{width:21px;height:21px;}
 }
 @media(max-width:340px){:root{--mobile-dock-gap:4px;}}
+
+/* MapLibre is the primary rendering surface. Retain the app's existing
+   accessible pin and popup styling while camera and tiles are GPU rendered. */
+#worldMap.places-gl-map{font-family:Inter,system-ui,sans-serif;}
+#worldMap.places-gl-map .maplibregl-canvas{outline:none;}
+#worldMap .places-gl-pane{position:absolute;inset:0;pointer-events:none!important;}
+#worldMap .places-gl-pin{cursor:pointer;display:grid;place-items:center;}
+#worldMap .places-gl-popup{z-index:690;}
+#worldMap .places-gl-popup .maplibregl-popup-tip{display:none;}
+#worldMap .places-gl-popup .maplibregl-popup-content{padding:0!important;}
+#worldMap .places-gl-popup .maplibregl-popup-close-button{font:24px system-ui,sans-serif;cursor:pointer;}
+#worldMap .places-gl-credit{z-index:690;}
+#worldMap .places-gl-snapshot{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+body.raster-dark-fallback #worldMap .leaflet-tile-pane{filter:invert(100%) hue-rotate(185deg) saturate(.5) brightness(.8);}

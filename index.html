@@ -18,6 +18,7 @@
 
     <!-- Leaflet CSS & JS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.23.1/dist/maplibre-gl.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
     <!-- Leaflet MarkerCluster CSS & JS -->
@@ -1033,7 +1034,7 @@
                 </div>
 
                 <!-- Backup & Data Management -->
-                <details class="map-source-details glass-card-inner"><summary>Map sources &amp; credits</summary><p>Street map: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors and <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>. Satellite imagery: <a href="https://goto.arcgisonline.com/maps/World_Imagery" target="_blank" rel="noopener noreferrer">Esri World Imagery</a>, Vantor, Earthstar Geographics and the GIS User Community. Place lookup: <a href="https://operations.osmfoundation.org/policies/nominatim/" target="_blank" rel="noopener noreferrer">OSM Nominatim usage policy</a>.</p></details>
+                <details class="map-source-details glass-card-inner"><summary>Map sources &amp; credits</summary><p>Street map: <a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>, <a href="https://openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a>, and <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors. Satellite imagery: <a href="https://goto.arcgisonline.com/maps/World_Imagery" target="_blank" rel="noopener noreferrer">Esri World Imagery</a>, Vantor, Earthstar Geographics and the GIS User Community. Place lookup: <a href="https://operations.osmfoundation.org/policies/nominatim/" target="_blank" rel="noopener noreferrer">OSM Nominatim usage policy</a>.</p></details>
                 <div class="p-3.5 rounded-2xl glass-card-inner space-y-2">
                     <div class="text-[12px] font-semibold text-[#daffd6]">Local Data Backup</div>
                     <div class="grid grid-cols-2 gap-2">
@@ -1486,11 +1487,15 @@
     <script src="cloud-config.js"></script>
     <script src="cloud-profiles.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
+            let L=window.L;
+            let initialMapTheme='light';
+            try{const saved=localStorage.getItem('places_plus_map_style_v1');if(['light','dark','satellite'].includes(saved))initialMapTheme=saved;}catch{}
+            try{const {createMapFacade}=await import('./places-map-engine.js');L=await createMapFacade(window.L,initialMapTheme);}
+            catch(error){console.warn('Using compatible raster map:',error.message);}
             const STORAGE_KEY = 'places_plus_travel_data_v4';
             const UI_MODE_KEY = 'places_plus_solid_mode_v1';
             const MAP_STYLE_KEY = 'places_plus_map_style_v1';
-            const CARTO_API_KEY = 'cb1_5fma_1_ff649e2ac5f25df048d47861';
 
 
             let geocodeQueue=Promise.resolve(),lastGeocodeStart=0;
@@ -1765,7 +1770,7 @@
             }
 
             // Initialize Full-Bleed Leaflet Map
-            const map = L.map('worldMap', {
+            const mapOptions = {
                 center: [24, 14],
                 zoom: 3,
                 minZoom: window.innerWidth<768?1:2,
@@ -1775,7 +1780,10 @@
                 zoomControl: false,
                 attributionControl: true,
                 worldCopyJump: true
-            });
+            };
+            let map;
+            try{map=L.map('worldMap',mapOptions);}
+            catch(error){console.warn('WebGL unavailable, using compatible map:',error.message);const container=document.getElementById('worldMap');container.querySelectorAll('.maplibregl-canvas-container,.maplibregl-control-container').forEach(el=>el.remove());container.classList.remove('maplibregl-map','places-gl-map','leaflet-container');L=window.L;map=L.map('worldMap',mapOptions);}
 
             const countryStatusPane=map.createPane('countryStatusPane');
             countryStatusPane.style.zIndex='410';countryStatusPane.classList.add('country-status-overlay');
@@ -1887,9 +1895,9 @@
             map.on('movestart',()=>{clearTimeout(mapSurfaceRestore);document.body.classList.add('map-in-motion');});
             map.on('moveend',()=>{clearTimeout(mapSurfaceRestore);mapSurfaceRestore=setTimeout(()=>document.body.classList.remove('map-in-motion'),120);});
 
-            const tileSets = {
-                dark: L.tileLayer(`https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png?key=${CARTO_API_KEY}`, {
-                    subdomains: 'abcd',
+            const tileSets = L.nativeEngine ? L.mapThemes : {
+                dark: L.tileLayer(`https://tile.openstreetmap.org/{z}/{x}/{y}.png`, {
+                    
                     maxZoom: 19,
                     maxNativeZoom: 19,
                     detectRetina: false,
@@ -1897,10 +1905,10 @@
                     updateWhenIdle: true,
                     keepBuffer: 1,
                     crossOrigin: 'anonymous',
-                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors · &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>'
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
                 }),
-                light: L.tileLayer(`https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png?key=${CARTO_API_KEY}`, {
-                    subdomains: 'abcd',
+                light: L.tileLayer(`https://tile.openstreetmap.org/{z}/{x}/{y}.png`, {
+                    
                     maxZoom: 19,
                     maxNativeZoom: 19,
                     detectRetina: false,
@@ -1908,7 +1916,7 @@
                     updateWhenIdle: true,
                     keepBuffer: 1,
                     crossOrigin: 'anonymous',
-                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors · &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>'
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
                 }),
                 satellite: L.layerGroup([
                     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
@@ -1933,9 +1941,10 @@
                 ])
             };
 
-            let currentMapStyle = localStorage.getItem(MAP_STYLE_KEY) || 'dark';
-            if (!tileSets[currentMapStyle]) currentMapStyle = 'dark';
+            let currentMapStyle = localStorage.getItem(MAP_STYLE_KEY) || 'light';
+            if (!tileSets[currentMapStyle]) currentMapStyle = 'light';
             tileSets[currentMapStyle].addTo(map);
+            document.body.classList.toggle('raster-dark-fallback',!L.nativeEngine&&currentMapStyle==='dark');
 
             function updateMapStyleButtons() {
                 document.querySelectorAll('.map-style-btn').forEach(btn => {
@@ -1951,6 +1960,7 @@
                         map.removeLayer(tileSets[currentMapStyle]);
                         currentMapStyle = nextStyle;
                         tileSets[currentMapStyle].addTo(map);
+                        document.body.classList.toggle('raster-dark-fallback',!L.nativeEngine&&currentMapStyle==='dark');
                         localStorage.setItem(MAP_STYLE_KEY, currentMapStyle);
                         updateMapStyleButtons();
                     }
@@ -5085,14 +5095,21 @@
             document.getElementById('downloadMapSnapshotBtn').addEventListener('click', () => {
                 closeWorldProgress();
                 showToast('Rendering map snapshot...');
-                setTimeout(() => {
-                    html2canvas(document.body, { useCORS: true, logging: false }).then(canvas => {
-                        const a = document.createElement('a');
-                        a.download = 'places-plus-world-map.png';
-                        a.href = canvas.toDataURL('image/png');
-                        a.click();
-                    });
-                }, 250);
+                setTimeout(async () => {
+                    let captured=null;
+                    try{
+                        if(map.captureCanvas){
+                            const dataUrl=await map.captureCanvas();
+                            captured=document.createElement('img');
+                            captured.src=dataUrl;captured.className='places-gl-snapshot';
+                            map.getContainer().querySelector('.maplibregl-canvas')?.after(captured);
+                            await captured.decode();
+                        }
+                        const canvas=await html2canvas(document.body,{useCORS:true,logging:false});
+                        const a=document.createElement('a');a.download='places-plus-world-map.png';a.href=canvas.toDataURL('image/png');a.click();
+                    }catch{showToast('Map snapshot unavailable. Please try again.');}
+                    finally{captured?.remove();}
+                },250);
             });
 
             // Read old shared links for backwards-compatible imports only.

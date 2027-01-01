@@ -4,17 +4,22 @@ fs.mkdirSync(out,{recursive:true});
 const n=process.env.QA_NODE_MODULES||path.join(root,'node_modules'),atlas=require('world-atlas/countries-110m.json'),world=feature(atlas,atlas.objects.countries);
 const fixturePhoto=(color,label)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420"><rect width="600" height="420" fill="${color}"/><path d="M0 360L150 180 260 290 400 110 600 350V420H0Z" fill="#92a89a" opacity=".4"/><text x="300" y="390" fill="white" font-family="sans-serif" font-size="24" text-anchor="middle">${label} · QA</text></svg>`);
 const fixture={countries:{Japan:{code:'JPN',status:'want',spots:[{id:'qa-tokyo',name:'Tokyo Tower',category:'sight',starred:true,lat:35.6584,lng:139.7454,notes:'Evening city views',mapsUrl:'javascript:alert(1)',tags:['#architecture','#night'],photos:[fixturePhoto('#354b64','Tokyo'),fixturePhoto('#64504a','Tower')]},{id:'qa-coffee',name:'Kiyosumi Coffee',category:'cafe',starred:false,lat:35.681,lng:139.798,notes:'Quiet coffee stop',tags:['#coffee'],photos:[]}]},France:{code:'FRA',status:'visited',spots:[{id:'qa-paris',name:'Musée d’Orsay',category:'museum',starred:false,visited:true,lat:48.86,lng:2.326,notes:'Art and design',tags:['#architecture'],photos:[fixturePhoto('#765f54','Museum')]}]},Italy:{code:'ITA',status:'want',spots:[{id:'qa-rome',name:'Colosseum',category:'sight',starred:true,lat:41.89,lng:12.49,notes:'Morning visit',tags:['#architecture'],photos:[]}]}},customCategories:[{id:'custom_12345678',label:'Towers',emoji:'🗼',keywords:['tower']}]};
-const type=f=>f.endsWith('.css')?'text/css':f.endsWith('.js')?'application/javascript':f.endsWith('.woff2')?'font/woff2':f.endsWith('.png')?'image/png':'text/html';
+const type=f=>f.endsWith('.css')?'text/css':(f.endsWith('.js')||f.endsWith('.mjs'))?'application/javascript':f.endsWith('.woff2')?'font/woff2':f.endsWith('.png')?'image/png':'text/html';
 const emptyTile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64');
 (async()=>{
 const chromium=process.env.QA_SERVERLESS_CHROME==='1'?(await import(require('url').pathToFileURL(require.resolve('@sparticuz/chromium')).href)).default:null;
-const b=await pw.launch(chromium?{executablePath:await chromium.executablePath(),args:chromium.args,headless:true}:{headless:true});
+const native=process.env.QA_NATIVE==='1',nativeDir=process.env.QA_MAPLIBRE_DIR||'/tmp/places-maplibre-gl';
+const args=chromium?chromium.args:[];const launchArgs=native?[...args.filter(a=>!a.includes('disable-gpu')&&!a.includes('disable-webgl')&&!a.startsWith('--use-gl')&&!a.startsWith('--use-angle')),'--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']:args;
+const b=await pw.launch(chromium?{executablePath:await chromium.executablePath(),args:launchArgs,headless:true}:{headless:true,args:launchArgs});
 const c=await b.newContext({viewport:{width:Number(process.env.PHONE_W||390),height:Number(process.env.PHONE_H||844)},deviceScaleFactor:Number(process.env.QA_DPR||1),isMobile:Number(process.env.PHONE_W||390)<768,hasTouch:Number(process.env.PHONE_W||390)<768,reducedMotion:process.env.QA_REDUCED_MOTION==='1'?'reduce':'no-preference'});
 await c.addInitScript(data=>{if(location.hostname==='placesplus.test')localStorage.setItem('places_plus_travel_data_v4',JSON.stringify(data));},fixture);
 let countryLookups=0;
 await c.route('**/*',async r=>{
  const u=new URL(r.request().url()), p=u.pathname, h=u.hostname;
  let f;
+ if(native&&h==='placesplus.test'&&p==='/')return r.fulfill({contentType:'text/html',body:fs.readFileSync(path.join(root,'index.html'),'utf8').replace("const countryStatusPane=map.createPane","window.__qaMap=map; const countryStatusPane=map.createPane")});
+ if(native&&h==='unpkg.com'&&p.includes('maplibre-gl@'))return r.fulfill({path:path.join(nativeDir,p.split('/').pop()),contentType:type(p),headers:{'access-control-allow-origin':'*'}});
+ if(native&&h==='tiles.openfreemap.org')return r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({version:8,sources:{},layers:[{id:'background',type:'background',paint:{'background-color':'#eeeeee'}}]})});
  if(h==='nominatim.openstreetmap.org'&&p.includes('/search')&&u.searchParams.get('q')==='Tokyo Tower, Japan')countryLookups++;
  if(h==='placesplus.test')f=path.join(root,p==='/'?'index.html':p.slice(1));
  else if(h==='unpkg.com')f=path.join(n,p.replace(/@\d+(?:\.\d+)+/,'').slice(1));
@@ -41,7 +46,7 @@ await c.route('**/*',async r=>{
  }
  else if(h==='nominatim.openstreetmap.org')return r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify([{name:'Tokyo Tower',display_name:'Tokyo Tower, Minato, Tokyo, Japan',lat:'35.6584',lon:'139.7454',class:'man_made',type:'tower',addresstype:'man_made',address:{country:'Japan',country_code:'jp',state:'Tokyo'},extratags:{'man_made':'tower'}}])});
  else if(h==='api.openverse.org')return r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{"results":[]}'});
- else if(h.includes('cartocdn.com')||h.includes('arcgisonline.com'))return r.fulfill({contentType:'image/png',body:emptyTile});
+ else if(h==='tile.openstreetmap.org'||h.includes('cartocdn.com')||h.includes('arcgisonline.com'))return r.fulfill({contentType:'image/png',body:emptyTile});
  else if(h==='cdn.jsdelivr.net'&&p.includes('supabase-js'))return r.fulfill({contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:'export const createClient=()=>({auth:{getSession:async()=>({data:{session:null},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})}});'});
  if(f&&fs.existsSync(f)&&fs.statSync(f).isFile())return r.fulfill({path:f,contentType:type(f),headers:{'access-control-allow-origin':'*'}});
  return r.abort();
@@ -54,7 +59,23 @@ if(process.env.AXE_AUDIT==='1' && /^(01 |02 |04 |06 |11a |11b |11d |13 |15 |16 |
  accessibility.push({label,violations:report.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))});
 }
 const file=label.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png';await p.screenshot({path:path.join(out,file)});shots.push({label,file});}
-await p.goto('http://placesplus.test/',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container');await p.waitForTimeout(700);await snap('01 Map and pins');
+await p.goto(native?'http://placesplus.test/':'http://placesplus.test/?mapEngine=leaflet',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container');if(native){await p.waitForSelector('[data-map-engine=maplibre]',{timeout:8000});await p.waitForFunction(()=>__qaMap.gl.isStyleLoaded()&&__qaMap.geoLayers.size>0,{},{timeout:10000});}await p.waitForTimeout(700);await snap('01 Map and pins');
+if(process.env.QA_NATIVE_POPUP==='1'){
+ if(!native)throw Error('Native engine expected');
+ const initial=await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'));
+ await p.evaluate(()=>__qaMap.setView([35.6584,139.7454],14,{animate:false}));
+ await p.locator('.places-gl-pin[title="Tokyo Tower"]').waitFor({state:'visible',timeout:3000});
+ await p.locator('.places-gl-pin[title="Tokyo Tower"]').click();await p.locator('.places-gl-popup .spot-popup-card').waitFor({state:'visible'});await snap('02 Native place popup');
+ if(!await p.locator('.places-gl-popup').innerText().then(x=>x.includes('Tokyo Tower')))throw Error('Wrong native popup');
+ await p.locator('.places-gl-popup .leaflet-popup-close-button').click();await p.locator('.places-gl-popup').waitFor({state:'detached'});
+ await p.locator('#brandLogoCapsule').click();await p.locator('#toggleSettingsBtn').click();await p.locator('[data-map-style=dark]').click();
+ await p.waitForFunction(()=>__qaMap.theme==='dark'&&__qaMap.gl.isStyleLoaded());
+ if(await p.locator('.places-gl-pin[title="Tokyo Tower"]').count()!==1)throw Error('Style update lost saved pin');
+ if(await p.evaluate(()=>[...__qaMap.geoLayers].some(g=>!__qaMap.gl.getSource(g.id))))throw Error('Theme lost country overlay');
+ if(await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'))!==initial)throw Error('Native renderer altered stored places');
+ if(errors.length)throw Error(errors.join('; '));
+ console.log('PASS: native saved marker, popup, overlay and theme switch; no stored-place changes.');await b.close();return;
+}
 if(process.env.QA_SAVED_RAIL==='1'){
  const desktop=Number(process.env.PHONE_W||390)>=768;
  await p.locator('#toggleSidebarBtn').click();await p.waitForTimeout(350);
@@ -198,7 +219,7 @@ if(process.env.QA_GUEST==='1'){
 const phoneCredits=Number(process.env.PHONE_W||390)<768;
 const creditBounds=()=>p.locator('#worldMap .leaflet-control-attribution').evaluate(el=>{const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,right:r.right,text:el.textContent};});
 const initialCredits=phoneCredits?await creditBounds():null;
-async function checkCredits(panel){if(!phoneCredits)return;const a=await creditBounds(),r=await p.locator(panel).evaluate(el=>el.getBoundingClientRect().bottom);if(Math.abs(a.top-initialCredits.top)>1||Math.abs(a.right-initialCredits.right)>1||r>a.top+1||!a.text.includes('OpenStreetMap')||!a.text.includes('CARTO'))throw Error('Mobile map credits moved or overlap '+panel);}
+async function checkCredits(panel){if(!phoneCredits)return;const a=await creditBounds(),r=await p.locator(panel).evaluate(el=>el.getBoundingClientRect().bottom);if(Math.abs(a.top-initialCredits.top)>1||Math.abs(a.right-initialCredits.right)>1||r>a.top+1||!a.text.includes('OpenStreetMap'))throw Error('Mobile map credits moved or overlap '+panel);}
 
 if(!(await p.evaluate(()=>document.getElementById('settingsPopover').inert&&document.getElementById('accountPopover').inert&&document.getElementById('photoLightboxOverlay').inert)))throw Error('Closed panels must not be focusable');
 const click=sel=>p.locator(sel).click({timeout:4000});
