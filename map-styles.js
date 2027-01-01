@@ -18,6 +18,7 @@ function darkColor(value,layerId,key){
  let target=0,palette=[0,0,0];
  if(key==='text-color'||key==='icon-color'){target=92+145*(1-lum);palette=[0,0,0]}
  else if(key.includes('halo')){target=18+18*(1-lum);palette=[0,0,0]}
+ else if(/building/i.test(layerId)){target=key.includes('outline')?47+10*(1-lum):43+12*(1-lum);palette=[0,0,0]}
  else if(/water|ocean|river/i.test(layerId)){target=25+8*(1-lum);palette=[0,0,0]}
  else if(/park|forest|grass|wood|landcover|landuse/i.test(layerId)){target=32+10*(1-lum);palette=[0,0,0]}
  else if(/road|highway|bridge|tunnel|rail|transport/i.test(layerId)){
