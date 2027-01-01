@@ -49,7 +49,7 @@ function darkColor(value,layerId,key){
   // Quiet local streets, readable arterial routes. Casings support hierarchy
   // without turning every block into a heavy double-outline.
   const major=/motorway|trunk|primary|major/.test(layerId),medium=/secondary|tertiary/.test(layerId),fine=/path|track|service|rail/.test(layerId),casing=/casing|outline|_case|[-_]background/.test(layerId);
-  target=casing?(major?39:32):major?76+12*(1-lum):medium?62+10*(1-lum):fine?42+7*(1-lum):50+8*(1-lum);
+  target=casing?(major?35:29):major?59+9*(1-lum):medium?49+7*(1-lum):fine?35+5*(1-lum):42+6*(1-lum);
   palette=[-3,3,6];
  }
  else if(/boundary|admin/i.test(layerId)){target=46+46*(1-lum);palette=[-4,3,3]}
