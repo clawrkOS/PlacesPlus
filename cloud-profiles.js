@@ -312,6 +312,7 @@
           hooks.mode(true);
           hooks.replace(restored);
           login.hidden=true;account.hidden=false;panel.querySelector('[data-account-heading]').textContent='Your account';showAccountSection('identity');updateShareSource();
+          panel.querySelector('[data-name]').defaultValue=profile.display_name;
           panel.querySelector('[data-name]').value=profile.display_name;
           panel.querySelector('[data-email]').textContent='@'+(profile.username||user.email.split('@')[0]);
           panel.querySelector('[data-import]').disabled=!Object.keys(legacy.countries||{}).length;
@@ -385,7 +386,7 @@
       });
       panel.querySelector('[data-rename]').addEventListener('click',async()=>{
         if(!user)return;
-        try{unwrap(await client.from('profiles').update({display_name:panel.querySelector('[data-name]').value.trim()}).eq('id',user.id));setStatus('Profile updated');}catch(e){fail(e);}
+        try{const name=panel.querySelector('[data-name]').value.trim(),owner=user.id;unwrap(await client.from('profiles').update({display_name:name}).eq('id',owner));if(user?.id===owner){panel.querySelector('[data-name]').defaultValue=name;setStatus('Profile updated');}}catch(e){fail(e);}
       });
       panel.querySelector('[data-import]').addEventListener('click',async()=>{
         if(!user||!legacy)return;

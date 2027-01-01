@@ -1004,16 +1004,14 @@
 
         
         <nav id="mainNavigationMenu" aria-label="PlacesPlus sections" hidden class="glass-surface">
-<button id="openWorldProgressModalBtn" type="button" title="Travel profile" aria-label="Travel profile" class="main-nav-item glass-btn">
+<button id="openWorldProgressModalBtn" type="button" title="Profile" aria-label="Profile" class="main-nav-item glass-btn">
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="2" y1="12" x2="22" y2="12"></line>
-                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-                </svg><span><strong>Travel profile</strong><small>Progress and saved-place stats</small></span>
+                    <circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>
+                </svg><span><strong>Profile</strong><small>Your places and travel statistics</small></span>
             </button>
 <button id="toggleAccountBtn" type="button" title="Account" aria-label="Account" aria-controls="accountPopover" aria-expanded="false" class="main-nav-item glass-btn">
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="8" r="3.5"></circle><path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>
+                    <path d="M12 3 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/>
                 </svg><span><strong>Account</strong><small>Sign-in, sharing and approvals</small></span>
             </button>
 <button id="toggleSettingsBtn" type="button" aria-controls="settingsPopover" aria-expanded="false" title="Settings & Data" class="main-nav-item glass-btn">
@@ -1147,7 +1145,8 @@
 
             <!-- Header with Prominent 28px "Places" Title & Top-Right Circular Close Button Only -->
             <div class="px-4 pt-4 pb-3 flex items-center justify-between gap-2 shrink-0 relative">
-                <h2 id="explorePanelHeading" class="text-white truncate" style="font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.05;">Saved places</h2>
+                <div class="saved-library-heading"><h2 id="explorePanelHeading" class="text-white truncate" style="font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.05;">Saved places</h2><p id="savedLibraryCount" class="saved-library-count">Your private library</p></div>
+                <button id="savedOpenProfileBtn" type="button" class="glass-btn saved-profile-shortcut" aria-label="Open profile" title="Profile"><i class="fa-solid fa-user" aria-hidden="true"></i></button>
                 <button id="closeSidebarMobileBtn" type="button" title="Minimize" style="width: 42px; height: 42px; min-width: 42px; border-radius: 50%; padding: 0; margin-right: 0; display: inline-flex; align-items: center; justify-content: center;" class="glass-btn text-[#dbdbdb] hover:text-white shrink-0">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
                         <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -1185,10 +1184,17 @@
                 </div>
 
                 <div class="saved-browse-tabs" role="group" aria-label="Browse saved places">
-                    <button type="button" data-saved-mode="countries" aria-pressed="true" class="glass-btn tonal-pill-selected">Countries</button>
-                    <button type="button" data-saved-mode="nearby" aria-pressed="false" class="glass-btn">Nearest</button>
+                    <button type="button" data-saved-mode="places" aria-pressed="true" class="glass-btn tonal-pill-selected">Places</button>
+                    <button type="button" data-saved-mode="countries" aria-pressed="false" class="glass-btn">Countries</button>
                     <button type="button" data-saved-mode="collections" aria-pressed="false" class="glass-btn">Collections</button>
+                    <button type="button" data-saved-mode="nearby" aria-pressed="false" class="glass-btn">Nearby</button>
                 </div>
+                <div class="saved-quick-actions" aria-label="Quick filters">
+                    <button type="button" class="glass-btn tonal-pill-selected" data-saved-quick="all" aria-pressed="true">All</button>
+                    <button type="button" class="glass-btn" data-saved-quick="starred" aria-pressed="false"><i class="fa-solid fa-star" aria-hidden="true"></i> Favorites</button>
+                    <button type="button" class="glass-btn" data-saved-quick="visited_place" aria-pressed="false"><i class="fa-solid fa-check" aria-hidden="true"></i> Visited</button>
+                </div>
+                <label id="savedSortRow" class="saved-sort-row"><span id="savedResultsCount" aria-live="polite"></span><select id="savedSortSelect" class="glass-input" aria-label="Sort saved places"><option value="favorites">Favorites first</option><option value="name">Name A–Z</option><option value="country">Country A–Z</option></select></label>
             </div>
 
         <!-- Inline Saved Places filters -->
@@ -1224,15 +1230,16 @@
                     <select id="filterCategorySelect" aria-label="Filter category" class="glass-input add-field"></select>
                 </label>
             </div>
-            <button id="showFilteredMapBtn" type="button" class="glass-btn map-filter-action" disabled><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><span>View matching pins</span></button>
+            
         </div>
 
             <!-- Saved Countries List (Collapsed by default for 100+ scalability) -->
             <div id="bucketListContainer" class="flex-1 overflow-y-auto px-4 pb-2 space-y-2 no-scrollbar"></div>
 
             <!-- Static Pinned Footer Summary Bar -->
-            <div id="exploreSavedFooter" class="px-4 pb-4 shrink-0" style="margin-top: auto; padding-top: 14px;">
-                <div style="height: 42px; border-radius: 9999px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; line-height: 1;" class="px-4 glass-card-inner text-[12px] tabular-nums">
+            <div id="exploreSavedFooter" class="px-4 pb-4 shrink-0 saved-library-footer">
+                <button id="showFilteredMapBtn" type="button" class="glass-btn map-filter-action" disabled><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><span>View matching pins</span></button>
+                <div style="height: 32px; border-radius: 12px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; line-height: 1;" class="px-4 text-[11px] tabular-nums">
                     <span class="text-[#dbdbdb] font-medium"><span id="statWantCount">0</span> Want to Go</span>
                     <span class="opacity-30">•</span>
                     <span class="text-[#dbdbdb] font-medium"><span id="statVisitedCount">0</span> Visited</span>
@@ -1438,19 +1445,26 @@
 
         <!-- World Exploration Progress Modal -->
         <div id="worldProgressModal" role="dialog" aria-modal="true" aria-labelledby="travelProfileTitle" style="z-index: 1500;" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-            <div class="w-full max-w-md glass-surface rounded-[24px] p-5 space-y-4 max-h-[90vh] flex flex-col overflow-hidden">
-                <div class="flex items-center justify-between shrink-0">
+            <div class="profile-page w-full max-w-md glass-surface rounded-[24px] p-5 space-y-4 max-h-[90vh] flex flex-col overflow-hidden">
+                <div class="profile-page-header flex items-center justify-between shrink-0">
                     <div>
-                        <h3 id="travelProfileTitle" class="text-[16px] font-semibold text-white">Travel profile</h3>
-                        <p class="text-[12px] text-[#dbdbdb]/65">Your personal travel footprint across 195 countries</p>
+                        <h3 id="travelProfileTitle" class="text-white">Profile</h3>
+                        <p class="text-[12px] text-[#dbdbdb]/65">Your personal travel journal</p>
                     </div>
-                    <button id="closeWorldProgressModalBtn" type="button" aria-label="Close travel profile" class="w-8 h-8 rounded-full glass-btn flex items-center justify-center text-xs">
+                    <button id="closeWorldProgressModalBtn" type="button" aria-label="Close profile" class="w-8 h-8 rounded-full glass-btn flex items-center justify-center text-xs">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
 
-                <div class="overflow-y-auto space-y-3.5 pr-0.5 no-scrollbar" tabindex="0" role="region" aria-label="Travel statistics">
+                <div class="overflow-y-auto space-y-3.5 pr-0.5 no-scrollbar profile-scroll" tabindex="0" role="region" aria-label="Profile and travel statistics">
+                    <section class="profile-identity">
+                        <div class="profile-avatar" id="profileAvatar" aria-hidden="true"><i class="fa-solid fa-user"></i></div>
+                        <div class="profile-identity-text"><strong id="profileDisplayName">Your profile</strong><span id="profileUsername"></span><small><i class="fa-solid fa-lock" aria-hidden="true"></i> Private account</small></div>
+                        <button id="profileEditAccountBtn" type="button" class="glass-btn profile-edit-button" aria-label="Edit profile">Edit</button>
+                    </section>
+                    <div id="modalSummaryTiles" class="profile-stats-grid"></div>
                     <div class="p-4 rounded-2xl glass-card-inner space-y-2">
+                        <div class="profile-section-label">World explored</div>
                         <div class="flex items-baseline justify-between">
                             <span class="text-[24px] font-bold text-[#dbdbdb] tabular-nums" id="modalWorldPercent">0%</span>
                             <span class="text-[12px] text-[#dbdbdb]/75 tabular-nums"><span id="modalVisitedRatio">0 / 195</span> Visited</span>
@@ -1459,8 +1473,6 @@
                             <div id="modalWorldProgressBar" class="h-full ui-progress-visited rounded-full transition-all duration-500" style="width: 0%;"></div>
                         </div>
                     </div>
-
-                    <div id="modalSummaryTiles" class="grid grid-cols-2 gap-2"></div>
 
                     <div class="space-y-2">
                         <div class="flex items-center justify-between px-1">
@@ -1475,7 +1487,7 @@
                 </div>
 
                 <div class="flex items-center gap-2 pt-1 shrink-0">
-                    <button id="downloadMapSnapshotBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-[#1cb60e] text-black font-semibold text-[13px] flex items-center justify-center gap-2 hover:brightness-110 transition">
+                    <button id="downloadMapSnapshotBtn" type="button" class="profile-snapshot glass-btn flex-1 py-2.5 rounded-xl font-semibold text-[13px] flex items-center justify-center gap-2" >
                         <i class="fa-solid fa-camera"></i>
                         <span>Save Map Snapshot</span>
                     </button>
@@ -1605,7 +1617,7 @@
             let lastActiveCountry = null;
             let isQuickImportDraftMode = false;
             let activeSidebarStatusFilter = 'all';
-            let savedBrowseMode='countries';
+            let savedBrowseMode='places',savedSortMode='favorites';
             const expandedSavedCollections=new Set();
             let activeSidebarCatFilter = 'all';
             let activeSidebarContinentFilter = 'all';
@@ -2928,9 +2940,9 @@
             function savedDiscoveryRow({countryName,spot,distance},subline){
                 const cat=getCategoryMeta(spot.category);
                 const icon=placePinGlyphs[spot.category]?`<i class="fa-solid fa-${placePinGlyphs[spot.category]}" aria-hidden="true"></i>`:escapeHtml(cat.emoji);
-                const color=/^#[0-9a-f]{6}$/i.test(cat.color)?cat.color:'#b0d881';
+                const photo=Array.isArray(spot.photos)?spot.photos.find(Boolean):null;
                 const km=Number.isFinite(distance)?(distance<1?Math.round(distance*1000)+' m':Math.round(distance).toLocaleString()+' km'):'';
-                return `<button type="button" data-sidebar-spot="${escapeHtml(spot.id)}" data-sidebar-country="${escapeHtml(countryName)}" class="saved-discovery-row glass-card-inner"><span class="saved-discovery-icon" style="--pin-color:${color}">${icon}</span><span class="saved-discovery-text"><strong>${spot.starred?'★ ':''}${escapeHtml(spot.name)}</strong><small>${escapeHtml((subline||countryName+' · '+cat.label)+(spot.visited?' · Visited':''))}</small></span>${km?`<span class="saved-discovery-distance">${km}</span>`:'<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>'}</button>`;
+                return `<button type="button" data-sidebar-spot="${escapeHtml(spot.id)}" data-sidebar-country="${escapeHtml(countryName)}" class="saved-discovery-row glass-card-inner"><span class="saved-discovery-icon"><span class="saved-discovery-glyph">${icon}</span>${photo?`<img src="${escapeHtml(photo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="48" height="48">`:''}</span><span class="saved-discovery-text"><strong>${escapeHtml(spot.name)}</strong><small>${escapeHtml(subline||countryName+' · '+cat.label)}</small></span><span class="saved-row-meta">${spot.starred?'<i class="fa-solid fa-star" aria-label="Favorite"></i>':''}${spot.visited?'<i class="fa-solid fa-circle-check" aria-label="Visited"></i>':''}${km?`<span class="saved-discovery-distance">${km}</span>`:'<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>'}</span></button>`;
             }
 
             function renderBucketListSidebar() {
@@ -2944,6 +2956,11 @@
                     return (cData.status && cData.status !== 'none') || spots.length > 0;
                 });
 
+                const libraryCount=allSavedEntries.reduce((n,[,c])=>n+(Array.isArray(c.spots)?c.spots.length:0),0);
+                document.getElementById('savedLibraryCount').textContent=libraryCount+' '+(libraryCount===1?'place':'places')+' · '+allSavedEntries.length+' '+(allSavedEntries.length===1?'country':'countries');
+                document.getElementById('savedSortRow').hidden=savedBrowseMode!=='places';
+                for(const chip of document.querySelectorAll('[data-saved-quick]')){const on=chip.dataset.savedQuick===activeSidebarCatFilter;chip.setAttribute('aria-pressed',String(on));chip.classList.toggle('tonal-pill-selected',on);}
+                container.classList.toggle('saved-all-list',savedBrowseMode==='places');
                 const filteredEntries = [];
                 allSavedEntries.forEach(([countryName, cData]) => {
                     if (activeSidebarStatusFilter !== 'all' && cData.status !== activeSidebarStatusFilter) {
@@ -2993,6 +3010,8 @@
 
                 filteredEntries.sort((a, b) => a.countryName.localeCompare(b.countryName));
                 filteredMapSelection=filteredEntries.flatMap(({countryName,spots})=>spots.map(spot=>({countryName,spot}))).filter(({spot})=>Number.isFinite(spot.lat)&&Number.isFinite(spot.lng));
+                const matchedPlaces=filteredEntries.reduce((n,e)=>n+e.spots.length,0);
+                document.getElementById('savedResultsCount').textContent=matchedPlaces+' '+(matchedPlaces===1?'place':'places');
                 const showFilteredMapBtn=document.getElementById('showFilteredMapBtn');
                 showFilteredMapBtn.disabled=!filteredMapSelection.length;
                 showFilteredMapBtn.querySelector('span').textContent=filteredMapSelection.length?'View '+filteredMapSelection.length+' '+(filteredMapSelection.length===1?'pin':'pins')+' on map':'No matching pins';
@@ -3012,7 +3031,12 @@
 
                 const autoExpand = Boolean(searchQ) || activeSidebarCatFilter !== 'all';
 
-                if(savedBrowseMode==='nearby'){
+                if(savedBrowseMode==='places'){
+                    const flat=filteredEntries.flatMap(({countryName,spots})=>spots.map(spot=>({countryName,spot})));
+                    const byName=(a,b)=>String(a.spot.name||'').localeCompare(String(b.spot.name||''));
+                    flat.sort((a,b)=>savedSortMode==='country'?a.countryName.localeCompare(b.countryName)||byName(a,b):savedSortMode==='name'?byName(a,b):Number(!!b.spot.starred)-Number(!!a.spot.starred)||byName(a,b));
+                    container.innerHTML=flat.length?flat.map(item=>savedDiscoveryRow(item)).join(''):'<div class="saved-mode-note">No individual places yet. Switch to Countries to see your travel list.</div>';
+                }else if(savedBrowseMode==='nearby'){
                     const candidates=window.PlacesDiscovery.nearby(filteredEntries,map.getCenter());
                     container.innerHTML='<div class="saved-mode-note">Closest to the map center · Pan the map to update</div>'+ (candidates.length?candidates.map(item=>savedDiscoveryRow(item)).join(''):'<div class="saved-mode-note">No places with coordinates match.</div>');
                 }else if(savedBrowseMode==='collections'){
@@ -3042,8 +3066,8 @@
                 }else container.innerHTML = filteredEntries.map(({ countryName, cData, spots }) => {
                     const isExpanded = autoExpand || expandedCountriesInDrawer.has(countryName);
                     const dotColor = cData.status === 'visited'
-                        ? '#adf08b'
-                        : (cData.status === 'want' ? '#b0d881' : 'rgba(219,219,219,0.4)');
+                        ? '#dedede'
+                        : (cData.status === 'want' ? '#888888' : 'rgba(219,219,219,0.4)');
                     const iso = resolveIso3Code(countryName, cData.code);
                     const spotsListHtml = isExpanded && spots.length > 0
                         ? `
@@ -3075,6 +3099,7 @@
                     `;
                 }).join('');
 
+                container.querySelectorAll('.saved-discovery-icon img').forEach(img=>{const fail=()=>{img.hidden=true;};img.addEventListener('error',fail,{once:true});if(img.complete&&!img.naturalWidth)fail();});
                 container.querySelectorAll('[data-sidebar-open-country]').forEach(btn => {
                     btn.addEventListener('click', () => {
                         const cName = btn.getAttribute('data-sidebar-open-country');
@@ -3137,11 +3162,18 @@
                 });
             }
 
-            document.querySelectorAll('[data-saved-mode]').forEach(btn=>btn.addEventListener('click',()=>{
-                savedBrowseMode=btn.dataset.savedMode;
-                document.querySelectorAll('[data-saved-mode]').forEach(b=>{const on=b===btn;b.setAttribute('aria-pressed',String(on));b.classList.toggle('tonal-pill-selected',on);});
+            function setSavedMode(mode){
+                savedBrowseMode=mode;
+                document.querySelectorAll('[data-saved-mode]').forEach(b=>{const on=b.dataset.savedMode===mode;b.setAttribute('aria-pressed',String(on));b.classList.toggle('tonal-pill-selected',on);});
                 renderBucketListSidebar();
+            }
+            document.querySelectorAll('[data-saved-mode]').forEach(btn=>btn.addEventListener('click',()=>setSavedMode(btn.dataset.savedMode)));
+            document.querySelectorAll('[data-saved-quick]').forEach(btn=>btn.addEventListener('click',()=>{
+                activeSidebarCatFilter=btn.dataset.savedQuick;
+                document.getElementById('filterCategorySelect').value=activeSidebarCatFilter;
+                updatePlacesFilterIndicatorUI();setSavedMode('places');
             }));
+            document.getElementById('savedSortSelect').addEventListener('change',event=>{savedSortMode=event.target.value;renderBucketListSidebar();});
             map.on('moveend',()=>{if(savedBrowseMode==='nearby'&&!document.getElementById('bucketListSidebar').classList.contains('drawer-minimized'))renderBucketListSidebar();});
 
             if (sidebarSearchInput) {
@@ -5115,14 +5147,22 @@
             }
 
             const worldProgressModal = document.getElementById('worldProgressModal');
-            document.getElementById('openWorldProgressModalBtn').addEventListener('click', () => {
+            function openTravelProfile() {
+                if(!cloudController?.active())return;
+                closeNavigationMenu();closeGlobalSearch();
                 closeAccountPopover();
                 settingsPopover.classList.add('drawer-minimized');
                 sidebar.classList.add('drawer-minimized');
                 let visited = 0;
                 let want = 0;
                 let totalSpots = 0;
-                let visitedSpots=0;
+                let visitedSpots=0,favorites=0;
+                const name=document.querySelector('#cloudProfilesPanel [data-name]')?.defaultValue||'Your profile';
+                const handle=document.querySelector('#cloudProfilesPanel [data-email]')?.textContent||'';
+                document.getElementById('profileDisplayName').textContent=name;
+                document.getElementById('profileUsername').textContent=handle;
+                const initials=name.trim().split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]||'').join('').toUpperCase();
+                document.getElementById('profileAvatar').textContent=initials||'·';
 
                 const continentCounts = {};
                 CONTINENT_META.forEach(c => {
@@ -5130,11 +5170,12 @@
                 });
 
                 Object.entries(appData.countries).forEach(([countryName, c]) => {
+                    if(isDraftCountryName(countryName)||!c)return;
                     const isVisited = c.status === 'visited';
                     const isWant = c.status === 'want';
                     if (isVisited) visited++;
                     if (isWant) want++;
-                    if (Array.isArray(c.spots)){totalSpots+=c.spots.length;visitedSpots+=c.spots.filter(spot=>spot.visited===true).length;}
+                    if (Array.isArray(c.spots)){totalSpots+=c.spots.length;visitedSpots+=c.spots.filter(spot=>spot.visited===true).length;favorites+=c.spots.filter(spot=>spot.starred===true).length;}
 
                     if (isVisited || isWant) {
                         const cont = resolveContinentForCountry(countryName, c);
@@ -5150,21 +5191,14 @@
                 document.getElementById('modalVisitedRatio').textContent = `${visited} / 195`;
                 document.getElementById('modalWorldProgressBar').style.width = `${pct}%`;
 
-                document.getElementById('modalSummaryTiles').innerHTML = `
-                    <div class="p-3 rounded-xl glass-card-inner">
-                        <div class="text-[11px] text-[#dbdbdb]/60">Visited Countries</div>
-                        <div class="text-[18px] font-semibold text-[#dbdbdb] mt-0.5 tabular-nums">${visited}</div>
-                    </div>
-                    <div class="p-3 rounded-xl glass-card-inner">
-                        <div class="text-[11px] text-[#dbdbdb]/60">Want to Go</div>
-                        <div class="text-[18px] font-semibold text-[#dbdbdb] mt-0.5 tabular-nums">${want}</div>
-                    </div>
-                    <div class="p-3 rounded-xl glass-card-inner">
-                        <div class="text-[11px] text-[#dbdbdb]/60">Saved Spots</div>
-                        <div class="text-[18px] font-semibold text-white mt-0.5 tabular-nums">${totalSpots}</div>
-                    </div>
-                    <div class="p-3 rounded-xl glass-card-inner"><div class="text-[11px] text-[#dbdbdb]/60">Visited Places</div><div class="text-[18px] font-semibold text-[#dbdbdb] mt-0.5 tabular-nums">${visitedSpots}</div></div>
-                `;
+                document.getElementById('modalSummaryTiles').innerHTML = [
+                    ['visited-countries',visited,'Countries visited','earth-americas'],
+                    ['want',want,'Want to go','location-dot'],
+                    ['all',totalSpots,'Saved places','bookmark'],
+                    ['favorites',favorites,'Favorites','star'],
+                    ['visited-places',visitedSpots,'Visited places','circle-check'],
+                    ['collections',window.PlacesDiscovery.collections(Object.entries(appData.countries).filter(([n,c])=>!isDraftCountryName(n)&&c).map(([countryName,c])=>({countryName,spots:Array.isArray(c.spots)?c.spots:[]}))).length,'Collections','layer-group']
+                ].map(([key,value,label,icon])=>`<button type="button" class="profile-stat glass-btn" data-profile-library="${key}"><i class="fa-solid fa-${icon}" aria-hidden="true"></i><strong>${value}</strong><span>${label}</span></button>`).join('');
 
                 document.getElementById('continentBreakdownList').innerHTML = CONTINENT_META.map(meta => {
                     const stat = continentCounts[meta.key];
@@ -5187,6 +5221,25 @@
 
                 worldProgressModal.classList.remove('hidden');
                 activateDialog(worldProgressModal,closeWorldProgress,document.getElementById('brandLogoCapsule'));
+                document.querySelector('.profile-scroll').scrollTop=0;
+            }
+            document.getElementById('openWorldProgressModalBtn').addEventListener('click',openTravelProfile);
+            document.getElementById('savedOpenProfileBtn').addEventListener('click',openTravelProfile);
+            document.getElementById('profileEditAccountBtn').addEventListener('click',()=>{closeWorldProgress();toggleAccountBtn.click();document.querySelector('[data-account-tab=identity]').click();});
+            worldProgressModal.addEventListener('click',event=>{
+                const button=event.target.closest('[data-profile-library]');if(!button)return;
+                const key=button.dataset.profileLibrary;
+                closeWorldProgress();
+                document.getElementById('resetPlacesFiltersBtn').click();
+                sidebarSearchInput.value='';
+                activeSidebarCatFilter=key==='favorites'?'starred':key==='visited-places'?'visited_place':'all';
+                activeSidebarStatusFilter=key==='want'?'want':key==='visited-countries'?'visited':'all';
+                document.getElementById('filterCategorySelect').value=activeSidebarCatFilter;
+                const statuses=['all','want','visited'];if(sidebarStatusThumb)sidebarStatusThumb.style.transform='translateX('+statuses.indexOf(activeSidebarStatusFilter)*100+'%)';
+                document.querySelectorAll('.sidebar-filter-btn').forEach(b=>b.classList.toggle('active',b.dataset.filter===activeSidebarStatusFilter));
+                updatePlacesFilterIndicatorUI();
+                setSavedMode(key==='collections'?'collections':key==='want'||key==='visited-countries'?'countries':'places');
+                if(sidebar.classList.contains('drawer-minimized'))toggleSidebarBtnEl.click();
             });
 
             function closeWorldProgress(){worldProgressModal.classList.add('hidden');deactivateDialog(worldProgressModal);}

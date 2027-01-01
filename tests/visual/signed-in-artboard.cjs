@@ -74,13 +74,39 @@ if(process.env.QA_RESTORE_NO_FLASH==='1'){
  if(await p.evaluate(()=>window.__qaLoginFlash||!window.__qaLoadingSeen||!window.__qaAllStars||window.__qaProgressBackwards||document.body.classList.contains('access-checking')))throw Error('Login flash after refresh');
  if(errors.length)throw Error(errors.join('; '));console.log('PASS: approved session restores on first load and refresh; centered 160px ring fills all 12 stars in order before map reveal and visible hold and fully white unoutlined hold and eased exit, sign-in never shown.');await b.close();return;
 }
+if(process.env.QA_PROFILE_LIBRARY==='1'){
+ await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
+ const count=()=>p.locator('#bucketListContainer [data-sidebar-spot]').count();
+ const names=()=>p.locator('#bucketListContainer [data-sidebar-spot] .saved-discovery-text strong').allTextContents();
+ await click('#toggleSidebarBtn');await p.waitForTimeout(350);
+ if(await count()!==4||await p.locator('#statTotalPinsCount').textContent()!=='4')throw Error('Default place list missing saved data');
+ await snap('01 Saved places library');
+ await p.locator('#savedSortSelect').selectOption('name');if((await names())[0]!=='Colosseum')throw Error('A to Z sort failed');
+ await click('[data-saved-quick=starred]');if(await count()!==2)throw Error('Favorite filter failed');
+ await p.locator('#sidebarSearchInput').fill('Tokyo');if(await count()!==1)throw Error('Search and quick filter do not compose');
+ await p.locator('#sidebarSearchInput').fill('');await click('[data-saved-quick=visited_place]');if(await count()!==1)throw Error('Visited filter failed');
+ await click('[data-saved-quick=all]');await click('[data-saved-mode=countries]');if(await p.locator('[data-sidebar-open-country]').count()!==3)throw Error('Country library missing');
+ await snap('02 Countries');await click('[data-saved-mode=collections]');if(await p.locator('[data-saved-collection="tag:architecture"]').count()!==1)throw Error('Tag collection missing');
+ await click('[data-saved-collection="tag:architecture"]');if(await count()!==3)throw Error('Existing collection contents changed');
+ await snap('03 Collections');await click('#savedOpenProfileBtn');await p.waitForTimeout(250);
+ if(await p.locator('#profileDisplayName').textContent()!=='QA owner'||await p.locator('#profileUsername').textContent()!=='@qa_owner'||await p.locator('#profileAvatar').textContent()!=='QO')throw Error('Profile identity not restored');
+ const stats=await p.locator('.profile-stat').evaluateAll(els=>Object.fromEntries(els.map(e=>[e.dataset.profileLibrary,e.querySelector('strong').textContent])));
+ if(stats.all!=='4'||stats.favorites!=='2'||stats['visited-countries']!=='1'||stats.want!=='2'||stats['visited-places']!=='1')throw Error('Wrong computed statistics '+JSON.stringify(stats));
+ await snap('04 Private profile');
+ await click('[data-profile-library=favorites]');await p.waitForTimeout(350);if(await count()!==2)throw Error('Profile shortcut did not open favorites');
+ await click('#savedOpenProfileBtn');await click('[data-profile-library=want]');await p.waitForTimeout(350);
+ if(await p.locator('[data-sidebar-open-country]').count()!==2)throw Error('Profile want-to-go shortcut failed');
+ await click('#savedOpenProfileBtn');await click('#profileEditAccountBtn');await p.waitForTimeout(350);if(await p.locator('[data-account-tab=identity]').getAttribute('aria-pressed')!=='true')throw Error('Edit profile did not reach account identity');
+ if(await p.locator('#statTotalPinsCount').textContent()!=='4'||errors.length)throw Error('Data changed or browser error '+errors.join('; '));
+ console.log('PASS: saved places sorting, combined filters/search, countries, existing collections, private identity, accurate statistics, shortcuts and account editing navigation '+JSON.stringify(stats));await b.close();return;
+}
 if(process.env.QA_NEUTRAL_UI==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
  const check=async(ids)=>{const colors=await p.evaluate(ids=>ids.map(id=>{const el=document.getElementById(id),c=getComputedStyle(el);return{id,color:c.color,background:c.backgroundColor,blur:c.backdropFilter}}),ids);for(const v of colors){for(const key of ['color','background']){const m=v[key].match(/rgba?\((\d+), (\d+), (\d+)/);if(m&&Math.max(...m.slice(1).map(Number))-Math.min(...m.slice(1).map(Number))>1)throw Error('Nonneutral UI color '+JSON.stringify(v))}}return colors};
  await click('#brandLogoCapsule');await click('#toggleSettingsBtn');await p.mouse.move(190,260);await p.waitForTimeout(300);await check(['settingsPopover','liquidGlassToggleBtn']);await snap('01 Neutral Settings');
  await click('#closeSettingsPopoverBtn');await click('#brandLogoCapsule');await click('#toggleAccountBtn');await p.waitForTimeout(300);await check(['accountPopover']);await snap('02 Neutral account');await click('#closeAccountPopoverBtn');
  await click('#toggleSidebarBtn');await p.waitForTimeout(300);await check(['bucketListSidebar','explorePanelHeading']);await snap('03 Neutral saved places');await click('#closeSidebarMobileBtn');
- await click('#brandLogoCapsule');await click('#openWorldProgressModalBtn');await p.waitForTimeout(200);await check(['travelProfileTitle','modalWorldPercent']);if(await p.locator('#downloadMapSnapshotBtn').evaluate(el=>getComputedStyle(el).color)!=='rgb(16, 16, 16)')throw Error('Primary action contrast');await snap('04 Neutral travel profile');await click('#closeWorldProgressModalBtn');
+ await click('#brandLogoCapsule');await click('#openWorldProgressModalBtn');await p.waitForTimeout(200);await check(['travelProfileTitle','modalWorldPercent']);if(await p.locator('#downloadMapSnapshotBtn').evaluate(el=>getComputedStyle(el).color)!=='rgb(222, 222, 222)')throw Error('Neutral snapshot action contrast');await snap('04 Neutral travel profile');await click('#closeWorldProgressModalBtn');
  await click('#topCountrySearchTriggerBtn');await p.locator('#topCountrySearchInput').fill('Tokyo Tower');await p.waitForTimeout(350);await check(['topCountrySearchWrapper','topCountrySearchInput']);await snap('05 Neutral search');
  await p.getByRole('button',{name:'Search for “Tokyo Tower”'}).click();await p.locator('[data-search-add]').first().click();await p.locator('#spotNameInput').waitFor({state:'visible'});await p.waitForTimeout(400);await check(['countryInspectorDrawer','inspectorCountryName','inspectorCountryCodeBadge','spotNameInput','resolveMapsLinkBtn','autoFetchSpotPhotosBtn','cancelEditSpotBtn']);await snap('06 Neutral editor, primary green');
  const save=await p.locator('#saveSpotSubmitBtn').evaluate(el=>getComputedStyle(el).backgroundColor);if(save!=='rgb(28, 182, 14)')throw Error('Primary action lost '+save);
