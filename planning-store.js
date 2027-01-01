@@ -49,6 +49,9 @@
     const getStorage=typeof options.getStorage==='function'?options.getStorage:()=>options.storage;
     const now=typeof options.now==='function'?options.now:()=>Date.now();
     let lastUndo=null, undoCounter=0;
+    const listeners=new Set();
+    function subscribe(fn){if(typeof fn!=='function')return ()=>{};listeners.add(fn);return ()=>listeners.delete(fn);}
+    function emit(change){for(const fn of [...listeners])try{fn(change);}catch{}}
     function clearUndo(){lastUndo=null;}
     function expireUndo(owner){
       if(lastUndo && (lastUndo.owner!==owner || now()>=lastUndo.expiresAt))clearUndo();
@@ -89,7 +92,7 @@
     // update always re-reads from storage and invokes a synchronous, pure updater.
     // localStorage lacks cross-tab CAS. Recheck immediately before and after write;
     // same-tab handlers are atomic, cross-tab detection is best-effort.
-    function update(section,accountId,updater,expectedRevision,expectedRaw){
+    function update(section,accountId,updater,expectedRevision,expectedRaw,source='local'){
       if(typeof updater!=='function')return failure('invalid-updater');
       const current=inspect(section,accountId);
       if(!current.ok)return current;
@@ -110,10 +113,13 @@
         if(storage.getItem(key)!==current.raw)return failure('conflict');
         storage.setItem(key,encoded);
         if(storage.getItem(key)!==encoded)return failure('conflict');
-        return {ok:true,value:JSON.parse(encoded).records,revision:current.revision+1};
+        const result={ok:true,value:JSON.parse(encoded).records,revision:current.revision+1};
+        if(source==='remote')clearUndo();
+        emit({section,accountId,revision:result.revision,source});return result;
       }catch(e){return failure(e?.name==='QuotaExceededError'?'storage-full':'storage-unavailable');}
     }
     function write(section,accountId,value,expectedRevision){return update(section,accountId,()=>value,expectedRevision);}
+    function applyRemote(section,accountId,value,expectedRevision){if(!Number.isSafeInteger(expectedRevision)||expectedRevision<0)return failure('invalid-revision');return update(section,accountId,()=>value,expectedRevision,undefined,'remote');}
     // Opt-in, one-step reversible local edits only. Never record private snapshots
     // on disk. A later write, owner change, timeout, or reload invalidates undo.
     function updateWithUndo(section,accountId,updater,expectedRevision){
@@ -145,8 +151,8 @@
       getAccountId=provider;
       return true;
     }
-    return Object.freeze({get,read,update,write,updateWithUndo,undo,clearUndo,setAccountProvider});
+    return Object.freeze({get,read,update,write,updateWithUndo,undo,clearUndo,setAccountProvider,subscribe,applyRemote});
   }
-  if(typeof module==='object'&&module.exports)module.exports={createStore,VERSION,SECTIONS};
-  if(root && root.document)root.PlacesPlanning=createStore({getStorage:()=>root.localStorage});
+  if(typeof module==='object'&&module.exports)module.exports={createStore,VERSION,SECTIONS,validRecords};
+  if(root && root.document){root.PlacesPlanning=createStore({getStorage:()=>root.localStorage});root.PlacesPlanningValidate=validRecords;}
 })(typeof window==='object'?window:null);

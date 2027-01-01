@@ -143,7 +143,7 @@
       if(action)e.append(action);
       return e;
     }
-    function hint(text='On this device only'){
+    function hint(text='Private planning · sync in Account'){
       return node('p','plan-device-note',text);
     }
     function listRow(title,subtitle,handler,glyph='chevron-right'){
@@ -329,6 +329,10 @@
         routeBtn.disabled=!hasRoutePair(trip,indexed);actions.append(routeBtn);
         actions.classList.add('plan-route-actions');
       }
+      if(options.canShareTrip?.()&&typeof options.onShareTrip==='function'&&trip.places.length>=2){
+        const shareBtn=button('Share trip',()=>{const latest=findTrip(tripId);if(verified()&&latest)options.onShareTrip(latest);},'plan-preview-route','share-nodes');
+        shareBtn.dataset.circleShareTrip='';shareBtn.disabled=resolved.length!==trip.places.length||resolved.some(item=>!geocoded(item));actions.append(shareBtn);
+      }
       mount.append(actions);
       const list=node('div','plan-list');
       const legControls=new Map(),legs=new Map((routesEnabled?routeTools.legsFor(trip.places,trip.legs):[]).map(leg=>[legKey(leg.from,leg.to),leg]));
@@ -392,7 +396,7 @@
     }
     function renderTimeline(){
       if(!sections.has('visits')||!begin('timeline'))return;selectedTrip=null;activeEdit=null;
-      mount.append(header('Travel timeline',home),hint('On this device only'));
+      mount.append(header('Travel timeline',home),hint('Private planning · sync in Account'));
       const timeline=currentTimeline();
       if(!timeline){showError('Visit-date storage is unavailable.');return;}
       if(!timeline.months.length&&!timeline.undated.length)mount.append(node('p','plan-empty','Mark a place visited to start your timeline.'));
@@ -417,7 +421,7 @@
     function renderVisitEdit(ref,date){
       if(!begin('visit-edit'))return;activeEdit=ref;
       const item=places().get(refKey(ref));if(!item||item.spot.visited!==true){renderTimeline();return;}
-      mount.append(header('Visit date',renderTimeline),hint('On this device only'),node('p','plan-summary',nameOf(item)+' · '+item.countryName));
+      mount.append(header('Visit date',renderTimeline),hint('Private planning · sync in Account'),node('p','plan-summary',nameOf(item)+' · '+item.countryName));
       const form=node('form','plan-form');const field=labelInput('Visit date',validDate(date)?date:'','date');field.input.max=todayISO();
       const save=node('button','glass-btn plan-btn plan-primary','Save date');save.type='submit';
       function saveDate(value){

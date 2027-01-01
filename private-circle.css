@@ -1,0 +1,25 @@
+#profileCircleMount[hidden],#profileCircleMount [hidden]{display:none!important}
+.circle-header{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;border-radius:12px;text-align:left;padding:10px 12px;font-size:13px;font-weight:600}
+.circle-count{margin-left:auto;font-variant-numeric:tabular-nums;color:#d3d3d3}
+.circle-header>.fa-chevron-down{font-size:11px;transition:transform 150ms}
+.circle-header[aria-expanded=true]>.fa-chevron-down{transform:rotate(180deg)}
+.circle-content{background:#ffffff09;border-radius:12px;margin-top:6px;padding:9px;display:grid;gap:7px}
+.circle-invite{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.circle-invite input{min-width:0;padding:8px 10px;border-radius:9px;height:44px;font-size:16px}
+.circle-button{min-height:40px;padding:6px 9px;border-radius:9px;font-size:12px;font-weight:600}
+.circle-button:disabled{opacity:.45}
+.circle-status,.circle-empty{font-size:12px;color:#c8c8c8;margin:2px 0;overflow-wrap:anywhere}
+.circle-status:empty{display:none}
+.circle-list{display:grid;gap:6px}
+.circle-section-title{font-size:11px;font-weight:600;color:#c9c9c9;margin:4px 0 0}
+.circle-person{display:flex;align-items:center;gap:8px;padding:7px;background:#ffffff07;border-radius:10px;min-width:0}
+.circle-person-avatar{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#ffffff14;color:#eee;flex:0 0 32px;overflow:hidden;font-weight:600}
+.circle-person-avatar img{width:100%;height:100%;object-fit:cover}
+.circle-person-name{flex:1;min-width:0;display:grid;gap:2px;font-size:12px;overflow-wrap:anywhere}
+.circle-person-name small{font-size:11px;color:#bbb}
+.circle-person-actions{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.circle-content :is(input,button):focus-visible,.circle-header:focus-visible{outline:2px solid #eee;outline-offset:2px}
+@media(pointer:coarse){.circle-button{min-height:44px}}
+@media(max-width:360px){.circle-person{flex-wrap:wrap}.circle-person-actions{flex:1 1 100%;justify-content:stretch}.circle-person-actions button{flex:1}}
+#profileAvatarEditor .profile-avatar-use-device{margin:8px 0 0;min-height:40px;width:100%;border-radius:10px;font-size:12px;font-weight:600}
+#profileAvatarEditor .profile-avatar-use-device[hidden]{display:none!important}

@@ -1,0 +1,8 @@
+.planning-sync-card{display:grid;gap:7px;padding:10px;border:1px solid #ffffff18;border-radius:13px;background:#ffffff06}
+.planning-sync-card strong{font-size:13px;color:#eee}
+.planning-sync-card p,.planning-sync-card small{font-size:11px;line-height:1.4;color:#bdbdbd;margin:0}
+.planning-sync-card button{min-height:36px;border-radius:9px;font-size:12px}
+.planning-sync-card [data-planning-conflicts]{display:grid;gap:6px}
+.planning-sync-conflict{display:grid;gap:6px;padding:8px;border:1px solid #ffffff18;border-radius:10px}
+.planning-sync-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+@media(pointer:coarse){.planning-sync-card button{min-height:42px}}

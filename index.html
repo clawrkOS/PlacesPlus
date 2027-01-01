@@ -939,6 +939,8 @@
 <link rel="stylesheet" href="saved-library.css">
 <script src="saved-library.js"></script>
 <script defer src="offline-register.js"></script>
+<script src="planning-sync.js"></script>
+<link rel="stylesheet" href="planning-sync.css">
 </head>
 <body class="access-locked access-checking bg-black text-[#dbdbdb] h-screen w-screen overflow-hidden select-none">
 
@@ -1102,20 +1104,22 @@
                         <p data-email></p>
                         <div class="account-name-row"><label>Display name<input data-name maxlength="80" required></label><button type="button" data-rename>Save</button></div>
                         <button type="button" data-import>Copy local places into account</button>
+                        <section data-planning-sync class="planning-sync-card"><strong>Planning sync</strong><p data-planning-status role="status">On this device only. Enable to upload existing planning to your private account.</p><button type="button" class="glass-btn" data-planning-toggle>Enable sync</button><div data-planning-conflicts></div></section>
                         <button type="button" data-logout>Sign out</button>
                         </section>
                         <section data-account-section="sharing" class="account-content-section" hidden>
-                        <h4>Share places</h4>
+                        <h4>Private share</h4><p data-circle-share-status role="status" class="circle-share-status"></p>
                         <div class="share-composer" aria-label="Places to share">
                             <div class="share-source-card"><span class="share-source-icon" aria-hidden="true"><i class="fa-solid fa-location-dot"></i></span><div><strong data-share-source>No places selected</strong><small data-share-count hidden></small></div><button type="button" data-share-reset hidden>Clear</button></div>
                             <div class="share-source-actions"><button type="button" data-share-select>Choose places</button><button type="button" data-share-all>All places</button></div>
                             <details data-share-preview hidden><summary>Review selection</summary><ul data-share-preview-list></ul><p data-share-preview-detail hidden></p></details>
                         </div>
-                        <label>Recipient<select data-recipient></select></label>
-                        <label>Title (optional)<input data-share-title maxlength="200" placeholder="My places"></label>
+                        <label>Friend<select data-recipient></select></label>
+                        <label>Title (optional)<input data-share-title maxlength="160" placeholder="My places"></label>
                         <button type="button" data-send>Share privately</button>
                         <hr>
                         <div class="share-inbox-heading"><h4>Shared with you</h4><span data-inbox-count>0</span></div><div data-inbox>No shared places yet.</div>
+                        <div class="circle-share-pagination" data-circle-pagination hidden><button type="button" data-circle-latest hidden>Latest shares</button><button type="button" data-circle-older hidden>Earlier shares</button></div>
                         <button type="button" data-refresh>Check for updates</button>
                         </section>
                         <section data-admin data-account-section="admin" class="account-content-section" hidden>
@@ -1288,7 +1292,7 @@
                 <div data-tools-hub-content="views" hidden>
                 <details id="savedMapViewsPanel" class="map-source-details glass-card-inner">
                     <summary>Saved map views</summary>
-                    <p class="map-view-hint">Saved on this device only.</p>
+                    <p class="map-view-hint">Private planning · sync in Account.</p>
                     <div data-map-views-list class="map-views-list"></div>
                     <form class="map-views-form" hidden>
                         <input type="text" class="glass-input add-field" required maxlength="48" placeholder="Name this view" aria-label="Saved map view name">
@@ -1536,6 +1540,7 @@
             <span>Settings</span></button>
                     </nav>
                     <div id="modalSummaryTiles" class="profile-stats-grid"></div>
+                    <div id="profileCircleMount" hidden></div>
                     <div id="profilePlanningArea"></div>
                     <div class="p-4 rounded-2xl glass-card-inner space-y-2">
                         <div class="profile-section-label">World explored</div>
@@ -1624,6 +1629,9 @@
     <link rel="stylesheet" href="profile-shell.css">
     <link rel="stylesheet" href="profile-avatar.css">
     <script src="profile-avatar.js"></script>
+    <link rel="stylesheet" href="private-circle.css">
+    <script>window.PLACES_PRIVATE_CIRCLE_ENABLED ??= location.hostname === "places-plus-git-interface-polish-cls-projects-035904b2.vercel.app";</script>
+    <script src="private-circle.js"></script>
     <link rel="stylesheet" href="seasonal-snow.css">
     <script src="seasonal-snow.js" defer></script>
     <link rel="stylesheet" href="trip-boards.css">
@@ -1648,6 +1656,7 @@
     <script src="saved-viewport-filter.js"></script>
     <script src="place-duplicates.js"></script>
     <script src="sharing-places.js"></script>
+    <script src="circle-sharing.js"></script>
     <link rel="stylesheet" href="sharing-places.css">
     <script src="saved-map-views.js"></script>
     <script src="place-search.js"></script>
@@ -3030,7 +3039,7 @@
             }
             document.addEventListener('keydown',event=>{
                 if(!activeDialog)return;
-                if(event.key==='Escape'&&event.target.closest?.('#profileAvatarEditor:not([hidden]), #profilePlanningArea .plan-leg-options:not([hidden]), #profilePlanningArea .plan-leg-toggle[aria-expanded="true"]'))return;
+                if(event.key==='Escape'&&event.target.closest?.('#profileCircleMount .circle-content:not([hidden]), #profileAvatarEditor:not([hidden]), #profilePlanningArea .plan-leg-options:not([hidden]), #profilePlanningArea .plan-leg-toggle[aria-expanded="true"]'))return;
                 if(event.key==='Escape'){event.preventDefault();event.stopPropagation();activeDialog.close();return;}
                 if(event.key!=='Tab')return;
                 const controls=[...activeDialog.dialog.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]')].filter(el=>el.getClientRects().length&&!el.closest('[hidden],[inert]'));
@@ -5396,9 +5405,13 @@
                 const initials=name.split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]||'').join('').toUpperCase();
                 return {name,handle,initials:initials||'·'};
             }
-            const profileAvatarUI=window.PlacesProfileAvatar.create({getOwner:()=>document.body.classList.contains('access-locked')?null:approvedUserId(),getInitials:()=>profileIdentity().initials});
+            const circleOwner=()=>document.body.classList.contains('access-locked')?null:approvedUserId();
+            const circleEnabled=()=>window.PLACES_PRIVATE_CIRCLE_ENABLED===true;
+            const circleRPC=(name,args)=>cloudController?.circleRPC(name,args);
+            const profileAvatarUI=window.PlacesProfileAvatar.create({getOwner:circleOwner,getInitials:()=>profileIdentity().initials,syncEnabled:circleEnabled,rpc:circleRPC});
+            const profileCircleUI=window.PlacesPrivateCircle.create({mount:document.getElementById('profileCircleMount'),getOwner:circleOwner,enabled:circleEnabled,rpc:circleRPC});
             function refreshDockAvatar(){
-                profileAvatarUI.refresh();
+                profileAvatarUI.refresh();profileCircleUI.refresh();
                 if(!cloudController?.getApprovedUserId?.()){
                     brandMenuButton.setAttribute('aria-label','Profile');
                     return;
@@ -5687,7 +5700,7 @@
                 const {name,handle,initials}=profileIdentity();
                 document.getElementById('profileDisplayName').textContent=name;
                 document.getElementById('profileUsername').textContent=handle;
-                profileAvatarUI.refresh();
+                profileAvatarUI.refresh();profileCircleUI.open();
 
                 const continentCounts = {};
                 CONTINENT_META.forEach(c => {
@@ -5777,7 +5790,7 @@
                 if(sidebar.classList.contains('drawer-minimized'))toggleSidebarBtnEl.click();
             });
 
-            function closeWorldProgress(){profileAvatarUI.close();profilePlanning?.clear();worldProgressModal.classList.add('hidden');brandMenuButton.setAttribute('aria-expanded','false');deactivateDialog(worldProgressModal);}
+            function closeWorldProgress(){profileCircleUI.close();profileAvatarUI.close();profilePlanning?.clear();worldProgressModal.classList.add('hidden');brandMenuButton.setAttribute('aria-expanded','false');deactivateDialog(worldProgressModal);}
             document.getElementById('closeWorldProgressModalBtn').addEventListener('click',closeWorldProgress);
             worldProgressModal.addEventListener('click',event=>{if(event.target===worldProgressModal)closeWorldProgress();});
 
@@ -6155,6 +6168,8 @@
             cloudController = window.PlacesCloud?.install({
                 current: () => appData,
                 hasDraft: hasUnsavedPlaceDraft,
+                hasPlanningDraft:()=>hasUnsavedPlaceDraft()||!document.getElementById('bucketListSidebar').classList.contains('drawer-minimized')||!document.getElementById('settingsPopover').classList.contains('drawer-minimized')||!document.getElementById('worldProgressModal').classList.contains('hidden')||!!mapTools?.active()||!!mapToolsHub?.active(),
+                planningChanged:()=>{if(document.getElementById('bucketListSidebar').classList.contains('drawer-minimized'))renderBucketListSidebar();},
                 restoreDraft: restoreReloadDraft,
                 clearReloadDraft,
                 saved: owner=>{if(draftCommitAwaiting===owner&&!hasUnsavedPlaceDraft())clearReloadDraft(owner);},
@@ -6211,6 +6226,8 @@
                 categoryGlyph:spot=>({icon:placePinGlyphs[spot?.category],emoji:getCategoryMeta(spot?.category).emoji}),
                 showMap:(items,label)=>{mapToolsHub?.close(false);showMapSelection(items,label);},
                 showRoute:(tripId,trip)=>mapTools?.open('routes',trip),
+                canShareTrip:()=>window.PLACES_PRIVATE_CIRCLE_ENABLED===true,
+                onShareTrip:trip=>cloudController?.openShareRoute(trip,'trip'),
                 openPlace:item=>{mapToolsHub?.close(false);openToolPlace(item);}
             })||null;
             mapTools=window.PlacesMapTools?.create({
@@ -6222,6 +6239,8 @@
                 onBack:()=>openToolsHub('home'),
                 onAreaPlaces:items=>{const ids=new Set(items.map(p=>JSON.stringify([p.country,p.id])));const selected=Object.entries(appData.countries||{}).flatMap(([countryName,c])=>(c?.spots||[]).filter(s=>ids.has(JSON.stringify([countryName,s.id]))).map(spot=>({countryName,spot})));showMapSelection(selected,'Drawn area');},
                 onAreaTrip:items=>{const refs=items.map(p=>({country:p.country,spotId:p.id}));if(!openToolsHub('trips',refs))showToast('Could not open the trip draft.');},
+                canShareTrail:()=>window.PLACES_PRIVATE_CIRCLE_ENABLED===true,
+                onShareTrail:trail=>cloudController?.openShareRoute(trail,'trail'),
                 onAreaCollection:items=>{const refs=items.map(p=>({country:p.country,spotId:p.id}));if(!window.PlacesSavedLibrarySelection?.openCollectionDraft(refs))showToast('Could not open the collection draft.');},
                 onPlace:openToolPlace,
                 notify:showToast

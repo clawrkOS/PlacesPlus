@@ -43,7 +43,7 @@
    }
    const distance=mode==='routes'?legs.reduce((sum,l)=>sum+(l.distanceKm||0),0):mode==='measure'||mode==='compare'?R.pathDistanceKm(points):0;
    const matches=mode==='area'?matched():[];
-   panel.render({mode,points,legs,distanceKm:distance,closed,matchedCount:matches.length,comparison:mode==='compare'?points:[],notice,editingLeg,tripId:trip?.id||null,tripName:trip?.name||'',canSelectPlaces:mode==='routes'||mode==='compare',areaKm2:mode==='area'&&closed?R.polygonAreaKm2(points):null,canPlay,playback:playback?.getState().status||'idle',playbackReduced:reducedMotion.matches,canSaveTrip:mode==='routes'&&points.length>=2&&legs.every(l=>!!l.mode)&&!trip?.missing,dirty:!trip||JSON.stringify({places:routeRefs(),legs:R.explicitLegs(routeRefs(),storedLegs)})!==trip.originalRoute});
+   panel.render({mode,points,legs,distanceKm:distance,closed,matchedCount:matches.length,comparison:mode==='compare'?points:[],notice,editingLeg,tripId:trip?.id||null,tripName:trip?.name||'',canSelectPlaces:mode==='routes'||mode==='compare',areaKm2:mode==='area'&&closed?R.polygonAreaKm2(points):null,canShareTrail:!!options.canShareTrail?.()&&mode==='routes'&&points.length>=2&&!trip?.missing&&editingLeg===null,canPlay,playback:playback?.getState().status||'idle',playbackReduced:reducedMotion.matches,canSaveTrip:mode==='routes'&&points.length>=2&&legs.every(l=>!!l.mode)&&!trip?.missing,dirty:!trip||JSON.stringify({places:routeRefs(),legs:R.explicitLegs(routeRefs(),storedLegs)})!==trip.originalRoute});
    overlay.render({routes:geometry,measure:mode==='measure'||mode==='compare'?points:[],polygon:mode==='area'?points:[],closed});
    markSelected();
   }
@@ -136,7 +136,7 @@
    },trip?initialRevision:undefined);
    if(!result?.ok){notice=conflict||result?.error==='conflict'?'Trip changed elsewhere. Reopen it before saving.':'Could not save route on this device.';view();return;}
    const saved=result.value.find(t=>t.id===id);trip={id,name,original:JSON.stringify(saved),originalRoute:JSON.stringify({places:refs,legs:R.explicitLegs(refs,legs)})};initialRevision=result.revision;
-   notice='Route saved on this device.';notify?.('Route saved');view();
+   notice='Route saved. Sync status in Account.';notify?.('Route saved');view();
   }
   function action(a){
    if(!a||!validOwner())return;
@@ -178,6 +178,13 @@
      else onAreaCollection?.(selected);
      return;
     }
+   }
+   if(a.type==='shareTrail'){
+    if(mode==='routes'&&points.length>=2&&!trip?.missing&&editingLeg===null&&options.canShareTrail?.()){
+     const trail={name:String(a.name||trip?.name||'Trail').trim().slice(0,80),places:routeRefs(),legs:R.explicitLegs(routeRefs(),storedLegs)};
+     options.onShareTrail?.(trail);
+    }
+    return;
    }
    if(a.type==='saveTrip'){save(a.name);return;}
    if(a.type==='openPlace'){const p=points.find(x=>x.id===a.id&&x.country===a.country);if(p){close(false);onPlace?.(p);return;}}

@@ -145,7 +145,7 @@
       if(!editorDraft)return;
       if(!state){panel.hidden=true;editorDraft=null;return;}
       const choices=state.collections.slice().sort((a,b)=>a.name.localeCompare(b.name));
-      panel.innerHTML='<summary>Planning <span class="planning-summary-note"></span></summary><div class="planning-editor-content"><label class="planning-check"><input type="checkbox" data-planning-inbox '+(editorDraft.inbox?'checked':'')+'><span>'+(editorDraft.initialInbox?'In Inbox':'Save to Inbox')+'</span></label>'+(choices.length?'<div class="planning-choice-label">Collections</div><div class="planning-memberships">'+choices.map(c=>'<label class="planning-check"><input type="checkbox" data-planning-member="'+esc(c.id)+'" '+(editorDraft.collectionIds.includes(c.id)?'checked':'')+'><span>'+esc(c.name)+'</span></label>').join('')+'</div>':'<p class="planning-hint">Create collections in Saved Places.</p>')+'<small class="planning-hint">On this device only.</small></div>';
+      panel.innerHTML='<summary>Planning <span class="planning-summary-note"></span></summary><div class="planning-editor-content"><label class="planning-check"><input type="checkbox" data-planning-inbox '+(editorDraft.inbox?'checked':'')+'><span>'+(editorDraft.initialInbox?'In Inbox':'Save to Inbox')+'</span></label>'+(choices.length?'<div class="planning-choice-label">Collections</div><div class="planning-memberships">'+choices.map(c=>'<label class="planning-check"><input type="checkbox" data-planning-member="'+esc(c.id)+'" '+(editorDraft.collectionIds.includes(c.id)?'checked':'')+'><span>'+esc(c.name)+'</span></label>').join('')+'</div>':'<p class="planning-hint">Create collections in Saved Places.</p>')+'<small class="planning-hint">Private planning · sync in Account.</small></div>';
       const current=control=>panel.isConnected&&control?.isConnected&&panel.contains(control)&&editorDraft===draft&&model.account()===draft.accountId;
       const updateLabel=()=>{
         const detail=panel.querySelector('.planning-summary-note');if(!detail||!current(detail))return;
@@ -189,7 +189,7 @@
       return {available:!!state,groups:model.groups(filteredEntries,state)};
     }
     function prefix(available){
-      return available?'<div class="planning-collection-header"><span class="planning-local-note">On this device</span><button type="button" class="glass-btn planning-small-action" data-planning-new><i class="fa-solid fa-plus" aria-hidden="true"></i> New collection</button></div><div data-planning-manager="new"></div>':model.account()?'<p class="planning-hint">Planning unavailable on this browser. Existing places are unchanged.</p>':'';
+      return available?'<div class="planning-collection-header"><span class="planning-local-note">Sync in Account</span><button type="button" class="glass-btn planning-small-action" data-planning-new><i class="fa-solid fa-plus" aria-hidden="true"></i> New collection</button></div><div data-planning-manager="new"></div>':model.account()?'<p class="planning-hint">Planning unavailable on this browser. Existing places are unchanged.</p>':'';
     }
     function groupAction(group){
       return group.kind==='manual'?'<button type="button" class="glass-btn saved-collection-share" data-planning-manage="'+esc(group.id)+'">Manage</button>':'';

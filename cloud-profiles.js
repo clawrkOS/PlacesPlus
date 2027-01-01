@@ -48,9 +48,93 @@
       let legacy=null, base=null, photoRefs=new Map(), inboxSignature=null, inboxLoading=null, requestsSignature=null,requestsGeneration=0;
       const importingShares=new Set();
       let sendingShare=false,shareSource=null;
-      const sharing=window.PlacesSharing, categories=window.PlacesCategories;
+      const sharing=window.PlacesSharing, categories=window.PlacesCategories,circle=window.PlacesCircleSharing;
+      const circleEnabled=()=>window.PLACES_PRIVATE_CIRCLE_ENABLED===true&&!!circle;
+      let friends=[],friendOwner=null,peopleLoad=null,friendReady=false,peopleSignature=null;
+      let circleCursor=null,circleNext=null,circlePaging=false;
+      function resetFriendState(){friends=[];friendOwner=null;peopleLoad=null;friendReady=false;peopleSignature=null;circleCursor=null;circleNext=null;circlePaging=false;}
+      async function circleFriends(){
+        if(!circleEnabled()||!user)return [];
+        const owner=user.id,e=epoch;
+        if(peopleLoad&&friendOwner===owner)return peopleLoad;
+        friendOwner=owner;
+        const load=(async()=>{
+          try{
+            const rows=await controller.circleRPC('circle_people',{});
+            if(epoch!==e||user?.id!==owner)return [];
+            friends=circle.acceptedPeople(rows);friendReady=true;return friends;
+          }catch{if(epoch===e&&user?.id===owner){friends=[];friendReady=false;}return [];}
+        })();
+        peopleLoad=load;
+        try{return await load;}finally{if(peopleLoad===load)peopleLoad=null;}
+      }
       let pendingSession=null, requestMode=false, deferredRemoteRevision=null;
       const setStatus = text => {msg.textContent=text;};
+      const planningMount=panel.querySelector('[data-planning-sync]');
+      let planningEnabled=false,planningSync=null,planningState=[],planningChoice=null;
+      function consentKey(owner){return 'placesplus.planning-sync-consent.v1.'+owner;}
+      function readPlanningConsent(owner){try{return localStorage.getItem(consentKey(owner))==='enabled';}catch{return false;}}
+      function renderPlanning(){
+        if(!planningMount)return;
+        const toggle=planningMount.querySelector('[data-planning-toggle]'),summary=planningMount.querySelector('[data-planning-status]'),list=planningMount.querySelector('[data-planning-conflicts]');
+        toggle.textContent=planningEnabled?'Pause sync':'Enable sync';toggle.disabled=!user;
+        summary.textContent=!planningEnabled?'On this device only. Enable to upload existing planning to your private account.':
+          planningState.some(x=>x.state==='conflict')?'Planning conflict. Choose which copy to keep.':
+          planningState.some(x=>x.state==='local-error')?'Local planning storage unavailable. Copies are retained.':
+          planningState.some(x=>x.state==='invalid')?'Cloud planning needs attention. Local copies are retained.':
+          planningState.some(x=>x.state==='denied')?'Planning sync access unavailable. Local copies are retained.':
+          planningState.some(x=>x.state==='unavailable')?'Planning sync is not available yet. Local changes remain saved.':
+          planningState.some(x=>x.state==='offline')?'Offline or sync unavailable. Local changes are retained.':
+          planningState.some(x=>x.state==='deferred')?'Close planning editors to receive cloud changes.':
+          planningState.length&&planningState.every(x=>x.state==='synced')?'Planning synced across devices.':'Planning sync pending…';
+        list.replaceChildren();
+        if(!planningEnabled)return;
+        for(const item of planningState.filter(x=>x.state==='conflict')){
+          const card=document.createElement('div');card.className='planning-sync-conflict';
+          const title=document.createElement('strong');title.textContent=item.label;card.append(title);
+          const detail=document.createElement('small');detail.textContent=item.localCount+' on this device · '+item.remoteCount+' in cloud';card.append(detail);
+          const buttons=document.createElement('div');buttons.className='planning-sync-actions';
+          for(const [choice,label] of [['local','Keep this device'],['cloud','Use cloud']]){
+            const btn=document.createElement('button');btn.type='button';btn.className='glass-btn';btn.textContent=label;
+            btn.addEventListener('click',()=>{if(!user||!planningEnabled||!card.isConnected)return;planningChoice={owner:user.id,section:item.section,choice};renderPlanning();});
+            buttons.append(btn);
+          }
+          card.append(buttons);
+          if(planningChoice?.owner===user?.id&&planningChoice.section===item.section){
+            const warning=document.createElement('small');warning.textContent='Replace the other copy with '+(planningChoice.choice==='local'?'this device':'the cloud')+'? Both copies will be kept in a local conflict backup.';card.append(warning);
+            const confirm=document.createElement('button');confirm.type='button';confirm.className='glass-btn';confirm.textContent='Confirm replacement';
+            confirm.addEventListener('click',async()=>{const chosen=planningChoice;if(!chosen||chosen.owner!==user?.id||!card.isConnected)return;confirm.disabled=true;const result=await planningSync.resolve(chosen.section,chosen.choice);if(user?.id!==chosen.owner)return;planningChoice=null;renderPlanning();if(!result.ok)hooks.notify?.(result.error);});card.append(confirm);
+            const cancel=document.createElement('button');cancel.type='button';cancel.className='glass-btn';cancel.textContent='Cancel';cancel.addEventListener('click',()=>{planningChoice=null;renderPlanning();});card.append(cancel);
+          }
+          list.append(card);
+        }
+        if(window.PlacesPlanningSync)for(const section of window.PlacesPlanningSync.SECTIONS){
+          const backup=planningSync?.backup(section);if(!backup)continue;
+          const button=document.createElement('button');button.type='button';button.className='glass-btn planning-sync-backup';button.textContent='Export '+window.PlacesPlanningSync.labels[section].toLowerCase()+' conflict backup';
+          button.addEventListener('click',()=>{const raw=planningSync.backup(section);if(!raw||!user||!button.isConnected)return;const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='placesplus-'+section+'-conflict-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});list.append(button);
+        }
+      }
+      function ensurePlanning(){
+        if(planningSync||!window.PlacesPlanningSync||!window.PlacesPlanning)return;
+        planningSync=window.PlacesPlanningSync.create({
+          store:window.PlacesPlanning,getOwner:()=>planningEnabled?user?.id||null:null,storage:localStorage,validate:(records,section)=>window.PlacesPlanningSync.validateSection(section,records,window.PlacesPlanningValidate),
+          readRemote:async(section,owner)=>{if(!user||user.id!==owner)throw Error('Account changed');const value=unwrap(await client.from('places_planning').select('schema_version,revision,records').eq('owner_id',owner).eq('section',section).maybeSingle());return value===null?null:value;},
+          saveRemote:async(section,records,expectedRevision,owner)=>{if(!user||user.id!==owner)throw Error('Account changed');const value=unwrap(await client.rpc('save_places_planning',{p_section:section,p_schema_version:1,p_records:records,p_expected_revision:expectedRevision}));const row=Array.isArray(value)?value[0]:value;return {revision:row?.revision};},
+          canApplyRemote:()=>!hooks.hasPlanningDraft?.(),
+          onStatus:state=>{planningState=state;renderPlanning();},
+          onApplied:section=>hooks.planningChanged?.(section)
+        });
+      }
+      function startPlanning(){
+        ensurePlanning();planningChoice=null;planningEnabled=!!user&&readPlanningConsent(user.id);planningState=[];
+        if(planningEnabled)planningSync?.start();else planningSync?.stop();renderPlanning();
+      }
+      planningMount?.querySelector('[data-planning-toggle]').addEventListener('click',()=>{
+        if(!user)return;ensurePlanning();if(!planningSync)return;
+        try{localStorage.setItem(consentKey(user.id),planningEnabled?'paused':'enabled');}catch{hooks.notify?.('Could not save your sync preference.');return;}
+        planningEnabled=!planningEnabled;planningChoice=null;
+        if(planningEnabled)planningSync.start();else planningSync.stop();renderPlanning();
+      });
       let canReviewAccounts=false, accountSection='identity';
       function showAccountSection(section){
         if(section==='admin'&&!canReviewAccounts)section='identity';
@@ -187,13 +271,18 @@
       async function refreshPeople(){
         if(!user)return;
         const owner=user.id,sessionEpoch=epoch;
-        const people=unwrap(await client.from('profiles').select('id,display_name,username').neq('id',owner));
+        const people=await circleFriends();
         if(epoch!==sessionEpoch||user?.id!==owner)return;
+        const signature=JSON.stringify([circleEnabled(),friendReady,people.map(p=>[p.user_id,p.username,p.display_name])]);
+        if(signature===peopleSignature){updateShareSource();return;}
+        peopleSignature=signature;
         const previous=recipient.value;recipient.replaceChildren();
-        const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent=people.length?"Choose a recipient":"No approved profiles yet";recipient.append(placeholder);
-        for(const person of people){const opt=document.createElement('option');opt.value=person.id;opt.textContent=person.display_name+' (@'+(person.username||'member')+')';recipient.append(opt);}
+        const placeholder=document.createElement('option');placeholder.value='';
+        placeholder.textContent=!circleEnabled()?'Private Circle not enabled':!friendReady?'Friend sharing unavailable':people.length?'Choose a friend':'No accepted friends';
+        recipient.append(placeholder);
+        for(const person of people){const opt=document.createElement('option');opt.value=person.user_id;opt.textContent=(person.display_name||person.username)+' (@'+person.username+')';recipient.append(opt);}
         recipient.disabled=sendingShare||!people.length;
-        recipient.value=people.some(person=>person.id===previous)?previous:'';
+        recipient.value=people.some(person=>person.user_id===previous)?previous:'';
         updateShareSource();
       }
       async function refreshInbox(){
@@ -202,21 +291,94 @@
         const load=loadInbox();inboxLoading=load;
         try{return await load;}finally{if(inboxLoading===load)inboxLoading=null;}
       }
-      async function loadInbox(){
-        const owner=user.id,sessionEpoch=epoch;
-        const [shares,profiles]=await Promise.all([
-          client.from('place_shares').select('id,title,sender_id,payload,created_at').eq('recipient_id',owner).order('created_at',{ascending:false}),
-          client.from('profiles').select('id,display_name')
-        ]);
-        if(epoch!==sessionEpoch||user?.id!==owner)return;
-        const rows=unwrap(shares),people=unwrap(profiles);
-        const existing=hooks.current();
-        // A changed saved-place library can change a duplicate decision, even if incoming rows are unchanged.
-        const reviews=rows.map(row=>{
-          const payload=sharing.scopePayload(row.payload,sharing.allRefs(row.payload),{photoOwner:row.sender_id,categories});
-          return {row,payload,review:sharing.review(existing,payload),sender:people.find(p=>p.id===row.sender_id)?.display_name||'Member'};
+      const routeJournalKey=(owner,shareId)=>'placesplus.circle-route-copy.v1.'+encodeURIComponent(owner)+'.'+encodeURIComponent(shareId);
+      function readRouteJournal(row,owner){
+        try{
+          const value=JSON.parse(localStorage.getItem(routeJournalKey(owner,row.id))||'null');
+          return circle.validateJournal(row,value,owner)?value:null;
+        }catch{return null;}
+      }
+      function saveRouteJournal(row,owner,journal){
+        try{localStorage.setItem(routeJournalKey(owner,row.id),JSON.stringify(journal));return true;}catch{return false;}
+      }
+      async function importCircleRoute(row,payload,review,decisions,owner,stillCurrent,changedDecisions){
+        const store=window.PlacesPlanning;
+        if(!store||!store.read('trips',owner)?.ok){setStatus('Trip storage is unavailable on this device.');return;}
+        let journal=readRouteJournal(row,owner);
+        if(journal?.phase==='complete'){setStatus('This route copy was already saved.');return;}
+        if(busy||pending||conflict){setStatus('Wait for your map to finish syncing, then retry this route.');return;}
+        let additions=[];
+        if(!journal){
+          if(changedDecisions()){inboxSignature=null;setStatus('Your places changed. Review updated matches first.');return;}
+          const ids=new Set(sharing.allRefs(hooks.current()).map(r=>r.spotId));
+          const uuid=()=>{let id;do{id='sp_'+crypto.randomUUID();}while(ids.has(id));ids.add(id);return id;};
+          const plan=circle.importPlan(row,review,decisions,uuid);
+          if(!plan){setStatus('Choose a distinct saved place or new copy for every route stop.');return;}
+          journal={owner,shareId:row.id,phase:'prepared',mapping:plan.mapping,expected:plan.expected,trip:plan.trip};
+          additions=plan.additions;
+          if(!saveRouteJournal(row,owner,journal)){setStatus('Could not prepare a safe route-copy backup. No places changed.');return;}
+        }
+        const expected=journal.expected;
+        if(expected.some(e=>!e.created&&!circle.matchingPlace(hooks.current(),e))){setStatus('A linked place changed or was removed. This route has not been saved.');return;}
+        const created=expected.filter(e=>e.created),present=created.filter(e=>circle.matchingPlace(hooks.current(),e));
+        if(present.length>0&&present.length!==created.length){setStatus('Some copied places changed. The route copy is paused; no additional places were added.');return;}
+        if(created.length&&!present.length){
+          if(journal.phase==='pointsWritten'){setStatus('Copied places are missing. The route copy is paused; no places were recreated.');return;}
+          if(created.some(e=>hooks.current()?.countries?.[e.country]?.spots?.some(p=>p.id===e.spotId))){setStatus('A copied place changed. The route copy is paused.');return;}
+          if(!additions.length)additions=created.map(e=>({entry:review.find(r=>r.spot.id===circle.virtualId(row.id,e.key)),id:e.spotId}));
+          if(additions.some(a=>!a.entry)){setStatus('A route stop is no longer available.');return;}
+          const scoped=sharing.selectedPayload(payload,additions.map(a=>a.entry));
+          const byId=new Map(additions.map(a=>[a.entry.spot.id,a.id]));
+          const allocated=sharing.entries(scoped).map(e=>byId.get(e.spot.id));
+          if(allocated.some(id=>!id)){setStatus('Could not prepare route stop copies.');return;}
+          if(!stillCurrent()||hooks.hasDraft?.())return;
+          hooks.replace(sharing.append(hooks.current(),scoped,{categories,newId:()=>allocated.shift()}));
+          controller.changed(hooks.current());
+          journal.phase='pointsWritten';saveRouteJournal(row,owner,journal);
+          await flush();
+          if(!stillCurrent())return;
+          if(pending||busy||conflict){inboxSignature=null;setStatus('Point copies are retained. Finish account sync, then resume this route copy.');return;}
+        }
+        // Do not write the trip sidecar before all copied/linked stops are confirmed in the account map.
+        const remote=await readRemote(owner);
+        if(!stillCurrent())return;
+        if(!expected.every(e=>circle.matchingPlace(remote?.data,e)&&circle.matchingPlace(hooks.current(),e))){inboxSignature=null;setStatus('Waiting for the account map to confirm every route stop. Resume after syncing.');return;}
+        const result=store.update('trips',owner,rows=>{
+          const existing=rows.find(t=>t.id===journal.trip.id);
+          if(existing){if(JSON.stringify(existing)!==JSON.stringify(journal.trip))throw Error('Route receipt conflict');return rows;}
+          return [...rows,journal.trip];
         });
-        const signature=JSON.stringify(reviews.map(({row,payload,review,sender})=>[row.id,row.title,row.created_at,sender,payload,review.map(r=>sharing.matchKey(r.match))]));
+        if(!result?.ok){inboxSignature=null;setStatus('Point copies are safe. Could not save the trip on this device; resume from this share.');return;}
+        journal.phase='complete';saveRouteJournal(row,owner,journal);
+        inboxSignature=null;setStatus('Route copied to Trips on this device. Existing places are unchanged.');
+      }
+      async function loadInbox(){
+        const owner=user.id,sessionEpoch=epoch,page=circleCursor;
+        const [shares,people,newShares]=await Promise.all([
+          client.from('place_shares').select('id,title,sender_id,payload,created_at').eq('recipient_id',owner).order('created_at',{ascending:false}),
+          circleFriends(),
+          circleEnabled()?controller.circleRPC('circle_share_list',{p_box:'inbox',p_before_time:page?.created_at||null,p_before_id:page?.id||null,p_limit:10}).catch(()=>[]):Promise.resolve([])
+        ]);
+        if(epoch!==sessionEpoch||user?.id!==owner||page!==circleCursor)return;
+        const last=Array.isArray(newShares)&&newShares.length===10?newShares.at(-1):null;
+        circleNext=last&&typeof last.id==='string'&&typeof last.created_at==='string'?{id:last.id,created_at:last.created_at}:null;
+        const pagination=panel.querySelector('[data-circle-pagination]');
+        if(pagination)pagination.hidden=!circleEnabled()||(!circleCursor&&!circleNext);
+        const older=panel.querySelector('[data-circle-older]');if(older)older.hidden=!circleNext;
+        const latest=panel.querySelector('[data-circle-latest]');if(latest)latest.hidden=!circleCursor;
+        const legacyRows=unwrap(shares)||[];
+        const existing=hooks.current();
+        const categoryFor=value=>{
+          const registry=categories?.registry(existing)||[];
+          return registry.find(c=>c.id===value||c.label===value)?.id||'other';
+        };
+        const newRows=(Array.isArray(newShares)?newShares:[]).filter(row=>row?.recipient_id===owner&&circle?.toLegacy(row,categoryFor));
+        const rows=[...legacyRows.map(row=>({...row,isCircle:false})),...newRows.map(row=>({...row,isCircle:true}))].sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
+        const reviews=rows.map(row=>{
+          const payload=row.isCircle?circle.toLegacy(row,categoryFor):sharing.scopePayload(row.payload,sharing.allRefs(row.payload),{photoOwner:row.sender_id,categories});
+          return {row,payload,review:sharing.review(existing,payload),sender:people.find(p=>p.user_id===row.sender_id)?.display_name||people.find(p=>p.user_id===row.sender_id)?.username||'Private sender'};
+        });
+        const signature=JSON.stringify(reviews.map(({row,payload,review,sender})=>[row.id,row.title,row.created_at,row.kind,row.snapshot?.route,sender,payload,review.map(r=>sharing.matchKey(r.match))]));
         if(signature===inboxSignature)return;
         // Don't rebuild a card while somebody is applying a selection.
         if(importingShares.size)return;
@@ -229,7 +391,7 @@
           const card=document.createElement('article');card.className='cloud-share cloud-inbox-card';
           const title=document.createElement('strong');title.textContent=row.title;
           const meta=document.createElement('small');
-          const date=new Date(row.created_at);meta.textContent=sender+' · '+review.length+' '+(review.length===1?'place':'places')+(Number.isFinite(date.getTime())?' · '+date.toLocaleDateString(undefined,{month:'short',day:'numeric'}):'');
+          const date=new Date(row.created_at),isRoute=row.isCircle&&['trip','trail'].includes(row.kind);meta.textContent=sender+' · '+review.length+' '+(review.length===1?'place':'places')+(isRoute?' · '+row.kind:'')+(Number.isFinite(date.getTime())?' · '+date.toLocaleDateString(undefined,{month:'short',day:'numeric'}):'');
           const label=document.createElement('div');label.className='cloud-inbox-title';label.append(title,meta);
           const preview=document.createElement('details');preview.dataset.shareId=row.id;preview.open=previouslyOpen.has(row.id);
           const summary=document.createElement('summary');
@@ -239,9 +401,15 @@
           preview.append(summary);
           const list=document.createElement('div');list.className='share-review-list';preview.append(list);
           const decisions=new Map(),controls=[];
+          const journal=isRoute?readRouteJournal(row,owner):null;
+          if(isRoute){const routeInfo=document.createElement('p');routeInfo.className='share-route-review-note';routeInfo.textContent='Choose a distinct saved or new place for every stop. Route copies go to Trips on this device.';preview.insertBefore(routeInfo,list);}
           function updateAdd(){
             const count=sharing.chosen(review,decisions).length;
-            add.disabled=!count||importingShares.has(row.id);add.textContent=count?'Add '+count+' '+(count===1?'place':'places'):'No places selected';
+            if(isRoute){
+              const mapped=review.every(entry=>decisions.get(entry.key)===(entry.match.status==='new'?'add':'copy')||entry.match.status!=='new'&&decisions.get(entry.key)==='link');
+              add.disabled=importingShares.has(row.id)||journal?.phase==='complete'||(!journal&&!mapped);
+              add.textContent=journal?.phase==='complete'?'Route already copied':journal?'Resume route copy':'Save route copy';
+            }else{add.disabled=!count||importingShares.has(row.id);add.textContent=count?'Add '+count+' '+(count===1?'place':'places'):'No places selected';}
           }
           function comparePlace(title,country,spot){
             const section=document.createElement('div');section.className='share-compare-place';
@@ -255,24 +423,27 @@
             if(spot.notes){const note=document.createElement('p');note.textContent=spot.notes;section.append(note);}
             return section;
           }
-          for(const entry of review){
+          const ordered=isRoute?row.snapshot.route.stops.map(k=>review.find(entry=>entry.spot.id===circle.virtualId(row.id,k))).filter(Boolean):review;
+          for(const [entryIndex,entry] of ordered.entries()){
             const item=document.createElement('section');item.className='share-review-place';item.dataset.shareReview=entry.match.status;
             const head=document.createElement('div');head.className='share-review-head';
-            const name=document.createElement('strong');name.textContent=entry.spot.name;head.append(name);
+            const name=document.createElement('strong');name.textContent=(isRoute?(entryIndex+1)+'. ':'')+entry.spot.name;head.append(name);
             const badge=document.createElement('span');badge.textContent=entry.match.status==='already'?'Already saved':entry.match.status==='possible'?'Possible duplicate':'New';head.append(badge);
             item.append(head);
-            const sub=document.createElement('small');sub.textContent=entry.country;item.append(sub);
+            const sub=document.createElement('small');const leg=isRoute?row.snapshot.route.legs[entryIndex]:null;sub.textContent=entry.country+(leg?' · '+(leg.mode||'Unspecified transport'):'');item.append(sub);
             const decision=document.createElement('button');decision.type='button';decision.className='share-review-decision';
             const mode=entry.match.status==='new'?'add':'copy';decisions.set(entry.key,mode==='add'?'add':'skip');
+            let link=null;
             function renderDecision(){
               const selected=decisions.get(entry.key)===mode;decision.setAttribute('aria-pressed',String(selected));
+              if(link)link.setAttribute('aria-pressed',String(decisions.get(entry.key)==='link'));
               const glyph=document.createElement('span');glyph.className='share-review-check';glyph.setAttribute('aria-hidden','true');glyph.textContent=selected?'✓':'';
               const label=document.createElement('span');label.textContent=mode==='add'?'Add place':'Save separate copy';
               decision.replaceChildren(glyph,label);
               decision.setAttribute('aria-label',label.textContent+': '+entry.spot.name);
             }
             decision.addEventListener('click',()=>{
-              if(epoch!==sessionEpoch||user?.id!==owner||!card.isConnected||importingShares.has(row.id))return;
+              if(epoch!==sessionEpoch||user?.id!==owner||!card.isConnected||importingShares.has(row.id)||journal)return;
               decisions.set(entry.key,decisions.get(entry.key)===mode?'skip':mode);renderDecision();updateAdd();
             });
             renderDecision();controls.push(decision);
@@ -286,7 +457,14 @@
               const comparison=document.createElement('div');comparison.className='share-comparison-grid';
               comparison.append(comparePlace(entry.match.withinShare?'Earlier in share':'Yours',entry.match.country,entry.match.spot),comparePlace('Shared',entry.country,entry.spot));details.append(comparison);item.append(details);
             }
-            item.append(decision);list.append(item);
+            item.append(decision);
+            if(isRoute&&entry.match.status!=='new'&&!entry.match.withinShare){
+              link=document.createElement('button');link.type='button';link.className='share-review-decision share-route-link';link.textContent='Use my saved place';link.setAttribute('aria-pressed','false');
+              link.addEventListener('click',()=>{if(epoch!==sessionEpoch||user?.id!==owner||!card.isConnected||importingShares.has(row.id)||journal)return;decisions.set(entry.key,decisions.get(entry.key)==='link'?'skip':'link');renderDecision();updateAdd();});
+              item.append(link);controls.push(link);
+            }
+            if(journal)controls.forEach(button=>button.disabled=true);
+            list.append(item);
           }
           if(!review.length){const empty=document.createElement('p');empty.textContent='No shareable locations in this record.';list.append(empty);}
           const add=document.createElement('button');add.type='button';add.dataset.importShare=row.id;updateAdd();
@@ -294,15 +472,16 @@
             if(epoch!==sessionEpoch||user?.id!==owner||!card.isConnected||importingShares.has(row.id))return;
             if(hooks.hasDraft?.()){setStatus('Save or cancel your current place draft before importing.');return;}
             const selected=sharing.chosen(review,decisions);
-            if(!selected.length)return;
+            if(!selected.length&&!isRoute)return;
             const stillCurrent=()=>epoch===sessionEpoch&&user?.id===owner&&card.isConnected;
             const changedDecisions=()=>{
               const now=sharing.review(hooks.current(),payload),byKey=new Map(now.map(r=>[r.key,r]));
-              return selected.some(r=>!byKey.has(r.key)||sharing.matchKey(r.match)!==sharing.matchKey(byKey.get(r.key).match));
+              return (isRoute?review.filter(r=>decisions.get(r.key)!=='skip'):selected).some(r=>!byKey.has(r.key)||sharing.matchKey(r.match)!==sharing.matchKey(byKey.get(r.key).match));
             };
-            if(changedDecisions()){inboxSignature=null;setStatus('Your places changed. Review the updated matches first.');await refreshInbox();return;}
+            if(!journal&&changedDecisions()){inboxSignature=null;setStatus('Your places changed. Review the updated matches first.');await refreshInbox();return;}
             importingShares.add(row.id);updateAdd();controls.forEach(button=>button.disabled=true);
             try{
+              if(isRoute){await importCircleRoute(row,payload,review,decisions,owner,stillCurrent,changedDecisions);return;}
               const scoped=sharing.selectedPayload(payload,selected);
               const copied=await stored(scoped,owner,stillCurrent);
               if(!stillCurrent())return;
@@ -317,7 +496,7 @@
             }catch(e){if(stillCurrent())fail(e);}finally{
               importingShares.delete(row.id);
               if(stillCurrent()){
-                controls.forEach(button=>button.disabled=false);updateAdd();
+                controls.forEach(button=>button.disabled=!!journal);updateAdd();
                 if(inboxSignature===null)refreshInbox().catch(fail);
               }
             }
@@ -391,7 +570,7 @@
         const remote=await readRemote(sessionUser.id);
         const restored=await hydrate(remote?.data||empty());
         legacy=clone(hooks.current());
-        user=sessionUser;epoch++;shareSource=null;sendingShare=false;deferredRemoteRevision=null;inboxSignature=null;inboxLoading=null;requestsSignature=null;importingShares.clear();revision=Number(remote?.revision||0);base=remote?.data||empty();
+        user=sessionUser;epoch++;shareSource=null;sendingShare=false;resetFriendState();deferredRemoteRevision=null;inboxSignature=null;inboxLoading=null;requestsSignature=null;importingShares.clear();revision=Number(remote?.revision||0);base=remote?.data||empty();
         try{
           hooks.mode(true);
           hooks.replace(restored);
@@ -409,11 +588,20 @@
             else schedule();
           }else setStatus(remote?'Your private map is synced':'Private map ready. Import existing local places if you want.');
           hooks.restoreDraft?.(user?.id);
+          startPlanning();
           await Promise.all([refreshPeople(),refreshInbox(),refreshRequests()]);
         }catch(error){fail(error);}
       }
       const controller={
         active:()=>!!user,
+        async circleRPC(name,args={}){
+          const allowed=new Set(['circle_people','circle_request','circle_respond','circle_read_avatar','circle_save_avatar','circle_send','circle_share_list']);
+          if(window.PLACES_PRIVATE_CIRCLE_ENABLED!==true||!allowed.has(name)||!user||!client)throw Error('CIRCLE_UNAVAILABLE');
+          const owner=user.id,generation=epoch;
+          const result=await client.rpc(name,args);
+          if(user?.id!==owner||epoch!==generation)throw Error('ACCOUNT_CHANGED');
+          return unwrap(result);
+        },
         getApprovedUserId:()=>user?.id||null,
         accountId:()=>user?.id||null,
         canonicalPhotoId:src=>photoRefs.has(src)?refPrefix+photoRefs.get(src):src,
@@ -435,7 +623,7 @@
         async openSharing(){
           if(!user)return false;
           hooks.openSettings();
-          showAccountSection('sharing');updateShareSource();
+          showAccountSection('sharing');updateShareSource();refreshPeople().catch(()=>{});refreshInbox().catch(()=>{});
           panel.scrollIntoView({block:'start',behavior:'smooth'});
           return true;
         },
@@ -444,8 +632,18 @@
           const available=new Set(sharing.allRefs(hooks.current()).map(sharing.key));
           const selected=[...new Map((refs||[]).filter(ref=>available.has(sharing.key(ref))).map(ref=>[sharing.key(ref),{country:ref.country,spotId:ref.spotId}])).values()];
           if(!selected.length){setStatus('Select places to share first.');return false;}
-          shareSource={owner:user.id,refs:selected,label:String(title||'Selected places').slice(0,200)};
+          shareSource={owner:user.id,kind:'points',refs:selected,label:String(title||'Selected places').slice(0,160)};
           panel.querySelector('[data-share-title]').value=shareSource.label==='Selected places'?'':shareSource.label;
+          return controller.openSharing();
+        },
+        async openShareRoute(trip,kind='trip'){
+          if(!user||sendingShare||!circleEnabled()||!['trip','trail'].includes(kind))return false;
+          let current=trip;
+          if(kind==='trip'){const read=window.PlacesPlanning?.read('trips',user.id);current=read?.ok&&read.value.find(t=>t.id===trip?.id);}
+          const refs=current?.places,legs=current?.legs||[];
+          if(!circle.buildSnapshot(hooks.current(),refs,{kind,legs,routes:window.PlacesTripRoutes,categoryLabel:categoryName})){setStatus('All route stops need valid saved locations.');return false;}
+          shareSource={owner:user.id,kind,refs:clone(refs),legs:clone(legs),label:String(current.name|| (kind==='trail'?'Trail':'Trip')).slice(0,160)};
+          panel.querySelector('[data-share-title]').value=shareSource.label;
           return controller.openSharing();
         },
         async openShare(payload,title){
@@ -492,35 +690,44 @@
         if(user?.id!==importOwner||!legacy||hooks.hasDraft?.())return;
         hooks.replace(mergePlaces(hooks.current(),legacy));controller.changed(hooks.current());
       });
+      function categoryName(id){return categories?.meta(id,hooks.current())?.label||String(id||'other');}
       function sourcePayload(){
         if(!user||shareSource?.owner!==user.id)return {countries:{},customCategories:[]};
         return sharing.scopePayload(canonical(hooks.current()),shareSource.refs,{categories});
       }
+      function sourceSnapshot(){
+        if(!circleEnabled()||!user||shareSource?.owner!==user.id)return null;
+        return circle.buildSnapshot(hooks.current(),shareSource.refs,{kind:shareSource.kind,legs:shareSource.legs||[],routes:window.PlacesTripRoutes,categoryLabel:categoryName});
+      }
       function updateShareSource(){
-        const payload=sourcePayload(),entries=sharing.entries(payload),count=entries.length;
+        const payload=sourcePayload(),entries=sharing.entries(payload),count=entries.length,kind=shareSource?.kind||'points',route=kind!=='points',snapshot=sourceSnapshot();
         panel.querySelector('[data-share-source]').textContent=count?(shareSource?.label==='Selected places'&&count===1?entries[0].spot.name:shareSource?.label||'Places selected'):'No places selected';
-        const detail=panel.querySelector('[data-share-count]');if(detail){detail.hidden=!count;detail.textContent=count+' '+(count===1?'place':'places')+' · private share';}
+        const detail=panel.querySelector('[data-share-count]');if(detail){detail.hidden=!count;detail.textContent=count+' '+(count===1?'place':'places')+' · '+(route?kind:'private share');}
         const preview=panel.querySelector('[data-share-preview]'),list=panel.querySelector('[data-share-preview-list]'),previewDetail=panel.querySelector('[data-share-preview-detail]');
         if(preview&&list&&previewDetail){
           preview.hidden=!count;if(!count)preview.open=false;
-          const fingerprint=JSON.stringify(entries.map(({country,spot})=>[country,spot.name,!!spot.notes,spot.photos?.length||0]));
+          const reviewRows=route&&snapshot?snapshot.points.map((p,i)=>({country:p.country,spot:p,leg:snapshot.route.legs[i]})):entries;
+          const fingerprint=JSON.stringify(reviewRows.map(({country,spot,leg})=>[country,spot.name,leg?.mode,leg?.waypoints?.length]));
           if(list.dataset.entries!==fingerprint){
             list.dataset.entries=fingerprint;list.replaceChildren();
-            for(const {country,spot} of entries){
+            for(const {country,spot,leg} of reviewRows){
               const row=document.createElement('li'),name=document.createElement('strong'),location=document.createElement('small');
-              name.textContent=spot.name;location.textContent=country;row.append(name,location);list.append(row);
+              name.textContent=spot.name;location.textContent=country+(leg?' · '+(leg.mode||'No transport'):'');row.append(name,location);list.append(row);
             }
-            const included=[entries.some(r=>r.spot.notes?.trim())?'notes':'',entries.some(r=>r.spot.photos?.length)?'photos':''].filter(Boolean);
-            previewDetail.textContent=included.length?'Includes saved '+included.join(' and ')+'.':'';
-            previewDetail.hidden=!included.length;
           }
+          previewDetail.textContent=route?'Includes route locations and transport. No notes, photos or dates.':'Names, categories and locations only. No notes or photos.';
+          previewDetail.hidden=!count;
         }
         const reset=panel.querySelector('[data-share-reset]');if(reset){reset.hidden=!shareSource;reset.disabled=sendingShare;}
-        if(user){recipient.disabled=sendingShare||recipient.options.length<2;const title=panel.querySelector('[data-share-title]');title.disabled=sendingShare;title.placeholder=count===1?entries[0].spot.name.slice(0,200):'Shared places';}
+        if(user){recipient.disabled=sendingShare||!friendReady||recipient.options.length<2;const title=panel.querySelector('[data-share-title]');title.disabled=sendingShare;title.placeholder=count===1?entries[0].spot.name.slice(0,160):'Shared places';}
         const total=sharing.allRefs(hooks.current()).length;
-        const all=panel.querySelector('[data-share-all]');if(all){all.disabled=sendingShare||!user||!total;all.setAttribute('aria-pressed',String(count>0&&count===total));}
-        const select=panel.querySelector('[data-share-select]');if(select){select.disabled=sendingShare||!user||!total;select.textContent=count?'Change selection':'Choose places';}
-        panel.querySelector('[data-send]').disabled=sendingShare||!recipient.value||!count;
+        const all=panel.querySelector('[data-share-all]');if(all){all.disabled=sendingShare||!user||!total||!circleEnabled();all.setAttribute('aria-pressed',String(!route&&count>0&&count===total));}
+        const select=panel.querySelector('[data-share-select]');if(select){select.disabled=sendingShare||!user||!total||!circleEnabled();select.textContent=count?'Change selection':'Choose places';}
+        const actions=panel.querySelector('.share-source-actions');if(actions)actions.hidden=route;
+        const note=panel.querySelector('[data-circle-share-status]');if(note){
+          note.textContent=!circleEnabled()?'New sharing requires Private Circle. Existing shares are still available.':!friendReady?'Friend sharing is unavailable. Existing shares are still available.':!friends.length?'Add and accept friends before sharing.':count&&!snapshot?'Every selected place needs valid coordinates and a name. Review your selection.':'Only accepted friends can receive new shares.';
+        }
+        panel.querySelector('[data-send]').disabled=sendingShare||!circleEnabled()||!friendReady||!friends.some(p=>p.user_id===recipient.value)||!snapshot;
       }
       panel.querySelector('[data-share-reset]')?.addEventListener('click',()=>{if(sendingShare)return;shareSource=null;panel.querySelector('[data-share-title]').value='';updateShareSource();});
       panel.querySelector('[data-share-select]')?.addEventListener('click',()=>{if(!user||sendingShare)return;window.PlacesSavedLibrarySelection?.beginSelection(shareSource?.owner===user.id?shareSource.refs:[]);});
@@ -529,30 +736,52 @@
         controller.openShareRefs(sharing.allRefs(hooks.current()),'All saved places');
       });
       recipient.addEventListener('change',updateShareSource);
+      async function requestId(owner,body){
+        if(!crypto?.randomUUID||!crypto?.subtle)throw Error('Secure sharing is unavailable in this browser.');
+        const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(body)));
+        const fingerprint=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+        const key='placesplus.circle-share-retry.'+encodeURIComponent(owner);
+        let prior;try{prior=JSON.parse(sessionStorage.getItem(key)||'null');}catch{}
+        const id=prior?.fingerprint===fingerprint&&typeof prior.id==='string'?prior.id:crypto.randomUUID();
+        try{sessionStorage.setItem(key,JSON.stringify({fingerprint,id}));}catch{}
+        return {id,key};
+      }
       panel.querySelector('[data-send]').addEventListener('click',async()=>{
-        if(!user||!recipient.value||sendingShare)return;
-        const payload=sourcePayload(),count=sharing.entries(payload).length;
-        if(!count)return;
-        const owner=user.id,sessionEpoch=epoch,recipientId=recipient.value,source=shareSource;
+        if(!user||!circleEnabled()||!friendReady||!friends.some(p=>p.user_id===recipient.value)||sendingShare)return;
+        const snapshot=sourceSnapshot(),kind=shareSource?.kind||'points';
+        if(!snapshot)return;
+        const owner=user.id,sessionEpoch=epoch,recipientId=recipient.value,source=shareSource,count=snapshot.points.length;
         const guard=()=>epoch===sessionEpoch&&user?.id===owner&&shareSource===source;
-        const title=panel.querySelector('[data-share-title]').value.trim()||(count===1?sharing.entries(payload)[0].spot.name.slice(0,200):'Shared places');
+        const title=panel.querySelector('[data-share-title]').value.trim()||(count===1?snapshot.points[0].name.slice(0,160):'Shared places');
+        if(Array.from(title).length>160||/[\x00-\x1f\x7f-\x9f]/.test(title)){setStatus('Choose a share title up to 160 characters.');return;}
         sendingShare=true;updateShareSource();
         try{
           setStatus('Sharing '+count+' '+(count===1?'place':'places')+'…');
-          const safe=await stored(payload,owner,guard);
+          const body={p_recipient:recipientId,p_kind:kind,p_title:title,p_snapshot:snapshot},retry=await requestId(owner,body);
           if(!guard())return;
-          // Never emit another account's photo references or unknown top-level keys.
-          const finalPayload=sharing.scopePayload(safe,sharing.allRefs(safe),{photoOwner:owner,categories});
-          if(sharing.entries(finalPayload).length!==count)throw Error('Selected places changed. Try again.');
-          unwrap(await client.from('place_shares').insert({sender_id:owner,recipient_id:recipientId,title,payload:finalPayload}));
+          const result=await controller.circleRPC('circle_send',{...body,p_request_id:retry.id});
           if(!guard())return;
+          if(typeof result!=='string'||!result)throw Error('Could not confirm the share. Retry safely.');
+          try{sessionStorage.removeItem(retry.key);}catch{}
           shareSource=null;panel.querySelector('[data-share-title]').value='';
           setStatus('Shared privately.');
-        }catch(e){if(guard())fail(e);}finally{
+        }catch(e){if(guard()){fail(e);refreshPeople().catch(()=>{});}}finally{
           if(epoch===sessionEpoch&&user?.id===owner){sendingShare=false;updateShareSource();}
         }
       });
-      panel.querySelector('[data-refresh]').addEventListener('click',()=>Promise.all([refreshInbox(),refreshRemote()]).catch(fail));
+      async function changeCirclePage(next){
+        if(!circleEnabled()||!user||circlePaging||importingShares.size)return;
+        const owner=user.id,e=epoch;circlePaging=true;
+        try{
+          if(inboxLoading)await inboxLoading.catch(()=>{});
+          if(e!==epoch||user?.id!==owner)return;
+          circleCursor=next;inboxSignature=null;await refreshInbox();
+        }catch(error){if(e===epoch&&user?.id===owner)fail(error);}
+        finally{if(e===epoch&&user?.id===owner)circlePaging=false;}
+      }
+      panel.querySelector('[data-circle-older]')?.addEventListener('click',()=>{if(circleNext)changeCirclePage(circleNext);});
+      panel.querySelector('[data-circle-latest]')?.addEventListener('click',()=>changeCirclePage(null));
+      panel.querySelector('[data-refresh]').addEventListener('click',()=>Promise.all([refreshPeople(),refreshInbox(),refreshRemote()]).catch(fail));
       panel.querySelector('[data-logout]').addEventListener('click',async()=>{
         if(!user)return;
         if(hooks.hasDraft?.()){setStatus('Save or cancel your current place draft before signing out.');return;}
@@ -562,9 +791,9 @@
         if(pending){setStatus('Unsynced edits remain. Export JSON before signing out.');return;}
         try{
           const owner=user.id;unwrap(await client.auth.signOut());
-          hooks.clearReloadDraft?.(owner);epoch++;clearTimeout(timer);user=null;deferredRemoteRevision=null;inboxSignature=null;inboxLoading=null;requestsSignature=null;importingShares.clear();photoRefs.clear();
+          hooks.clearReloadDraft?.(owner);planningEnabled=false;planningSync?.stop();planningChoice=null;planningState=[];epoch++;clearTimeout(timer);user=null;deferredRemoteRevision=null;inboxSignature=null;inboxLoading=null;requestsSignature=null;importingShares.clear();photoRefs.clear();
           hooks.mode(false);hooks.replace(legacy||empty());legacy=null;
-          login.hidden=false;panel.querySelector('[data-account-heading]').textContent='Sign in';account.hidden=true;inbox.replaceChildren();canReviewAccounts=false;panel.querySelector('[data-account-tab="admin"]').hidden=true;showAccountSection('identity');shareSource=null;sendingShare=false;recipient.replaceChildren();panel.querySelector('[data-share-title]').value='';updateShareSource();
+          login.hidden=false;panel.querySelector('[data-account-heading]').textContent='Sign in';account.hidden=true;inbox.replaceChildren();canReviewAccounts=false;panel.querySelector('[data-account-tab="admin"]').hidden=true;showAccountSection('identity');shareSource=null;sendingShare=false;resetFriendState();recipient.replaceChildren();panel.querySelector('[data-share-title]').value='';updateShareSource();
           setStatus('Signed out. Local map restored.');
         }catch(e){fail(e);}
       });
@@ -580,12 +809,13 @@
           hooks.authReady?.();
           function refreshVisibleAccount(){
             if(document.hidden)return;
-            if(user)Promise.all([refreshRemote(),refreshInbox(),refreshRequests()]).catch(fail);
+            if(user){Promise.all([refreshPeople(),refreshRemote(),refreshInbox(),refreshRequests()]).catch(fail);if(planningEnabled)planningSync?.sync();}
             else if(pendingSession)connect(pendingSession).catch(fail);
           }
           setInterval(refreshVisibleAccount,15000);
           document.addEventListener('visibilitychange',refreshVisibleAccount);
-          window.addEventListener('online',()=>{if(user){flush();refreshRemote().catch(fail);}});
+          window.addEventListener('storage',event=>{if(!user)return;if(event.key===consentKey(user.id)){startPlanning();return;}if(planningEnabled&&event.key?.startsWith('placesplus.planning-preview.v1.'+user.id+'.'))planningSync?.requestSync();});
+          window.addEventListener('online',()=>{if(user){flush();refreshRemote().catch(fail);if(planningEnabled)planningSync?.sync();}});
         }catch(e){fail(e);hooks.authReady?.();}
       }
       init();

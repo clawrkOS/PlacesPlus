@@ -71,7 +71,7 @@
       if(mode==='routes'){
         const playing=state.playback==='playing',paused=state.playback==='paused',complete=state.playback==='complete';
         const playback=state.canPlay?'<div class="mtp-playback" role="group" aria-label="Route playback">'+(state.playbackReduced?'<small>Playback unavailable with reduced motion.</small>':button(playing?'pauseRoute':'playRoute',playing?'Ⅱ Pause route':paused?'▶ Resume route':complete?'▶ Replay route':'▶ Play route',false,'mtp-secondary','data-focus="route-playback"')+((playing||paused||complete)?button('stopRoute','Stop',false,'mtp-secondary','data-focus="route-stop"'):'')+(complete?'<small role="status">Route complete.</small>':''))+'</div>':'';
-        content='<div class="mtp-stat"><strong>'+distance(state.distanceKm)+'</strong><span>Planning route · '+points.length+' stops</span></div>'+playback+(points.length?pointsMarkup(points.map(resolve),legs,true):'<p class="mtp-empty">Tap saved pins to build a route.</p>');
+        content='<div class="mtp-stat"><strong>'+distance(state.distanceKm)+'</strong><span>Planning route · '+points.length+' stops</span></div>'+playback+(state.canShareTrail?'<div class="mtp-share-trail">'+button('shareTrail','Share trail',false,'mtp-secondary')+'</div>':'')+(points.length?pointsMarkup(points.map(resolve),legs,true):'<p class="mtp-empty">Tap saved pins to build a route.</p>');
         primary=button('saveTrip',state.tripId?'Save route':'Save trip',points.length<2||state.canSaveTrip===false||!!(state.tripId&&state.dirty===false&&tripName===state.tripName)||!tripName.trim(),'mtp-primary');
         content+='<label class="mtp-name-field">Trip name<input data-focus="trip-name" data-mtp-trip-name maxlength="80" value="'+esc(tripName)+'" placeholder="Name this trip" autocomplete="off"></label>';
       }else if(mode==='measure'){
@@ -102,7 +102,7 @@
       if(type==='openPlace'||type==='selectPlace')action.id=el.dataset.id;
       if(type==='openPlace'||type==='selectPlace')action.country=el.dataset.country;
       if(type==='editWaypoints'||type==='clearWaypoints')action.index=Number(el.dataset.leg);
-      if(type==='saveTrip'){if(!tripName.trim())return;action.name=tripName.trim();}
+      if(type==='saveTrip'){if(!tripName.trim())return;action.name=tripName.trim();}if(type==='shareTrail')action.name=tripName.trim();
       onAction(action);
     }
     function key(e){if(e.key==='Escape'){const details=e.target.closest?.('details[open]');if(details&&mount.contains(details)){e.preventDefault();e.stopPropagation();details.open=false;details.querySelector('summary')?.focus();}}}
