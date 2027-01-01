@@ -434,13 +434,13 @@ body:not(.solid-mode) button.glass-surface:hover {
 
 /* Map-native pin family. The anchor is the point, not the center of the icon. */
 .place-pin-marker {background:transparent!important;border:none!important;outline:none;}
-.place-pin {position:relative;display:block;width:40px;height:46px;color:var(--pin-color);isolation:isolate;transform-origin:50% 95%;transition:transform 160ms cubic-bezier(.2,.8,.2,1);}
-.place-pin-disc {position:absolute;top:3px;left:3px;z-index:2;width:34px;height:34px;display:grid;place-items:center;border:1.5px solid #9a9a9a;border-radius:50%;background:#292929;color:var(--pin-color);font-size:15px;line-height:1;box-shadow:0 3px 9px #0007;}
+.place-pin {position:relative;display:block;width:40px;height:46px;color:#e4e4e4;isolation:isolate;transform-origin:50% 95%;transition:transform 160ms cubic-bezier(.2,.8,.2,1);}
+.place-pin-disc {position:absolute;top:3px;left:3px;z-index:2;width:34px;height:34px;display:grid;place-items:center;border:1.5px solid #9a9a9a;border-radius:50%;background:#292929;color:#e4e4e4;font-size:15px;line-height:1;box-shadow:0 3px 9px #0007;}
 .place-pin-tip {width:12px;height:12px;position:absolute;z-index:1;left:14px;top:28px;transform:rotate(45deg);border-right:1.5px solid #9a9a9a;border-bottom:1.5px solid #9a9a9a;border-radius:0 0 2px 0;background:#292929;box-shadow:3px 3px 5px #0004;}
-.place-pin-emoji {font-size:15px;line-height:1;}
+.place-pin-emoji {font-size:15px;line-height:1;filter:grayscale(1);}
 .place-pin-star {position:absolute;right:-1px;top:0;width:15px;height:15px;z-index:3;display:grid;place-items:center;border:1px solid #292929;color:#242424;background:#dedede;border-radius:50%;font-size:10px;}
 .place-pin-starred .place-pin-disc {box-shadow:0 0 0 2px #dedede40,0 3px 9px #0008;}
-.place-pin-draft .place-pin-disc {background:#373737;color:var(--pin-color);border:2px solid #ededed;box-shadow:0 0 0 4px #dedede31,0 3px 9px #0006;}
+.place-pin-draft .place-pin-disc {background:#373737;color:#f0f0f0;border:2px solid #ededed;box-shadow:0 0 0 4px #dedede31,0 3px 9px #0006;}
 .place-pin-draft .place-pin-tip {background:#373737;border-color:#ededed;}
 .is-pin-selected .place-pin-disc,.place-pin-marker:focus-visible .place-pin-disc {outline:2px solid #ededed;outline-offset:2px;}
 @media(hover:hover) and (pointer:fine){
@@ -992,7 +992,7 @@ body.access-locked .access-page-description{font-size:13px;line-height:1.5;color
 .places-confirm-actions #placesConfirmAccept{background:#e2e2e2;color:#232323;}
 .places-confirm-actions button:focus-visible{outline:2px solid #d0d0d0;outline-offset:2px;}
 
-/* Neutral secondary data and control palette. Category glyph colors remain semantic. */
+/* Neutral secondary data and control palette. Map pins distinguish categories by glyph. */
 .ui-progress-visited{background:#dcdcdc;}
 .ui-progress-want{background:#777777;}
 /* Dark ink on the green primary actions preserves practical contrast. */

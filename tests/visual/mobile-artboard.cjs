@@ -70,8 +70,8 @@ if(process.env.QA_PIN_PALETTE==='1'){
  const d=getComputedStyle(disc),t=getComputedStyle(tip),b=badge&&getComputedStyle(badge);
  return {body:d.backgroundColor,rim:d.borderTopColor,tip:t.backgroundColor,tipRim:t.borderRightColor,glyph:d.color,badge:b?.backgroundColor};
  });const neutral=c=>{const n=c?.match(/\d+/g)?.map(Number);return n&&n[0]===n[1]&&n[1]===n[2]};
- for(const [key,value] of Object.entries(colors))if(key!=='glyph'&&value&&!neutral(value))throw Error('Colored pin chrome '+JSON.stringify(colors));
- if(neutral(colors.glyph))throw Error('Category icon lost color');
+ for(const [key,value] of Object.entries(colors))if(value&&!neutral(value))throw Error('Colored pin chrome '+JSON.stringify(colors));
+ if(colors.glyph!=='rgb(228, 228, 228)')throw Error('Pin glyph is not light gray');
  return colors;};
  await p.evaluate(()=>__qaMap.setView([35.6584,139.7454],14,{animate:false}));await p.waitForTimeout(350);
  const pin=p.locator('.places-gl-pin[title="Tokyo Tower"]');await pin.waitFor({state:'visible'});
@@ -80,7 +80,7 @@ if(process.env.QA_PIN_PALETTE==='1'){
  await snap('02 Neutral pin and favorite badge');
  await p.evaluate(()=>__qaMap.setView([48.86,2.326],14,{animate:false}));await p.waitForTimeout(350);
  const visited=p.locator('.place-pin-visited').locator('..');await visited.first().waitFor({state:'visible'});await check(visited.first());await snap('03 Neutral visited pin');
- if(errors.length)throw Error(errors.join('; '));console.log('PASS: neutral pin body, tip, rim and badges; category icon retains color '+JSON.stringify(base));await b.close();return;
+ if(errors.length)throw Error(errors.join('; '));console.log('PASS: neutral pin body, tip, rim and badges; light-gray category glyph '+JSON.stringify(base));await b.close();return;
 }
 if(process.env.QA_FAVORITE_BADGE==='1'){
  await p.evaluate(()=>__qaMap.setView([35.6584,139.7454],14,{animate:false}));await p.waitForTimeout(300);const pin=p.locator('.places-gl-pin[title="Tokyo Tower"]');await pin.waitFor({state:'visible'});const badge=await pin.locator('.place-pin-star').evaluate(el=>{const b=el.getBoundingClientRect(),v=el.querySelector('svg').getBoundingClientRect(),d=el.parentElement.querySelector('.place-pin-disc').getBoundingClientRect();return {width:b.width,height:b.height,offsetX:(b.left+b.right-v.left-v.right)/2,offsetY:(b.top+b.bottom-v.top-v.bottom)/2,radius:getComputedStyle(el).borderRadius,edgeDistance:Math.hypot((b.left+b.right-d.left-d.right)/2,(b.top+b.bottom-d.top-d.bottom)/2),discRadius:d.width/2}});
