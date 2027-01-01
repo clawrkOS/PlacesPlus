@@ -72,6 +72,25 @@ const file=label.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png';await p.screen
 await p.goto(native?'http://placesplus.test/':'http://placesplus.test/?mapEngine=leaflet',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container',{state:'attached'});if(native)await p.waitForSelector('[data-map-engine=maplibre]',{state:'attached',timeout:8000});await p.locator('[data-account]').waitFor({state:'attached'});await p.waitForTimeout(1000);
 const click=sel=>p.locator(sel).click({timeout:4000});
 const inspectorTrigger=Number(process.env.PHONE_W||390)<768?'#mobileInspectorTrigger':'#topRightCountryToggleBtn';
+if(process.env.QA_SEASONAL_SNOW==='1'){
+ await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
+ const overlay=p.locator('#snowfallOverlay'),toggle=p.locator('#snowfallToggleBtn');
+ await overlay.waitFor({state:'visible'});
+ const metrics=await overlay.evaluate(el=>({pointer:getComputedStyle(el).pointerEvents,flakes:[...el.children].filter(f=>getComputedStyle(f).display!=='none').length,aria:el.getAttribute('aria-hidden'),position:el.firstElementChild.getBoundingClientRect().y}));
+ await p.waitForTimeout(500);
+ const next=await overlay.locator('.seasonal-flake').first().evaluate(f=>f.getBoundingClientRect().y);
+ if(metrics.pointer!=='none'||metrics.aria!=='true'||metrics.flakes>(p.viewportSize().width<768?14:26)||metrics.flakes===0||next===metrics.position)throw Error('Snowfall sizing, hit testing or motion failed '+JSON.stringify(metrics));
+ await snap('Seasonal snowfall');
+ await click('#brandLogoCapsule');await click('#toggleSettingsBtn');await toggle.click();await overlay.waitFor({state:'hidden'});if(await toggle.getAttribute('aria-checked')!=='false')throw Error('Switch not off');
+ await snap('Snowfall switch off');
+ await p.reload({waitUntil:'domcontentloaded'});await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
+ if(await overlay.isVisible())throw Error('Off state lost on refresh');
+ await click('#brandLogoCapsule');await click('#toggleSettingsBtn');await toggle.click();await overlay.waitFor({state:'visible'});await click('#closeSettingsPopoverBtn');
+ await p.emulateMedia({reducedMotion:'reduce'});await overlay.waitFor({state:'hidden'});
+ await p.emulateMedia({reducedMotion:'no-preference'});await overlay.waitFor({state:'visible'});
+ if(await p.locator('#statTotalPinsCount').textContent()!=='4'||errors.length)throw Error('Snowfall affected saved places or page '+errors.join('; '));
+ console.log('PASS: animated snowfall, no pointer hit testing, device switch persists, reduced-motion respected');await b.close();return;
+}
 if(process.env.QA_COUNTRY_PANEL==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
  const origCount=await p.locator('#statTotalPinsCount').textContent();

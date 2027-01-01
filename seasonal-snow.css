@@ -1,0 +1,8 @@
+/* Small, slow flurries above the map, below the interface. No pointer interception. */
+#snowfallOverlay{position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none;contain:strict}
+#snowfallOverlay[hidden],body.access-checking #snowfallOverlay,body.access-locked #snowfallOverlay{display:none!important}
+#snowfallOverlay .seasonal-flake{position:absolute;top:-12px;left:var(--flake-x);width:var(--flake-size);height:var(--flake-size);border-radius:50%;background:#fff;box-shadow:0 0 1.5px #4447;opacity:var(--flake-opacity);animation:snowfall-drift var(--flake-duration) linear var(--flake-delay) infinite;pointer-events:none}
+#snowfallOverlay.snowfall-paused .seasonal-flake{animation-play-state:paused}
+@keyframes snowfall-drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--flake-drift),calc(100dvh + 24px),0)}}
+@media(max-width:767px){#snowfallOverlay .seasonal-flake:nth-child(n+15){display:none}}
+@media(prefers-reduced-motion:reduce){#snowfallOverlay{display:none!important}}

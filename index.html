@@ -959,6 +959,7 @@
           })();
         </script>
         <div id="worldMap"><div id="countryHoverLabel" aria-hidden="true"><span></span></div></div>
+        <div id="snowfallOverlay" aria-hidden="true" hidden></div>
         <button id="clearMapFocusBtn" type="button" class="glass-surface map-focus-pill" hidden aria-label="Show all saved map pins">
             <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><span id="mapFocusLabel"></span><span class="map-focus-clear" aria-hidden="true">×</span>
         </button>
@@ -1052,6 +1053,14 @@
                         <div class="text-[13px] font-semibold text-white">Liquid Glass</div>
                     </div>
                     <button id="liquidGlassToggleBtn" type="button" aria-label="Liquid Glass interface" role="switch" aria-checked="true" class="ios-switch active shrink-0">
+                        <span class="ios-switch-thumb"></span>
+                    </button>
+                </div>
+
+                <!-- A reversible seasonal screen effect, independent of map preferences. -->
+                <div class="p-3.5 rounded-2xl glass-card-inner flex items-center justify-between gap-3">
+                    <div class="text-[13px] font-semibold text-white">Snowfall</div>
+                    <button id="snowfallToggleBtn" type="button" aria-label="Snowfall" role="switch" aria-checked="true" class="ios-switch active shrink-0">
                         <span class="ios-switch-thumb"></span>
                     </button>
                 </div>
@@ -1578,6 +1587,8 @@
       #cloudProfilesPanel .cloud-share{display:grid;gap:6px;padding:8px;background:#ffffff0c;border-radius:10px;margin-bottom:5px}
     </style>
     <link rel="stylesheet" href="ui-refinements.css">
+    <link rel="stylesheet" href="seasonal-snow.css">
+    <script src="seasonal-snow.js" defer></script>
     <link rel="stylesheet" href="trip-boards.css">
     <script src="trip-boards.js"></script>
     <script src="ui-choice-menu.js"></script>
