@@ -891,3 +891,12 @@ body.raster-dark-fallback #worldMap .leaflet-tile-pane{filter:invert(100%) hue-r
 }
 #worldMap .map-credits-shortcut:focus-visible{outline:2px solid var(--accent-soft);outline-offset:0;border-radius:10px;}
 @media(pointer:coarse){#worldMap .map-credits-shortcut{width:44px;height:44px;}}
+/* The map info shortcut belongs to the unobstructed phone map, not to a
+   sheet or the keyboard. Its Settings destination remains accessible. */
+@media(max-width:767px){
+ body.mobile-keyboard-open #mapCreditsShortcut,
+ body.mobile-search-open #mapCreditsShortcut,
+ body:has(#bucketListSidebar:not(.drawer-minimized),#settingsPopover:not(.drawer-minimized),#accountPopover:not(.drawer-minimized),#countryInspectorDrawer:not(.is-minimized),#mainNavigationMenu:not([hidden]),.places-gl-popup) #mapCreditsShortcut {
+   visibility:hidden;pointer-events:none;
+ }
+}

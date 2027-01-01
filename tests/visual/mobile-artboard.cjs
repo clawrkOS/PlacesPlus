@@ -64,6 +64,14 @@ if(process.env.AXE_AUDIT==='1' && /^(01 |02 |04 |06 |11a |11b |11d |13 |15 |16 |
 }
 const file=label.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png';await p.screenshot({path:path.join(out,file)});shots.push({label,file});}
 await p.goto(native?'http://placesplus.test/':'http://placesplus.test/?mapEngine=leaflet',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container');if(native){await p.waitForSelector('[data-map-engine=maplibre]',{timeout:8000});await p.waitForFunction(()=>__qaMap.gl.isStyleLoaded()&&__qaMap.geoLayers.size>0,{},{timeout:10000});}await p.waitForTimeout(700);await snap('01 Map and pins');
+if(process.env.QA_MOBILE_CREDITS_LAYOUT==='1'){
+ const button=p.locator('#mapCreditsShortcut');
+ for(const width of [390,320]){await p.setViewportSize({width,height:844});await p.waitForTimeout(250);await button.waitFor({state:'visible'});const overlap=await p.evaluate(()=>{const icon=document.querySelector('#mapCreditsShortcut').getBoundingClientRect();return ['unifiedTopLeftDock','mobileInspectorTrigger'].some(id=>{const el=document.getElementById(id),r=el.getBoundingClientRect();return getComputedStyle(el).visibility==='visible'&&icon.left<r.right&&icon.right>r.left&&icon.top<r.bottom&&icon.bottom>r.top})});if(overlap)throw Error('Icon overlaps phone toolbar');
+ await p.locator('#toggleSidebarBtn').click();await button.waitFor({state:'hidden'});await p.locator('#closeSidebarMobileBtn').click();await button.waitFor({state:'visible'});
+ await button.click();await button.waitFor({state:'hidden'});await p.waitForFunction(()=>document.getElementById('mapSourceDetails').open&&!document.getElementById('settingsPopover').inert);await p.locator('#closeSettingsPopoverBtn').click();await button.waitFor({state:'visible'});
+ }
+ console.log('PASS: phone map info never intersects toolbars or sheets at 390px and 320px.');await b.close();return;
+}
 if(process.env.QA_MAP_CREDITS==='1'){
  const credit=p.locator('.places-gl-credit'),button=p.getByRole('button',{name:'Map sources and credits',exact:true});
  if(await credit.isVisible())throw Error('Unexpected visible attribution strip');
