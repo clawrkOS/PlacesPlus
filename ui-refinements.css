@@ -1067,3 +1067,17 @@ body.access-locked .access-page-description{font-size:13px;line-height:1.5;color
 @media(max-width:319px) and (any-hover:hover) and (any-pointer:fine){
  #mobileInspectorTrigger:has(#mobileInspectorBadge:not([hidden])){top:calc(var(--ui-top) + 58px);}
 }
+
+/* Desktop resizing must not move the whole left stack to the phone safe-area
+   anchor. The existing responsive panel widths and scrolling remain intact. */
+@media(max-width:767px) and (any-hover:hover) and (any-pointer:fine){
+ :root{--ui-inset:16px;}
+ body:not(.access-locked):not(.mobile-keyboard-open) :is(#bucketListSidebar,#settingsPopover,#accountPopover){
+  top:calc(var(--ui-top) + 58px)!important;
+  left:var(--ui-left)!important;
+  bottom:var(--ui-bottom)!important;
+ }
+ body:not(.access-locked):has(#bucketListSidebar:not(.drawer-minimized),#settingsPopover:not(.drawer-minimized),#accountPopover:not(.drawer-minimized)) #unifiedTopLeftDock{
+  visibility:visible!important;pointer-events:auto!important;
+ }
+}

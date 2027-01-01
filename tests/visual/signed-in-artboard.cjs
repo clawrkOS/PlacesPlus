@@ -74,6 +74,23 @@ if(process.env.QA_RESTORE_NO_FLASH==='1'){
  if(await p.evaluate(()=>window.__qaLoginFlash||!window.__qaLoadingSeen||!window.__qaAllStars||window.__qaProgressBackwards||document.body.classList.contains('access-checking')))throw Error('Login flash after refresh');
  if(errors.length)throw Error(errors.join('; '));console.log('PASS: approved session restores on first load and refresh; centered 160px ring fills all 12 stars in order before map reveal and visible hold and fully white unoutlined hold and eased exit, sign-in never shown.');await b.close();return;
 }
+if(process.env.QA_PANEL_ANCHOR==='1'){
+ await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
+ const result=[];
+ for(const [id,open,close] of [['bucketListSidebar','#toggleSidebarBtn','#closeSidebarMobileBtn'],['settingsPopover','#toggleSettingsBtn','#closeSettingsPopoverBtn'],['accountPopover','#toggleAccountBtn','#closeAccountPopoverBtn']]){
+  await p.setViewportSize({width:1280,height:800});await p.waitForTimeout(300);
+  if(id!=='bucketListSidebar')await click('#brandLogoCapsule');await click(open);await p.waitForTimeout(350);
+  const entries=[];
+  for(const [width,height] of [[1280,800],[1050,700],[820,750],[768,800],[767,800],[680,700],[559,800],[390,844],[320,600],[900,800]]){
+   await p.setViewportSize({width,height});await p.waitForTimeout(100);
+   const r=await p.locator('#'+id).boundingBox(),dock=await p.locator('#unifiedTopLeftDock').boundingBox();
+   if(!r||Math.abs(r.x-16)>.5||Math.abs(r.y-74)>.5||!dock||Math.abs(dock.x-16)>.5||Math.abs(dock.y-16)>.5)throw Error('Left panel anchor drift '+JSON.stringify({id,width,r,dock}));
+   entries.push({width,x:r.x,y:r.y});
+  }
+  result.push({id,entries});await click(close);await p.waitForTimeout(330);
+ }
+ if(errors.length)throw Error(errors.join('; '));console.log('PASS: left stack anchored at x16/top74 across 10 resize ratios for all three panels '+JSON.stringify(result));await b.close();return;
+}
 if(process.env.QA_FIXED_TOOLBAR==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
  const results=[];
