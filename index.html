@@ -1145,8 +1145,7 @@
 
             <!-- Header with Prominent 28px "Places" Title & Top-Right Circular Close Button Only -->
             <div class="px-4 pt-4 pb-3 flex items-center justify-between gap-2 shrink-0 relative">
-                <div class="saved-library-heading"><h2 id="explorePanelHeading" class="text-white truncate" style="font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.05;">Saved places</h2><p id="savedLibraryCount" class="saved-library-count">Your private library</p></div>
-                <button id="savedOpenProfileBtn" type="button" class="glass-btn saved-profile-shortcut" aria-label="Open profile" title="Profile"><i class="fa-solid fa-user" aria-hidden="true"></i></button>
+                <div class="saved-library-heading"><h2 id="explorePanelHeading" class="text-white truncate" style="font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.05;">Saved places</h2><p id="savedLibraryCount" class="saved-library-count" aria-live="polite">Your private library</p></div>
                 <button id="closeSidebarMobileBtn" type="button" title="Minimize" style="width: 42px; height: 42px; min-width: 42px; border-radius: 50%; padding: 0; margin-right: 0; display: inline-flex; align-items: center; justify-content: center;" class="glass-btn text-[#dbdbdb] hover:text-white shrink-0">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
                         <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -1167,7 +1166,7 @@
                         </svg>
                         <input id="sidebarSearchInput" type="text" placeholder="Search saved places" aria-label="Search saved places" class="w-full h-[42px] pl-9 pr-3 rounded-full text-[13px] glass-input" />
                     </div>
-                    <button id="togglePlacesFilterPopoverBtn" type="button" title="Filter Places" style="width: 42px; height: 42px; min-width: 42px; border-radius: 50%;" class="relative glass-btn inline-flex items-center justify-center text-[#dbdbdb] hover:text-white shrink-0">
+                    <button id="togglePlacesFilterPopoverBtn" type="button" title="Sort and filter places" aria-label="Sort and filter places" style="width: 42px; height: 42px; min-width: 42px; border-radius: 50%;" class="relative glass-btn inline-flex items-center justify-center text-[#dbdbdb] hover:text-white shrink-0">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
                             <line x1="4" y1="21" x2="4" y2="14"></line>
                             <line x1="4" y1="10" x2="4" y2="3"></line>
@@ -1187,20 +1186,13 @@
                     <button type="button" data-saved-mode="places" aria-pressed="true" class="glass-btn tonal-pill-selected">Places</button>
                     <button type="button" data-saved-mode="countries" aria-pressed="false" class="glass-btn">Countries</button>
                     <button type="button" data-saved-mode="collections" aria-pressed="false" class="glass-btn">Collections</button>
-                    <button type="button" data-saved-mode="nearby" aria-pressed="false" class="glass-btn">Nearby</button>
                 </div>
-                <div class="saved-quick-actions" aria-label="Quick filters">
-                    <button type="button" class="glass-btn tonal-pill-selected" data-saved-quick="all" aria-pressed="true">All</button>
-                    <button type="button" class="glass-btn" data-saved-quick="starred" aria-pressed="false"><i class="fa-solid fa-star" aria-hidden="true"></i> Favorites</button>
-                    <button type="button" class="glass-btn" data-saved-quick="visited_place" aria-pressed="false"><i class="fa-solid fa-check" aria-hidden="true"></i> Visited</button>
-                </div>
-                <label id="savedSortRow" class="saved-sort-row"><span id="savedResultsCount" aria-live="polite"></span><select id="savedSortSelect" class="glass-input" aria-label="Sort saved places"><option value="favorites">Favorites first</option><option value="name">Name A–Z</option><option value="country">Country A–Z</option></select></label>
             </div>
 
         <!-- Inline Saved Places filters -->
         <div id="placesFilterPopover" class="hidden p-4 space-y-3.5">
             <div class="flex items-center justify-between">
-                <span class="text-[13px] font-semibold text-white">Filter Places</span>
+                <span class="text-[13px] font-semibold text-white">Sort &amp; filter</span>
                 <div class="filter-header-actions"><button id="resetPlacesFiltersBtn" type="button" class="hidden text-[11px] font-semibold text-[#dbdbdb] hover:underline">
                     Reset
                 </button><button id="closePlacesFiltersBtn" type="button" class="glass-btn filter-done">Done</button></div>
@@ -1229,6 +1221,9 @@
                 <label class="saved-filter-field"><span>Category</span>
                     <select id="filterCategorySelect" aria-label="Filter category" class="glass-input add-field"></select>
                 </label>
+                <label id="savedSortRow" class="saved-filter-field saved-sort-field"><span>Sort by</span>
+                    <select id="savedSortSelect" class="glass-input add-field" aria-label="Sort saved places"><option value="favorites">Favorites first</option><option value="name">Name A–Z</option><option value="country">Country A–Z</option><option value="nearby">Nearest to map center</option></select>
+                </label>
             </div>
             
         </div>
@@ -1239,7 +1234,7 @@
             <!-- Static Pinned Footer Summary Bar -->
             <div id="exploreSavedFooter" class="px-4 pb-4 shrink-0 saved-library-footer">
                 <button id="showFilteredMapBtn" type="button" class="glass-btn map-filter-action" disabled><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><span>View matching pins</span></button>
-                <div style="height: 32px; border-radius: 12px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; line-height: 1;" class="px-4 text-[11px] tabular-nums">
+                <div hidden aria-hidden="true">
                     <span class="text-[#dbdbdb] font-medium"><span id="statWantCount">0</span> Want to Go</span>
                     <span class="opacity-30">•</span>
                     <span class="text-[#dbdbdb] font-medium"><span id="statVisitedCount">0</span> Visited</span>
@@ -2925,7 +2920,7 @@
             const sidebarStatusThumb = document.getElementById('sidebarStatusThumb');
 
             function updatePlacesFilterIndicatorUI() {
-                const hasActiveFilters = activeSidebarStatusFilter!=='all' || activeSidebarCatFilter !== 'all' || activeSidebarContinentFilter !== 'all';
+                const hasActiveFilters = activeSidebarStatusFilter!=='all' || activeSidebarCatFilter !== 'all' || activeSidebarContinentFilter !== 'all' || (savedBrowseMode==='places' && savedSortMode!=='favorites');
                 if (placesFilterActiveDot) {
                     placesFilterActiveDot.classList.toggle('hidden', !hasActiveFilters);
                 }
@@ -2957,9 +2952,7 @@
                 });
 
                 const libraryCount=allSavedEntries.reduce((n,[,c])=>n+(Array.isArray(c.spots)?c.spots.length:0),0);
-                document.getElementById('savedLibraryCount').textContent=libraryCount+' '+(libraryCount===1?'place':'places')+' · '+allSavedEntries.length+' '+(allSavedEntries.length===1?'country':'countries');
                 document.getElementById('savedSortRow').hidden=savedBrowseMode!=='places';
-                for(const chip of document.querySelectorAll('[data-saved-quick]')){const on=chip.dataset.savedQuick===activeSidebarCatFilter;chip.setAttribute('aria-pressed',String(on));chip.classList.toggle('tonal-pill-selected',on);}
                 container.classList.toggle('saved-all-list',savedBrowseMode==='places');
                 const filteredEntries = [];
                 allSavedEntries.forEach(([countryName, cData]) => {
@@ -3011,7 +3004,7 @@
                 filteredEntries.sort((a, b) => a.countryName.localeCompare(b.countryName));
                 filteredMapSelection=filteredEntries.flatMap(({countryName,spots})=>spots.map(spot=>({countryName,spot}))).filter(({spot})=>Number.isFinite(spot.lat)&&Number.isFinite(spot.lng));
                 const matchedPlaces=filteredEntries.reduce((n,e)=>n+e.spots.length,0);
-                document.getElementById('savedResultsCount').textContent=matchedPlaces+' '+(matchedPlaces===1?'place':'places');
+                document.getElementById('savedLibraryCount').textContent=matchedPlaces===libraryCount?libraryCount+' '+(libraryCount===1?'place':'places')+' · '+allSavedEntries.length+' '+(allSavedEntries.length===1?'country':'countries'):matchedPlaces+' of '+libraryCount+' saved places';
                 const showFilteredMapBtn=document.getElementById('showFilteredMapBtn');
                 showFilteredMapBtn.disabled=!filteredMapSelection.length;
                 showFilteredMapBtn.querySelector('span').textContent=filteredMapSelection.length?'View '+filteredMapSelection.length+' '+(filteredMapSelection.length===1?'pin':'pins')+' on map':'No matching pins';
@@ -3034,11 +3027,12 @@
                 if(savedBrowseMode==='places'){
                     const flat=filteredEntries.flatMap(({countryName,spots})=>spots.map(spot=>({countryName,spot})));
                     const byName=(a,b)=>String(a.spot.name||'').localeCompare(String(b.spot.name||''));
-                    flat.sort((a,b)=>savedSortMode==='country'?a.countryName.localeCompare(b.countryName)||byName(a,b):savedSortMode==='name'?byName(a,b):Number(!!b.spot.starred)-Number(!!a.spot.starred)||byName(a,b));
-                    container.innerHTML=flat.length?flat.map(item=>savedDiscoveryRow(item)).join(''):'<div class="saved-mode-note">No individual places yet. Switch to Countries to see your travel list.</div>';
-                }else if(savedBrowseMode==='nearby'){
-                    const candidates=window.PlacesDiscovery.nearby(filteredEntries,map.getCenter());
-                    container.innerHTML='<div class="saved-mode-note">Closest to the map center · Pan the map to update</div>'+ (candidates.length?candidates.map(item=>savedDiscoveryRow(item)).join(''):'<div class="saved-mode-note">No places with coordinates match.</div>');
+                    if(savedSortMode==='nearby'){
+                        const center=map.getCenter();
+                        for(const item of flat)item.distance=window.PlacesDiscovery.distanceKm(center,item.spot);
+                        flat.sort((a,b)=>a.distance-b.distance||byName(a,b));
+                    }else flat.sort((a,b)=>savedSortMode==='country'?a.countryName.localeCompare(b.countryName)||byName(a,b):savedSortMode==='name'?byName(a,b):Number(!!b.spot.starred)-Number(!!a.spot.starred)||byName(a,b));
+                    container.innerHTML=(savedSortMode==='nearby'?'<div class="saved-mode-note">Nearest to map center</div>':'')+(flat.length?flat.map(item=>savedDiscoveryRow(item)).join(''):'<div class="saved-mode-note">No individual places yet. Switch to Countries to see your travel list.</div>');
                 }else if(savedBrowseMode==='collections'){
                     const groups=window.PlacesDiscovery.collections(filteredEntries);
                     container.innerHTML='<div class="saved-mode-note">Collections are built from your saved tags and must-visits.</div>'+ (groups.length?groups.map(group=>{
@@ -3164,17 +3158,13 @@
 
             function setSavedMode(mode){
                 savedBrowseMode=mode;
+                updatePlacesFilterIndicatorUI();
                 document.querySelectorAll('[data-saved-mode]').forEach(b=>{const on=b.dataset.savedMode===mode;b.setAttribute('aria-pressed',String(on));b.classList.toggle('tonal-pill-selected',on);});
                 renderBucketListSidebar();
             }
             document.querySelectorAll('[data-saved-mode]').forEach(btn=>btn.addEventListener('click',()=>setSavedMode(btn.dataset.savedMode)));
-            document.querySelectorAll('[data-saved-quick]').forEach(btn=>btn.addEventListener('click',()=>{
-                activeSidebarCatFilter=btn.dataset.savedQuick;
-                document.getElementById('filterCategorySelect').value=activeSidebarCatFilter;
-                updatePlacesFilterIndicatorUI();setSavedMode('places');
-            }));
-            document.getElementById('savedSortSelect').addEventListener('change',event=>{savedSortMode=event.target.value;renderBucketListSidebar();});
-            map.on('moveend',()=>{if(savedBrowseMode==='nearby'&&!document.getElementById('bucketListSidebar').classList.contains('drawer-minimized'))renderBucketListSidebar();});
+            document.getElementById('savedSortSelect').addEventListener('change',event=>{savedSortMode=event.target.value;updatePlacesFilterIndicatorUI();renderBucketListSidebar();});
+            map.on('moveend',()=>{if(savedBrowseMode==='places'&&savedSortMode==='nearby'&&!document.getElementById('bucketListSidebar').classList.contains('drawer-minimized'))renderBucketListSidebar();});
 
             if (sidebarSearchInput) {
                 sidebarSearchInput.addEventListener('input', renderBucketListSidebar);
@@ -3243,6 +3233,7 @@
                 document.querySelectorAll('.sidebar-filter-btn').forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'));
                 activeSidebarCatFilter = 'all';
                 activeSidebarContinentFilter = 'all';
+                savedSortMode='favorites';document.getElementById('savedSortSelect').value='favorites';
                 document.getElementById('filterCategorySelect').value='all';
                 document.getElementById('filterContinentSelect').value='all';
                 updatePlacesFilterIndicatorUI();
@@ -3636,7 +3627,7 @@
                 for(const [id,mode] of [['filterCategorySelect','filter'],['quickPinCategorySelect','pin']]){
                     const select=document.getElementById(id);if(!select)continue;
                     select.replaceChildren();
-                    if(mode==='filter'){for(const [value,label] of [['all','All places'],['starred','★ Must-visit'],['visited_place','✓ Visited places']]){const o=document.createElement('option');o.value=value;o.textContent=label;select.append(o);}}
+                    if(mode==='filter'){for(const [value,label] of [['all','All places'],['starred','★ Favorites'],['visited_place','✓ Visited places']]){const o=document.createElement('option');o.value=value;o.textContent=label;select.append(o);}}
                     for(const group of [...new Set(registry.map(c=>c.group))]){const g=document.createElement('optgroup');g.label=group;for(const c of registry.filter(c=>c.group===group)){const o=document.createElement('option');o.value=c.id;o.textContent=c.emoji+' '+c.label;g.append(o);}select.append(g);}
                     select.value=mode==='filter'?activeSidebarCatFilter:quickPinCat;if(!select.value)select.value=mode==='filter'?'all':'sight';
                 }
@@ -5224,7 +5215,6 @@
                 document.querySelector('.profile-scroll').scrollTop=0;
             }
             document.getElementById('openWorldProgressModalBtn').addEventListener('click',openTravelProfile);
-            document.getElementById('savedOpenProfileBtn').addEventListener('click',openTravelProfile);
             document.getElementById('profileEditAccountBtn').addEventListener('click',()=>{closeWorldProgress();toggleAccountBtn.click();document.querySelector('[data-account-tab=identity]').click();});
             worldProgressModal.addEventListener('click',event=>{
                 const button=event.target.closest('[data-profile-library]');if(!button)return;
