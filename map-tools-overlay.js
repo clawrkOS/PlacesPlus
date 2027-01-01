@@ -162,6 +162,53 @@
             return el;
         };
         let data=snapshot(),frame=0,dirty=true,destroyed=false,lastSignature='',listeners=[],leafletZoom=false;
+        let playback=null,playbackPaths=[],playbackMarker=null,playbackMode='',playbackCamera=null;
+        function removePlaybackMarker(){playbackMarker?.remove();playbackMarker=null;playbackMode='';}
+        function drawPlayback(){
+            if(!playback||!playbackCamera){removePlaybackMarker();return;}
+            const cam=playbackCamera,paths=playbackPaths[playback.index]||[];
+            let chosen=null;
+            for(const entry of paths){
+                try{
+                    const distance=entry.length*playback.progress,p=entry.path.getPointAtLength(distance);
+                    const x=p.x+entry.dx,y=p.y;
+                    if(x< -16||x>cam.w+16||y< -16||y>cam.h+16)continue;
+                    const score=Math.abs(x-cam.w/2)+Math.abs(y-cam.h/2);
+                    if(!chosen||score<chosen.score)chosen={entry,x,y,distance,score};
+                }catch{}
+            }
+            if(!chosen){removePlaybackMarker();return;}
+            const {entry,x,y,distance}=chosen,mode=entry.mode;
+            if(!playbackMarker||playbackMode!==mode){
+                removePlaybackMarker();playbackMode=mode;
+                playbackMarker=element('g',{'data-route-playback-marker':mode,class:'places-tools-playback-marker'});
+                playbackMarker.appendChild(element('circle',{cx:0,cy:0,r:12,class:'places-tools-playback-disc'}));
+                const glyph=element('g',{'data-playback-glyph':'','transform':'translate(-8 -8)'});
+                const [d,fill]=ICONS[mode]||ICONS.ground;
+                glyph.appendChild(element('path',{d,class:fill?'places-tools-playback-fill':'places-tools-playback-stroke'}));playbackMarker.appendChild(glyph);
+                svg.appendChild(playbackMarker);
+            }
+            playbackMarker.setAttribute('transform','translate('+fmt(x)+' '+fmt(y)+')');
+            if(mode==='flight'){
+                try{
+                    const a=entry.path.getPointAtLength(Math.max(0,distance-1)),b=entry.path.getPointAtLength(Math.min(entry.length,distance+1));
+                    const angle=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+                    playbackMarker.querySelector('[data-playback-glyph]')?.setAttribute('transform','rotate('+fmt(angle)+') translate(-8 -8)');
+                }catch{}
+            }
+        }
+        function drawPlaybackLengths(){
+            for(const entry of playbackPaths[playback?.index]||[]){
+                if(entry.measured)continue;
+                try{entry.length=entry.path.getTotalLength();entry.measured=true;}catch{}
+            }
+        }
+        function setPlayback(next){
+            playback=next&&Number.isInteger(next.index)&&next.index>=0&&finite(next.progress)?{index:next.index,progress:clamp(next.progress,0,1)}:null;
+            svg.classList.toggle('route-playback-active',!!playback);
+            if(playback)drawPlaybackLengths();
+            drawPlayback();
+        }
         const active=()=>data.routes.length||data.measure.length||data.polygon.length;
         const raf=typeof win.requestAnimationFrame==='function'?win.requestAnimationFrame.bind(win):fn=>win.setTimeout(fn,16);
         const caf=typeof win.cancelAnimationFrame==='function'?win.cancelAnimationFrame.bind(win):id=>win.clearTimeout(id);
@@ -204,7 +251,7 @@
         function draw(){
             if(destroyed||leafletZoom)return;
             const cam=camera(map);
-            if(!cam){svg.replaceChildren();lastSignature='';return;}
+            if(!cam){svg.replaceChildren();removePlaybackMarker();playbackPaths=[];playbackCamera=null;lastSignature='';return;}
             place();
             let left=0,top=0;
             if(engine==='leaflet'){
@@ -217,7 +264,8 @@
             svg.setAttribute('width',cam.w);svg.setAttribute('height',cam.h);svg.setAttribute('viewBox','0 0 '+cam.w+' '+cam.h);
             svg.style.width=cam.w+'px';svg.style.height=cam.h+'px';
             const {project,width}=projector(map,cam),rootGroup=element('g'),iconPositions=[];
-            const build=(coordinates,kind,mode)=>{
+            playbackPaths=[];playbackCamera=cam;
+            const build=(coordinates,kind,mode,routeIndex)=>{
                 const projected=unwrapPath(coordinates,cam.center.lng).map(project);
                 if(!projected.length||!projected.every(Boolean))return;
                 const g=geometry(projected,mode==='flight',kind==='polygon'&&data.closed);
@@ -227,7 +275,11 @@
                     if(projected.length>=2){
                         if(kind==='polygon'&&data.closed&&projected.length>=3)group.appendChild(element('path',{d:g.d,class:'places-tools-fill'}));
                         group.appendChild(element('path',{d:g.d,class:'places-tools-casing'}));
-                        group.appendChild(element('path',{d:g.d,class:'places-tools-line'}));
+                        const line=element('path',{d:g.d,class:'places-tools-line'});group.appendChild(line);
+                        if(kind==='route'&&Number.isInteger(routeIndex)){
+                            group.setAttribute('data-route-index',routeIndex);
+                            (playbackPaths[routeIndex]||(playbackPaths[routeIndex]=[])).push({path:line,mode,dx,length:0});
+                        }
                     }
                     for(const p of projected){
                         if(p.x+dx< -12||p.x+dx>cam.w+12||p.y< -12||p.y>cam.h+12)continue;
@@ -250,9 +302,13 @@
             // Draw shaded areas first, then routes, then the active measure
             // so the temporary reading stays visible above planning lines.
             if(data.polygon.length)build(data.polygon,'polygon');
-            for(const route of data.routes)build(route.points,'route',route.mode);
+            data.routes.forEach((route,index)=>build(route.points,'route',route.mode,index));
             if(data.measure.length)build(data.measure,'measure');
-            svg.replaceChildren(rootGroup);
+            removePlaybackMarker();svg.replaceChildren(rootGroup);
+            // Cache actual drawn path lengths only on a map/geometry redraw.
+            // During playback frames only move one small marker, not the route DOM.
+            if(playback)drawPlaybackLengths();
+            drawPlayback();
         }
         function render(next){
             if(destroyed)return;
@@ -261,13 +317,13 @@
             schedule();
         }
         function clear(){
-            if(frame)caf(frame);frame=0;data=snapshot();dirty=true;lastSignature='';leafletZoom=false;svg.style.transform='';svg.replaceChildren();
+            if(frame)caf(frame);frame=0;data=snapshot();playback=null;playbackPaths=[];playbackCamera=null;svg.classList.remove('route-playback-active');removePlaybackMarker();dirty=true;lastSignature='';leafletZoom=false;svg.style.transform='';svg.replaceChildren();
         }
         function destroy(){
             if(destroyed)return;
             clear();destroyed=true;listeners.forEach(off=>{try{off()}catch{}});listeners=[];resizeObserver?.disconnect();svg.remove();
         }
-        return {render,clear,destroy};
+        return {render,setPlayback,clear,destroy};
     }
     return {create,geometry:{unwrapPath,flightControl,curveMid,geometry,copyOffsets,projector,worldWidth,modeOf,snapshot}};
 });

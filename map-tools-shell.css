@@ -17,3 +17,43 @@ body.map-tools-open #mapCreditsShortcut{display:none!important}
 @media(max-width:767px) and (any-hover:hover) and (any-pointer:fine){#mapToolsTrigger{left:auto;right:calc(var(--ui-right) + 58px);width:50px;height:50px}}
 
 @media(max-width:767px){body:has(#bucketListSidebar:not(.drawer-minimized),#settingsPopover:not(.drawer-minimized),#accountPopover:not(.drawer-minimized)) #mapToolsTrigger{visibility:hidden;pointer-events:none}}
+
+/* Tools is a compact information workspace; active map editing retains the
+   map-visible side sheet. The trigger follows the independent inspector dock. */
+#mapToolsTrigger{top:var(--right-dock-top,var(--ui-top));left:auto!important;right:calc(var(--ui-right) + var(--right-inspector-width,50px) + 8px)!important}
+#mapToolsHub{position:fixed;z-index:1005;left:var(--ui-left);top:calc(var(--ui-top) + 58px);bottom:var(--ui-bottom);width:min(400px,calc(100vw - var(--ui-left) - var(--ui-right)));border-radius:24px;display:flex;flex-direction:column;overflow:hidden;color:var(--accent-soft,#e7e7e7)}
+#mapToolsHub[hidden],#mapToolsHub [hidden]{display:none!important}
+.tools-hub-head{padding:16px 16px 10px;display:flex;align-items:center;gap:8px;flex:none}
+.tools-hub-head h2{font-size:26px;font-weight:600;letter-spacing:-.025em;line-height:1.15;flex:1;min-width:0;margin:0}
+.tools-hub-header-action{display:grid;place-items:center;width:42px;min-width:42px;height:42px;padding:0;border:0;border-radius:50%;background:var(--surface-elevated-bg,#ffffff0a);font-size:14px}
+.tools-hub-body{padding:0 16px 16px;overflow:auto;min-height:0;flex:1;overscroll-behavior:contain;scrollbar-width:thin}
+.tools-hub-group{display:grid;gap:6px;margin:0 0 15px}
+.tools-hub-label{font-size:11px;font-weight:650;letter-spacing:.025em;color:var(--text-muted,#c3c3c3);padding:2px 2px}
+.tools-hub-row{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;width:100%;border-radius:12px;text-align:left;color:var(--accent-soft,#eee);background:var(--surface-elevated-bg,#ffffff0a);font-size:13px;font-weight:550}
+.tools-hub-row>.tools-hub-icon{display:grid;place-items:center;width:34px;height:34px;min-width:34px;border-radius:9px;background:#ffffff0e;font-size:14px}
+.tools-hub-row>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.tools-hub-row>i:last-child{color:var(--text-muted,#bbb);font-size:10px}
+.tools-hub-visibility-card{display:grid;gap:10px;padding:12px;border-radius:14px;margin-bottom:10px;background:var(--surface-elevated-bg,#ffffff0a)}
+.tools-hub-visibility-card h3{font-size:13px;font-weight:650;margin:0}
+.tools-hub-pins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.tools-hub-pins button{height:44px;border-radius:10px;font-size:12px;font-weight:550;min-width:0}
+.tools-hub-pins button[aria-pressed=true]{background:#dedede!important;color:#222!important}
+.tools-hub-layer{display:flex;min-height:44px;align-items:center;justify-content:space-between;gap:12px;width:100%;border-radius:12px;padding:7px 10px;font-size:12px;text-align:left}
+.tools-hub-layer .ios-switch{flex:0 0 44px;pointer-events:none}
+.tools-hub-layer[aria-checked=true] .ios-switch{background:#777}
+.tools-hub-layer[aria-checked=true] .ios-switch-thumb{transform:translateX(18px)}
+.tools-hub-note{font-size:11px;line-height:1.4;color:var(--text-muted,#c2c2c2);margin:3px 2px}
+#toolsTripsMount{min-width:0}
+#mapToolsHub :is(button,summary):focus-visible{outline:2px solid var(--accent-soft,#dedede);outline-offset:-2px}
+@media(max-width:767px){
+ #mapToolsTrigger{right:calc(var(--ui-right) + var(--right-inspector-width,44px) + 8px)!important}
+ #mapToolsHub{top:var(--ui-top);left:var(--ui-left);right:var(--ui-right);bottom:var(--ui-bottom);width:auto;max-height:none}
+ .tools-hub-head h2{font-size:22px}
+ .tools-hub-header-action{height:44px;width:44px;min-width:44px}
+ .tools-hub-body{padding:0 12px 12px}
+ body.map-tools-hub-open #mapCreditsShortcut{display:none!important}
+}
+@media(min-width:768px){.tools-hub-row:hover{background:var(--surface-hover-bg,#ffffff13)}}
+
+@media(max-width:767px){body.map-tools-hub-open #mapToolsTrigger{visibility:hidden;pointer-events:none}}
+@media(max-width:767px){body.map-tools-hub-open :is(#unifiedTopLeftDock,#rightPanelDock,#mapToolsTrigger,#brandLogoCapsule,#toggleSidebarBtn,#topCountrySearchTriggerBtn,#topRightCountryToggleBtn,#mobileInspectorTrigger){visibility:hidden!important;pointer-events:none!important}}

@@ -247,6 +247,17 @@
         close();options.onChange?.();options.notify?.('Collection removed; places kept');
       });
     }
+    function openCollectionDraft(container,refs){
+      resetAccount();const state=model.state(),known=model.all();
+      if(!state||!container?.isConnected||!Array.isArray(refs)||!refs.length)return false;
+      const ids=new Set();
+      for(const ref of refs){const item=known.get(ref?.spotId);if(!item||item.countryName!==ref.country)return false;ids.add(ref.spotId);}
+      const host=container.querySelector('[data-planning-manager="new"]');if(!host)return false;
+      manager={accountId:state.accountId,id:null,name:'',selected:ids,initial:new Set(),search:'',limit:80};
+      container.querySelectorAll('[data-planning-manager]').forEach(el=>el.replaceChildren());
+      managerForm(host,manager);host.querySelector('[data-planning-name]')?.focus({preventScroll:true});host.scrollIntoView({block:'nearest'});
+      return true;
+    }
     function wire(container){
       resetAccount();const renderOwner=model.account();
       const valid=control=>!!renderOwner&&model.account()===renderOwner&&container.isConnected&&control?.isConnected&&container.contains(control);
@@ -270,7 +281,7 @@
         if(host)managerForm(host,manager);else manager=null;
       }
     }
-    return {model,resetAccount,renderEditor,markInboxDraft,editorSnapshot,recoverySnapshot,restoreEditor:renderEditor,editorDirty,applySnapshot:applyEditorSnapshot,getGroups,prefix,groupAction,groupHost,rowAction,wire,available:()=>!!model.state()};
+    return {model,resetAccount,renderEditor,markInboxDraft,editorSnapshot,recoverySnapshot,restoreEditor:renderEditor,editorDirty,applySnapshot:applyEditorSnapshot,getGroups,prefix,groupAction,groupHost,rowAction,wire,openCollectionDraft,available:()=>!!model.state()};
   }
   const api={createModel,create,indexPlaces,restoreSelection};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;

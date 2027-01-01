@@ -1,0 +1,20 @@
+/* Sharing adopts the same quiet, monochrome control family as Saved Places. */
+#cloudProfilesPanel [data-share-all]{min-height:42px;font-size:12px;color:var(--accent-soft);}
+#cloudProfilesPanel [data-send]:disabled,#cloudProfilesPanel [data-import-share]:disabled{opacity:.48;cursor:not-allowed;}
+.share-review-list{display:grid;gap:8px;}
+#cloudProfilesPanel .share-review-place{display:grid;gap:7px;border-radius:12px;padding:10px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09);min-width:0;}
+.share-review-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+.share-review-head strong{min-width:0;font-size:13px;overflow-wrap:anywhere;}
+.share-review-head span{flex:none;max-width:48%;border-radius:8px;padding:4px 6px;background:var(--surface-selected-bg);color:var(--accent-soft);font-size:10px;text-align:right;overflow-wrap:anywhere;}
+.share-review-place>small,.share-compare-place>small{color:var(--text-muted);font-size:11px;overflow-wrap:anywhere;}
+#cloudProfilesPanel .share-review-decision{min-height:42px;text-align:left;font-size:12px;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px;line-height:1.3;}
+#cloudProfilesPanel .share-review-decision[aria-pressed=true]{background:var(--surface-selected-bg);font-weight:650;}
+#cloudProfilesPanel .share-comparison summary{font-size:12px;min-height:34px;line-height:34px;}
+.share-comparison-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+.share-compare-place{min-width:0;display:grid;align-content:start;gap:5px;padding:8px;border-radius:9px;background:rgba(255,255,255,.045);overflow-wrap:anywhere;}
+.share-compare-place strong{font-size:12px;}
+.share-compare-place p{font-size:11px;line-height:1.4;text-wrap:pretty;white-space:pre-wrap;}
+@media(max-width:767px){#cloudProfilesPanel [data-share-all],#cloudProfilesPanel .share-review-decision,#cloudProfilesPanel [data-import-share]{min-height:44px;}}
+@media(max-width:350px){.share-review-head{display:grid;gap:4px;}.share-review-head span{justify-self:start;max-width:100%;}}
+
+#cloudProfilesPanel .share-source-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#cloudProfilesPanel .share-source-actions button{min-height:44px;text-align:center;overflow-wrap:anywhere;border-radius:11px}

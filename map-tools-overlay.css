@@ -26,3 +26,7 @@
 .places-tools-icon-fill { fill:#fff; stroke:none; }
 
 @media(prefers-reduced-motion:reduce){.places-map-tools-overlay{transition:none!important;}}
+.places-tools-playback-disc{fill:#f7f7f7;stroke:#161616;stroke-width:2.3}
+.places-tools-playback-stroke{fill:none;stroke:#202020;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.places-tools-playback-fill{fill:#202020;stroke:none}
+.places-map-tools-overlay.route-playback-active .places-tools-mode-icon{visibility:hidden}

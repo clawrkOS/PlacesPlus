@@ -936,6 +936,9 @@
             }
         }
     </style>
+<link rel="stylesheet" href="saved-library.css">
+<script src="saved-library.js"></script>
+<script defer src="offline-register.js"></script>
 </head>
 <body class="access-locked access-checking bg-black text-[#dbdbdb] h-screen w-screen overflow-hidden select-none">
 
@@ -967,27 +970,8 @@
         <!-- Top-Left Floating Controls (Exact 5-Item Order at Locked 50px Height: Logo Pill, ⚙, 🌍, ≡, 🔍) -->
         <div id="unifiedTopLeftDock" class="fixed">
             <!-- 1. Standalone Brand Logo Capsule (28x28 SVG + 22px Arial Narrow) -->
-            <button id="brandLogoCapsule" class="glass-surface" type="button" aria-label="Places Plus menu" title="PlacesPlus menu" aria-controls="mainNavigationMenu" aria-expanded="false">
-                <div id="brandLogoIconWrap" class="text-white shrink-0">
-                    <svg id="brandLogoIconSvg" width="28" height="28" viewBox="0 0 3000 2843" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="stroke-width:2.2;fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;fill:currentColor;">
-                        <g transform="matrix(1,0,0,1,-3161.348341,-65.136047)">
-                            <g transform="matrix(1,0,0,1,111.348341,0)">
-                                <g id="HEAD" transform="matrix(3.311258,0,0,3.311258,3049.283885,65.136381)">
-                                    <path d="M790.695,110.991C770.969,130.414 750.616,144.111 713.022,147.562C692.125,149.48 676.441,143.353 666.243,132.983C650.946,117.429 647.851,92.001 658.724,68.406C669.739,44.504 688.004,26.478 713.776,13.402C759.107,-9.601 792.315,-0.18 808.144,20.484C820.114,36.109 820.559,54.196 815.437,70.81C810.466,86.933 800.22,101.614 790.696,110.991L790.695,110.991Z"/>
-                                </g>
-                            </g>
-                            <g transform="matrix(1,0,0,1,111.348341,0)">
-                                <g id="BODY" transform="matrix(0.794702,0,0,0.794702,3050,92.715399)">
-                                    <path d="M2723.308,1191.066C2720.514,1185.378 2715.053,1181.472 2708.767,1180.666C2702.482,1179.86 2696.212,1182.262 2692.073,1187.06C2606.749,1285.992 2252.995,1696.161 2143.249,1823.408C2122.843,1847.068 2115.47,1879.293 2123.556,1909.472C2177.845,2112.076 2389.555,2902.172 2497.244,3304.064C2512.432,3360.745 2500.394,3421.265 2464.672,3467.82C2428.949,3514.375 2373.606,3541.667 2314.926,3541.667C2314.463,3541.667 2314,3541.667 2313.538,3541.667C2228.109,3541.667 2153.331,3484.288 2131.22,3401.77C2039.595,3059.829 1807.617,2194.093 1750.578,1981.224C1748.551,1973.66 1742.064,1968.133 1734.274,1967.333C1726.485,1966.533 1719.01,1970.626 1715.488,1977.62C1643.883,2119.808 1418.265,2567.824 1315.184,2772.516C1283.115,2836.195 1217.902,2876.37 1146.604,2876.37C927.939,2876.37 453.706,2876.37 188.75,2876.37C138.69,2876.37 90.681,2856.484 55.284,2821.086C19.886,2785.689 -0,2737.679 -0,2687.62C0,2687.173 0,2686.726 0,2686.279C-0,2636.22 19.886,2588.21 55.284,2552.813C90.681,2517.415 138.69,2497.529 188.75,2497.529C446.304,2497.529 888.891,2497.529 1002.366,2497.529C1019.002,2497.529 1034.219,2488.155 1041.701,2473.297C1100.961,2355.623 1358.935,1843.356 1434.663,1692.981C1448.591,1665.323 1465.87,1639.484 1486.109,1616.047C1586.516,1499.773 1905.946,1129.866 2001.028,1019.758C2005.854,1014.169 2006.978,1006.28 2003.905,999.566C2000.832,992.852 1994.126,988.547 1986.743,988.547L1695.649,988.547C1682.848,988.547 1670.681,994.116 1662.315,1003.804C1610.824,1063.432 1419.662,1284.802 1290.456,1434.426C1257.728,1472.325 1211.282,1495.666 1161.34,1499.312C1111.399,1502.957 1062.055,1486.609 1024.171,1453.864C1023.833,1453.571 1023.495,1453.279 1023.157,1452.987C944.315,1384.842 935.618,1265.696 1003.727,1186.823C1137.804,1031.559 1346.216,790.213 1445.627,675.093C1481.481,633.573 1533.626,609.706 1588.484,609.706L2742.235,609.706C2814.208,609.706 2879.916,650.637 2911.649,715.236C2980.586,855.572 3098.138,1094.876 3135.949,1171.851C3143.354,1186.924 3158.686,1196.474 3175.479,1196.474L3586.25,1196.474C3690.494,1196.474 3775,1280.98 3775,1385.224L3775,1386.565C3775,1436.624 3755.114,1484.634 3719.716,1520.031C3684.319,1555.429 3636.31,1575.315 3586.25,1575.315L3029.635,1575.315C2957.663,1575.315 2891.954,1534.384 2860.222,1469.785C2814.167,1376.03 2750.119,1245.645 2723.308,1191.066Z"/>
-                                </g>
-                            </g>
-                        </g>
-                    </svg>
-                </div>
-                <span id="brandLogoWordmark" class="text-white" style="font-family: 'Arial Narrow', Arial, sans-serif; font-weight: 400; font-stretch: condensed;">
-                    Places Plus
-                </span>
-                <svg class="brand-menu-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            <button id="brandLogoCapsule" class="glass-surface profile-dock-avatar" type="button" aria-label="Profile" title="Profile" aria-controls="worldProgressModal" aria-haspopup="dialog" aria-expanded="false">
+                <span id="dockAvatarInitials" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
             </button>
 
             <button id="toggleSidebarBtn" type="button" title="Saved places" aria-label="Saved places" aria-controls="bucketListSidebar" aria-expanded="false" class="glass-surface circle-glass-bubble">
@@ -1001,27 +985,11 @@
                 </div>
                 <div id="topCountrySearchResults" class="hidden map-search-results no-scrollbar" role="region" aria-label="Map search results"></div>
             </div>
+
         </div>
 
-        
-        <nav id="mainNavigationMenu" aria-label="PlacesPlus sections" hidden class="glass-surface">
-<button id="openWorldProgressModalBtn" type="button" title="Profile" aria-label="Profile" class="main-nav-item glass-btn">
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>
-                </svg><span><strong>Profile</strong></span>
-            </button>
-<button id="toggleAccountBtn" type="button" title="Account" aria-label="Account" aria-controls="accountPopover" aria-expanded="false" class="main-nav-item glass-btn">
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M12 3 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/>
-                </svg><span><strong>Account</strong></span>
-            </button>
-<button id="toggleSettingsBtn" type="button" aria-controls="settingsPopover" aria-expanded="false" title="Settings & Data" class="main-nav-item glass-btn">
-                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="3"></circle>
-                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                </svg><span><strong>Settings</strong></span>
-            </button>
-        </nav>
+
+
 
         <!-- Incoming Shared Travel List Banner (#share=...) -->
         <div id="sharedImportBanner" style="top: 82px; left: 50%; transform: translateX(-50%); z-index: 1350;" class="hidden fixed glass-surface rounded-full px-4 py-2.5 flex items-center gap-3">
@@ -1075,16 +1043,7 @@
                     </div>
                 </div>
 
-                <details id="savedMapViewsPanel" class="map-source-details glass-card-inner">
-                    <summary>Saved map views</summary>
-                    <p class="map-view-hint">Saved on this device only.</p>
-                    <div data-map-views-list class="map-views-list"></div>
-                    <form class="map-views-form" hidden>
-                        <input type="text" class="glass-input add-field" required maxlength="48" placeholder="Name this view" aria-label="Saved map view name">
-                        <button type="submit" class="glass-btn map-view-action">Save current view</button>
-                    </form>
-                    <div class="map-view-message" role="status" aria-live="polite"></div>
-                </details>
+
 
                 <!-- Backup & Data Management -->
                 <details id="mapSourceDetails" class="map-source-details glass-card-inner">
@@ -1147,7 +1106,8 @@
                         </section>
                         <section data-account-section="sharing" class="account-content-section" hidden>
                         <h4>Share places</h4>
-                        <div class="share-source-card"><span class="share-source-icon" aria-hidden="true"><i class="fa-solid fa-location-dot"></i></span><div><strong data-share-source>Entire map</strong><small data-share-count></small></div><button type="button" data-share-reset hidden title="Share entire map instead">Reset</button></div>
+                        <div class="share-source-card"><span class="share-source-icon" aria-hidden="true"><i class="fa-solid fa-location-dot"></i></span><div><strong data-share-source>Select places</strong><small data-share-count></small></div><button type="button" data-share-reset hidden>Clear</button></div>
+                        <div class="share-source-actions"><button type="button" data-share-select>Choose places</button><button type="button" data-share-all>All saved places</button></div>
                         <label>Recipient<select data-recipient></select></label>
                         <label>Collection title<input data-share-title maxlength="200" placeholder="My places"></label>
                         <button type="button" data-send>Share privately</button>
@@ -1189,7 +1149,7 @@
                         <svg class="saved-search-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>
                         <svg class="saved-search-close-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
                     </button>
-                    <div id="savedSearchField" class="saved-toolbar-search" hidden>
+                    <div id="savedSearchField" class="saved-toolbar-search">
                         <input id="sidebarSearchInput" type="search" placeholder="Search places" autocomplete="off" aria-label="Search saved places">
                     </div>
                     <div class="saved-library-view" id="savedLibraryView">
@@ -1221,7 +1181,14 @@
                         </svg>
                         <span id="placesFilterActiveDot" class="hidden absolute top-2 right-2 w-2 h-2 rounded-full bg-white"></span>
                     </button>
+                    <button id="savedLayoutBtn" class="glass-btn saved-toolbar-icon" type="button" data-layout="list" aria-label="Layout: List (change layout)">
+                      <svg data-layout-glyph="list" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 5h13M8 12h13M8 19h13M3 5h1M3 12h1M3 19h1" stroke-linecap="round"/></svg>
+                      <svg data-layout-glyph="grid-2" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/></svg>
+                      <svg data-layout-glyph="grid-3" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3h4v4H3zM10 3h4v4h-4zM17 3h4v4h-4zM3 10h4v4H3zM10 10h4v4h-4zM17 10h4v4h-4zM3 17h4v4H3zM10 17h4v4h-4zM17 17h4v4h-4z"/></svg>
+                    </button>
+                    <button id="savedSelectBtn" type="button" class="glass-btn saved-toolbar-icon" aria-label="Select places" aria-pressed="false" title="Select places"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m7 12 3 3 7-7"/></svg></button>
                 </div>
+                <div id="savedSelectionBar" hidden aria-label="Selected places actions"><div class="saved-selection-heading"><span data-library-count role="status">0 selected</span><button type="button" class="glass-btn" data-library-all>Select shown</button></div><div class="saved-selection-actions"><button type="button" class="glass-btn" data-library-map>View map</button><button type="button" class="glass-btn" data-library-share>Share</button><button type="button" class="glass-btn" data-library-collection>Collect</button><button type="button" class="glass-btn" data-library-done>Done</button></div></div>
             </div>
 
         <!-- Inline Saved Places filters -->
@@ -1280,31 +1247,87 @@
             </div>
         </aside>
 
-        <!-- Phone launcher is independent of the bottom sheet; desktop retains its morphing rim. -->
-        <button id="mobileInspectorTrigger" type="button" class="glass-surface" aria-controls="countryInspectorDrawer" aria-label="Add place or import map link" inert>
+        <!-- The right dock stays independent from the expanded country/editor panel. -->
+        <button id="mapToolsTrigger" class="glass-surface" type="button" aria-label="Map tools" aria-controls="mapToolsHub mapToolsPanel" aria-expanded="false" title="Map tools">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="18" r="2.5"/><circle cx="12" cy="5" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="m6.2 15.8 4.6-8.5m2.4 0 4.6 8.5M7.5 18h9"/></svg><span>Tools</span>
+        </button>
+
+        <div id="rightPanelDock">
+            <button id="topRightCountryToggleBtn" type="button" class="glass-surface inspector-dock-trigger" aria-controls="countryInspectorDrawer" title="Add place or import map link" aria-label="Add place or import map link">
+                <span id="desktopInspectorBadge" class="inspector-dock-badge" hidden></span><span id="minimizedPinTrigger" aria-hidden="true">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                </span>
+            </button>
+            <button id="mobileInspectorTrigger" type="button" class="glass-surface inspector-dock-trigger" aria-controls="countryInspectorDrawer" aria-label="Add place or import map link" inert>
             <span id="mobileInspectorBadge" hidden></span>
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
         </button>
+        </div>
 
-        <button id="mapToolsTrigger" class="glass-surface" type="button" aria-label="Map tools" aria-controls="mapToolsPanel" aria-expanded="false" title="Map tools">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="18" r="2.5"/><circle cx="12" cy="5" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="m6.2 15.8 4.6-8.5m2.4 0 4.6 8.5M7.5 18h9"/></svg><span>Tools</span>
-        </button>
+        <!-- A contextual Tools workspace; individual map tools retain their own interactive sheet. -->
+        <aside id="mapToolsHub" class="glass-surface" aria-label="Map tools" hidden inert>
+            <header class="tools-hub-head">
+                <button class="glass-btn tools-hub-header-action" type="button" data-tools-hub-action="home" aria-label="Back to map tools" hidden><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+                <h2 data-tools-hub-title>Map tools</h2>
+                <button class="glass-btn tools-hub-header-action" type="button" data-tools-hub-action="close" aria-label="Close map tools"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            </header>
+            <div class="tools-hub-body">
+                <div data-tools-hub-content="home">
+                    <section class="tools-hub-group" aria-label="Trips and routes">
+                        <h3 class="tools-hub-label">Trips &amp; routes</h3>
+                        <button type="button" class="glass-btn tools-hub-row" data-tools-hub-action="trips"><span class="tools-hub-icon"><i class="fa-solid fa-suitcase-rolling" aria-hidden="true"></i></span><span>Trips</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+                        <button type="button" class="glass-btn tools-hub-row" data-tools-hub-action="routes"><span class="tools-hub-icon"><i class="fa-solid fa-route" aria-hidden="true"></i></span><span>Plan a route</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+                    </section>
+                    <section class="tools-hub-group" aria-label="Explore the map">
+                        <h3 class="tools-hub-label">Explore the map</h3>
+                        <button type="button" class="glass-btn tools-hub-row" data-tools-hub-action="measure"><span class="tools-hub-icon"><i class="fa-solid fa-ruler" aria-hidden="true"></i></span><span>Measure distance</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+                        <button type="button" class="glass-btn tools-hub-row" data-tools-hub-action="area"><span class="tools-hub-icon"><i class="fa-solid fa-draw-polygon" aria-hidden="true"></i></span><span>Draw area</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+                        <button type="button" class="glass-btn tools-hub-row" data-tools-hub-action="compare"><span class="tools-hub-icon"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i></span><span>Compare places</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+                        <button type="button" class="glass-btn tools-hub-row" data-tools-hub-action="visibility"><span class="tools-hub-icon"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></span><span>Map visibility</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+                    </section>
+                    <section class="tools-hub-group" aria-label="Map views and snapshots">
+                        <h3 class="tools-hub-label">Map views &amp; snapshots</h3>
+                        <button type="button" class="glass-btn tools-hub-row" data-tools-hub-action="views"><span class="tools-hub-icon"><i class="fa-solid fa-bookmark" aria-hidden="true"></i></span><span>Saved map views</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+                        <button id="downloadMapSnapshotBtn" type="button" class="glass-btn tools-hub-row"><span class="tools-hub-icon"><i class="fa-solid fa-camera" aria-hidden="true"></i></span><span>Export map snapshot</span><i class="fa-solid fa-download" aria-hidden="true"></i></button>
+                    </section>
+                </div>
+                <div data-tools-hub-content="trips" hidden><div id="toolsTripsMount"></div></div>
+                <div data-tools-hub-content="views" hidden>
+                <details id="savedMapViewsPanel" class="map-source-details glass-card-inner">
+                    <summary>Saved map views</summary>
+                    <p class="map-view-hint">Saved on this device only.</p>
+                    <div data-map-views-list class="map-views-list"></div>
+                    <form class="map-views-form" hidden>
+                        <input type="text" class="glass-input add-field" required maxlength="48" placeholder="Name this view" aria-label="Saved map view name">
+                        <button type="submit" class="glass-btn map-view-action">Save current view</button>
+                    </form>
+                    <div class="map-view-message" role="status" aria-live="polite"></div>
+                </details>
+                </div>
+                <div data-tools-hub-content="visibility" hidden>
+                    <section class="tools-hub-visibility-card" aria-label="Saved map pins">
+                        <h3>Saved pins</h3>
+                        <div class="tools-hub-pins" role="group" aria-label="Pin visibility">
+                            <button type="button" class="glass-btn" data-tools-pins="all" aria-pressed="true">All</button>
+                            <button type="button" class="glass-btn" data-tools-pins="favorites" aria-pressed="false">Favorites</button>
+                            <button type="button" class="glass-btn" data-tools-pins="visited" aria-pressed="false">Visited</button>
+                            <button type="button" class="glass-btn" data-tools-pins="hidden" aria-pressed="false">Hidden</button>
+                        </div>
+                    </section>
+                    <section class="tools-hub-visibility-card" aria-label="Map layers">
+                        <h3>Map layers</h3>
+                        <button type="button" class="glass-btn tools-hub-layer" role="switch" aria-checked="true" data-tools-layer="country"><span>Country highlights</span><span class="ios-switch" aria-hidden="true"><span class="ios-switch-thumb"></span></span></button>
+                    </section>
+                    <p class="tools-hub-note">Display changes only. Your saved places and travel history stay unchanged.</p>
+                </div>
+            </div>
+        </aside>
         <aside id="mapToolsPanel" class="glass-surface" aria-label="Map tools" hidden></aside>
 
         <!-- Unified Single-Container Morphing Top-Right Pill & Country Inspector Drawer -->
         <aside id="countryInspectorDrawer" class="is-minimized glass-surface flex flex-col">
             <!-- Continuous Specular Rim Tracking Clipped Pill / Full Drawer Perimeter -->
             <div id="countryInspectorMorphRim"></div>
-
-            <!-- Minimized Top-Right Pill Hit-Target & Anchored 50x50 Pin Trigger -->
-            <button id="topRightCountryToggleBtn" type="button" title="Add place or import map link">
-                <span id="minimizedPinTrigger">
-                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                        <circle cx="12" cy="10" r="3"></circle>
-                    </svg>
-                </span>
-            </button>
 
             <!-- Mobile Drag Handle -->
             <div class="drawer-morph-fade md:hidden w-10 h-1 rounded-full bg-white/20 mx-auto mt-2.5 mb-1 shrink-0"></div>
@@ -1497,8 +1520,21 @@
                     <section class="profile-identity">
                         <div class="profile-avatar" id="profileAvatar" aria-hidden="true"><i class="fa-solid fa-user"></i></div>
                         <div class="profile-identity-text"><strong id="profileDisplayName">Your profile</strong><span id="profileUsername"></span><small><i class="fa-solid fa-lock" aria-hidden="true"></i> Private account</small></div>
-                        <button id="profileEditAccountBtn" type="button" class="glass-btn profile-edit-button" aria-label="Edit profile">Edit</button>
                     </section>
+                    <nav class="profile-identity-actions" aria-label="Profile actions">
+                        <button id="toggleAccountBtn" type="button" title="Account" aria-label="Account" aria-controls="accountPopover" aria-expanded="false" class="glass-btn profile-action">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 3 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/>
+                </svg>
+            <span id="profileEditAccountBtn">Account</span></button>
+                        <button id="profileSharingBtn" type="button" class="glass-btn profile-action" aria-label="Sharing"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i><span>Sharing</span></button>
+                        <button id="toggleSettingsBtn" type="button" aria-controls="settingsPopover" aria-expanded="false" title="Settings" aria-label="Settings" class="glass-btn profile-action">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+            <span>Settings</span></button>
+                    </nav>
                     <div id="modalSummaryTiles" class="profile-stats-grid"></div>
                     <div id="profilePlanningArea"></div>
                     <div class="p-4 rounded-2xl glass-card-inner space-y-2">
@@ -1512,24 +1548,17 @@
                         </div>
                     </div>
 
-                    <div class="space-y-2">
-                        <div class="flex items-center justify-between px-1">
-                            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#dbdbdb]/60">Continent Breakdown</span>
-                            <span class="text-[11px] text-[#dbdbdb]/55 flex items-center gap-2.5">
-                                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full ui-progress-visited"></span>Visited</span>
-                                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full ui-progress-want"></span>Want to Go</span>
-                            </span>
+                    <details id="profileContinents" class="profile-continent-details glass-card-inner">
+                        <summary><span>Continent breakdown</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                        <div class="profile-continent-legend">
+                            <span><span class="w-2 h-2 rounded-full ui-progress-visited"></span>Visited</span>
+                            <span><span class="w-2 h-2 rounded-full ui-progress-want"></span>Want to go</span>
                         </div>
                         <div id="continentBreakdownList" class="space-y-2"></div>
-                    </div>
+                    </details>
                 </div>
 
-                <div class="flex items-center gap-2 pt-1 shrink-0">
-                    <button id="downloadMapSnapshotBtn" type="button" class="profile-snapshot glass-btn flex-1 py-2.5 rounded-xl font-semibold text-[13px] flex items-center justify-center gap-2" >
-                        <i class="fa-solid fa-camera"></i>
-                        <span>Save Map Snapshot</span>
-                    </button>
-                </div>
+
             </div>
         </div>
 
@@ -1592,6 +1621,7 @@
       #cloudProfilesPanel .cloud-share{display:grid;gap:6px;padding:8px;background:#ffffff0c;border-radius:10px;margin-bottom:5px}
     </style>
     <link rel="stylesheet" href="ui-refinements.css">
+    <link rel="stylesheet" href="profile-shell.css">
     <link rel="stylesheet" href="seasonal-snow.css">
     <script src="seasonal-snow.js" defer></script>
     <link rel="stylesheet" href="trip-boards.css">
@@ -1601,7 +1631,9 @@
     <link rel="stylesheet" href="map-tools-panel.css">
     <script src="map-tools-panel.js"></script>
     <link rel="stylesheet" href="map-tools-shell.css">
+    <script src="route-playback.js"></script>
     <script src="map-tools-controller.js"></script>
+    <script src="map-tools-hub.js"></script>
     <script src="trip-boards.js"></script>
     <script src="ui-choice-menu.js"></script>
     <script src="planning-store.js"></script>
@@ -1613,6 +1645,8 @@
     <link rel="stylesheet" href="library-planning.css">
     <script src="saved-viewport-filter.js"></script>
     <script src="place-duplicates.js"></script>
+    <script src="sharing-places.js"></script>
+    <link rel="stylesheet" href="sharing-places.css">
     <script src="saved-map-views.js"></script>
     <script src="place-search.js"></script>
     <script src="place-photo-search.js"></script>
@@ -1690,7 +1724,11 @@
             let geoJsonLayer = null;
             let countryLayerMap = new Map(); // countryName -> layer
             let spotMarkerMap = new Map(); // spot.id -> Leaflet marker
-            let mapTools=null;
+            let mapTools=null,mapToolsHub=null,toolsTripsPlanning=null;
+            let mapVisibility={pins:'all',country:true},mapToolRevealPins=false,mapRevealedPinId=null;
+            let mapVisibilityOwner=null;
+            function closeMapToolSurfaces(focus=false){mapTools?.close(focus);mapToolsHub?.close(focus);}
+            function openToolsHub(section='home',refs=null){return mapToolsHub?.open(section,refs)||false;}
             let mapPinScope=null,filteredMapSelection=[],filteredMapSelectionLabel='Saved places';
             let focusedCountryName = null;
             let activeInspectorCountry = null;
@@ -2351,7 +2389,7 @@
             function styleCountryFeature(feature) {
                 const name = getFeatureCountryName(feature);
                 const cData = appData.countries[name];
-                const status = cData ? cData.status : 'none';
+                const status = mapVisibility.country&&cData ? cData.status : 'none';
 
                 // In Country Focus Mode: keep interior 100% clear (fillOpacity: 0) with only a subtle outer perimeter border
                 if (focusedCountryName) {
@@ -2422,7 +2460,7 @@
                                 layer.setStyle({
                                     weight: 1.35,
                                     color: '#b0c79e',
-                                    fillOpacity: ['want','visited'].includes(appData.countries[name]?.status) ? 0.16 : 0.045
+                                    fillOpacity: mapVisibility.country&&['want','visited'].includes(appData.countries[name]?.status) ? 0.16 : 0.045
                                 });
                             }
                         });
@@ -2594,29 +2632,7 @@
             const topRightCountryToggleBtn = document.getElementById('topRightCountryToggleBtn');
             const mobileInspectorTrigger=document.getElementById('mobileInspectorTrigger'),mobileInspectorBadge=document.getElementById('mobileInspectorBadge');
 
-            function updateIsoBadgeMorphVector() {
-                if(window.innerWidth<768)return;
-                const drawerEl = document.getElementById('countryInspectorDrawer');
-                const badgeEl = document.getElementById('inspectorCountryCodeBadge');
-                if (!drawerEl || !badgeEl || badgeEl.classList.contains('hidden')) return;
-
-                // Measure the natural resting offset of the single ISO badge inside the 360px drawer header
-                const naturalLeft = badgeEl.offsetLeft;
-                const naturalTop = badgeEl.offsetTop;
-                const badgeW = badgeEl.offsetWidth || 44;
-                const badgeH = badgeEl.offsetHeight || 24;
-                const drawerW = drawerEl.offsetWidth || 360;
-
-                // Target slot inside the 112px x 50px top-right pill ([ CHN 📍 ]):
-                // Center the badge optically between the pill's left edge (drawerW - 112) and the visual left edge of the pin icon (drawerW - 36).
-                const pillLeft = drawerW - 112;
-                const pinVisualLeft = drawerW - 36;
-                const targetLeft = Math.round((pillLeft + pinVisualLeft - badgeW) / 2);
-                const targetTop = Math.round((50 - badgeH) / 2);
-
-                drawerEl.style.setProperty('--badge-tx', `${targetLeft - naturalLeft}px`);
-                drawerEl.style.setProperty('--badge-ty', `${targetTop - naturalTop}px`);
-            }
+            function updateIsoBadgeMorphVector() { /* Independent minimized dock; no morph measurements. */ }
 
             function syncTopRightCountryToggleUI() {
                 const drawerEl = document.getElementById('countryInspectorDrawer');
@@ -2642,8 +2658,14 @@
                 }
                 const draft=hasUnsavedPlaceDraft();
                 if(draft&&drawerEl.classList.contains('is-minimized'))topRightCountryToggleBtn.title='Resume place draft';
-                mobileInspectorBadge.textContent=draft?'Draft':badgeEl.textContent;
-                mobileInspectorBadge.hidden=!mobileInspectorBadge.textContent;
+                const dockLabel=draft?'Draft':badgeEl.textContent;
+                const desktopBadge=document.getElementById('desktopInspectorBadge');
+                mobileInspectorBadge.textContent=dockLabel;
+                mobileInspectorBadge.hidden=!dockLabel;
+                desktopBadge.textContent=dockLabel;
+                desktopBadge.hidden=!dockLabel;
+                document.body.classList.toggle('inspector-dock-has-badge',!!dockLabel);
+                topRightCountryToggleBtn.setAttribute('aria-label',topRightCountryToggleBtn.title);
                 mobileInspectorTrigger.setAttribute('aria-label',topRightCountryToggleBtn.title);
                 mobileInspectorTrigger.title=topRightCountryToggleBtn.title;
             }
@@ -2732,12 +2754,17 @@
                 else finish();
             }
             function syncAccountEditingUI(active){
-                if(!active)mapTools?.close(false);else mapTools?.refresh();
+                const nextOwner=active?approvedUserId():null;
+                if(!active||nextOwner!==mapVisibilityOwner){closeMapToolSurfaces(false);resetMapVisibility();}
+                mapVisibilityOwner=nextOwner;
+                if(active){mapTools?.refresh();mapToolsHub?.refresh();}
                 if(!active)tagAutocomplete.close();
                 if(active)savedMapViewsUI?.refresh();else savedMapViewsUI?.clear();
                 libraryPlanning.resetAccount();
+                savedLibrary.refresh();
                 const wasLocked=document.body.classList.contains('access-locked');
                 document.body.classList.toggle('access-locked',!active);
+                if(active)queueMicrotask(refreshDockAvatar);else refreshDockAvatar();
                 if(active)finishStartupLoading(true);
                 if(!active){
                     if(reloadDraftOwner&&approvedUserId()!==reloadDraftOwner){clearTimeout(reloadDraftTimer);reloadDraftOwner=null;reloadDraftLast='';draftCommitAwaiting=null;for(const gate of Object.values(requestGates))gate.cancel();}
@@ -2774,10 +2801,11 @@
                 mapPinScope=null;
                 refreshCategorySelectors();
                 updateCountersAndMarkers();
-                if(resetScope)syncMapPinMembership();
+                if(resetScope||mapVisibility.pins!=='all'||mapToolRevealPins||mapRevealedPinId)syncMapPinMembership();
                 renderBucketListSidebar();
                 mapTools?.refresh();
                 if(!worldProgressModal.classList.contains('hidden'))profilePlanning?.refresh();
+                if(mapToolsHub?.active()&&mapToolsHub.getSection()==='trips')toolsTripsPlanning?.refresh();
                 if (geoJsonLayer) geoJsonLayer.setStyle(styleCountryFeature);
                 if (activeInspectorCountry && !isDraftCountryName(activeInspectorCountry)) {
                     renderInspectorSpotsList(activeInspectorCountry);
@@ -2806,10 +2834,27 @@
 
             // A temporary, explicit map focus shows a subset without changing saved data.
             const clearMapFocusBtn=document.getElementById('clearMapFocusBtn'),mapFocusLabel=document.getElementById('mapFocusLabel');
+            function pinVisibilityAllows(id,marker){
+                if(mapToolRevealPins||mapRevealedPinId===id)return true;
+                const flags=marker.options?.placesVisibility||{};
+                return mapVisibility.pins==='all'||mapVisibility.pins==='favorites'&&flags.starred||mapVisibility.pins==='visited'&&flags.visited;
+            }
+            function setMapVisibility(next){
+                let pinsChanged=false,countryChanged=false;
+                if(['all','favorites','visited','hidden'].includes(next?.pins)&&next.pins!==mapVisibility.pins){mapVisibility.pins=next.pins;pinsChanged=true;}
+                if(typeof next?.country==='boolean'&&next.country!==mapVisibility.country){mapVisibility.country=next.country;countryChanged=true;}
+                if(pinsChanged){mapRevealedPinId=null;map.closePopup();if(mapPinScope)clearMapFocus();else syncMapPinMembership();}
+                if(countryChanged){hideCountryHover();geoJsonLayer?.setStyle(styleCountryFeature);}
+            }
+            function resetMapVisibility(){
+                mapToolRevealPins=false;mapRevealedPinId=null;
+                setMapVisibility({pins:'all',country:true});
+                if(mapPinScope)clearMapFocus();else syncMapPinMembership();
+            }
             function syncMapPinMembership(){
                 const add=[],remove=[];
                 for(const [id,marker] of spotMarkerMap){
-                    const visible=!mapPinScope||mapPinScope.ids.has(id),present=markerClusterGroup.hasLayer(marker);
+                    const visible=mapPinScope?mapPinScope.ids.has(id):pinVisibilityAllows(id,marker),present=markerClusterGroup.hasLayer(marker);
                     if(visible&&!present)add.push(marker);else if(!visible&&present)remove.push(marker);
                 }
                 if(remove.length)markerClusterGroup.removeLayers(remove);
@@ -2855,7 +2900,12 @@
                 popup.options.autoPanPaddingTopLeft=L.point(left,88);
                 popup.options.autoPanPaddingBottomRight=L.point(right,bottom);
             }
-            function openSpotPopup(marker){configureSpotPopup(marker);marker.openPopup();}
+            function openSpotPopup(marker){
+                const id=marker.options?.placesSavedRef?.spotId;
+                if(id&&mapPinScope&&!mapPinScope.ids.has(id))clearMapFocus();
+                if(id&&!markerClusterGroup.hasLayer(marker)&&spotMarkerMap.get(id)===marker){mapRevealedPinId=id;syncMapPinMembership();}
+                configureSpotPopup(marker);marker.openPopup();
+            }
             // Render Markers & Update Counters
             function updateCountersAndMarkers() {
                 let wantCount = 0;
@@ -2881,11 +2931,14 @@
                             if(oldKey&&oldKey.length===markerKey.length&&oldKey.every((value,i)=>value===markerKey[i]))return;
                             if(previous)removedMarkers.push(previous);
                             const icon=placePinIcon(spot.category,{starred:!!spot.starred,visited:!!spot.visited});
-                            const marker=L.marker([spot.lat,spot.lng],{icon,title:spot.name,alt:spot.name,keyboard:true,placesRenderKey:markerKey,placesSavedRef:{country:countryName,spotId:spot.id},hoverPreview:{name:spot.name,category:cat.label,country:countryName,glyph:placePinGlyphs[spot.category],emoji:cat.emoji,photo:Array.isArray(spot.photos)?spot.photos.find(v=>typeof v==='string'&&v.trim()):null}});
+                            const marker=L.marker([spot.lat,spot.lng],{icon,title:spot.name,alt:spot.name,keyboard:true,placesRenderKey:markerKey,placesSavedRef:{country:countryName,spotId:spot.id},placesVisibility:{starred:!!spot.starred,visited:!!spot.visited},hoverPreview:{name:spot.name,category:cat.label,country:countryName,glyph:placePinGlyphs[spot.category],emoji:cat.emoji,photo:Array.isArray(spot.photos)?spot.photos.find(v=>typeof v==='string'&&v.trim()):null}});
                             marker.on('add',()=>{const el=marker.getElement();if(el)el.dataset.mapToolsPlace=JSON.stringify([countryName,spot.id]);});
                             marker.on('click',e=>{if(!L.nativeEngine&&mapTools?.tapPlace({country:countryName,spotId:spot.id})){L.DomEvent.stopPropagation(e);queueMicrotask(()=>{if(mapTools?.active())map.closePopup();});return;}configureSpotPopup(marker);});
                             marker.on('popupopen',()=>marker.getElement()?.classList.add('is-pin-selected'));
-                            marker.on('popupclose',()=>marker.getElement()?.classList.remove('is-pin-selected'));
+                            marker.on('popupclose',()=>{
+                                marker.getElement()?.classList.remove('is-pin-selected');
+                                if(mapRevealedPinId===spot.id){mapRevealedPinId=null;queueMicrotask(syncMapPinMembership);}
+                            });
                             const tagsHtml = Array.isArray(spot.tags) && spot.tags.length
                                 ? `<div class="flex flex-wrap gap-1 mt-1.5">${spot.tags.map(t => `<span class="px-2 py-0.5 rounded-full text-[10px] bg-white/10 text-[#dbdbdb]">${escapeHtml(t)}</span>`).join('')}</div>`
                                 : '';
@@ -3051,6 +3104,27 @@
             const sidebarStatusThumb = document.getElementById('sidebarStatusThumb');
             const savedAreaFilterBtn=document.getElementById('savedAreaFilterBtn');
             const savedAreaFilter=window.PlacesViewportFilter.create(map);
+            const selectedLibraryItems=refs=>refs.flatMap(({country,spotId})=>{const spot=(appData.countries[country]?.spots||[]).find(s=>s.id===spotId);return spot?[{countryName:country,spot}]:[];});
+            const savedLibrary=window.PlacesSavedLibrary.create({container:document.getElementById('bucketListContainer'),controls:document.getElementById('exploreSavedControls'),getOwner:()=>cloudController?.getApprovedUserId?.()||null,getItems:()=>Object.entries(appData.countries).flatMap(([countryName,c])=>(c?.spots||[]).map(spot=>({countryName,spot}))),onMap:refs=>showMapSelection(selectedLibraryItems(refs),'Selected places'),onShare:refs=>document.dispatchEvent(new CustomEvent('places:share-selection',{detail:{refs}})),onCollection:refs=>openSavedCollectionDraft(refs),notify:showToast});
+            function openSavedCollectionDraft(refs){
+                if(!cloudController?.active()||!Array.isArray(refs)||!refs.length)return false;
+                const known=libraryPlanning.model.all();
+                if(!refs.every(r=>known.get(r?.spotId)?.countryName===r.country)||!libraryPlanning.available()){showToast('A place is unavailable for this collection.');return false;}
+                closeSavedSearch();setSavedMode('collections');
+                if(document.getElementById('bucketListSidebar').classList.contains('drawer-minimized'))document.getElementById('toggleSidebarBtn').click();
+                const opened=libraryPlanning.openCollectionDraft(document.getElementById('bucketListContainer'),refs);
+                if(opened)savedLibrary.clear();
+                return opened;
+            }
+            function beginSavedLibrarySelection(){
+                if(!cloudController?.active())return false;
+                closeAccountPopover();
+                if(!worldProgressModal.classList.contains('hidden'))closeWorldProgress();
+                if(document.getElementById('bucketListSidebar').classList.contains('drawer-minimized'))document.getElementById('toggleSidebarBtn').click();
+                return savedLibrary.beginSelection();
+            }
+            window.PlacesSavedLibrarySelection={getSelectedRefs:()=>savedLibrary.getSelectedRefs(),clear:()=>savedLibrary.clear(),openCollectionDraft:openSavedCollectionDraft,beginSelection:beginSavedLibrarySelection};
+            savedLibrary.refresh();
             function syncSavedAreaFilter(){
                 savedAreaFilterBtn.disabled=!savedAreaFilter.available&&!savedAreaFilter.enabled;
                 savedAreaFilterBtn.setAttribute('aria-checked',String(savedAreaFilter.enabled));
@@ -3177,6 +3251,7 @@
                         </div>
                     `;
                     container.classList.remove('large-saved-list');
+                    savedLibrary.refresh();
                     container.querySelector('#clearSavedAreaFilterBtn')?.addEventListener('click',()=>{
                         setSavedAreaFilter(false);
                         document.getElementById('togglePlacesFilterPopoverBtn').focus({preventScroll:true});
@@ -3333,11 +3408,13 @@
                     });
                 });
 
+                savedLibrary.refresh();
                 const placeRows=container.querySelectorAll('[data-sidebar-spot]');
                 container.classList.toggle('large-saved-list',placeRows.length>60);
                 placeRows.forEach(btn => {
                     btn.addEventListener('click', (e) => {
                         e.stopPropagation();
+                        if(savedLibrary.intercept(btn))return;
                         const cName = btn.getAttribute('data-sidebar-country');
                         const sId = btn.getAttribute('data-sidebar-spot');
                         const spot = (appData.countries[cName]?.spots || []).find(s => s.id === sId);
@@ -3413,22 +3490,22 @@
             const savedSearchToggle=document.getElementById('savedSearchToggleBtn'),savedSearchField=document.getElementById('savedSearchField');
             function closeSavedSearch(restoreFocus=false){
                 const hadQuery=!!sidebarSearchInput.value;
-                sidebarSearchInput.value='';savedSearchField.hidden=true;savedViewControl.hidden=false;
+                sidebarSearchInput.value='';savedSearchField.hidden=false;savedViewControl.hidden=false;
                 savedSearchToggle.setAttribute('aria-expanded','false');
                 savedSearchToggle.setAttribute('aria-label','Search saved places');savedSearchToggle.title='Search saved places';
                 if(hadQuery){expandedSavedCategory=null;collapsedFilteredCategories.clear();renderBucketListSidebar();}
-                if(restoreFocus)savedSearchToggle.focus({preventScroll:true});
+                if(restoreFocus)sidebarSearchInput.focus({preventScroll:true});
             }
             function openSavedSearch(){
                 closeSavedViewMenu();placesFilterPopover.classList.add('hidden');
-                savedViewControl.hidden=true;savedSearchField.hidden=false;
+                savedViewControl.hidden=false;savedSearchField.hidden=false;
                 savedSearchToggle.setAttribute('aria-expanded','true');
                 savedSearchToggle.setAttribute('aria-label','Close saved places search');savedSearchToggle.title='Close search';
                 sidebarSearchInput.focus({preventScroll:true});
             }
             savedSearchToggle.addEventListener('click',()=>savedSearchField.hidden?openSavedSearch():closeSavedSearch(true));
             sidebarSearchInput.addEventListener('keydown',event=>{
-                if(event.key==='Escape'&&!savedSearchField.hidden&&placesFilterPopover.classList.contains('hidden')){
+                if(event.key==='Escape'&&sidebarSearchInput.value&&placesFilterPopover.classList.contains('hidden')){
                     event.preventDefault();event.stopPropagation();closeSavedSearch(true);
                 }
             });
@@ -3755,7 +3832,7 @@
             }
 
             function openFromInspectorTrigger(){
-                mapTools?.close(false);
+                closeMapToolSurfaces(false);
                 if(hasUnsavedPlaceDraft()){resumePlaceDraft();return;}
                 const targetCountry=!isDraftCountryName(activeInspectorCountry)?activeInspectorCountry:(!isDraftCountryName(lastActiveCountry)?lastActiveCountry:null);
                 if(targetCountry){
@@ -4618,7 +4695,7 @@
             function openGlobalSearch() {
                 if(mapSearchActive)return;
                 mapSearchActive=true;cancelMapsImport();
-                if(!mainNavigationMenu.hidden)closeNavigationMenu();
+                closeNavigationMenu();
                 if(!sidebar.classList.contains('drawer-minimized'))sidebar.classList.add('drawer-minimized');
                 if(!settingsPopover.classList.contains('drawer-minimized'))settingsPopover.classList.add('drawer-minimized');
                 if(!accountPopover.classList.contains('drawer-minimized'))closeAccountPopover();
@@ -5373,16 +5450,28 @@
             const toggleSidebarBtnEl = document.getElementById('toggleSidebarBtn');
             const toggleSettingsBtnEl = document.getElementById('toggleSettingsBtn');
             const brandMenuButton = document.getElementById('brandLogoCapsule');
-            const mainNavigationMenu = document.getElementById('mainNavigationMenu');
-            function closeNavigationMenu() { mainNavigationMenu.hidden = true; brandMenuButton.setAttribute('aria-expanded','false'); }
-            brandMenuButton.addEventListener('click', () => {
-                const opening = mainNavigationMenu.hidden;
-                mainNavigationMenu.hidden = !opening;
-                brandMenuButton.setAttribute('aria-expanded', String(opening));
-            });
-            mainNavigationMenu.addEventListener('click', event => { if (event.target.closest('button')) closeNavigationMenu(); });
-            document.addEventListener('pointerdown', event => { if (!mainNavigationMenu.hidden && !mainNavigationMenu.contains(event.target) && !brandMenuButton.contains(event.target)) closeNavigationMenu(); });
-            document.addEventListener('keydown', event => { if (event.key === 'Escape' && !mainNavigationMenu.hidden) { closeNavigationMenu(); brandMenuButton.focus(); } });
+            function closeNavigationMenu() { /* Direct controls have no popup menu. */ }
+            function profileIdentity(){
+                const name=document.querySelector('#cloudProfilesPanel [data-name]')?.defaultValue?.trim()||'Your profile';
+                const handle=document.querySelector('#cloudProfilesPanel [data-email]')?.textContent||'';
+                const initials=name.split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]||'').join('').toUpperCase();
+                return {name,handle,initials:initials||'·'};
+            }
+            function refreshDockAvatar(){
+                if(!cloudController?.getApprovedUserId?.()){
+                    document.getElementById('dockAvatarInitials').textContent='·';
+                    brandMenuButton.setAttribute('aria-label','Profile');
+                    return;
+                }
+                const {name,initials}=profileIdentity();
+                document.getElementById('dockAvatarInitials').textContent=initials;
+                brandMenuButton.setAttribute('aria-label','Profile '+initials+' · '+name);
+            }
+            const profileIdentityObserver=new MutationObserver(refreshDockAvatar);
+            const profileIdentityInput=document.querySelector('#cloudProfilesPanel [data-name]');
+            const profileIdentityHandle=document.querySelector('#cloudProfilesPanel [data-email]');
+            if(profileIdentityInput)profileIdentityObserver.observe(profileIdentityInput,{attributes:true,attributeFilter:['value']});
+            if(profileIdentityHandle)profileIdentityObserver.observe(profileIdentityHandle,{childList:true,characterData:true,subtree:true});
 
             function syncLeftDrawersTransformOrigin() {
                 if (window.innerWidth < 768) {
@@ -5452,7 +5541,7 @@
                 closeInspector.setAttribute('aria-label',peeking?'Expand saved places':'Minimize country panel');
                 closeInspector.title=peeking?'Expand saved places':'Minimize country panel';
                 const needsRestore=minimized&&inspectorDrawer.contains(document.activeElement)&&document.activeElement!==topRightCountryToggleBtn;
-                for(const child of inspectorDrawer.children)if(child!==topRightCountryToggleBtn)child.inert=minimized;
+                for(const child of inspectorDrawer.children)child.inert=minimized;
                 topRightCountryToggleBtn.inert=!minimized||window.innerWidth<768;
                 mobileInspectorTrigger.inert=!minimized||window.innerWidth>=768;
                 if(needsRestore)(window.innerWidth<768?mobileInspectorTrigger:topRightCountryToggleBtn).focus({preventScroll:true});
@@ -5471,7 +5560,8 @@
             });
 
             toggleSettingsBtnEl.addEventListener('click', () => {
-                mapTools?.close(false);
+                if(!worldProgressModal.classList.contains('hidden'))closeWorldProgress();
+                closeMapToolSurfaces(false);
                 syncLeftDrawersTransformOrigin();
                 const willOpen = settingsPopover.classList.contains('drawer-minimized');
                 closeAccountPopover();
@@ -5497,7 +5587,8 @@
             });
 
             toggleAccountBtn.addEventListener('click', () => {
-                mapTools?.close(false);
+                if(!worldProgressModal.classList.contains('hidden'))closeWorldProgress();
+                closeMapToolSurfaces(false);
                 syncLeftDrawersTransformOrigin();
                 const willOpen = accountPopover.classList.contains('drawer-minimized');
                 sidebar.classList.add('drawer-minimized');
@@ -5622,7 +5713,7 @@
 
             const worldProgressModal = document.getElementById('worldProgressModal');
             const profilePlanning=window.PlacesTripBoards?.create({
-                mount:document.getElementById('profilePlanningArea'),
+                mount:document.getElementById('profilePlanningArea'),sections:['visits'],
                 getApprovedUserId:()=>cloudController?.getApprovedUserId?.()||null,
                 getPlaces:()=>Object.entries(appData.countries||{}).filter(([countryName,c])=>!isDraftCountryName(countryName)&&c).flatMap(([countryName,c])=>(Array.isArray(c.spots)?c.spots:[]).map(spot=>({countryName,spot}))),
                 categoryGlyph:spot=>({icon:placePinGlyphs[spot?.category],emoji:getCategoryMeta(spot?.category).emoji}),
@@ -5644,7 +5735,7 @@
                 }
             })||null;
             function openTravelProfile() {
-                mapTools?.close(false);
+                closeMapToolSurfaces(false);
                 if(!cloudController?.active())return;
                 closeNavigationMenu();closeGlobalSearch();
                 closeAccountPopover();
@@ -5654,12 +5745,10 @@
                 let want = 0;
                 let totalSpots = 0;
                 let visitedSpots=0,favorites=0;
-                const name=document.querySelector('#cloudProfilesPanel [data-name]')?.defaultValue||'Your profile';
-                const handle=document.querySelector('#cloudProfilesPanel [data-email]')?.textContent||'';
+                const {name,handle,initials}=profileIdentity();
                 document.getElementById('profileDisplayName').textContent=name;
                 document.getElementById('profileUsername').textContent=handle;
-                const initials=name.trim().split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]||'').join('').toUpperCase();
-                document.getElementById('profileAvatar').textContent=initials||'·';
+                document.getElementById('profileAvatar').textContent=initials;
 
                 const continentCounts = {};
                 CONTINENT_META.forEach(c => {
@@ -5717,12 +5806,21 @@
                 }).join('');
 
                 profilePlanning?.renderHome();
+                document.getElementById('profileContinents').open=false;
                 worldProgressModal.classList.remove('hidden');
+                brandMenuButton.setAttribute('aria-expanded','true');
                 activateDialog(worldProgressModal,closeWorldProgress,document.getElementById('brandLogoCapsule'));
                 document.querySelector('.profile-scroll').scrollTop=0;
             }
-            document.getElementById('openWorldProgressModalBtn').addEventListener('click',openTravelProfile);
-            document.getElementById('profileEditAccountBtn').addEventListener('click',()=>{closeWorldProgress();toggleAccountBtn.click();document.querySelector('[data-account-tab=identity]').click();});
+            brandMenuButton.addEventListener('click',openTravelProfile);
+            toggleAccountBtn.addEventListener('click',()=>{if(!accountPopover.classList.contains('drawer-minimized'))document.querySelector('[data-account-tab=identity]')?.click();});
+            document.getElementById('profileSharingBtn').addEventListener('click',()=>{
+                closeWorldProgress();
+                if(!cloudController?.active())return;
+                if(cloudController.openSharing){cloudController.openSharing();return;}
+                if(accountPopover.classList.contains('drawer-minimized'))toggleAccountBtn.click();
+                document.querySelector('[data-account-tab="sharing"]')?.click();
+            });
             worldProgressModal.addEventListener('click',event=>{
                 const button=event.target.closest('[data-profile-library]');if(!button)return;
                 const key=button.dataset.profileLibrary;
@@ -5739,12 +5837,12 @@
                 if(sidebar.classList.contains('drawer-minimized'))toggleSidebarBtnEl.click();
             });
 
-            function closeWorldProgress(){profilePlanning?.clear();worldProgressModal.classList.add('hidden');deactivateDialog(worldProgressModal);}
+            function closeWorldProgress(){profilePlanning?.clear();worldProgressModal.classList.add('hidden');brandMenuButton.setAttribute('aria-expanded','false');deactivateDialog(worldProgressModal);}
             document.getElementById('closeWorldProgressModalBtn').addEventListener('click',closeWorldProgress);
             worldProgressModal.addEventListener('click',event=>{if(event.target===worldProgressModal)closeWorldProgress();});
 
             document.getElementById('downloadMapSnapshotBtn').addEventListener('click', () => {
-                closeWorldProgress();
+                closeMapToolSurfaces(false);
                 showToast('Rendering map snapshot...');
                 setTimeout(async () => {
                     let captured=null;
@@ -6122,12 +6220,16 @@
                 saved: owner=>{if(draftCommitAwaiting===owner&&!hasUnsavedPlaceDraft())clearReloadDraft(owner);},
                 notify: showToast,
                 replace: data => { appData = data; resetSpotForm(); renderSavedData(); },
-                mode: active => {syncAccountEditingUI(active);},
+                mode: active => {window.PlacesPlanning?.clearUndo();syncAccountEditingUI(active);},
                 authReady: () => finishStartupLoading(!!cloudController?.active()),
                 openSettings: () => {
                     if (accountPopover.classList.contains('drawer-minimized')) toggleAccountBtn.click();
                 }
             }) || null;
+            document.addEventListener('places:share-selection',event=>{
+                if(!cloudController?.active()||!Array.isArray(event.detail?.refs))return;
+                cloudController.openShareRefs(event.detail.refs,event.detail.title||'Selected places');
+            });
             window.PlacesPlanning?.setAccountProvider(()=>cloudController?.getApprovedUserId?.()||null);
             savedMapViewsUI=window.PlacesMapViews.mount({
                 panel:document.getElementById('savedMapViewsPanel'),store:window.PlacesPlanning,
@@ -6137,29 +6239,66 @@
                     if(hasUnsavedPlaceDraft())return {ok:false,error:'Finish or cancel your place draft before opening a saved view.'};
                     clearMapFocus();exitCountryFocusMode();map.closePopup();
                     document.querySelector('[data-map-style="'+view.theme+'"]')?.click();
-                    document.getElementById('closeSettingsPopoverBtn').click();
+                    mapToolsHub?.close(false);
                     const zoom=Math.max(map.getMinZoom(),Math.min(map.getMaxZoom(),view.zoom));
                     map.setView([view.lat,view.lng],zoom,{animate:false});return {ok:true};
                 }
             });
+            function prepareToolsSurface(interactive){
+                if(!requireAccountToEdit())return false;
+                if(hasUnsavedPlaceDraft()){showToast('Finish or cancel your place draft first');return false;}
+                if(interactive)mapToolsHub?.close(false);else mapTools?.close(false);
+                closeNavigationMenu();closeGlobalSearch();closeQuickPin();closeAccountPopover();
+                sidebar.classList.add('drawer-minimized');settingsPopover.classList.add('drawer-minimized');placesFilterPopover.classList.add('hidden');
+                if(!worldProgressModal.classList.contains('hidden'))closeWorldProgress();
+                if(interactive){clearMapFocus();mapToolRevealPins=true;syncMapPinMembership();}
+                exitCountryFocusMode();map.closePopup();return true;
+            }
+            function openToolPlace(p){
+                const country=p.country||p.countryName,id=p.id||p.spot?.id;
+                const spot=(appData.countries[country]?.spots||[]).find(s=>s.id===id);
+                if(!spot)return;
+                const marker=spotMarkerMap.get(spot.id);if(!marker)return;
+                const owner=approvedUserId(),stillCurrent=()=>owner&&owner===approvedUserId()&&spotMarkerMap.get(spot.id)===marker;
+                const show=()=>{if(!stillCurrent())return;if(markerClusterGroup.hasLayer(marker))markerClusterGroup.zoomToShowLayer(marker,()=>{if(stillCurrent())openSpotPopup(marker);});else openSpotPopup(marker);};
+                if(!reduceMapMotion.matches)map.once('moveend',show);
+                moveToVisiblePin([spot.lat,spot.lng],15,{duration:.8});if(reduceMapMotion.matches)show();
+            }
+            toolsTripsPlanning=window.PlacesTripBoards?.create({
+                mount:document.getElementById('toolsTripsMount'),sections:['trips'],onBack:()=>openToolsHub('home'),
+                getApprovedUserId:()=>cloudController?.getApprovedUserId?.()||null,
+                getPlaces:()=>Object.entries(appData.countries||{}).filter(([countryName,c])=>!isDraftCountryName(countryName)&&c).flatMap(([countryName,c])=>(Array.isArray(c.spots)?c.spots:[]).map(spot=>({countryName,spot}))),
+                categoryGlyph:spot=>({icon:placePinGlyphs[spot?.category],emoji:getCategoryMeta(spot?.category).emoji}),
+                showMap:(items,label)=>{mapToolsHub?.close(false);showMapSelection(items,label);},
+                showRoute:(tripId,trip)=>mapTools?.open('routes',trip),
+                openPlace:item=>{mapToolsHub?.close(false);openToolPlace(item);}
+            })||null;
             mapTools=window.PlacesMapTools?.create({
-                mount:document.getElementById('mapToolsPanel'),trigger:document.getElementById('mapToolsTrigger'),map,
+                mount:document.getElementById('mapToolsPanel'),trigger:document.getElementById('mapToolsTrigger'),map,bindTrigger:false,
                 getOwner:()=>cloudController?.getApprovedUserId?.()||null,store:window.PlacesPlanning,
                 getPlaces:()=>Object.entries(appData.countries||{}).filter(([country])=>!isDraftCountryName(country)).flatMap(([country,data])=>(data?.spots||[]).filter(s=>Number.isFinite(s.lat)&&Number.isFinite(s.lng)).map(s=>({id:s.id,name:s.name,country,lat:s.lat,lng:s.lng,category:getCategoryMeta(s.category).label,visited:!!s.visited,starred:!!s.starred,photos:Array.isArray(s.photos)?s.photos.slice(0,1):[],glyph:placePinGlyphs[s.category]||'location-dot'}))),
-                onOpen:()=>{
-                    if(!requireAccountToEdit())return false;
-                    if(hasUnsavedPlaceDraft()){showToast('Finish or cancel your place draft first');return false;}
-                    closeNavigationMenu();closeGlobalSearch();closeQuickPin();closeAccountPopover();
-                    sidebar.classList.add('drawer-minimized');settingsPopover.classList.add('drawer-minimized');placesFilterPopover.classList.add('hidden');
-                    if(!worldProgressModal.classList.contains('hidden'))closeWorldProgress();
-                    clearMapFocus();exitCountryFocusMode();map.closePopup();return true;
-                },onClose:()=>{},
+                onOpen:()=>prepareToolsSurface(true),
+                onClose:()=>{mapToolRevealPins=false;syncMapPinMembership();},
+                onBack:()=>openToolsHub('home'),
                 onAreaPlaces:items=>{const ids=new Set(items.map(p=>JSON.stringify([p.country,p.id])));const selected=Object.entries(appData.countries||{}).flatMap(([countryName,c])=>(c?.spots||[]).filter(s=>ids.has(JSON.stringify([countryName,s.id]))).map(spot=>({countryName,spot})));showMapSelection(selected,'Drawn area');},
-                onPlace:p=>{const spot=(appData.countries[p.country]?.spots||[]).find(s=>s.id===p.id);if(!spot)return;const marker=spotMarkerMap.get(spot.id);if(!marker)return;const owner=approvedUserId(),stillCurrent=()=>owner&&owner===approvedUserId()&&spotMarkerMap.get(spot.id)===marker;const show=()=>{if(!stillCurrent())return;if(markerClusterGroup.hasLayer(marker))markerClusterGroup.zoomToShowLayer(marker,()=>{if(stillCurrent())openSpotPopup(marker);});else openSpotPopup(marker);};if(!reduceMapMotion.matches)map.once('moveend',show);moveToVisiblePin([spot.lat,spot.lng],15,{duration:.8});if(reduceMapMotion.matches)show();},
+                onAreaTrip:items=>{const refs=items.map(p=>({country:p.country,spotId:p.id}));if(!openToolsHub('trips',refs))showToast('Could not open the trip draft.');},
+                onAreaCollection:items=>{const refs=items.map(p=>({country:p.country,spotId:p.id}));if(!window.PlacesSavedLibrarySelection?.openCollectionDraft(refs))showToast('Could not open the collection draft.');},
+                onPlace:openToolPlace,
                 notify:showToast
             })||null;
+            mapToolsHub=window.PlacesMapToolsHub?.create({
+                mount:document.getElementById('mapToolsHub'),trigger:document.getElementById('mapToolsTrigger'),
+                getOwner:()=>cloudController?.getApprovedUserId?.()||null,
+                onOpen:()=>prepareToolsSurface(false),
+                onTool:mode=>mapTools?.open(mode),
+                onTrips:refs=>{if(refs&&refs.length){if(typeof toolsTripsPlanning?.openNewTrip==='function')toolsTripsPlanning.openNewTrip(refs);else showToast('Trip draft is unavailable.');}else toolsTripsPlanning?.openTrips();},
+                onViews:()=>{document.getElementById('savedMapViewsPanel').open=true;savedMapViewsUI?.refresh();},
+                onLeaveSection:section=>{if(section==='trips')toolsTripsPlanning?.clear();if(section==='views')savedMapViewsUI?.clear();},
+                getVisibility:()=>mapVisibility,onVisibility:setMapVisibility,
+                isToolActive:()=>!!mapTools?.active(),closeTool:()=>mapTools?.close()
+            })||null;
             if(L.nativeEngine){map.toolActive=()=>!!mapTools?.active();map.toolTap=point=>!!mapTools?.tapPoint(point);map.toolPinTap=reference=>!!mapTools?.tapPlace(reference);}
-            for(const id of ['brandLogoCapsule','toggleSidebarBtn','topCountrySearchTriggerBtn'])document.getElementById(id)?.addEventListener('click',()=>mapTools?.close(false),{capture:true});
+            for(const id of ['brandLogoCapsule','toggleSidebarBtn','topCountrySearchTriggerBtn'])document.getElementById(id)?.addEventListener('click',()=>closeMapToolSurfaces(false),{capture:true});
             syncAccountEditingUI(!!cloudController?.active());
             if(!cloudController)finishStartupLoading(false);
         });

@@ -1,0 +1,109 @@
+/* Direct, account-aware navigation; independent right inspector rail. */
+:root{
+ --shell-dock-size:50px;--shell-dock-gap:8px;--shell-places-width:168px;
+ --right-dock-top:var(--ui-top);--right-inspector-width:var(--shell-dock-size);
+}
+body.inspector-dock-has-badge{--right-inspector-width:112px}
+#unifiedTopLeftDock{gap:var(--shell-dock-gap);align-items:flex-start}
+#brandLogoCapsule.profile-dock-avatar,
+#unifiedTopLeftDock .shell-dock-action{
+ width:var(--shell-dock-size)!important;min-width:var(--shell-dock-size)!important;height:var(--shell-dock-size)!important;flex:0 0 var(--shell-dock-size);
+ border-radius:50%!important;display:grid;place-items:center;padding:0!important;gap:0;color:var(--text-neutral,#e7e7e7);cursor:pointer
+}
+#dockAvatarInitials{display:grid;place-items:center;inline-size:calc(var(--shell-dock-size) - 10px);block-size:calc(var(--shell-dock-size) - 10px);border-radius:50%;font-size:15px;font-weight:650;background:#ffffff12;border:1px solid #ffffff24;color:#f2f2f2;line-height:1;overflow:hidden}
+#unifiedTopLeftDock .shell-dock-action svg{width:20px;height:20px;flex:none}
+#unifiedTopLeftDock :is(#brandLogoCapsule,.shell-dock-action)[aria-expanded=true]{background:var(--surface-selected-bg)!important;color:var(--accent-soft)!important}
+#unifiedTopLeftDock :is(#brandLogoCapsule,.shell-dock-action):focus-visible{outline:2px solid #fff;outline-offset:2px}
+#unifiedTopLeftDock #toggleSidebarBtn{width:var(--shell-places-width);min-width:var(--shell-places-width);height:var(--shell-dock-size);padding-inline:12px;gap:9px}
+#unifiedTopLeftDock #topCountrySearchWrapper:not(.expanded){position:relative!important;left:auto!important;right:auto!important;top:auto!important;width:var(--shell-dock-size)!important;height:var(--shell-dock-size)!important;min-width:var(--shell-dock-size)!important;border-radius:calc(var(--shell-dock-size)/2)!important}
+#unifiedTopLeftDock #topCountrySearchWrapper:not(.expanded) #topCountrySearchInner,
+#unifiedTopLeftDock #topCountrySearchWrapper:not(.expanded) #topCountrySearchTriggerBtn{height:calc(var(--shell-dock-size) - 2px)}
+#unifiedTopLeftDock #topCountrySearchWrapper:not(.expanded) #topCountrySearchTriggerBtn{width:calc(var(--shell-dock-size) - 2px);min-width:calc(var(--shell-dock-size) - 2px)}
+body.mobile-search-open #unifiedTopLeftDock>.shell-dock-action{visibility:hidden;pointer-events:none}
+#rightPanelDock{position:fixed;top:var(--right-dock-top);right:var(--ui-right);z-index:1010;display:flex;align-items:center;justify-content:flex-end;width:var(--right-inspector-width);height:var(--shell-dock-size);pointer-events:none}
+#rightPanelDock :is(#topRightCountryToggleBtn,#mobileInspectorTrigger){
+ position:static!important;top:auto!important;right:auto!important;left:auto!important;z-index:auto;
+ flex:0 0 auto;width:100%;min-width:var(--shell-dock-size);height:var(--shell-dock-size);border-radius:999px!important;
+ display:flex;align-items:center;justify-content:center;gap:9px;padding:0 10px!important;
+ opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:background 150ms ease;
+ background:var(--surface-bg,rgba(37,37,37,.85))!important;box-shadow:var(--surface-shadow)!important;border:var(--surface-border)!important;color:var(--text-neutral,#eee);
+}
+#rightPanelDock :is(#topRightCountryToggleBtn,#mobileInspectorTrigger):hover{background:var(--surface-hover-bg)!important;color:#fff}
+#rightPanelDock :is(#topRightCountryToggleBtn,#mobileInspectorTrigger):focus-visible{outline:2px solid #eee;outline-offset:2px}
+#rightPanelDock #minimizedPinTrigger{min-width:21px;width:21px;height:21px;flex:0 0 21px}
+#rightPanelDock svg{width:21px;height:21px;flex:0 0 21px}
+#rightPanelDock :is(.inspector-dock-badge,#mobileInspectorBadge){font-size:11px;font-weight:650;background:var(--surface-elevated-bg,#ffffff14);border-radius:999px;white-space:nowrap;padding:5px 8px}
+#rightPanelDock [hidden]{display:none!important}
+#rightPanelDock #mobileInspectorTrigger{display:none!important}
+body:has(#countryInspectorDrawer:not(.is-minimized)) #rightPanelDock,
+body.mobile-search-open #rightPanelDock,body.access-locked #rightPanelDock,body.access-checking #rightPanelDock{display:none!important}
+#countryInspectorDrawer #inspectorCountryCodeBadge{transform:none!important;transition:none!important}
+@media(min-width:768px){
+ #countryInspectorDrawer:not(.is-minimized){transform:none;opacity:1;visibility:visible;clip-path:none!important;-webkit-clip-path:none!important;transition:opacity 170ms ease,transform 200ms cubic-bezier(.22,1,.36,1),visibility 0s!important}
+ #countryInspectorDrawer.is-minimized{visibility:hidden!important;opacity:0!important;pointer-events:none!important;clip-path:none!important;-webkit-clip-path:none!important;transform:translateX(8px);transition:none!important}
+ #countryInspectorDrawer #countryInspectorMorphRim{transition:none}
+}
+@media(max-width:767px){
+ :root{--shell-dock-size:44px;--shell-dock-gap:6px;--shell-places-width:44px;--right-dock-top:calc(var(--ui-top) + var(--shell-dock-size) + var(--shell-dock-gap))}
+ body.inspector-dock-has-badge{--right-inspector-width:104px}
+ #unifiedTopLeftDock #toggleSidebarBtn{padding:0;border-radius:50%!important}
+ #unifiedTopLeftDock #toggleSidebarBtn .explore-dock-label{display:none!important}
+ #unifiedTopLeftDock #topCountrySearchWrapper:not(.expanded){z-index:auto}
+ body.mobile-search-open #unifiedTopLeftDock>:not(#topCountrySearchWrapper){visibility:hidden!important;pointer-events:none!important}
+ #rightPanelDock #topRightCountryToggleBtn{display:none!important}
+ #rightPanelDock #mobileInspectorTrigger{display:flex!important}
+ body:has(#bucketListSidebar:not(.drawer-minimized),#settingsPopover:not(.drawer-minimized),#accountPopover:not(.drawer-minimized)) #rightPanelDock{display:none!important}
+}
+@media(max-width:767px) and (any-hover:hover) and (any-pointer:fine){
+ :root{--shell-dock-size:50px;--shell-dock-gap:6px;--shell-places-width:114px}
+ #unifiedTopLeftDock #toggleSidebarBtn{padding-inline:12px;border-radius:25px!important}
+ #unifiedTopLeftDock #toggleSidebarBtn .explore-dock-label{display:inline!important}
+}
+@media(max-width:559px) and (any-hover:hover) and (any-pointer:fine){
+ :root{--shell-places-width:50px}
+ #unifiedTopLeftDock #toggleSidebarBtn{padding:0;border-radius:50%!important}
+ #unifiedTopLeftDock #toggleSidebarBtn .explore-dock-label{display:none!important}
+}
+@media(max-width:340px){:root{--shell-dock-gap:4px}}
+body.viewport-resizing :is(#brandLogoCapsule,#unifiedTopLeftDock .shell-dock-action,#rightPanelDock,#rightPanelDock button,#countryInspectorDrawer){transition:none!important}
+@media(prefers-reduced-motion:reduce){#countryInspectorDrawer,#rightPanelDock button{transition:none!important;transform:none!important}}
+
+/* Lean profile: identity, six compact metrics, timeline, expandable geography. */
+#worldProgressModal .profile-page{max-width:470px}
+#worldProgressModal .profile-identity{padding:4px 0 12px;gap:10px}
+#worldProgressModal .profile-avatar{width:58px;height:58px;flex-basis:58px;font-size:22px}
+#worldProgressModal .profile-identity-text strong{font-size:18px}
+.profile-identity-actions{display:grid;gap:5px;flex:0 0 auto}
+#worldProgressModal .profile-edit-button{min-width:64px;min-height:36px;border-radius:11px;display:flex;gap:6px;align-items:center;justify-content:center;padding:5px 9px}
+#worldProgressModal .profile-stats-grid{gap:6px}
+#worldProgressModal .profile-stat{min-height:68px;padding:9px 10px;gap:3px;border-radius:12px}
+#worldProgressModal .profile-stat strong{font-size:20px}
+#worldProgressModal .profile-stat span{font-size:11px;line-height:1.2}
+#worldProgressModal .profile-stat i{font-size:11px}
+#worldProgressModal .profile-scroll:not(.profile-planning-open)>*+*{margin-top:10px}
+#worldProgressModal .profile-continent-details{border-radius:13px;padding:0 9px 8px}
+#worldProgressModal .profile-continent-details:not([open]){padding-bottom:0}
+#worldProgressModal .profile-continent-details summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 4px;cursor:pointer;list-style:none;font-size:13px;font-weight:600;color:#e4e4e4}
+#worldProgressModal .profile-continent-details summary::-webkit-details-marker{display:none}
+#worldProgressModal .profile-continent-details summary i{font-size:11px;color:#c5c5c5}
+#worldProgressModal .profile-continent-details[open] summary i{transform:rotate(180deg)}
+#worldProgressModal .profile-continent-legend{display:flex;align-items:center;gap:12px;padding:0 4px 7px;color:#bcbcbc;font-size:11px}
+#worldProgressModal .profile-continent-legend>span{display:flex;align-items:center;gap:4px}
+@media(max-width:767px){
+ #worldProgressModal .profile-page{max-width:none}
+ #worldProgressModal .profile-edit-button{min-height:44px}
+ #worldProgressModal .profile-stat{min-height:68px;padding:9px}
+}
+@media(max-width:380px){
+ #worldProgressModal .profile-identity{gap:8px}
+ #worldProgressModal .profile-avatar{width:48px;height:48px;flex-basis:48px;font-size:19px}
+ #worldProgressModal .profile-edit-button{min-width:56px;font-size:11px;padding:5px}
+ #worldProgressModal .profile-identity-text strong{font-size:16px}
+}
+/* One compact profile action family; no duplicate account/settings controls on the map. */
+#worldProgressModal .profile-identity-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#worldProgressModal .profile-action{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:42px;border-radius:12px;padding:7px 5px;font-size:12px;font-weight:600}
+#worldProgressModal .profile-action svg{width:16px;height:16px;flex:0 0 16px}
+#worldProgressModal .profile-action i{font-size:15px}
+#worldProgressModal .profile-action:focus-visible{outline:2px solid #eee;outline-offset:2px}
+@media(max-width:767px){#worldProgressModal .profile-action{min-height:44px}}

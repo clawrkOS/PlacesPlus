@@ -53,22 +53,46 @@
         function remove(viewId){
             const current=list();if(!current.ok)return current;
             let missing=false;
-            const result=store.update(SECTION,current.accountId,rows=>{
+            const mutate=store.updateWithUndo||store.update;
+            const result=mutate(SECTION,current.accountId,rows=>{
                 if(!rows.every(validView))throw Error('invalid');
                 if(!rows.some(row=>row.id===viewId)){missing=true;throw Error('missing')}
                 return rows.filter(row=>row.id!==viewId);
             });
-            return result?.ok?{ok:true}:fail(missing?'This view no longer exists.':'Could not remove this view on this browser.');
+            return result?.ok?{ok:true,undoToken:result.undoToken,accountId:current.accountId}:fail(missing?'This view no longer exists.':'Could not remove this view on this browser.');
         }
-        return {list,save,remove};
+        function undo(owner,token){
+            if(!owner||owner!==identity()||typeof store?.undo!=='function')return fail('Undo is no longer available.');
+            const result=store.undo(SECTION,owner,token);
+            return result?.ok?{ok:true}:fail('Could not undo. Your saved views may have changed.');
+        }
+        return {list,save,remove,undo};
     }
     function mount({panel,store,getAccountId,getCamera,applyView}){
         if(!panel)return {refresh(){},clear(){}};
         const list=panel.querySelector('[data-map-views-list]'),form=panel.querySelector('form'),input=form.querySelector('input'),message=panel.querySelector('[role=status]');
         const model=createModel({store,getAccountId});
-        let shownAccount=null,confirmId=null;
+        let shownAccount=null,confirmId=null,undoAction=null,undoTimer=null;
+        const undoSlot=document.createElement('div');undoSlot.className='map-view-undo';undoSlot.hidden=true;message.after(undoSlot);
+        function clearUndoAction(){
+            if(undoTimer!==null)clearTimeout(undoTimer);
+            undoTimer=null;undoAction=null;undoSlot.hidden=true;undoSlot.replaceChildren();
+        }
+        function showUndo(result){
+            clearUndoAction();
+            if(!result.undoToken)return;
+            const action=undoAction={owner:result.accountId,token:result.undoToken};
+            const control=button('Undo removal',()=>{
+                if(action!==undoAction||shownAccount!==action.owner)return;
+                const restored=model.undo(action.owner,action.token);
+                clearUndoAction();refresh();announce(restored.ok?'Saved view restored.':restored.error);
+                if(restored.ok)list.querySelector('.map-view-open')?.focus({preventScroll:true});
+            });
+            undoSlot.append(control);undoSlot.hidden=false;control.focus({preventScroll:true});
+            undoTimer=setTimeout(clearUndoAction,30000);
+        }
         const announce=value=>{if(message.textContent!==value)message.textContent=value;};
-        function clearState(){shownAccount=null;confirmId=null;list.replaceChildren();form.hidden=true;input.value='';announce('');}
+        function clearState(){clearUndoAction();shownAccount=null;confirmId=null;list.replaceChildren();form.hidden=true;input.value='';announce('');}
         function clear(){clearState();panel.open=false;}
         const button=(text,fn,cl='glass-btn map-view-action')=>{
             const owner=shownAccount,el=document.createElement('button');el.type='button';el.className=cl;el.textContent=text;
@@ -84,7 +108,7 @@
             if(!panel.open)return;
             const result=model.list();
             if(!result.ok){clearState();announce(result.error);return;}
-            if(shownAccount!==result.accountId){input.value='';confirmId=null;shownAccount=result.accountId;}
+            if(shownAccount!==result.accountId){clearUndoAction();input.value='';confirmId=null;shownAccount=result.accountId;}
             form.hidden=false;list.replaceChildren();
             if(!result.value.length){const p=document.createElement('p');p.className='map-view-hint';p.textContent='No saved views yet.';list.append(p);}
             for(const view of result.value){
@@ -101,7 +125,7 @@
                 if(confirmId===view.id){
                     row.append(button('Cancel',()=>{confirmId=null;refresh();}),button('Remove',()=>{
                         const latest=model.list();if(!latest.ok||latest.accountId!==shownAccount){refresh();announce('Your account changed. Try again.');return;}
-                        const result=model.remove(view.id);confirmId=null;refresh();announce(result.ok?'Saved view removed.':result.error);
+                        const result=model.remove(view.id);confirmId=null;refresh();announce(result.ok?'Saved view removed.':result.error);if(result.ok)showUndo(result);
                     }));
                 }else{
                     const remove=button('',()=>{confirmId=view.id;refresh();list.querySelector('[data-confirm-row]')?.focus();});
@@ -111,14 +135,14 @@
                 list.append(row);
             }
         }
-        panel.addEventListener('toggle',()=>{if(panel.open){announce('');refresh();}else{confirmId=null;announce('');}});
+        panel.addEventListener('toggle',()=>{if(panel.open){announce('');refresh();}else{clearUndoAction();confirmId=null;announce('');}});
         form.addEventListener('submit',event=>{
             event.preventDefault();
             if(!shownAccount||model.list().accountId!==shownAccount){refresh();announce('Your account changed. Try again.');return;}
             const camera=getCamera();
             if(!camera){announce('Wait for the map to settle, then save this view.');return;}
             const result=model.save(input.value,camera);
-            if(result.ok){input.value='';refresh();announce('Map view saved.');input.focus({preventScroll:true});}
+            if(result.ok){clearUndoAction();input.value='';refresh();announce('Map view saved.');input.focus({preventScroll:true});}
             else announce(result.error);
         });
         return {refresh,clear};

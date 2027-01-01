@@ -11,6 +11,7 @@
   const title=(p,i)=>p?.name||'Point '+(i+1);
   const icon=(name)=>({
     close:'<path d="m6 6 12 12M18 6 6 18"/>',
+    back:'<path d="m15 5-7 7 7 7"/>',
     undo:'<path d="M9 7 4 12l5 5M4 12h10a5 5 0 0 1 5 5"/>',
     down:'<path d="m7 10 5 5 5-5"/>',
     pin:'<path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>'
@@ -68,7 +69,9 @@
       const comparisons=(Array.isArray(state.comparison)?state.comparison:points).slice(0,2).map(resolve);
       let content='',primary='';
       if(mode==='routes'){
-        content='<div class="mtp-stat"><strong>'+distance(state.distanceKm)+'</strong><span>Planning route · '+points.length+' stops</span></div>'+(points.length?pointsMarkup(points.map(resolve),legs,true):'<p class="mtp-empty">Tap saved pins to build a route.</p>');
+        const playing=state.playback==='playing',paused=state.playback==='paused',complete=state.playback==='complete';
+        const playback=state.canPlay?'<div class="mtp-playback" role="group" aria-label="Route playback">'+(state.playbackReduced?'<small>Playback unavailable with reduced motion.</small>':button(playing?'pauseRoute':'playRoute',playing?'Ⅱ Pause route':paused?'▶ Resume route':complete?'▶ Replay route':'▶ Play route',false,'mtp-secondary','data-focus="route-playback"')+((playing||paused||complete)?button('stopRoute','Stop',false,'mtp-secondary','data-focus="route-stop"'):'')+(complete?'<small role="status">Route complete.</small>':''))+'</div>':'';
+        content='<div class="mtp-stat"><strong>'+distance(state.distanceKm)+'</strong><span>Planning route · '+points.length+' stops</span></div>'+playback+(points.length?pointsMarkup(points.map(resolve),legs,true):'<p class="mtp-empty">Tap saved pins to build a route.</p>');
         primary=button('saveTrip',state.tripId?'Save route':'Save trip',points.length<2||state.canSaveTrip===false||!!(state.tripId&&state.dirty===false&&tripName===state.tripName)||!tripName.trim(),'mtp-primary');
         content+='<label class="mtp-name-field">Trip name<input data-focus="trip-name" data-mtp-trip-name maxlength="80" value="'+esc(tripName)+'" placeholder="Name this trip" autocomplete="off"></label>';
       }else if(mode==='measure'){
@@ -76,18 +79,19 @@
       }else if(mode==='area'){
         content='<div class="mtp-stat"><strong>'+(closed?area(state.areaKm2):'—')+'</strong><span>'+(closed?esc(state.matchedCount??0)+' saved places inside':points.length+' boundary points')+'</span></div>'+(points.length?pointsMarkup(points,[],false):'<p class="mtp-empty">Tap boundary points, then close the area.</p>');
         primary=closed?button('showAreaPlaces','Show places',!Number(state.matchedCount),'mtp-primary'):button('closeArea','Close area',points.length<3,'mtp-primary');
+        if(closed&&Number(state.matchedCount)>0)content+='<div class="mtp-area-handoff"><span>Use these saved places</span><div>'+button('createAreaCollection','New collection',false,'mtp-secondary')+button('createAreaTrip','New trip',false,'mtp-secondary')+'</div><small>Review and save before creating anything.</small></div>';
       }else{
         content='<div class="mtp-stat"><strong>'+distance(state.distanceKm)+'</strong><span>Straight-line distance</span></div><div class="mtp-comparison">'+compareCard(comparisons[0],0)+compareCard(comparisons[1],1)+'</div>';
         if(!comparisons.length)content+='<p class="mtp-empty">Tap two saved pins to compare.</p>';
       }
       if(points.length>=2)content=content.replace('<div class="mtp-stat">','<div class="mtp-stat"><button type="button" class="mtp-btn mtp-fit" data-mtp-action="fit" aria-label="Fit '+(mode==='routes'?'route':'selection')+' on map"><i class="fa-solid fa-expand" aria-hidden="true"></i> Fit map</button>');
       if(state.canSelectPlaces&&(mode==='routes'||mode==='compare'))content=picker()+content;
-      mount.innerHTML='<header class="mtp-head"><h2>Map tools</h2>'+button('close',glyph('close'),false,'mtp-close','aria-label="Close map tools"')+'</header>'+
+      mount.innerHTML='<header class="mtp-head"><div class="mtp-head-main">'+button('back',glyph('back'),false,'mtp-back','aria-label="Back to map tools"')+'<h2>'+TOOLS.find(x=>x[0]===mode)[1]+'</h2></div>'+button('close',glyph('close'),false,'mtp-close','aria-label="Close map tools"')+'</header>'+
         '<div class="mtp-modes" role="group" aria-label="Map tool">'+TOOLS.map(([id,label])=>button('mode',label,false,'mtp-mode','data-focus="mode-'+id+'" data-mode="'+id+'" aria-pressed="'+(mode===id)+'"')).join('')+'</div>'+
         '<div class="mtp-body">'+content+(state.notice?'<p class="mtp-notice" role="status">'+esc(state.notice)+'</p>':'')+'</div>'+
         '<footer class="mtp-footer">'+button('undo',glyph('undo')+' Undo',!points.length&&!comparisons.length,'mtp-secondary')+button('reset','Reset',!points.length&&!comparisons.length,'mtp-secondary')+primary+'</footer>';
       mount.querySelector('.mtp-body').scrollTop=scroll;
-      if(focus){let target=[...mount.querySelectorAll('[data-focus],[data-mtp-action]')].find(el=>!el.disabled&&(el.dataset.focus||el.dataset.mtpAction)===focus);if(focus.startsWith('leg-choice-'))target=mount.querySelector('[data-focus=leg-'+focus.split('-')[2]+']');if(focus==='selectPlace')target=mount.querySelector('[data-focus=saved-picker]');target?.focus({preventScroll:true});}
+      if(focus){let target=[...mount.querySelectorAll('[data-focus],[data-mtp-action]')].find(el=>!el.disabled&&(el.dataset.focus||el.dataset.mtpAction)===focus);if(focus.startsWith('leg-choice-'))target=mount.querySelector('[data-focus=leg-'+focus.split('-')[2]+']');if(focus==='selectPlace')target=mount.querySelector('[data-focus=saved-picker]');if(focus==='route-stop'&&!target)target=mount.querySelector('[data-focus=route-playback]');target?.focus({preventScroll:true});}
     }
     function click(e){
       const el=e.target.closest?.('[data-mtp-action]');

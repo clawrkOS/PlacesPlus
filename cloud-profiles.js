@@ -47,6 +47,8 @@
       let client=null, user=null, revision=0, epoch=0, pending=null, timer=null, busy=false, conflict=false;
       let legacy=null, base=null, photoRefs=new Map(), inboxSignature=null, inboxLoading=null, requestsSignature=null,requestsGeneration=0;
       const importingShares=new Set();
+      let sendingShare=false,shareSource=null;
+      const sharing=window.PlacesSharing, categories=window.PlacesCategories;
       let pendingSession=null, requestMode=false, deferredRemoteRevision=null;
       const setStatus = text => {msg.textContent=text;};
       let canReviewAccounts=false, accountSection='identity';
@@ -63,7 +65,14 @@
       panel.querySelectorAll('[data-account-tab]').forEach(tab=>tab.addEventListener('click',()=>showAccountSection(tab.dataset.accountTab)));
 
       const draftKey = () => 'placesplus.cloud.pending.'+user.id;
-      const canonical = data => {const output=clone(data);for(const spot of photoEntries(output)) if(Array.isArray(spot.photos)) spot.photos=spot.photos.map(src=>photoRefs.has(src)?refPrefix+photoRefs.get(src):src);return output;};
+      function replacePhoto(spot,i,next){
+        const prior=spot.photos[i];if(prior===next)return;
+        if(spot.photoCredits&&Object.hasOwn(spot.photoCredits,prior)){
+          spot.photoCredits[next]=spot.photoCredits[prior];delete spot.photoCredits[prior];
+        }
+        spot.photos[i]=next;
+      }
+      const canonical = data => {const output=clone(data);for(const spot of photoEntries(output)) if(Array.isArray(spot.photos)) spot.photos.forEach((src,i)=>{if(photoRefs.has(src))replacePhoto(spot,i,refPrefix+photoRefs.get(src));});return output;};
       const fail = error => setStatus((error?.message || String(error)).includes('SYNC_CONFLICT') ?
         'Another device changed your map. Your edits are retained. Export a backup, then reload or merge.' :
         'Cloud: '+(error?.message || String(error)));
@@ -73,15 +82,18 @@
         catch { setStatus('Local backup is full. Export JSON before closing this tab.');return false; }
       };
       function clearDraft() {try{localStorage.removeItem(draftKey());}catch{}}
-      async function uploadPhoto(src, owner) {
+      async function uploadPhoto(src, owner, guard=()=>true) {
+        if(!guard())throw Error("Account changed");
         const blob = await (await fetch(src)).blob();
         const extension = {'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[blob.type];
         if(!extension || blob.size>5242880) throw Error('Photo must be JPEG, PNG or WebP, under 5 MB');
+        if(!guard())throw Error('Account changed');
         const path=owner+'/'+crypto.randomUUID()+'.'+extension;
         unwrap(await client.storage.from('place-photos').upload(path,blob,{contentType:blob.type,upsert:false}));
         return path;
       }
-      async function stored(data,owner) {
+      async function stored(data,owner,guard=()=>true) {
+        if(!guard())throw Error("Account changed");
         const output=clone(data);
         for(const spot of photoEntries(output)) {
           if(!Array.isArray(spot.photos)) continue;
@@ -89,11 +101,12 @@
             const src=spot.photos[i];
             if(typeof src!=='string') continue;
             const ref=photoRefs.get(src) || (src.startsWith(refPrefix) ? src.slice(refPrefix.length):null);
-            if(ref && ref.startsWith(owner+'/')) {spot.photos[i]=refPrefix+ref; continue;}
+            if(ref && ref.startsWith(owner+'/')) {replacePhoto(spot,i,refPrefix+ref); continue;}
             if(ref || src.startsWith('data:image/')){
               const resolved=ref ? await signed(ref) : src;
-              const path=await uploadPhoto(resolved,owner);
-              photoRefs.set(src,path); spot.photos[i]=refPrefix+path;
+              const path=await uploadPhoto(resolved,owner,guard);
+              if(!guard())throw Error('Account changed');
+              photoRefs.set(src,path); replacePhoto(spot,i,refPrefix+path);
             }
           }
         }
@@ -120,7 +133,7 @@
         }
         const missing=paths.filter(path=>!resolved.has(path));
         for(let i=0;i<missing.length;i+=6)await Promise.all(missing.slice(i,i+6).map(async path=>{try{resolved.set(path,await signed(path));}catch{}}));
-        for(const {spot,i,path} of refs)if(resolved.has(path))spot.photos[i]=resolved.get(path);
+        for(const {spot,i,path} of refs)if(resolved.has(path))replacePhoto(spot,i,resolved.get(path));
         return output;
       }
       async function flush() {
@@ -172,13 +185,16 @@
         }
       }
       async function refreshPeople(){
-        const people=unwrap(await client.from('profiles').select('id,display_name,username').neq('id',user.id));
+        if(!user)return;
+        const owner=user.id,sessionEpoch=epoch;
+        const people=unwrap(await client.from('profiles').select('id,display_name,username').neq('id',owner));
+        if(epoch!==sessionEpoch||user?.id!==owner)return;
         const previous=recipient.value;recipient.replaceChildren();
         const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent=people.length?"Choose a recipient":"No approved profiles yet";recipient.append(placeholder);
         for(const person of people){const opt=document.createElement('option');opt.value=person.id;opt.textContent=person.display_name+' (@'+(person.username||'member')+')';recipient.append(opt);}
-        recipient.disabled=!people.length;
+        recipient.disabled=sendingShare||!people.length;
         recipient.value=people.some(person=>person.id===previous)?previous:'';
-        panel.querySelector('[data-send]').disabled=!recipient.value;
+        updateShareSource();
       }
       async function refreshInbox(){
         if(!user)return;
@@ -194,48 +210,105 @@
         ]);
         if(epoch!==sessionEpoch||user?.id!==owner)return;
         const rows=unwrap(shares),people=unwrap(profiles);
-        const signature=JSON.stringify(rows.map(row=>[
-          row.id,row.title,row.sender_id,row.created_at,people.find(p=>p.id===row.sender_id)?.display_name,
-          Object.entries(row.payload?.countries||{}).map(([name,country])=>[name,country?.status,(Array.isArray(country?.spots)?country.spots:[]).filter(Boolean).map(spot=>[spot.id,spot.name])])
-        ]));
+        const existing=hooks.current();
+        // A changed saved-place library can change a duplicate decision, even if incoming rows are unchanged.
+        const reviews=rows.map(row=>{
+          const payload=sharing.scopePayload(row.payload,sharing.allRefs(row.payload),{photoOwner:row.sender_id,categories});
+          return {row,payload,review:sharing.review(existing,payload),sender:people.find(p=>p.id===row.sender_id)?.display_name||'Member'};
+        });
+        const signature=JSON.stringify(reviews.map(({row,payload,review,sender})=>[row.id,row.title,row.created_at,sender,payload,review.map(r=>sharing.matchKey(r.match))]));
         if(signature===inboxSignature)return;
+        // Don't rebuild a card while somebody is applying a selection.
+        if(importingShares.size)return;
         inboxSignature=signature;
-        const previouslyOpen=new Set([...inbox.querySelectorAll('details[open]')].map(el=>el.dataset.shareId));
+        const previouslyOpen=new Set([...inbox.querySelectorAll('details[open][data-share-id]')].map(el=>el.dataset.shareId));
         const countBadge=panel.querySelector('[data-inbox-count]');if(countBadge)countBadge.textContent=String(rows.length);const tabCount=panel.querySelector('[data-inbox-tab-count]');if(tabCount){tabCount.hidden=!rows.length;tabCount.textContent=String(rows.length);}
         inbox.replaceChildren();
         if(!rows.length){inbox.textContent='No shared places yet.';return;}
-        for(const row of rows){
+        for(const {row,payload,review,sender} of reviews){
           const card=document.createElement('article');card.className='cloud-share cloud-inbox-card';
           const title=document.createElement('strong');title.textContent=row.title;
           const meta=document.createElement('small');
-          const places=Object.values(row.payload?.countries||{}).flatMap(country=>Array.isArray(country?.spots)?country.spots:[]);
-          const sender=people.find(p=>p.id===row.sender_id)?.display_name||'Member';
-          const date=new Date(row.created_at);meta.textContent=sender+' · '+places.length+' '+(places.length===1?'place':'places')+(Number.isFinite(date.getTime())?' · '+date.toLocaleDateString(undefined,{month:'short',day:'numeric'}):'');
+          const date=new Date(row.created_at);meta.textContent=sender+' · '+review.length+' '+(review.length===1?'place':'places')+(Number.isFinite(date.getTime())?' · '+date.toLocaleDateString(undefined,{month:'short',day:'numeric'}):'');
           const label=document.createElement('div');label.className='cloud-inbox-title';label.append(title,meta);
           const preview=document.createElement('details');preview.dataset.shareId=row.id;preview.open=previouslyOpen.has(row.id);
-          const summary=document.createElement('summary');summary.textContent='Preview places';preview.append(summary);
-          const contents=document.createElement('ul');
-          for(const place of places.slice(0,6)){const li=document.createElement('li');li.textContent=place.name||'Place';contents.append(li);}
-          if(places.length>6){const li=document.createElement('li');li.textContent='+'+(places.length-6)+' more';contents.append(li);}
-          if(!places.length){const li=document.createElement('li');li.textContent='Country travel statuses';contents.append(li);}
-          preview.append(contents);
-          const add=document.createElement('button');add.type='button';add.textContent='Add to my map';add.dataset.importShare=row.id;add.disabled=importingShares.has(row.id);
+          const summary=document.createElement('summary');summary.textContent='Review places';preview.append(summary);
+          const list=document.createElement('div');list.className='share-review-list';preview.append(list);
+          const decisions=new Map(),controls=[];
+          function updateAdd(){
+            const count=sharing.chosen(review,decisions).length;
+            add.disabled=!count||importingShares.has(row.id);add.textContent=count?'Add '+count+' '+(count===1?'place':'places'):'Nothing selected';
+          }
+          function comparePlace(title,country,spot){
+            const section=document.createElement('div');section.className='share-compare-place';
+            const heading=document.createElement('small');heading.textContent=title;
+            const name=document.createElement('strong');name.textContent=spot.name;
+            const details=document.createElement('small');details.textContent=[country,categories?.meta(spot.category,existing)?.label,spot.photos?.length?spot.photos.length+' photos':''].filter(Boolean).join(' · ');
+            section.append(heading,name,details);
+            if(Number.isFinite(spot.lat)&&Number.isFinite(spot.lng)){
+              const coords=document.createElement('small');coords.textContent=spot.lat.toFixed(5)+', '+spot.lng.toFixed(5);section.append(coords);
+            }
+            if(spot.notes){const note=document.createElement('p');note.textContent=spot.notes;section.append(note);}
+            return section;
+          }
+          for(const entry of review){
+            const item=document.createElement('section');item.className='share-review-place';item.dataset.shareReview=entry.match.status;
+            const head=document.createElement('div');head.className='share-review-head';
+            const name=document.createElement('strong');name.textContent=entry.spot.name;head.append(name);
+            const badge=document.createElement('span');badge.textContent=entry.match.status==='already'?'Already saved':entry.match.status==='possible'?'Possible duplicate':'New';head.append(badge);
+            item.append(head);
+            const sub=document.createElement('small');sub.textContent=entry.country;item.append(sub);
+            const decision=document.createElement('button');decision.type='button';decision.className='share-review-decision';
+            const mode=entry.match.status==='new'?'add':'copy';decisions.set(entry.key,mode==='add'?'add':'skip');
+            function renderDecision(){
+              const selected=decisions.get(entry.key)===mode;decision.setAttribute('aria-pressed',String(selected));
+              decision.textContent=mode==='add'?(selected?'Selected · Add place':'Skipped · Add place'):(selected?'Selected · Separate copy':'Skipped · Save separately');
+            }
+            decision.addEventListener('click',()=>{
+              if(epoch!==sessionEpoch||user?.id!==owner||!card.isConnected||importingShares.has(row.id))return;
+              decisions.set(entry.key,decisions.get(entry.key)===mode?'skip':mode);renderDecision();updateAdd();
+            });
+            renderDecision();controls.push(decision);
+            if(entry.match.status!=='new'){
+              const details=document.createElement('details');details.className='share-comparison';
+              const heading=document.createElement('summary');heading.textContent='Compare places';details.append(heading);
+              const comparison=document.createElement('div');comparison.className='share-comparison-grid';
+              comparison.append(comparePlace(entry.match.withinShare?'Earlier in share':'Yours',entry.match.country,entry.match.spot),comparePlace('Shared',entry.country,entry.spot));details.append(comparison);item.append(details);
+            }
+            item.append(decision);list.append(item);
+          }
+          if(!review.length){const empty=document.createElement('p');empty.textContent='No shareable locations in this record.';list.append(empty);}
+          const add=document.createElement('button');add.type='button';add.dataset.importShare=row.id;updateAdd();
           add.addEventListener('click',async()=>{
+            if(epoch!==sessionEpoch||user?.id!==owner||!card.isConnected||importingShares.has(row.id))return;
             if(hooks.hasDraft?.()){setStatus('Save or cancel your current place draft before importing.');return;}
-            if(!user||importingShares.has(row.id))return;
-            const owner=user.id,sessionEpoch=epoch;
-            importingShares.add(row.id);add.disabled=true;
+            const selected=sharing.chosen(review,decisions);
+            if(!selected.length)return;
+            const stillCurrent=()=>epoch===sessionEpoch&&user?.id===owner&&card.isConnected;
+            const changedDecisions=()=>{
+              const now=sharing.review(hooks.current(),payload),byKey=new Map(now.map(r=>[r.key,r]));
+              return selected.some(r=>!byKey.has(r.key)||sharing.matchKey(r.match)!==sharing.matchKey(byKey.get(r.key).match));
+            };
+            if(changedDecisions()){inboxSignature=null;setStatus('Your places changed. Review the updated matches first.');await refreshInbox();return;}
+            importingShares.add(row.id);updateAdd();controls.forEach(button=>button.disabled=true);
             try{
-              const copied=await stored(row.payload,owner);
+              const scoped=sharing.selectedPayload(payload,selected);
+              const copied=await stored(scoped,owner,stillCurrent);
+              if(!stillCurrent())return;
               const imported=await hydrate(copied);
-              if(epoch!==sessionEpoch||user?.id!==owner)return;
+              if(!stillCurrent())return;
               if(hooks.hasDraft?.()){setStatus('Save or cancel your current place draft, then import again.');return;}
-              hooks.replace(mergePlaces(hooks.current(),imported));
+              if(changedDecisions()){inboxSignature=null;setStatus('Your places changed. Review the updated matches first.');return;}
+              hooks.replace(sharing.append(hooks.current(),imported,{categories,newId:()=> 'sp_'+crypto.randomUUID()}));
               controller.changed(hooks.current());
-              setStatus('Places added; original shared record preserved.');
-            }catch(e){if(epoch===sessionEpoch)fail(e);}finally{
+              inboxSignature=null;
+              setStatus(selected.length+' '+(selected.length===1?'place added':'places added')+'. Existing places unchanged.');
+            }catch(e){if(stillCurrent())fail(e);}finally{
               importingShares.delete(row.id);
-              if(epoch===sessionEpoch)for(const button of inbox.querySelectorAll('[data-import-share]'))if(button.dataset.importShare===row.id)button.disabled=false;
+              if(stillCurrent()){
+                controls.forEach(button=>button.disabled=false);updateAdd();
+                if(inboxSignature===null)refreshInbox().catch(fail);
+              }
             }
           });
           card.append(label,preview,add);inbox.append(card);
@@ -307,7 +380,7 @@
         const remote=await readRemote(sessionUser.id);
         const restored=await hydrate(remote?.data||empty());
         legacy=clone(hooks.current());
-        user=sessionUser;epoch++;deferredRemoteRevision=null;inboxSignature=null;inboxLoading=null;requestsSignature=null;importingShares.clear();revision=Number(remote?.revision||0);base=remote?.data||empty();
+        user=sessionUser;epoch++;shareSource=null;sendingShare=false;deferredRemoteRevision=null;inboxSignature=null;inboxLoading=null;requestsSignature=null;importingShares.clear();revision=Number(remote?.revision||0);base=remote?.data||empty();
         try{
           hooks.mode(true);
           hooks.replace(restored);
@@ -348,18 +421,26 @@
           return output;
         },
         changed(data){if(!user)return false;pending=clone(data);const backedUp=keepDraft();if(!conflict)schedule();updateShareSource();return backedUp;},
-        async openShare(payload,title){
+        async openSharing(){
           if(!user)return false;
-          panel.querySelector('[data-share-title]').value=title.slice(0,200);
-          panel.querySelector('[data-share-source]').textContent=title;
-          controller.sharePayload=clone(payload);
-          updateShareSource();
           hooks.openSettings();
-          showAccountSection('sharing');
+          showAccountSection('sharing');updateShareSource();
           panel.scrollIntoView({block:'start',behavior:'smooth'});
           return true;
         },
-        sharePayload:null
+        async openShareRefs(refs,title){
+          if(!user||sendingShare)return false;
+          const available=new Set(sharing.allRefs(hooks.current()).map(sharing.key));
+          const selected=[...new Map((refs||[]).filter(ref=>available.has(sharing.key(ref))).map(ref=>[sharing.key(ref),{country:ref.country,spotId:ref.spotId}])).values()];
+          if(!selected.length){setStatus('Select places to share first.');return false;}
+          shareSource={owner:user.id,refs:selected,label:String(title||'Selected places').slice(0,200)};
+          panel.querySelector('[data-share-title]').value=shareSource.label==='Selected places'?'':shareSource.label;
+          return controller.openSharing();
+        },
+        async openShare(payload,title){
+          // Existing country/collection/single-place actions use the same reference-based flow.
+          return controller.openShareRefs(sharing.allRefs(payload),title);
+        }
       };
       login.addEventListener('submit',async e=>{
         e.preventDefault();if(!client)return;
@@ -400,31 +481,55 @@
         if(user?.id!==importOwner||!legacy||hooks.hasDraft?.())return;
         hooks.replace(mergePlaces(hooks.current(),legacy));controller.changed(hooks.current());
       });
-      function updateShareSource(){
-        const payload=controller.sharePayload||hooks.current();
-        const count=Object.values(payload?.countries||{}).reduce((sum,c)=>sum+(Array.isArray(c?.spots)?c.spots.length:0),0);
-        const detail=panel.querySelector('[data-share-count]');if(detail)detail.textContent=count+' '+(count===1?'place':'places')+' · private share';
-        const reset=panel.querySelector('[data-share-reset]');if(reset)reset.hidden=!controller.sharePayload;
+      function sourcePayload(){
+        if(!user||shareSource?.owner!==user.id)return {countries:{},customCategories:[]};
+        return sharing.scopePayload(canonical(hooks.current()),shareSource.refs,{categories});
       }
-      panel.querySelector('[data-share-reset]')?.addEventListener('click',()=>{controller.sharePayload=null;panel.querySelector('[data-share-source]').textContent='Entire map';panel.querySelector('[data-share-title]').value='';updateShareSource();});
-      recipient.addEventListener('change',()=>{panel.querySelector('[data-send]').disabled=!recipient.value;updateShareSource();});
+      function updateShareSource(){
+        const payload=sourcePayload(),count=sharing.entries(payload).length;
+        panel.querySelector('[data-share-source]').textContent=shareSource?.label||'Select places';
+        const detail=panel.querySelector('[data-share-count]');if(detail)detail.textContent=count+' '+(count===1?'place':'places')+' · private share';
+        const reset=panel.querySelector('[data-share-reset]');if(reset){reset.hidden=!shareSource;reset.disabled=sendingShare;}
+        if(user){recipient.disabled=sendingShare||recipient.options.length<2;panel.querySelector('[data-share-title]').disabled=sendingShare;}
+        const all=panel.querySelector('[data-share-all]');if(all)all.disabled=sendingShare||!user||!sharing.allRefs(hooks.current()).length;
+        const select=panel.querySelector('[data-share-select]');if(select)select.disabled=sendingShare||!user||!sharing.allRefs(hooks.current()).length;
+        panel.querySelector('[data-send]').disabled=sendingShare||!recipient.value||!count;
+      }
+      panel.querySelector('[data-share-reset]')?.addEventListener('click',()=>{if(sendingShare)return;shareSource=null;panel.querySelector('[data-share-title]').value='';updateShareSource();});
+      panel.querySelector('[data-share-select]')?.addEventListener('click',()=>{if(!user||sendingShare)return;window.PlacesSavedLibrarySelection?.beginSelection();});
+      panel.querySelector('[data-share-all]')?.addEventListener('click',()=>{
+        if(!user||sendingShare)return;
+        controller.openShareRefs(sharing.allRefs(hooks.current()),'All saved places');
+      });
+      recipient.addEventListener('change',updateShareSource);
       panel.querySelector('[data-send]').addEventListener('click',async()=>{
-        if(!user||!recipient.value)return;
-        const payload=controller.sharePayload||hooks.current();
+        if(!user||!recipient.value||sendingShare)return;
+        const payload=sourcePayload(),count=sharing.entries(payload).length;
+        if(!count)return;
+        const owner=user.id,sessionEpoch=epoch,recipientId=recipient.value,source=shareSource;
+        const guard=()=>epoch===sessionEpoch&&user?.id===owner&&shareSource===source;
         const title=panel.querySelector('[data-share-title]').value.trim()||'My places';
+        sendingShare=true;updateShareSource();
         try{
-          setStatus('Sharing selected places…');
-          const safe=await stored(window.PlacesCategories?window.PlacesCategories.shareCategories(payload):payload,user.id);
-          unwrap(await client.from('place_shares').insert({sender_id:user.id,recipient_id:recipient.value,title,payload:safe}));
-          controller.sharePayload=null;panel.querySelector('[data-share-source]').textContent='Entire map';updateShareSource();
+          setStatus('Sharing '+count+' '+(count===1?'place':'places')+'…');
+          const safe=await stored(payload,owner,guard);
+          if(!guard())return;
+          // Never emit another account's photo references or unknown top-level keys.
+          const finalPayload=sharing.scopePayload(safe,sharing.allRefs(safe),{photoOwner:owner,categories});
+          if(sharing.entries(finalPayload).length!==count)throw Error('Selected places changed. Try again.');
+          unwrap(await client.from('place_shares').insert({sender_id:owner,recipient_id:recipientId,title,payload:finalPayload}));
+          if(!guard())return;
+          shareSource=null;panel.querySelector('[data-share-title]').value='';
           setStatus('Shared privately.');
-        }catch(e){fail(e);}
+        }catch(e){if(guard())fail(e);}finally{
+          if(epoch===sessionEpoch&&user?.id===owner){sendingShare=false;updateShareSource();}
+        }
       });
       panel.querySelector('[data-refresh]').addEventListener('click',()=>Promise.all([refreshInbox(),refreshRemote()]).catch(fail));
       panel.querySelector('[data-logout]').addEventListener('click',async()=>{
         if(!user)return;
         if(hooks.hasDraft?.()){setStatus('Save or cancel your current place draft before signing out.');return;}
-        if(busy||importingShares.size){setStatus('Wait for the current save or import to finish.');return;}
+        if(busy||importingShares.size||sendingShare){setStatus('Wait for the current save, share or import to finish.');return;}
         await flush();
         if(hooks.hasDraft?.()){setStatus('Save or cancel your current place draft before signing out.');return;}
         if(pending){setStatus('Unsynced edits remain. Export JSON before signing out.');return;}
@@ -432,7 +537,7 @@
           const owner=user.id;unwrap(await client.auth.signOut());
           hooks.clearReloadDraft?.(owner);epoch++;clearTimeout(timer);user=null;deferredRemoteRevision=null;inboxSignature=null;inboxLoading=null;requestsSignature=null;importingShares.clear();photoRefs.clear();
           hooks.mode(false);hooks.replace(legacy||empty());legacy=null;
-          login.hidden=false;panel.querySelector('[data-account-heading]').textContent='Sign in';account.hidden=true;inbox.replaceChildren();canReviewAccounts=false;panel.querySelector('[data-account-tab="admin"]').hidden=true;showAccountSection('identity');controller.sharePayload=null;panel.querySelector('[data-share-source]').textContent='Entire map';panel.querySelector('[data-share-title]').value='';
+          login.hidden=false;panel.querySelector('[data-account-heading]').textContent='Sign in';account.hidden=true;inbox.replaceChildren();canReviewAccounts=false;panel.querySelector('[data-account-tab="admin"]').hidden=true;showAccountSection('identity');shareSource=null;sendingShare=false;recipient.replaceChildren();panel.querySelector('[data-share-title]').value='';updateShareSource();
           setStatus('Signed out. Local map restored.');
         }catch(e){fail(e);}
       });

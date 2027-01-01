@@ -107,3 +107,52 @@ test('browser global fails closed before session provider is bound',()=>{
   assert.equal(JSON.stringify(ui.get('collections','qa-owner')),'[]');
   assert.equal(storage.writes,0);
 });
+test('one-step opt-in undo restores prior JSON with advancing revision, never persists history',()=>{
+  const {store,storage}=fixture();
+  store.write('trips','qa-owner',[{id:'old',legs:[{mode:'car'}]}]);
+  const edit=store.updateWithUndo('trips','qa-owner',()=>[{id:'new'}],1);
+  assert.ok(edit.undoToken);
+  assert.equal(storage.data.size,1);
+  assert.ok(!Array.from(storage.data.values()).join('').includes('old'));
+  const restored=store.undo('trips','qa-owner',edit.undoToken);
+  assert.deepEqual(restored,{ok:true,value:[{id:'old',legs:[{mode:'car'}]}],revision:3});
+  assert.equal(store.undo('trips','qa-owner',edit.undoToken).error,'undo-unavailable');
+});
+test('undo refuses newer writes including same-revision raw replacement',()=>{
+  const {store,storage}=fixture();
+  const one=store.updateWithUndo('trips','qa-owner',()=>[{id:'first'}]);
+  store.write('trips','qa-owner',[{id:'second'}]);
+  assert.equal(store.undo('trips','qa-owner',one.undoToken).error,'conflict');
+  const two=store.updateWithUndo('trips','qa-owner',()=>[{id:'third'}]);
+  const key=[...storage.data.keys()][0];
+  const raw=JSON.parse(storage.data.get(key));raw.records=[{id:'concurrent'}];storage.data.set(key,JSON.stringify(raw));
+  assert.equal(store.undo('trips','qa-owner',two.undoToken).error,'conflict');
+  assert.deepEqual(store.get('trips','qa-owner'),[{id:'concurrent'}]);
+});
+test('undo is bound to owner and invalidated by access change, logout, timeout or reload',()=>{
+  const storage=new Storage();let now=0,owner='a';
+  const store=createStore({storage,getAccountId:()=>owner,now:()=>now});
+  let change=store.updateWithUndo('collections','a',()=>[{id:'private'}]);
+  owner='b';
+  assert.equal(store.undo('collections','a',change.undoToken).error,'account-unavailable');
+  owner='a';
+  assert.equal(store.undo('collections','a',change.undoToken).error,'undo-unavailable');
+  change=store.updateWithUndo('collections','a',()=>[{id:'changed'}]);now=30000;
+  assert.equal(store.undo('collections','a',change.undoToken).error,'undo-unavailable');
+  change=store.updateWithUndo('collections','a',()=>[{id:'changed2'}]);
+  assert.equal(createStore({storage,getAccountId:()=>owner}).undo('collections','a',change.undoToken).error,'undo-unavailable');
+  store.clearUndo();
+  assert.equal(store.undo('collections','a',change.undoToken).error,'undo-unavailable');
+});
+test('undo is opt-in, rejects invalid updater, preserves metadata and independent sections',()=>{
+  const {store}=fixture();
+  assert.equal(store.updateWithUndo('trips','qa-owner',null).error,'invalid-updater');
+  const ordinary=store.write('trips','qa-owner',[{id:'a',future:{key:6}}]);
+  assert.equal(ordinary.undoToken,undefined);
+  assert.equal(store.updateWithUndo('trips','qa-owner',rows=>rows).undoToken,undefined);
+  const change=store.updateWithUndo('trips','qa-owner',rows=>rows.map(x=>({...x,name:'edit'})));
+  store.write('collections','qa-owner',[{id:'c'}]);
+  assert.equal(store.undo('collections','qa-owner',change.undoToken).error,'undo-unavailable');
+  assert.deepEqual(store.undo('trips','qa-owner',change.undoToken).value,[{id:'a',future:{key:6}}]);
+  assert.deepEqual(store.get('collections','qa-owner'),[{id:'c'}]);
+});

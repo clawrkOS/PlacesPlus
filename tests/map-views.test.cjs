@@ -50,3 +50,17 @@ test('malformed account-sidecar bookmark cannot silently disappear or be overwri
  assert.equal(model.list().ok,false);assert.equal(model.save('New',camera).ok,false);assert.equal(model.remove('broken').ok,false);
  assert.deepEqual(store.read('mapViews','owner').value,[{id:'broken',name:'Bad'}]);
 });
+test('removal undo restores only the deleted view and rejects old owner or later changes',()=>{
+ const f=fixture(),{model}=f;
+ const one=model.save('One',camera).value,two=model.save('Two',camera).value;
+ let removed=model.remove(one.id);assert.ok(removed.undoToken);
+ assert.deepEqual(model.list().value,[two]);
+ assert.ok(model.undo(removed.accountId,removed.undoToken).ok);
+ assert.deepEqual(model.list().value,[one,two]);
+ removed=model.remove(one.id);
+ model.save('Three',camera);
+ assert.equal(model.undo(removed.accountId,removed.undoToken).ok,false);
+ removed=model.remove(two.id);f.account('friend');
+ assert.equal(model.undo(removed.accountId,removed.undoToken).ok,false);
+ assert.deepEqual(model.list().value,[]);
+});

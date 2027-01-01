@@ -78,6 +78,7 @@
   const nameOf=item=>String(item?.spot?.name||'Unnamed place');
   function create(options){
     const {mount,getApprovedUserId,getPlaces,showMap,showRoute,openPlace,onError,categoryGlyph}=options;
+    const sections=new Set(Array.isArray(options.sections)?options.sections:['trips','visits']);
     const store=options.store||window.PlacesPlanning;
     const routeTools=options.routes||(typeof window!=='undefined'?window.PlacesTripRoutes:null);
     if(!mount||typeof getApprovedUserId!=='function'||typeof getPlaces!=='function')throw TypeError('Trip board mount and account/place providers are required');
@@ -158,23 +159,27 @@
       clear();
       if(!now)return;
       owner=now;
-      const trips=renderedTrips(),visits=read('visits');
-      if(!verified())return;
       const cards=node('section','plan-home');
-      const tripBtn=listRow('Trips',trips===null?'Storage unavailable':trips.length+' '+(trips.length===1?'trip':'trips'),renderTrips);
-      tripBtn.disabled=trips===null;
-      const n=[...places().values()].filter(i=>i.spot.visited===true).length;
-      const timelineBtn=listRow('Travel timeline',visits===null?'Storage unavailable':n+' '+(n===1?'visited place':'visited places'),renderTimeline);
-      timelineBtn.disabled=visits===null;
-      cards.append(tripBtn,timelineBtn,hint());
-      mount.append(cards);
+      if(sections.has('trips')){
+        const trips=renderedTrips();if(!verified())return;
+        const tripBtn=listRow('Trips',trips===null?'Storage unavailable':trips.length+' '+(trips.length===1?'trip':'trips'),renderTrips);
+        tripBtn.disabled=trips===null;cards.append(tripBtn);
+      }
+      if(sections.has('visits')){
+        const visits=read('visits');if(!verified())return;
+        const n=[...places().values()].filter(i=>i.spot.visited===true).length;
+        const timelineBtn=listRow('Travel timeline',visits===null?'Storage unavailable':n+' '+(n===1?'visited place':'visited places'),renderTimeline);
+        timelineBtn.disabled=visits===null;cards.append(timelineBtn);
+      }
+      cards.append(hint());mount.append(cards);
     }
     function home(){renderHome();mount.querySelector('.plan-home button')?.focus({preventScroll:true});}
+    function goBackFromTrips(){if(typeof options.onBack==='function'){clear();options.onBack();}else home();}
     function renderTrips(){
-      if(!begin('trips'))return;
+      if(!sections.has('trips')||!begin('trips'))return;
       selectedTrip=null;activeEdit=null;
-      const trips=renderedTrips();if(trips===null){mount.append(header('Trips',home),hint('Planning storage unavailable on this device.'));return;}
-      mount.append(header('Trips',home,button('New trip',()=>renderForm(null),'plan-primary','plus')),hint());
+      const trips=renderedTrips();if(trips===null){mount.append(header('Trips',goBackFromTrips),hint('Planning storage unavailable on this device.'));return;}
+      mount.append(header('Trips',goBackFromTrips,button('New trip',()=>renderForm(null),'plan-primary','plus')),hint());
       if(!trips.length)mount.append(node('p','plan-empty','Create a trip and gather places you want to visit.'));
       const list=node('div','plan-list');
       for(const trip of trips){
@@ -188,11 +193,14 @@
       const input=node('input','glass-input');input.type=type;input.value=value;
       wrap.append(input);return {wrap,input};
     }
-    function renderForm(tripId){
+    function renderForm(tripId,seedRefs=[]){
+      if(!sections.has('trips'))return;
       const trip=tripId?findTrip(tripId):null;if(tripId&&!trip){renderTrips();return;}
       if(!begin('form'))return;
       activeEdit=tripId;
       mount.append(header(trip?'Edit trip':'New trip',trip?()=>renderTrip(trip.id):renderTrips),hint());
+      const seed=trip?[]:uniqueRefs(seedRefs).filter(ref=>places().has(refKey(ref)));
+      if(seed.length)mount.append(node('p','plan-summary',seed.length+' selected saved '+(seed.length===1?'place':'places')+' will be included.'));
       const form=node('form','plan-form');
       const name=labelInput('Trip name',trip?.name||'');name.input.maxLength=80;name.input.required=true;name.input.autocomplete='off';
       const start=labelInput('Start date (optional)',trip?.startDate||'','date'),end=labelInput('End date (optional)',trip?.endDate||'','date');
@@ -209,7 +217,9 @@
         const current=tripId?findTrip(tripId):null;if(tripId&&!current){showError('This trip no longer exists.',form);return;}
         const result=tripDraft({id:current?.id||id(),name:name.input.value,startDate:start.input.value,endDate:end.input.value,status},current);
         if(!result.ok){showError(result.error,form);return;}
-        if(change('trips',old=>current?old.map(t=>t?.id===current.id?pruneTripLegs({...t,...result.trip,places:uniqueRefs(t.places)},routeTools):t):[...old,result.trip]))renderTrip(result.trip.id);
+        const fresh=places();
+        const newTrip=seed.length?{...result.trip,places:seed.filter(ref=>fresh.has(refKey(ref)))}:result.trip;
+        if(change('trips',old=>current?old.map(t=>t?.id===current.id?pruneTripLegs({...t,...result.trip,places:uniqueRefs(t.places)},routeTools):t):[...old,newTrip]))renderTrip(result.trip.id);
       });
       mount.append(form);focusFirst();
     }
@@ -381,7 +391,7 @@
       const visits=read('visits');return visits===null?null:getTimeline([...places().values()],visits);
     }
     function renderTimeline(){
-      if(!begin('timeline'))return;selectedTrip=null;activeEdit=null;
+      if(!sections.has('visits')||!begin('timeline'))return;selectedTrip=null;activeEdit=null;
       mount.append(header('Travel timeline',home),hint('On this device only'));
       const timeline=currentTimeline();
       if(!timeline){showError('Visit-date storage is unavailable.');return;}
@@ -426,7 +436,7 @@
       if(mode==='home')renderHome();else if(mode==='trips')renderTrips();else if(mode==='detail')renderTrip(selectedTrip);else if(mode==='timeline')renderTimeline();
       // A form/picker can contain unsaved local form values. Leave it in place for the same account.
     }
-    return {renderHome,clear,refresh,openTrips:()=>{renderHome();renderTrips();},openTimeline:()=>{renderHome();renderTimeline();}};
+    return {renderHome,clear,refresh,openTrips:()=>{if(!sections.has('trips'))return;renderHome();renderTrips();},openNewTrip:(refs=[])=>{if(!sections.has('trips'))return;renderHome();renderForm(null,refs);},openTimeline:()=>{if(!sections.has('visits'))return;renderHome();renderTimeline();}};
   }
   return {create,validDate,tripDraft,uniqueRefs,moveRef,setVisitDate,getTimeline,indexPlaces,makeRef,refKey,pruneTripLegs};
 });

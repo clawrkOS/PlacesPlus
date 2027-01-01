@@ -9,6 +9,7 @@
   const SECTIONS = Object.freeze(['collections','inbox','trips','visits','mapViews']);
   const MAX_CHARS = 262144; // bounded UTF-16 bytes (512 KiB) per section
   const MAX_RECORDS = 10000;
+  const UNDO_TTL_MS = 30000;
   const MAX_DEPTH = 24;
   const VALID_OWNER = /^[a-zA-Z0-9_-]{1,128}$/;
   const BAD_KEYS = new Set(['__proto__','constructor','prototype']);
@@ -46,11 +47,17 @@
   function createStore(options={}) {
     let getAccountId=typeof options.getAccountId==='function'?options.getAccountId:null;
     const getStorage=typeof options.getStorage==='function'?options.getStorage:()=>options.storage;
+    const now=typeof options.now==='function'?options.now:()=>Date.now();
+    let lastUndo=null, undoCounter=0;
+    function clearUndo(){lastUndo=null;}
+    function expireUndo(owner){
+      if(lastUndo && (lastUndo.owner!==owner || now()>=lastUndo.expiresAt))clearUndo();
+    }
     // Do not infer identity from storage, display names, profile inputs, or arbitrary
     // DOM text. The integration owner supplies approved session identity only.
     const authorized=(accountId)=>{
       if(typeof accountId!=='string'||!VALID_OWNER.test(accountId)||typeof getAccountId!=='function')return false;
-      try{return getAccountId()===accountId;}catch{return false;}
+      try{const owner=getAccountId();expireUndo(owner);return owner===accountId;}catch{clearUndo();return false;}
     };
     function keyFor(section,accountId){return PREFIX+'.'+accountId+'.'+section;}
     function inspect(section,accountId){
@@ -82,11 +89,12 @@
     // update always re-reads from storage and invokes a synchronous, pure updater.
     // localStorage lacks cross-tab CAS. Recheck immediately before and after write;
     // same-tab handlers are atomic, cross-tab detection is best-effort.
-    function update(section,accountId,updater,expectedRevision){
+    function update(section,accountId,updater,expectedRevision,expectedRaw){
       if(typeof updater!=='function')return failure('invalid-updater');
       const current=inspect(section,accountId);
       if(!current.ok)return current;
       if(expectedRevision!==undefined&&current.revision!==expectedRevision)return failure('conflict');
+      if(expectedRaw!==undefined&&expectedRaw!==current.raw)return failure('conflict');
       let next,encoded;
       try{
         next=updater(clone(current.value));
@@ -106,12 +114,38 @@
       }catch(e){return failure(e?.name==='QuotaExceededError'?'storage-full':'storage-unavailable');}
     }
     function write(section,accountId,value,expectedRevision){return update(section,accountId,()=>value,expectedRevision);}
+    // Opt-in, one-step reversible local edits only. Never record private snapshots
+    // on disk. A later write, owner change, timeout, or reload invalidates undo.
+    function updateWithUndo(section,accountId,updater,expectedRevision){
+      if(typeof updater!=='function')return failure('invalid-updater');
+      const before=inspect(section,accountId);
+      if(!before.ok)return before;
+      if(expectedRevision!==undefined&&before.revision!==expectedRevision)return failure('conflict');
+      const result=update(section,accountId,updater,before.revision,before.raw);
+      if(!result.ok)return result;
+      clearUndo();
+      if(JSON.stringify(before.value)===JSON.stringify(result.value))return result;
+      const after=inspect(section,accountId);
+      const expectedRaw=JSON.stringify({version:VERSION,accountId,section,revision:result.revision,records:result.value});
+      if(!after.ok||after.raw!==expectedRaw)return result;
+      const token=String(++undoCounter);
+      lastUndo={token,section,owner:accountId,revision:result.revision,raw:expectedRaw,previous:clone(before.value),expiresAt:now()+UNDO_TTL_MS};
+      return {...result,undoToken:token};
+    }
+    function undo(section,accountId,token){
+      if(!authorized(accountId))return failure('account-unavailable');
+      if(!lastUndo||lastUndo.owner!==accountId||lastUndo.section!==section||lastUndo.token!==token)return failure('undo-unavailable');
+      const recipe=lastUndo;
+      clearUndo();
+      return update(section,accountId,()=>recipe.previous,recipe.revision,recipe.raw);
+    }
     function setAccountProvider(provider){
       if(typeof provider!=='function')return false;
+      clearUndo();
       getAccountId=provider;
       return true;
     }
-    return Object.freeze({get,read,update,write,setAccountProvider});
+    return Object.freeze({get,read,update,write,updateWithUndo,undo,clearUndo,setAccountProvider});
   }
   if(typeof module==='object'&&module.exports)module.exports={createStore,VERSION,SECTIONS};
   if(root && root.document)root.PlacesPlanning=createStore({getStorage:()=>root.localStorage});

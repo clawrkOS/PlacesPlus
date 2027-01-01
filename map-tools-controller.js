@@ -7,11 +7,20 @@
  const placePoint=p=>({lat:p.lat,lng:p.lng});
  const same=(a,b)=>a.lat===b.lat&&a.lng===b.lng;
  function create(options){
-  const {mount,trigger,map,getOwner,getPlaces,store,onOpen,onClose,onAreaPlaces,onPlace,notify}=options;
+  const {mount,trigger,map,getOwner,getPlaces,store,onOpen,onClose,onBack,onAreaPlaces,onAreaTrip,onAreaCollection,onPlace,notify}=options;
   const R=options.model||window.PlacesTripRoutes;
   const overlay=options.overlay||window.PlacesMapToolsOverlay.create({map,container:map.getContainer()});
   const panel=window.PlacesMapToolsPanel.create({mount,onAction:action,getPlaces:()=>places()});
   let owner=null,mode='routes',points=[],storedLegs=[],closed=false,editingLeg=null,notice='',trip=null,initialRevision=null;
+  let playbackSignature='';
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  const playback=window.PlacesRoutePlayback?.create({
+   requestFrame:fn=>requestAnimationFrame(fn),cancelFrame:id=>cancelAnimationFrame(id),
+   onFrame:state=>overlay.setPlayback?.(state),onState:()=>{if(owner)view();},
+   canContinue:()=>!!owner&&validOwner()&&!reducedMotion.matches&&!document.hidden
+  });
+  reducedMotion.addEventListener?.('change',()=>{if(reducedMotion.matches)playback?.stop(false);if(owner&&validOwner())view();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&playback?.getState().status==='playing')playback.pause();});
   function places(){const source=getPlaces()||[];return source.filter(p=>p&&typeof p.id==='string'&&typeof p.country==='string'&&R.validPoint(p));}
   function lookup(r){return places().find(p=>refKey(ref(p))===refKey(r));}
   function validOwner(){const now=getOwner();if(!owner||now!==owner){if(owner)close(false);return false;}return true;}
@@ -26,9 +35,15 @@
    if(!validOwner())return;
    const geometry=mode==='routes'?routeGeometry():[];
    const legs=mode==='routes'?currentLegs().map((l,i)=>({...l,distanceKm:R.pathDistanceKm(geometry[i]?.points||[])})):[];
+   const canPlay=!!playback&&mode==='routes'&&points.length>=2&&legs.every(l=>!!l.mode)&&legs.some(l=>l.distanceKm>1e-6)&&!trip?.missing&&editingLeg===null;
+   const signature=canPlay?JSON.stringify({refs:routeRefs(),geometry}):'';
+   if(signature!==playbackSignature||!canPlay||reducedMotion.matches){
+    playbackSignature=signature;
+    if(playback?.getState().status!=='idle')playback?.stop(false);
+   }
    const distance=mode==='routes'?legs.reduce((sum,l)=>sum+(l.distanceKm||0),0):mode==='measure'||mode==='compare'?R.pathDistanceKm(points):0;
    const matches=mode==='area'?matched():[];
-   panel.render({mode,points,legs,distanceKm:distance,closed,matchedCount:matches.length,comparison:mode==='compare'?points:[],notice,editingLeg,tripId:trip?.id||null,tripName:trip?.name||'',canSelectPlaces:mode==='routes'||mode==='compare',areaKm2:mode==='area'&&closed?R.polygonAreaKm2(points):null,canSaveTrip:mode==='routes'&&points.length>=2&&legs.every(l=>!!l.mode)&&!trip?.missing,dirty:!trip||JSON.stringify({places:routeRefs(),legs:R.explicitLegs(routeRefs(),storedLegs)})!==trip.originalRoute});
+   panel.render({mode,points,legs,distanceKm:distance,closed,matchedCount:matches.length,comparison:mode==='compare'?points:[],notice,editingLeg,tripId:trip?.id||null,tripName:trip?.name||'',canSelectPlaces:mode==='routes'||mode==='compare',areaKm2:mode==='area'&&closed?R.polygonAreaKm2(points):null,canPlay,playback:playback?.getState().status||'idle',playbackReduced:reducedMotion.matches,canSaveTrip:mode==='routes'&&points.length>=2&&legs.every(l=>!!l.mode)&&!trip?.missing,dirty:!trip||JSON.stringify({places:routeRefs(),legs:R.explicitLegs(routeRefs(),storedLegs)})!==trip.originalRoute});
    overlay.render({routes:geometry,measure:mode==='measure'||mode==='compare'?points:[],polygon:mode==='area'?points:[],closed});
    markSelected();
   }
@@ -49,7 +64,7 @@
    const opts={paddingTopLeft:[left,top],paddingBottomRight:[36,bottom],maxZoom:14,duration:.6,animate:!matchMedia('(prefers-reduced-motion:reduce)').matches};
    try{if(opts.animate&&map.flyToBounds)map.flyToBounds(bounds,opts);else map.fitBounds(bounds,opts);}catch{notice='Could not fit this route.';view();}
   }
-  function reset(){points=[];storedLegs=[];closed=false;editingLeg=null;notice='';trip=null;initialRevision=null;}
+  function reset(){playback?.stop(false);playbackSignature='';points=[];storedLegs=[];closed=false;editingLeg=null;notice='';trip=null;initialRevision=null;}
   function open(next='routes',existing=null){
    if(!getOwner())return false;
    if(owner)close(false);
@@ -60,7 +75,7 @@
     const read=store.read('trips',owner);
     const latest=read?.ok&&read.value.find(t=>t.id===existing.id);
     if(!latest){notify?.('That trip is unavailable.');close(false);return false;}
-    if(latest){const refs=R.safeRefs(latest.places);points=refs.map(lookup).filter(Boolean);trip={id:latest.id,name:latest.name,original:JSON.stringify(latest),originalRoute:JSON.stringify({places:refs,legs:R.explicitLegs(refs,latest.legs)}),missing:points.length!==refs.length};initialRevision=read.revision;storedLegs=R.explicitLegs(routeRefs(),latest.legs);if(trip.missing)notice='Some saved stops are unavailable. Remove them in Profile before saving.';}
+    if(latest){const refs=R.safeRefs(latest.places);points=refs.map(lookup).filter(Boolean);trip={id:latest.id,name:latest.name,original:JSON.stringify(latest),originalRoute:JSON.stringify({places:refs,legs:R.explicitLegs(refs,latest.legs)}),missing:points.length!==refs.length};initialRevision=read.revision;storedLegs=R.explicitLegs(routeRefs(),latest.legs);if(trip.missing)notice='Some saved stops are unavailable. Remove them in Trips before saving.';}
    }
    mount.hidden=false;trigger.setAttribute('aria-expanded','true');document.body.classList.add('map-tools-open');
    map.closePopup();view();if(existing&&points.length>=2)fit();return true;
@@ -103,7 +118,7 @@
   }
   function save(name){
    if(!validOwner()||mode!=='routes')return;
-   if(trip?.missing){notice='Some saved stops are unavailable. Remove them in Profile before saving.';view();return;}
+   if(trip?.missing){notice='Some saved stops are unavailable. Remove them in Trips before saving.';view();return;}
    name=String(name||trip?.name||'').trim();
    const refs=routeRefs(),legs=currentLegs();
    if(refs.length<2||legs.some(l=>!l.mode)){notice='Choose transport for every leg.';view();return;}
@@ -127,7 +142,15 @@
    if(!a||!validOwner())return;
    notice='';
    if(a.type==='close'){close();return;}
+   if(a.type==='back'){close(false);onBack?.();return;}
    if(a.type==='fit'){fit();return;}
+   if(a.type==='playRoute'){
+    if(mode!=='routes'||points.length<2||trip?.missing||editingLeg!==null||reducedMotion.matches||!playback)return;
+    const geometry=routeGeometry(),legs=currentLegs().map((l,i)=>({...l,distanceKm:R.pathDistanceKm(geometry[i]?.points||[])}));
+    if(legs.every(l=>!!l.mode)&&legs.some(l=>l.distanceKm>1e-6))playback.play(legs);return;
+   }
+   if(a.type==='pauseRoute'){playback?.pause();return;}
+   if(a.type==='stopRoute'){playback?.stop();return;}
    if(a.type==='selectPlace'){const p=places().find(x=>x.id===a.id&&(!a.country||x.country===a.country));if(p)tapPlace(ref(p));return;}
    if(a.type==='mode'){if(MODES.includes(a.mode)&&a.mode!==mode){reset();mode=a.mode;}}
    if(a.type==='reset'){const currentTrip=trip,revision=initialRevision;reset();if(mode==='routes'&&currentTrip){trip=currentTrip;initialRevision=revision;}}
@@ -147,7 +170,15 @@
     const leg=currentLegs()[a.index];if(leg){const next=R.setWaypoints(routeRefs(),storedLegs,leg.from,leg.to,[]);if(next)storedLegs=next;}
    }
    if(a.type==='closeArea'&&mode==='area'&&points.length>=3){const area=R.polygonAreaKm2(points);if(Number.isFinite(area)&&area>0)closed=true;else notice='Draw a valid area with at least three non-collinear points.';}
-   if(a.type==='showAreaPlaces'&&mode==='area'&&closed){const matches=matched();if(matches.length){close(false);onAreaPlaces?.(matches);return;}}
+   if(['showAreaPlaces','createAreaTrip','createAreaCollection'].includes(a.type)&&mode==='area'&&closed){
+    const matches=matched();if(matches.length){
+     const selected=matches.map(p=>({...p}));close(false);
+     if(a.type==='showAreaPlaces')onAreaPlaces?.(selected);
+     else if(a.type==='createAreaTrip')onAreaTrip?.(selected);
+     else onAreaCollection?.(selected);
+     return;
+    }
+   }
    if(a.type==='saveTrip'){save(a.name);return;}
    if(a.type==='openPlace'){const p=points.find(x=>x.id===a.id&&x.country===a.country);if(p){close(false);onPlace?.(p);return;}}
    view();
@@ -161,7 +192,7 @@
    }
    view();
   }
-  trigger.addEventListener('click',()=>owner?close():open());
+  if(options.bindTrigger!==false)trigger.addEventListener('click',()=>owner?close():open());
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&owner){event.preventDefault();event.stopPropagation();close();}});
   map.on('moveend zoomend resize',()=>{if(owner)markSelected();});
   return{open,close,refresh,tapPoint,tapPlace,active:()=>!!owner&&validOwner(),getMode:()=>mode};
