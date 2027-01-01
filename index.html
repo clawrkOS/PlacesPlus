@@ -1166,7 +1166,7 @@
                         </svg>
                         <input id="sidebarSearchInput" type="text" placeholder="Search saved places" aria-label="Search saved places" class="w-full h-[42px] pl-9 pr-3 rounded-full text-[13px] glass-input" />
                     </div>
-                    <button id="togglePlacesFilterPopoverBtn" type="button" title="Sort and filter places" aria-label="Sort and filter places" style="width: 42px; height: 42px; min-width: 42px; border-radius: 50%;" class="relative glass-btn inline-flex items-center justify-center text-[#dbdbdb] hover:text-white shrink-0">
+                    <button id="togglePlacesFilterPopoverBtn" type="button" title="Filter places" aria-label="Filter places" style="width: 42px; height: 42px; min-width: 42px; border-radius: 50%;" class="relative glass-btn inline-flex items-center justify-center text-[#dbdbdb] hover:text-white shrink-0">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
                             <line x1="4" y1="21" x2="4" y2="14"></line>
                             <line x1="4" y1="10" x2="4" y2="3"></line>
@@ -1182,17 +1182,16 @@
                     </button>
                 </div>
 
-                <div class="saved-browse-tabs" role="group" aria-label="Browse saved places">
-                    <button type="button" data-saved-mode="places" aria-pressed="true" class="glass-btn tonal-pill-selected">Places</button>
-                    <button type="button" data-saved-mode="countries" aria-pressed="false" class="glass-btn">Countries</button>
-                    <button type="button" data-saved-mode="collections" aria-pressed="false" class="glass-btn">Collections</button>
-                </div>
+                <label class="saved-library-view"><span>Browse</span><select id="savedSortSelect" class="glass-input" aria-label="Browse saved places">
+                    <optgroup label="Library"><option value="category">Categories</option><option value="countries">Countries</option><option value="collections">Collections</option></optgroup>
+                    <optgroup label="All places"><option value="name">Name A–Z</option><option value="favorites">Favorites first</option><option value="nearby">Nearest to map center</option></optgroup>
+                </select></label>
             </div>
 
         <!-- Inline Saved Places filters -->
         <div id="placesFilterPopover" class="hidden p-4 space-y-3.5">
             <div class="flex items-center justify-between">
-                <span class="text-[13px] font-semibold text-white">Sort &amp; filter</span>
+                <span class="text-[13px] font-semibold text-white">Filter places</span>
                 <div class="filter-header-actions"><button id="resetPlacesFiltersBtn" type="button" class="hidden text-[11px] font-semibold text-[#dbdbdb] hover:underline">
                     Reset
                 </button><button id="closePlacesFiltersBtn" type="button" class="glass-btn filter-done">Done</button></div>
@@ -1221,9 +1220,7 @@
                 <label class="saved-filter-field"><span>Category</span>
                     <select id="filterCategorySelect" aria-label="Filter category" class="glass-input add-field"></select>
                 </label>
-                <label id="savedSortRow" class="saved-filter-field saved-sort-field"><span>Sort by</span>
-                    <select id="savedSortSelect" class="glass-input add-field" aria-label="Sort saved places"><option value="favorites">Favorites first</option><option value="name">Name A–Z</option><option value="country">Country A–Z</option><option value="nearby">Nearest to map center</option></select>
-                </label>
+
             </div>
             
         </div>
@@ -1606,13 +1603,14 @@
             let geoJsonLayer = null;
             let countryLayerMap = new Map(); // countryName -> layer
             let spotMarkerMap = new Map(); // spot.id -> Leaflet marker
-            let mapPinScope=null,filteredMapSelection=[];
+            let mapPinScope=null,filteredMapSelection=[],filteredMapSelectionLabel='Saved places';
             let focusedCountryName = null;
             let activeInspectorCountry = null;
             let lastActiveCountry = null;
             let isQuickImportDraftMode = false;
             let activeSidebarStatusFilter = 'all';
-            let savedBrowseMode='places',savedSortMode='favorites';
+            let savedBrowseMode='places',savedSortMode='category',expandedSavedCategory=null;
+            const collapsedFilteredCategories=new Set();
             const expandedSavedCollections=new Set();
             let activeSidebarCatFilter = 'all';
             let activeSidebarContinentFilter = 'all';
@@ -2930,7 +2928,7 @@
             const sidebarStatusThumb = document.getElementById('sidebarStatusThumb');
 
             function updatePlacesFilterIndicatorUI() {
-                const hasActiveFilters = activeSidebarStatusFilter!=='all' || activeSidebarCatFilter !== 'all' || activeSidebarContinentFilter !== 'all' || (savedBrowseMode==='places' && savedSortMode!=='favorites');
+                const hasActiveFilters = activeSidebarStatusFilter!=='all' || activeSidebarCatFilter !== 'all' || activeSidebarContinentFilter !== 'all';
                 if (placesFilterActiveDot) {
                     placesFilterActiveDot.classList.toggle('hidden', !hasActiveFilters);
                 }
@@ -2946,8 +2944,9 @@
                 const cat=getCategoryMeta(spot.category);
                 const icon=placePinGlyphs[spot.category]?`<i class="fa-solid fa-${placePinGlyphs[spot.category]}" aria-hidden="true"></i>`:escapeHtml(cat.emoji);
                 const photo=Array.isArray(spot.photos)?spot.photos.find(Boolean):null;
+                const detail=subline==null?countryName+' · '+cat.label:subline;
                 const km=Number.isFinite(distance)?(distance<1?Math.round(distance*1000)+' m':Math.round(distance).toLocaleString()+' km'):'';
-                return `<button type="button" data-sidebar-spot="${escapeHtml(spot.id)}" data-sidebar-country="${escapeHtml(countryName)}" class="saved-discovery-row glass-card-inner"><span class="saved-discovery-icon"><span class="saved-discovery-glyph">${icon}</span>${photo?`<img src="${escapeHtml(photo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="48" height="48">`:''}</span><span class="saved-discovery-text"><strong>${escapeHtml(spot.name)}</strong><small>${escapeHtml(subline||countryName+' · '+cat.label)}</small></span><span class="saved-row-meta">${spot.starred?'<i class="fa-solid fa-star" aria-label="Favorite"></i>':''}${spot.visited?'<i class="fa-solid fa-circle-check" aria-label="Visited"></i>':''}${km?`<span class="saved-discovery-distance">${km}</span>`:'<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>'}</span></button>`;
+                return `<button type="button" data-sidebar-spot="${escapeHtml(spot.id)}" data-sidebar-country="${escapeHtml(countryName)}" class="saved-discovery-row glass-card-inner"><span class="saved-discovery-icon"><span class="saved-discovery-glyph">${icon}</span>${photo?`<img src="${escapeHtml(photo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="48" height="48">`:''}</span><span class="saved-discovery-text"><strong>${escapeHtml(spot.name)}</strong>${detail?`<small>${escapeHtml(detail)}</small>`:''}</span><span class="saved-row-meta">${spot.starred?'<i class="fa-solid fa-star" aria-label="Favorite"></i>':''}${spot.visited?'<i class="fa-solid fa-circle-check" aria-label="Visited"></i>':''}${km?`<span class="saved-discovery-distance">${km}</span>`:'<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>'}</span></button>`;
             }
 
             function renderBucketListSidebar() {
@@ -2962,8 +2961,8 @@
                 });
 
                 const libraryCount=allSavedEntries.reduce((n,[,c])=>n+(Array.isArray(c.spots)?c.spots.length:0),0);
-                document.getElementById('savedSortRow').hidden=savedBrowseMode!=='places';
                 container.classList.toggle('saved-all-list',savedBrowseMode==='places');
+                container.classList.remove('saved-folder-library');
                 const filteredEntries = [];
                 allSavedEntries.forEach(([countryName, cData]) => {
                     if (activeSidebarStatusFilter !== 'all' && cData.status !== activeSidebarStatusFilter) {
@@ -3013,10 +3012,12 @@
 
                 filteredEntries.sort((a, b) => a.countryName.localeCompare(b.countryName));
                 filteredMapSelection=filteredEntries.flatMap(({countryName,spots})=>spots.map(spot=>({countryName,spot}))).filter(({spot})=>Number.isFinite(spot.lat)&&Number.isFinite(spot.lng));
+                filteredMapSelectionLabel=searchQ||activeSidebarStatusFilter!=='all'||activeSidebarCatFilter!=='all'||activeSidebarContinentFilter!=='all'?'Filtered places':'Saved places';
                 const matchedPlaces=filteredEntries.reduce((n,e)=>n+e.spots.length,0);
                 document.getElementById('savedLibraryCount').textContent=matchedPlaces===libraryCount?libraryCount+' '+(libraryCount===1?'place':'places')+' · '+allSavedEntries.length+' '+(allSavedEntries.length===1?'country':'countries'):matchedPlaces+' of '+libraryCount+' saved places';
                 const showFilteredMapBtn=document.getElementById('showFilteredMapBtn');
                 showFilteredMapBtn.disabled=!filteredMapSelection.length;
+                showFilteredMapBtn.title='Show matching saved places on map';
                 showFilteredMapBtn.querySelector('span').textContent=filteredMapSelection.length?'View '+filteredMapSelection.length+' '+(filteredMapSelection.length===1?'pin':'pins')+' on map':'No matching pins';
 
                 if (filteredEntries.length === 0) {
@@ -3037,12 +3038,50 @@
                 if(savedBrowseMode==='places'){
                     const flat=filteredEntries.flatMap(({countryName,spots})=>spots.map(spot=>({countryName,spot})));
                     const byName=(a,b)=>String(a.spot.name||'').localeCompare(String(b.spot.name||''));
+                    if(savedSortMode==='category'&&flat.length){
+                        const categories=new Map(),registry=new Map(categoryLibrary.registry(appData).map(c=>[c.id,c]));
+                        for(const item of flat){
+                            const key=registry.has(item.spot.category)?item.spot.category:'other',cat=registry.get(key);
+                            if(!categories.has(key))categories.set(key,{key,cat,items:[]});
+                            categories.get(key).items.push(item);
+                        }
+                        const groups=[...categories.values()].sort((a,b)=>a.cat.label.localeCompare(b.cat.label)||a.key.localeCompare(b.key));
+                        const opened=autoExpand?null:groups.find(g=>g.key===expandedSavedCategory);
+                        if(opened){
+                            filteredMapSelection=opened.items.filter(({spot})=>Number.isFinite(spot.lat)&&Number.isFinite(spot.lng));
+                            showFilteredMapBtn.disabled=!filteredMapSelection.length;
+                            showFilteredMapBtn.querySelector('span').textContent=filteredMapSelection.length?'View '+filteredMapSelection.length+' '+(filteredMapSelection.length===1?'pin':'pins')+' on map':'No matching pins';
+                            filteredMapSelectionLabel=opened.cat.label;
+                            showFilteredMapBtn.title='Show '+opened.cat.label+' on map';
+                        }else showFilteredMapBtn.title='Show matching saved places on map';
+                        container.classList.add('saved-folder-library');
+                        container.innerHTML=groups.map(g=>{
+                            const open=autoExpand?!collapsedFilteredCategories.has(g.key):expandedSavedCategory===g.key;
+                            const glyph=placePinGlyphs[g.key]? `<i class="fa-solid fa-${placePinGlyphs[g.key]}" aria-hidden="true"></i>`:escapeHtml(g.cat.emoji);
+                            let children='';
+                            if(open){
+                                const countries=new Map();
+                                for(const item of g.items){if(!countries.has(item.countryName))countries.set(item.countryName,[]);countries.get(item.countryName).push(item);}
+                                children=[...countries.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([country,items])=>`${countries.size>1?`<div class="saved-folder-subheading">${escapeHtml(country)}</div>`:''}${items.sort(byName).map(item=>savedDiscoveryRow(item,countries.size>1?'':item.countryName)).join('')}`).join('');
+                            }
+                            return `<section class="saved-folder" data-folder-category="${escapeHtml(g.key)}"><button type="button" data-saved-group="${escapeHtml(g.key)}" aria-expanded="${open}" class="saved-folder-toggle"><span class="saved-folder-icon" aria-hidden="true">${glyph}</span><strong>${escapeHtml(g.cat.label)}</strong><span class="saved-folder-count">${g.items.length}</span><i class="fa-solid fa-chevron-${open?'up':'down'}" aria-hidden="true"></i></button>${open?`<div class="saved-folder-content">${children}</div>`:''}</section>`;
+                        }).join('');
+                        container.querySelectorAll('[data-saved-group]').forEach(btn=>btn.addEventListener('click',()=>{
+                            const key=btn.dataset.savedGroup;
+                            if(autoExpand){if(collapsedFilteredCategories.has(key))collapsedFilteredCategories.delete(key);else collapsedFilteredCategories.add(key);}
+                            else expandedSavedCategory=expandedSavedCategory===key?null:key;
+                            renderBucketListSidebar();
+                            const replacement=[...container.querySelectorAll('[data-saved-group]')].find(b=>b.dataset.savedGroup===key);
+                            replacement?.focus({preventScroll:true});replacement?.scrollIntoView({block:'nearest'});
+                        }));
+                    }else{
                     if(savedSortMode==='nearby'){
                         const center=map.getCenter();
                         for(const item of flat)item.distance=window.PlacesDiscovery.distanceKm(center,item.spot);
                         flat.sort((a,b)=>a.distance-b.distance||byName(a,b));
                     }else flat.sort((a,b)=>savedSortMode==='country'?a.countryName.localeCompare(b.countryName)||byName(a,b):savedSortMode==='name'?byName(a,b):Number(!!b.spot.starred)-Number(!!a.spot.starred)||byName(a,b));
                     container.innerHTML=(savedSortMode==='nearby'?'<div class="saved-mode-note">Nearest to map center</div>':'')+(flat.length?flat.map(item=>savedDiscoveryRow(item)).join(''):'<div class="saved-mode-note">No individual places yet. Switch to Countries to see your travel list.</div>');
+                    }
                 }else if(savedBrowseMode==='collections'){
                     const groups=window.PlacesDiscovery.collections(filteredEntries);
                     container.innerHTML='<div class="saved-mode-note">Collections are built from your saved tags and must-visits.</div>'+ (groups.length?groups.map(group=>{
@@ -3166,18 +3205,22 @@
                 });
             }
 
-            function setSavedMode(mode){
-                savedBrowseMode=mode;
-                updatePlacesFilterIndicatorUI();
-                document.querySelectorAll('[data-saved-mode]').forEach(b=>{const on=b.dataset.savedMode===mode;b.setAttribute('aria-pressed',String(on));b.classList.toggle('tonal-pill-selected',on);});
-                renderBucketListSidebar();
+            function setSavedMode(mode,sort='category'){
+                savedBrowseMode=mode;savedSortMode=sort;
+                expandedSavedCategory=null;collapsedFilteredCategories.clear();
+                document.getElementById('savedSortSelect').value=mode==='places'?sort:mode;
+                updatePlacesFilterIndicatorUI();renderBucketListSidebar();
+                document.getElementById('bucketListContainer').scrollTop=0;
             }
-            document.querySelectorAll('[data-saved-mode]').forEach(btn=>btn.addEventListener('click',()=>setSavedMode(btn.dataset.savedMode)));
-            document.getElementById('savedSortSelect').addEventListener('change',event=>{savedSortMode=event.target.value;updatePlacesFilterIndicatorUI();renderBucketListSidebar();});
+            document.getElementById('savedSortSelect').addEventListener('change',event=>{
+                const view=event.target.value;
+                if(view==='countries'||view==='collections')setSavedMode(view);
+                else setSavedMode('places',view);
+            });
             map.on('moveend',()=>{if(savedBrowseMode==='places'&&savedSortMode==='nearby'&&!document.getElementById('bucketListSidebar').classList.contains('drawer-minimized'))renderBucketListSidebar();});
 
             if (sidebarSearchInput) {
-                sidebarSearchInput.addEventListener('input', renderBucketListSidebar);
+                sidebarSearchInput.addEventListener('input',()=>{expandedSavedCategory=null;collapsedFilteredCategories.clear();renderBucketListSidebar();});
             }
 
             document.querySelectorAll('.sidebar-filter-btn').forEach(btn => {
@@ -3224,12 +3267,12 @@
             });
 
             document.getElementById('showFilteredMapBtn').addEventListener('click',()=>{
-                showMapSelection(filteredMapSelection,'Filtered places');
+                showMapSelection(filteredMapSelection,filteredMapSelectionLabel);
                 placesFilterPopover.classList.add('hidden');
             });
 
             document.getElementById('filterCategorySelect').addEventListener('change', event => {
-                activeSidebarCatFilter=event.target.value; updatePlacesFilterIndicatorUI();renderBucketListSidebar();
+                activeSidebarCatFilter=event.target.value;expandedSavedCategory=null;collapsedFilteredCategories.clear();updatePlacesFilterIndicatorUI();renderBucketListSidebar();
             });
 
             document.getElementById('filterContinentSelect').addEventListener('change',event=>{
@@ -3243,7 +3286,7 @@
                 document.querySelectorAll('.sidebar-filter-btn').forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'));
                 activeSidebarCatFilter = 'all';
                 activeSidebarContinentFilter = 'all';
-                savedSortMode='favorites';document.getElementById('savedSortSelect').value='favorites';
+                expandedSavedCategory=null;collapsedFilteredCategories.clear();
                 document.getElementById('filterCategorySelect').value='all';
                 document.getElementById('filterContinentSelect').value='all';
                 updatePlacesFilterIndicatorUI();

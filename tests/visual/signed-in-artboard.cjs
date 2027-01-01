@@ -4,6 +4,11 @@ fs.mkdirSync(out,{recursive:true});
 const n=process.env.QA_NODE_MODULES||path.join(root,'node_modules'),atlas=require('world-atlas/countries-110m.json'),world=feature(atlas,atlas.objects.countries);
 const fixturePhoto=(color,label)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420"><rect width="600" height="420" fill="${color}"/><path d="M0 360L150 180 260 290 400 110 600 350V420H0Z" fill="#92a89a" opacity=".4"/><text x="300" y="390" fill="white" font-family="sans-serif" font-size="24" text-anchor="middle">${label} · QA</text></svg>`);
 const fixture={countries:{Japan:{code:'JPN',status:'want',spots:[{id:'qa-tokyo',name:'Tokyo Tower',category:'sight',starred:true,lat:35.6584,lng:139.7454,notes:'Evening city views',tags:['#architecture','#night'],photos:[fixturePhoto('#354b64','Tokyo'),fixturePhoto('#64504a','Tower')]},{id:'qa-coffee',name:'Kiyosumi Coffee',category:'cafe',starred:false,lat:35.681,lng:139.798,notes:'Quiet coffee stop',tags:['#coffee'],photos:[]}]},France:{code:'FRA',status:'visited',spots:[{id:'qa-paris',name:'Musée d’Orsay',category:'museum',starred:false,visited:true,lat:48.86,lng:2.326,notes:'Art and design',tags:['#architecture'],photos:[fixturePhoto('#765f54','Museum')]}]},Italy:{code:'ITA',status:'want',spots:[{id:'qa-rome',name:'Colosseum',category:'sight',starred:true,lat:41.89,lng:12.49,notes:'Morning visit',tags:['#architecture'],photos:[]}]}},customCategories:[{id:'custom_12345678',label:'Towers',emoji:'🗼',keywords:['tower']}]};
+if(process.env.QA_LIBRARY_SCALE==='1'){
+ const categories=['cafe','sight','museum','nature','food','architecture','custom_12345678'];
+ const countries=['Japan','France','Italy'];
+ for(let i=0;i<43;i++){const id=String(i).padStart(2,'0');fixture.countries[countries[i%3]].spots.push({id:'qa-extra-'+id,name:'Fixture '+id,category:categories[i%categories.length],lat:35+i*.002,lng:139+i*.002,photos:[],tags:[]});}
+}
 const type=f=>f.endsWith('.css')?'text/css':(f.endsWith('.js')||f.endsWith('.mjs'))?'application/javascript':f.endsWith('.woff2')?'font/woff2':f.endsWith('.png')?'image/png':'text/html';
 const emptyTile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64');
 (async()=>{
@@ -161,17 +166,20 @@ if(process.env.QA_PROFILE_LIBRARY==='1'){
  const done=()=>click('#closePlacesFiltersBtn');
  const openProfile=async()=>{if(await p.locator('#bucketListSidebar').evaluate(el=>!el.classList.contains('drawer-minimized')))await click('#closeSidebarMobileBtn');await click('#brandLogoCapsule');await click('#openWorldProgressModalBtn');};
  await click('#toggleSidebarBtn');await p.waitForTimeout(350);
- if(await count()!==4||await p.locator('#statTotalPinsCount').textContent()!=='4')throw Error('Default place list missing saved data');
- if(await p.locator('#exploreSavedControls button:visible').count()!==4||await p.locator('#savedSortSelect').isVisible())throw Error('Unnecessary controls visible');
- await snap('01 Streamlined saved places library');
- await filter();await p.locator('#savedSortSelect').selectOption('name');if((await names())[0]!=='Colosseum')throw Error('A to Z sort failed');
+ if(await count()!==0||await p.locator('[data-saved-group]').count()!==3||await p.locator('#statTotalPinsCount').textContent()!=='4')throw Error('Default category folders missing saved data');
+ if(await p.locator('#exploreSavedControls button:visible').count()!==1||!await p.locator('#savedSortSelect').isVisible())throw Error('Unnecessary controls visible');
+ await snap('01 Category folder library');
+ await click('[data-saved-group=sight]');if(await count()!==2||!(await p.locator('#showFilteredMapBtn').textContent()).includes('2 pins'))throw Error('Folder expansion or scoped map failed');
+ await click('[data-saved-group=cafe]');if(await count()!==1||await p.locator('[data-saved-group=sight]').getAttribute('aria-expanded')!=='false')throw Error('More than one category opened');
+ await snap('02 Open category folder');
+ await p.locator('#savedSortSelect').selectOption('name');if((await names())[0]!=='Colosseum')throw Error('A to Z sort failed');
  await p.locator('#savedSortSelect').selectOption('nearby');if(await p.locator('.saved-discovery-distance').count()!==4)throw Error('Nearby sort failed');
- await p.locator('#filterCategorySelect').selectOption('starred');if(await count()!==2)throw Error('Favorite filter failed');await snap('02 Unified sort and filters');await done();
+ await filter();await p.locator('#filterCategorySelect').selectOption('starred');if(await count()!==2)throw Error('Favorite filter failed');await done();
  await p.locator('#sidebarSearchInput').fill('Tokyo');if(await count()!==1)throw Error('Search and filter do not compose');
  await p.locator('#sidebarSearchInput').fill('');await filter();await p.locator('#filterCategorySelect').selectOption('visited_place');if(await count()!==1)throw Error('Visited filter failed');
- await click('#resetPlacesFiltersBtn');if(await p.locator('#savedSortSelect').inputValue()!=='favorites'||await count()!==4)throw Error('Reset failed');await done();
- await click('[data-saved-mode=countries]');if(await p.locator('[data-sidebar-open-country]').count()!==3)throw Error('Country library missing');
- await click('[data-saved-mode=collections]');if(await p.locator('[data-saved-collection="tag:architecture"]').count()!==1)throw Error('Tag collection missing');
+ await click('#resetPlacesFiltersBtn');if(await p.locator('#savedSortSelect').inputValue()!=='nearby'||await count()!==4)throw Error('Reset changed view or failed');await done();
+ await p.locator('#savedSortSelect').selectOption('countries');if(await p.locator('[data-sidebar-open-country]').count()!==3)throw Error('Country library missing');
+ await p.locator('#savedSortSelect').selectOption('collections');if(await p.locator('[data-saved-collection="tag:architecture"]').count()!==1)throw Error('Tag collection missing');
  await click('[data-saved-collection="tag:architecture"]');if(await count()!==3)throw Error('Existing collection contents changed');
  await openProfile();await p.waitForTimeout(250);
  if(await p.locator('#profileDisplayName').textContent()!=='QA owner'||await p.locator('#profileUsername').textContent()!=='@qa_owner'||await p.locator('#profileAvatar').textContent()!=='QO')throw Error('Profile identity not restored');
@@ -182,7 +190,21 @@ if(process.env.QA_PROFILE_LIBRARY==='1'){
  if(await p.locator('[data-sidebar-open-country]').count()!==2)throw Error('Profile want-to-go shortcut failed');
  await openProfile();await click('#profileEditAccountBtn');await p.waitForTimeout(350);if(await p.locator('[data-account-tab=identity]').getAttribute('aria-pressed')!=='true')throw Error('Edit profile did not reach account identity');
  if(await p.locator('#statTotalPinsCount').textContent()!=='4'||errors.length)throw Error('Data changed or browser error '+errors.join('; '));
- console.log('PASS: streamlined controls, sort including nearby, combined filters/search, reset, existing collections, private profile shortcuts '+JSON.stringify(stats));await b.close();return;
+ console.log('PASS: category folders, contextual map, unified view selector, sorting, combined filters/search, collections and private profile shortcuts');await b.close();return;
+}
+if(process.env.QA_LIBRARY_SCALE==='1'){
+ await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
+ await click('#toggleSidebarBtn');await p.waitForTimeout(350);
+ const folders=p.locator('[data-saved-group]'),counts=await folders.locator('.saved-folder-count').allTextContents();
+ if(counts.reduce((n,c)=>n+Number(c),0)!==47||await p.locator('[data-sidebar-spot]').count()!==0||await folders.count()>10)throw Error('47-place folder library mismatch');
+ await snap('01 47 places compact library');
+ const sight=p.locator('[data-saved-group=sight]'),sights=Number(await sight.locator('.saved-folder-count').textContent());
+ await sight.click();if(await p.locator('[data-sidebar-spot]').count()!==sights||!(await p.locator('#showFilteredMapBtn').textContent()).includes(sights+' pins'))throw Error('Scoped expanded category failed');
+ await snap('02 Category contents grouped by country');
+ await click('[data-saved-group=custom_12345678]');if(await sight.getAttribute('aria-expanded')!=='false'||await p.locator('[data-saved-group][aria-expanded=true]').count()!==1)throw Error('Custom category accordion failed');
+ await p.locator('#sidebarSearchInput').fill('Fixture 07');if(await p.locator('[data-sidebar-spot]').count()!==1)throw Error('Search did not expose one matching place');
+ if(await p.locator('#statTotalPinsCount').textContent()!=='47'||errors.length)throw Error('Data changed '+errors.join('; '));
+ console.log('PASS: 47 saved places organized into '+counts.length+' folders, category scope, custom categories and search');await b.close();return;
 }
 if(process.env.QA_NEUTRAL_UI==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
@@ -299,7 +321,7 @@ await click('[data-refresh]');await p.waitForTimeout(200);
 if(!(await p.evaluate(()=>window.__qaInboxNode===document.querySelector('[data-inbox] article'))))throw Error('Unchanged inbox refresh replaced focused cards');
 await p.locator('[data-inbox]').scrollIntoViewIfNeeded();await snap('22 Sharing inbox preview');
 await click('[data-account-tab=admin]');await p.locator('[data-admin]').scrollIntoViewIfNeeded();await snap('23 Account approvals');
-await click('#closeAccountPopoverBtn');await click('#toggleSidebarBtn');await click('[data-saved-mode=collections]');await click('[data-saved-collection="tag:architecture"]');await click('[data-share-collection="tag:architecture"]');await p.locator('[data-share-source]').waitFor({state:'visible'});if((await p.locator('[data-share-count]').textContent()).trim()!=='3 places · private share')throw Error('Incorrect collection share scope');await snap('24 Private collection share');
+await click('#closeAccountPopoverBtn');await click('#toggleSidebarBtn');await p.locator('#savedSortSelect').selectOption('collections');await click('[data-saved-collection="tag:architecture"]');await click('[data-share-collection="tag:architecture"]');await p.locator('[data-share-source]').waitFor({state:'visible'});if((await p.locator('[data-share-count]').textContent()).trim()!=='3 places · private share')throw Error('Incorrect collection share scope');await snap('24 Private collection share');
 if(process.env.QA_DRAFT_SYNC==='1'){
  await click('#closeAccountPopoverBtn');
  await click(inspectorTrigger);
@@ -324,7 +346,7 @@ if(process.env.QA_DRAFT_SYNC==='1'){
  if(await p.locator('#spotNameInput').inputValue()!=='')throw Error('Canceled draft reappeared');
  await snap('28 Cloud update after draft cancelled');
  // A stale save remains recoverable locally in this simulated backend conflict.
- await click('#closeAccountPopoverBtn');await click('#toggleSidebarBtn');await click('[data-saved-mode=countries]');await click('[data-sidebar-open-country="Japan"]');
+ await click('#closeAccountPopoverBtn');await click('#toggleSidebarBtn');await p.locator('#savedSortSelect').selectOption('countries');await click('[data-sidebar-open-country="Japan"]');
  await click('[data-spot-card="qa-tokyo"] [data-card-actions] summary');await click('[data-edit-spot="qa-tokyo"]');
  if(!(await p.locator('#spotNotesInput').isVisible()))await click('#addNotesDetails summary');
  await p.locator('#spotNotesInput').fill('QA conflicting edit retained');

@@ -361,7 +361,7 @@ if(process.env.QA_GUEST==='1'){
 if(!(await p.evaluate(()=>document.getElementById('settingsPopover').inert&&document.getElementById('accountPopover').inert&&document.getElementById('photoLightboxOverlay').inert)))throw Error('Closed panels must not be focusable');
 const click=sel=>p.locator(sel).click({timeout:4000});
 const inspectorTrigger=Number(process.env.PHONE_W||390)<768?'#mobileInspectorTrigger':'#topRightCountryToggleBtn';
-await click('#toggleSidebarBtn');await snap('02 Saved places');await checkCredits('#bucketListSidebar');await click('#togglePlacesFilterPopoverBtn');await p.locator('#savedSortSelect').selectOption('nearby');await click('#closePlacesFiltersBtn');await snap('02a Nearby saved places');if(await p.locator('.saved-discovery-row').count()!==4)throw Error('Nearby fixture missing');await click('[data-saved-mode=collections]');await snap('02b Collections');await p.locator('[data-saved-collection="tag:architecture"]').click();await snap('02c Tag collection expanded');if(await p.locator('.saved-collection-list .saved-discovery-row').count()!==3)throw Error('Collection fixture wrong');const fixtureBeforeMap=await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'));
+await click('#toggleSidebarBtn');await snap('02 Saved places');await checkCredits('#bucketListSidebar');await p.locator('#savedSortSelect').selectOption('nearby');await snap('02a Nearby saved places');if(await p.locator('.saved-discovery-row').count()!==4)throw Error('Nearby fixture missing');await p.locator('#savedSortSelect').selectOption('collections');await snap('02b Collections');await p.locator('[data-saved-collection="tag:architecture"]').click();await snap('02c Tag collection expanded');if(await p.locator('.saved-collection-list .saved-discovery-row').count()!==3)throw Error('Collection fixture wrong');const fixtureBeforeMap=await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'));
 await click('[data-map-collection="tag:architecture"]');await p.waitForTimeout(1100);await snap('02d View collection on map');
 if(await p.locator('#mapFocusLabel').textContent()!=='architecture · 3 pins')throw Error('Incorrect focused collection');
 if(Number(process.env.PHONE_W||390)<768){
@@ -372,7 +372,7 @@ if(await markerCount()!==3)throw Error('Collection did not isolate three saved p
 await click('#clearMapFocusBtn');
 if(!(await p.locator('#clearMapFocusBtn').isHidden())||await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'))!==fixtureBeforeMap)throw Error('Map focus changed saved data or did not clear');
 if(Number(process.env.PHONE_W||390)<768)await click('#toggleSidebarBtn');
-await click('[data-saved-mode=countries]');
+await p.locator('#savedSortSelect').selectOption('countries');
 await click('#togglePlacesFilterPopoverBtn');await snap('03 Saved filters');
 await p.locator('#filterContinentSelect').selectOption('Asia');await p.locator('#filterCategorySelect').selectOption('starred');if(!(await p.locator('#showFilteredMapBtn').textContent()).includes('1 pin'))throw Error('Combined continent and category filter did not narrow to one');await p.locator('#filterContinentSelect').selectOption('all');await click('#showFilteredMapBtn');await p.waitForTimeout(1100);await snap('03a Filtered map pins');
 if(await p.locator('#mapFocusLabel').textContent()!=='Filtered places · 2 pins'||await markerCount()!==2)throw Error('Filter did not isolate two must-visit pins');
