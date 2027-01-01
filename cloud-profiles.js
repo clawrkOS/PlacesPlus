@@ -261,13 +261,33 @@
           const card=document.createElement('div');card.className='cloud-share';
           const name=document.createElement('span');name.textContent=row.display_name+' · @'+row.username;
           card.append(name);
-          for(const [title,approve] of [['Approve',true],['Decline',false]]){
-            const button=document.createElement('button');button.type='button';button.textContent=title;
-            button.addEventListener('click',async()=>{
-              if(!confirm(title+' '+row.display_name+'?'))return;
-              try{unwrap(await client.rpc('review_places_access',{p_user:row.user_id,p_approve:approve}));await refreshRequests();await refreshPeople();}catch(e){fail(e);}
-            });card.append(button);
+          const makeButton=(label,action,run)=>{
+            const button=document.createElement('button');button.type='button';button.textContent=label;button.dataset.reviewAction=action;
+            button.addEventListener('click',run);card.append(button);return button;
+          };
+          const prompt=document.createElement('span');prompt.hidden=true;prompt.setAttribute('role','status');card.append(prompt);
+          const actions=()=>{
+            prompt.hidden=true;prompt.textContent='';
+            card.querySelectorAll('button').forEach(button=>button.remove());
+            makeButton('Approve','approve',()=>confirmReview(true));
+            makeButton('Decline','decline',()=>confirmReview(false));
+          };
+          function confirmReview(approve){
+            card.querySelectorAll('button').forEach(button=>button.remove());
+            prompt.hidden=false;prompt.textContent=(approve?'Approve':'Decline')+' this request?';
+            const cancel=makeButton('Cancel','cancel',()=>{actions();card.querySelector('[data-review-action="'+(approve?'approve':'decline')+'"]')?.focus();});
+            makeButton(approve?'Confirm approval':'Confirm decline',approve?'approve':'decline',async()=>{
+              if(epoch!==sessionEpoch||user?.id!==owner||!canReviewAccounts||!card.isConnected)return;
+              for(const button of card.querySelectorAll('button'))button.disabled=true;
+              prompt.textContent=approve?'Approving…':'Declining…';
+              try{
+                unwrap(await client.rpc('review_places_access',{p_user:row.user_id,p_approve:approve}));
+                await refreshRequests();await refreshPeople();
+              }catch(e){if(epoch===sessionEpoch){fail(e);if(card.isConnected)actions();}}
+            });
+            cancel.focus();
           }
+          actions();
           list.append(card);
         }
       }

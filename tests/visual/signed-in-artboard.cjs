@@ -42,8 +42,8 @@ await c.route('**/*',async r=>{
  const me={id:'qa-me',username:'qa_owner',display_name:'QA owner',email:'qa@fixture.invalid'}, friend={id:'qa-friend',username:'qa_friend',display_name:'QA friend'};
  const profiles=[me,friend];
  const shared={countries:{France:data.countries.France},customCategories:[]};
- function query(table){let filters={};const q={select:()=>q,eq:(k,v)=>(filters[k]=v,q),neq:(k,v)=>(filters.not=v,q),order:()=>q,maybeSingle:async()=>({data:table==='profiles'?(loginWall&&!window.__qaApproved?null:me):table==='travel_data'?{data:window.__qaRemoteData||data,revision:window.__qaRemoteRevision||1}:null,error:null}),then(resolve){let rows=table==='profiles'?profiles.filter(p=>p.id!==filters.not):table==='place_shares'?[{id:'qa-share',title:'Weekend museums',sender_id:friend.id,recipient_id:me.id,payload:shared,created_at:'2026-12-30T12:00:00Z'}]:table==='account_requests'?[{user_id:'qa-pending',username:'qa_pending',display_name:'QA pending'}]:[];return Promise.resolve({data:rows,error:null}).then(resolve);}};return q;}
- export const createClient=()=>({auth:{getSession:async()=>{if(restoreSlow)await new Promise(r=>setTimeout(r,1200));return{data:{session:loginWall?null:{user:me}},error:null}},signInWithPassword:async()=>({data:{user:me},error:null}),signOut:async()=>({data:{},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},from:query,storage:{from:()=>({upload:async(path)=>({data:{path},error:null}),createSignedUrl:async(path)=>({data:{signedUrl:'https://qa-storage.invalid/'+path},error:null})})},rpc:async(name)=>name==='save_travel_data'&&window.__qaConflict?{data:null,error:{message:'SYNC_CONFLICT'}}:{data:name==='request_places_access'?'pending':name==='is_places_admin',error:null}});
+ function query(table){let filters={};const q={select:()=>q,eq:(k,v)=>(filters[k]=v,q),neq:(k,v)=>(filters.not=v,q),order:()=>q,maybeSingle:async()=>({data:table==='profiles'?(loginWall&&!window.__qaApproved?null:me):table==='travel_data'?{data:window.__qaRemoteData||data,revision:window.__qaRemoteRevision||1}:null,error:null}),then(resolve){let rows=table==='profiles'?profiles.filter(p=>p.id!==filters.not):table==='place_shares'?[{id:'qa-share',title:'Weekend museums',sender_id:friend.id,recipient_id:me.id,payload:shared,created_at:'2026-12-30T12:00:00Z'}]:table==='account_requests'?(window.__qaReviewResult?[]:[{user_id:'qa-pending',username:'qa_pending',display_name:'QA pending'}]):[];return Promise.resolve({data:rows,error:null}).then(resolve);}};return q;}
+ export const createClient=()=>({auth:{getSession:async()=>{if(restoreSlow)await new Promise(r=>setTimeout(r,1200));return{data:{session:loginWall?null:{user:me}},error:null}},signInWithPassword:async()=>({data:{user:me},error:null}),signOut:async()=>({data:{},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},from:query,storage:{from:()=>({upload:async(path)=>({data:{path},error:null}),createSignedUrl:async(path)=>({data:{signedUrl:'https://qa-storage.invalid/'+path},error:null})})},rpc:async(name,args)=>name==='review_places_access'?(await new Promise(r=>setTimeout(r,600)),window.__qaReviewResult=args,{data:true,error:null}):name==='save_travel_data'&&window.__qaConflict?{data:null,error:{message:'SYNC_CONFLICT'}}:{data:name==='request_places_access'?'pending':name==='is_places_admin',error:null}});
  `});
  if(f&&fs.existsSync(f)&&fs.statSync(f).isFile())return r.fulfill({path:f,contentType:type(f),headers:{'access-control-allow-origin':'*'}});
  return r.abort();
@@ -73,6 +73,20 @@ if(process.env.QA_RESTORE_NO_FLASH==='1'){
  await p.waitForTimeout(180);const hold=await p.locator('#sessionLoadingGate svg').evaluate(g=>({alpha:Number(getComputedStyle(g).opacity),stars:[...g.querySelectorAll('.startup-star')].map(s=>Number(getComputedStyle(s).opacity)),filter:getComputedStyle(g).filter}));if(hold.alpha!==1||hold.stars.some(a=>a!==1)||hold.filter!=='none')throw Error('Stars not fully opaque: '+JSON.stringify(hold));await p.screenshot({path:path.join(out,'stars-over-map.png')});await p.locator('#sessionLoadingGate').waitFor({state:'hidden'});
  if(await p.evaluate(()=>window.__qaLoginFlash||!window.__qaLoadingSeen||!window.__qaAllStars||window.__qaProgressBackwards||document.body.classList.contains('access-checking')))throw Error('Login flash after refresh');
  if(errors.length)throw Error(errors.join('; '));console.log('PASS: approved session restores on first load and refresh; centered 160px ring fills all 12 stars in order before map reveal and visible hold and fully white unoutlined hold and eased exit, sign-in never shown.');await b.close();return;
+}
+if(process.env.QA_REVIEW_INLINE==='1'){
+ await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
+ let dialogs=0;p.on('dialog',async d=>{dialogs++;await d.dismiss()});
+ await click('#brandLogoCapsule');await click('#toggleAccountBtn');await click('[data-account-tab="admin"]');
+ await click('[data-review-action="decline"]');await p.getByText('Decline this request?',{exact:true}).waitFor();
+ if(await p.evaluate(()=>!!window.__qaReviewResult))throw Error('Review sent without confirmation');
+ await click('[data-review-action="cancel"]');await p.getByRole('button',{name:'Decline',exact:true}).waitFor();
+ await click('[data-review-action="decline"]');await p.getByRole('button',{name:'Confirm decline',exact:true}).click();
+ await p.getByText('Declining…',{exact:true}).waitFor();
+ if(await p.getByRole('button',{name:'Confirm decline',exact:true}).isEnabled())throw Error('Double submit allowed');
+ await p.getByText('No pending requests.',{exact:true}).waitFor();
+ const review=await p.evaluate(()=>window.__qaReviewResult);if(dialogs||review?.p_user!=='qa-pending'||review.p_approve!==false||errors.length)throw Error('Decline regression: '+JSON.stringify({dialogs,review,errors}));
+ console.log('PASS: inline confirmation responds without native blocking dialog; Cancel safe; request disabled during delayed RPC; exact pending request declined.');await b.close();return;
 }
 if(process.env.QA_PHOTO_FALLBACK==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('access-locked'));

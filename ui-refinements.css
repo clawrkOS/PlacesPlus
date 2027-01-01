@@ -977,3 +977,9 @@ body.access-locked .access-page-description{font-size:13px;line-height:1.5;color
 /* Neutral startup state while an existing session/approval is being checked. */
 #sessionLoadingGate strong{font:600 25px/1.1 Inter,system-ui,sans-serif;letter-spacing:-.035em;}
 #sessionLoadingGate span{font-size:12px;color:#a1b1a0;}
+
+/* Inline account review confirmation, no blocking browser dialog. */
+#cloudProfilesPanel [data-requests] [data-review-action="cancel"]{color:var(--text-neutral);background:var(--surface-elevated-bg);}
+#cloudProfilesPanel [data-requests] [data-review-action="approve"]{color:var(--accent-soft);background:var(--surface-selected-bg);}
+#cloudProfilesPanel [data-requests] [data-review-action="decline"]{color:#f3b9b9;background:rgba(220,92,92,.10);}
+#cloudProfilesPanel [data-requests] button:disabled{opacity:.5;cursor:wait;}
