@@ -435,28 +435,29 @@ body:not(.solid-mode) button.glass-surface:hover {
 /* Map-native pin family. The anchor is the point, not the center of the icon. */
 .place-pin-marker {background:transparent!important;border:none!important;outline:none;}
 .place-pin {position:relative;display:block;width:40px;height:46px;color:#e4e4e4;isolation:isolate;transform-origin:50% 95%;transition:transform 160ms cubic-bezier(.2,.8,.2,1);}
-.place-pin-disc {position:absolute;top:3px;left:3px;z-index:2;width:34px;height:34px;display:grid;place-items:center;border:1.5px solid #9a9a9a;border-radius:50%;background:#292929;color:#e4e4e4;font-size:15px;line-height:1;box-shadow:0 3px 9px #0007;}
-.place-pin-tip {width:12px;height:12px;position:absolute;z-index:1;left:14px;top:28px;transform:rotate(45deg);border-right:1.5px solid #9a9a9a;border-bottom:1.5px solid #9a9a9a;border-radius:0 0 2px 0;background:#292929;box-shadow:3px 3px 5px #0004;}
-.place-pin-emoji {font-size:15px;line-height:1;filter:grayscale(1);}
-.place-pin-star {position:absolute;right:-1px;top:0;width:15px;height:15px;z-index:3;display:grid;place-items:center;border:1px solid #292929;color:#242424;background:#dedede;border-radius:50%;font-size:10px;}
-.place-pin-starred .place-pin-disc {box-shadow:0 0 0 2px #dedede40,0 3px 9px #0008;}
-.place-pin-draft .place-pin-disc {background:#373737;color:#f0f0f0;border:2px solid #ededed;box-shadow:0 0 0 4px #dedede31,0 3px 9px #0006;}
-.place-pin-draft .place-pin-tip {background:#373737;border-color:#ededed;}
-.is-pin-selected .place-pin-disc,.place-pin-marker:focus-visible .place-pin-disc {outline:2px solid #ededed;outline-offset:2px;}
+/* One continuous vector outline, with no circle/tail seam. */
+.place-pin-silhouette{position:absolute;inset:0;width:40px;height:46px;overflow:visible;pointer-events:none;filter:drop-shadow(0 2px 3px #0005);}
+.place-pin-silhouette path{fill:#292929;stroke:#a6a6a6;stroke-width:1.7;stroke-linejoin:round;transition:fill 140ms ease,stroke 140ms ease;}
+.place-pin-disc{position:absolute;top:3px;left:3px;z-index:2;width:34px;height:34px;display:grid;place-items:center;color:#e4e4e4;font-size:16px;line-height:1;pointer-events:none;}
+.place-pin-emoji{font-size:16px;line-height:1;filter:grayscale(1);}
+.place-pin-star{position:absolute;z-index:3;display:grid;place-items:center;border-radius:50%;pointer-events:none;}
+.place-pin-draft .place-pin-disc{color:#f0f0f0;}
+.place-pin-draft .place-pin-silhouette path{fill:#373737;stroke:#ededed;stroke-width:2.4;}
+.is-pin-selected .place-pin-silhouette path,.place-pin-marker:focus-visible .place-pin-silhouette path{stroke:#fff;stroke-width:2.5;}
 @media(hover:hover) and (pointer:fine){
- .place-pin-marker:hover .place-pin,.place-pin-marker.is-pin-selected .place-pin{transform:scale(1.12);}
- .place-pin-marker:hover .place-pin-disc,.place-pin-marker:hover .place-pin-tip{background:#383838;border-color:#dedede;}
+ .place-pin-marker:hover .place-pin,.place-pin-marker.is-pin-selected .place-pin{transform:scale(1.10);}
+ .place-pin-marker:hover .place-pin-silhouette path{fill:#383838;stroke:#dedede;}
 }
 .place-cluster-marker {background:none!important;border:none!important;}
 .custom-cluster-badge.place-cluster {width:var(--cluster-size);height:var(--cluster-size);display:grid;place-items:center;background:#292929;color:#eeeeee;border:1.5px solid #a0a0a0;border-radius:50%;box-shadow:0 0 0 4px #b0b0b029,0 4px 12px #0006;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transition:transform 160ms ease;}
 /* A 1.5px CSS rim rounds down on standard-density desktop screens.
    Keep the existing high-density phone appearance; reinforce desktop only. */
 @media(min-width:768px) and (max-resolution:1.49dppx){
- .place-pin-disc,.custom-cluster-badge.place-cluster {border-width:2px;}
- .place-pin-tip {border-right-width:2px;border-bottom-width:2px;}
+ .custom-cluster-badge.place-cluster {border-width:2px;}
+ .place-pin-silhouette path{stroke-width:2px;}
 }
 @media(hover:hover) and (pointer:fine){.place-cluster-marker:hover .place-cluster{transform:scale(1.09);background:#383838;border-color:#dedede;}}
-@media(prefers-reduced-motion:reduce){.place-pin,.place-cluster{transition:none!important;transform:none!important;}}
+@media(prefers-reduced-motion:reduce){.place-pin,.place-cluster,.place-pin-silhouette path{transition:none!important;transform:none!important;}}
 
 /* Saved collection browsing: replace the old top-level status switch with views. */
 .saved-browse-tabs {display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:4px;background:rgba(255,255,255,.045);border-radius:14px;padding:3px;}
@@ -550,8 +551,8 @@ body:not(.solid-mode) button.glass-surface:hover {
 .category-compact-row.category-picker-full {grid-template-columns:1fr;}
 .place-flag-row {display:grid;grid-template-columns:1fr 1fr;gap:6px;}
 .place-flag-row .add-star {min-height:38px;display:flex;justify-content:center;align-items:center;gap:6px;border-radius:12px;font-size:12px;}
-.place-pin-visit {position:absolute;right:-1px;top:0;width:15px;height:15px;z-index:3;display:grid;place-items:center;border:1px solid #292929;color:#242424;background:#dedede;border-radius:50%;font-size:10px;font-weight:700;}
-.place-pin-visited .place-pin-disc {background:#343434;}
+.place-pin-visit {position:absolute;right:0;top:0;width:16px;height:16px;z-index:3;display:grid;place-items:center;border:1px solid #292929;color:#242424;background:#dedede;border-radius:50%;font-size:10px;font-weight:700;}
+.place-pin-visited .place-pin-silhouette path{fill:#343434;}
 .place-visited-badge {display:inline-block;font-size:10px;font-weight:600;line-height:1.4;color:var(--text-neutral);white-space:nowrap;}
 .category-header-row {display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;}
 .category-header-row>.add-field-label {margin:0;flex:0 0 auto;font-size:12px;}
@@ -961,7 +962,7 @@ body.access-locked .access-page-description{font-size:13px;line-height:1.5;color
 /* Optical center with a vector star rather than a font-baseline glyph. */
 .place-pin-star{right:0;top:0;width:16px;height:16px;border:1.5px solid #292929;background:#e1e1e1;color:#292929;box-shadow:0 1px 3px #0006;line-height:1;}
 .place-pin-star svg{display:block;width:10px;height:10px;transform:translateY(.15px);}
-.place-pin-starred .place-pin-disc{box-shadow:0 0 0 1px #e1e1e150,0 3px 9px #0008;}
+
 #photoSuggestionPicker[hidden]{display:none!important;}
 #photoSuggestionPicker{padding:8px 0 2px;border-top:1px solid #ffffff14;}
 .photo-suggestion-heading{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600;color:var(--accent-soft);}

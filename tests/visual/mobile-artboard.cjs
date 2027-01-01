@@ -66,9 +66,9 @@ const file=label.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png';await p.screen
 await p.goto(native?'http://placesplus.test/':'http://placesplus.test/?mapEngine=leaflet',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container',{state:'attached'});if(native){await p.waitForSelector('[data-map-engine=maplibre]',{state:'attached',timeout:8000});if(process.env.QA_GUEST!=='1')await p.waitForFunction(()=>__qaMap.gl.isStyleLoaded()&&__qaMap.geoLayers.size>0,{},{timeout:15000}).catch(async e=>{if(process.env.QA_DIAG==='1')console.log(await p.evaluate(()=>({loaded:__qaMap.gl.isStyleLoaded(),geo:__qaMap.geoLayers.size,classes:document.body.className,status:document.querySelector('[data-status]')?.textContent,style:__qaMap.gl.getStyle()?.layers?.map(l=>l.id)})));throw e});}await p.waitForTimeout(700);await snap('01 Map and pins');
 if(process.env.QA_PIN_PALETTE==='1'){
  const check=async loc=>{const colors=await loc.evaluate(el=>{
- const disc=el.querySelector('.place-pin-disc'),tip=el.querySelector('.place-pin-tip'),badge=el.querySelector('.place-pin-star,.place-pin-visit');
- const d=getComputedStyle(disc),t=getComputedStyle(tip),b=badge&&getComputedStyle(badge);
- return {body:d.backgroundColor,rim:d.borderTopColor,tip:t.backgroundColor,tipRim:t.borderRightColor,glyph:d.color,badge:b?.backgroundColor};
+ const disc=el.querySelector('.place-pin-disc'),shape=el.querySelector('.place-pin-silhouette path'),badge=el.querySelector('.place-pin-star,.place-pin-visit');
+ const d=getComputedStyle(disc),t=getComputedStyle(shape),b=badge&&getComputedStyle(badge);
+ return {body:t.fill,rim:t.stroke,glyph:d.color,badge:b?.backgroundColor};
  });const neutral=c=>{const n=c?.match(/\d+/g)?.map(Number);return n&&n[0]===n[1]&&n[1]===n[2]};
  for(const [key,value] of Object.entries(colors))if(value&&!neutral(value))throw Error('Colored pin chrome '+JSON.stringify(colors));
  if(colors.glyph!=='rgb(228, 228, 228)')throw Error('Pin glyph is not light gray');
@@ -80,7 +80,7 @@ if(process.env.QA_PIN_PALETTE==='1'){
  await snap('02 Neutral pin and favorite badge');
  await p.evaluate(()=>__qaMap.setView([48.86,2.326],14,{animate:false}));await p.waitForTimeout(350);
  const visited=p.locator('.place-pin-visited').locator('..');await visited.first().waitFor({state:'visible'});await check(visited.first());await snap('03 Neutral visited pin');
- if(errors.length)throw Error(errors.join('; '));console.log('PASS: neutral pin body, tip, rim and badges; light-gray category glyph '+JSON.stringify(base));await b.close();return;
+ if(errors.length)throw Error(errors.join('; '));console.log('PASS: neutral continuous pin silhouette, rim and badges; light-gray category glyph '+JSON.stringify(base));await b.close();return;
 }
 if(process.env.QA_FAVORITE_BADGE==='1'){
  await p.evaluate(()=>__qaMap.setView([35.6584,139.7454],14,{animate:false}));await p.waitForTimeout(300);const pin=p.locator('.places-gl-pin[title="Tokyo Tower"]');await pin.waitFor({state:'visible'});const badge=await pin.locator('.place-pin-star').evaluate(el=>{const b=el.getBoundingClientRect(),v=el.querySelector('svg').getBoundingClientRect(),d=el.parentElement.querySelector('.place-pin-disc').getBoundingClientRect();return {width:b.width,height:b.height,offsetX:(b.left+b.right-v.left-v.right)/2,offsetY:(b.top+b.bottom-v.top-v.bottom)/2,radius:getComputedStyle(el).borderRadius,edgeDistance:Math.hypot((b.left+b.right-d.left-d.right)/2,(b.top+b.bottom-d.top-d.bottom)/2),discRadius:d.width/2}});
@@ -241,7 +241,7 @@ if(process.env.QA_SAVED_RAIL==='1'){
  console.log('PASS: '+JSON.stringify(a));await b.close();return;
 }
 if(process.env.QA_PIN_STROKES_ONLY==='1'){
- const rims=await p.locator('.place-pin-disc,.place-cluster').evaluateAll(els=>els.map(el=>({className:el.className,border:getComputedStyle(el).borderTopWidth})));
+ const rims=await p.locator('.place-pin-silhouette path,.place-cluster').evaluateAll(els=>els.map(el=>({className:el.className,border:el.tagName.toLowerCase()==='path'?getComputedStyle(el).strokeWidth:getComputedStyle(el).borderTopWidth})));
  if(!rims.length)throw Error('No pin rims visible');
  if(Number(process.env.PHONE_W||390)>=768&&Number(process.env.QA_DPR||1)<1.5&&rims.some(r=>r.border!=='2px'))throw Error('Desktop rim still rounds down');
  console.log(JSON.stringify({dpr:Number(process.env.QA_DPR||1),rims,errors}));await b.close();return;
