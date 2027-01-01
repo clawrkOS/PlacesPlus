@@ -25,8 +25,9 @@
 #profileAvatarEditor .profile-avatar-use-device[hidden]{display:none!important}
 /* Friends are an actual visible part of the profile, not a subsidiary page. */
 #profileCircleMount{min-width:0}
-#profileCircleMount .circle-header{min-height:36px;padding:4px 2px;background:transparent;border:0!important;box-shadow:none!important;font-size:14px;gap:8px}
-#profileCircleMount .circle-header>.fa-user-group{font-size:14px;color:#cfcfcf}
+#profileCircleMount .circle-header{min-height:36px;padding:4px 14px;background:transparent;border:0!important;box-shadow:none!important;font-size:14px;gap:8px}
+#profileCircleMount .circle-header>.fa-user-group{display:inline-grid;place-items:center;flex:0 0 18px;width:18px;font-size:14px;line-height:1;color:#cfcfcf}
+#profileCircleMount .circle-header>.fa-chevron-down{display:inline-grid;place-items:center;flex:0 0 14px;width:14px;line-height:1;font-size:11px}
 #profileCircleMount .circle-count{font-size:12px;font-weight:600;color:#d3d3d3}
 #profileCircleMount .circle-content{margin:2px 0 0;padding:0;background:transparent;gap:8px}
 #profileCircleMount .circle-person{gap:9px;min-height:48px;padding:6px 8px;background:#ffffff08;border-radius:11px;flex-wrap:nowrap}
