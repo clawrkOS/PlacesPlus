@@ -836,7 +836,7 @@ body:not(.solid-mode) .leaflet-popup-content-wrapper{backdrop-filter:none!import
  #brandLogoCapsule{width:calc(var(--saved-rail-width) - var(--saved-dock-places-width) - var(--saved-dock-search-width) - 2 * var(--saved-dock-gap));min-width:0;padding-inline:12px;}
  #toggleSidebarBtn{width:var(--saved-dock-places-width);padding-inline:12px;}
  #unifiedTopLeftDock #topCountrySearchWrapper:not(.expanded){width:var(--saved-dock-search-width);}
- #bucketListSidebar{width:var(--saved-rail-width);top:calc(var(--ui-top) + 50px + var(--saved-dock-gap));}
+ :is(#bucketListSidebar,#settingsPopover,#accountPopover,#mainNavigationMenu){width:var(--saved-rail-width);top:calc(var(--ui-top) + 50px + var(--saved-dock-gap));}
 }
 @media(min-width:768px) and (max-width:1050px){
  :root{--saved-rail-width:360px;--saved-dock-places-width:104px;}
@@ -930,3 +930,30 @@ body.raster-dark-fallback #worldMap .leaflet-tile-pane{filter:invert(100%) hue-r
    radius at exactly half the actual control height at each breakpoint. */
 #brandLogoCapsule{border-radius:25px!important;}
 @media(max-width:767px){#brandLogoCapsule{border-radius:calc(var(--mobile-dock-size) / 2)!important;}}
+
+
+/* Account access wall reuses the existing username/password and approval flow.
+   No map or guest local data is shown until the private profile is authorized. */
+.access-page-title,.access-page-description{display:none;}
+body.access-locked .access-page-title,body.access-locked .access-page-description{display:block;}
+body.access-locked .account-page-title,body.access-locked #accountPopover>div:first-child{display:none!important;}
+body.access-locked #accountPopover{
+ position:fixed!important;inset:50% auto auto 50%!important;
+ transform:translate(-50%,-50%)!important;z-index:1550!important;
+ width:min(420px,calc(100vw - 32px))!important;height:auto!important;
+ max-height:calc(100dvh - 32px)!important;bottom:auto!important;border-radius:24px!important;
+ background:#202622!important;box-shadow:0 14px 60px #0005!important;
+}
+body.access-locked #accountPopover .overflow-y-auto{overflow:auto;}
+body.access-locked #accountPopover h2{font-size:26px;}
+body.access-locked #cloudProfilesPanel{background:none;padding:6px 0 14px;}
+body.access-locked #cloudProfilesPanel [data-account-heading]{font-size:19px;}
+body.access-locked #cloudProfilesPanel form{gap:12px;}
+body.access-locked #cloudProfilesPanel form input{min-height:46px;}
+body.access-locked #cloudProfilesPanel form button{min-height:44px;text-align:center;}
+body.access-locked .access-page-description{font-size:13px;line-height:1.5;color:var(--text-muted);}
+@media(max-width:767px){
+ body.access-locked #accountPopover{inset:var(--ui-top) var(--ui-right) var(--ui-bottom) var(--ui-left)!important;width:auto!important;max-height:none!important;transform:none!important;justify-content:center;}
+ body.access-locked #accountPopover>.overflow-y-auto{flex:0 1 auto;}
+ body.access-locked.mobile-keyboard-open #accountPopover{top:calc(var(--mobile-visual-top,0px) + 8px)!important;bottom:calc(8px + var(--mobile-keyboard-inset,0px))!important;}
+}

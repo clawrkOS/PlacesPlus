@@ -33,11 +33,12 @@ await c.route('**/*',async r=>{
  else if(h==='tile.openstreetmap.org'||h.includes('cartocdn.com')||h.includes('arcgisonline.com'))return r.fulfill({contentType:'image/png',body:emptyTile});
  else if(h==='cdn.jsdelivr.net'&&p.includes('supabase-js'))return r.fulfill({contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:`
  const data=${JSON.stringify(fixture)};
+ const loginWall=${process.env.QA_LOGIN_WALL==='1'};
  const me={id:'qa-me',username:'qa_owner',display_name:'QA owner',email:'qa@fixture.invalid'}, friend={id:'qa-friend',username:'qa_friend',display_name:'QA friend'};
  const profiles=[me,friend];
  const shared={countries:{France:data.countries.France},customCategories:[]};
- function query(table){let filters={};const q={select:()=>q,eq:(k,v)=>(filters[k]=v,q),neq:(k,v)=>(filters.not=v,q),order:()=>q,maybeSingle:async()=>({data:table==='profiles'?me:table==='travel_data'?{data:window.__qaRemoteData||data,revision:window.__qaRemoteRevision||1}:null,error:null}),then(resolve){let rows=table==='profiles'?profiles.filter(p=>p.id!==filters.not):table==='place_shares'?[{id:'qa-share',title:'Weekend museums',sender_id:friend.id,recipient_id:me.id,payload:shared,created_at:'2026-12-30T12:00:00Z'}]:table==='account_requests'?[{user_id:'qa-pending',username:'qa_pending',display_name:'QA pending'}]:[];return Promise.resolve({data:rows,error:null}).then(resolve);}};return q;}
- export const createClient=()=>({auth:{getSession:async()=>({data:{session:{user:me}},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},from:query,storage:{from:()=>({upload:async(path)=>({data:{path},error:null}),createSignedUrl:async(path)=>({data:{signedUrl:'https://qa-storage.invalid/'+path},error:null})})},rpc:async(name)=>name==='save_travel_data'&&window.__qaConflict?{data:null,error:{message:'SYNC_CONFLICT'}}:{data:name==='is_places_admin',error:null}});
+ function query(table){let filters={};const q={select:()=>q,eq:(k,v)=>(filters[k]=v,q),neq:(k,v)=>(filters.not=v,q),order:()=>q,maybeSingle:async()=>({data:table==='profiles'?(loginWall&&!window.__qaApproved?null:me):table==='travel_data'?{data:window.__qaRemoteData||data,revision:window.__qaRemoteRevision||1}:null,error:null}),then(resolve){let rows=table==='profiles'?profiles.filter(p=>p.id!==filters.not):table==='place_shares'?[{id:'qa-share',title:'Weekend museums',sender_id:friend.id,recipient_id:me.id,payload:shared,created_at:'2026-12-30T12:00:00Z'}]:table==='account_requests'?[{user_id:'qa-pending',username:'qa_pending',display_name:'QA pending'}]:[];return Promise.resolve({data:rows,error:null}).then(resolve);}};return q;}
+ export const createClient=()=>({auth:{getSession:async()=>({data:{session:loginWall?null:{user:me}},error:null}),signInWithPassword:async()=>({data:{user:me},error:null}),signOut:async()=>({data:{},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},from:query,storage:{from:()=>({upload:async(path)=>({data:{path},error:null}),createSignedUrl:async(path)=>({data:{signedUrl:'https://qa-storage.invalid/'+path},error:null})})},rpc:async(name)=>name==='save_travel_data'&&window.__qaConflict?{data:null,error:{message:'SYNC_CONFLICT'}}:{data:name==='request_places_access'?'pending':name==='is_places_admin',error:null}});
  `});
  if(f&&fs.existsSync(f)&&fs.statSync(f).isFile())return r.fulfill({path:f,contentType:type(f),headers:{'access-control-allow-origin':'*'}});
  return r.abort();
@@ -50,9 +51,22 @@ if(process.env.AXE_AUDIT==='1'){
  accessibility.push({label,violations:report.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))});
 }
 const file=label.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png';await p.screenshot({path:path.join(out,file)});shots.push({label,file});}
-await p.goto(native?'http://placesplus.test/':'http://placesplus.test/?mapEngine=leaflet',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container');if(native)await p.waitForSelector('[data-map-engine=maplibre]',{timeout:8000});await p.locator('[data-account]').waitFor({state:'attached'});await p.waitForTimeout(1000);
+await p.goto(native?'http://placesplus.test/':'http://placesplus.test/?mapEngine=leaflet',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container',{state:'attached'});if(native)await p.waitForSelector('[data-map-engine=maplibre]',{state:'attached',timeout:8000});await p.locator('[data-account]').waitFor({state:'attached'});await p.waitForTimeout(1000);
 const click=sel=>p.locator(sel).click({timeout:4000});
 const inspectorTrigger=Number(process.env.PHONE_W||390)<768?'#mobileInspectorTrigger':'#topRightCountryToggleBtn';
+if(process.env.QA_LOGIN_WALL==='1'){
+ const login=p.locator('[data-login]');await login.waitFor({state:'visible'});
+ const locked=async()=>p.evaluate(()=>document.body.classList.contains('access-locked')&&getComputedStyle(document.getElementById('worldMap')).visibility==='hidden'&&getComputedStyle(document.getElementById('brandLogoCapsule')).visibility==='hidden'&&getComputedStyle(document.getElementById('closeAccountPopoverBtn')).display==='none');
+ if(!await locked())throw Error('Guest map not locked');
+ const backup=await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'));
+ await login.locator('[name=username]').fill('qa_owner');await login.locator('[name=password]').fill('fixture-password');await login.locator('[type=submit]').click();await p.locator('[data-pending-logout]').waitFor({state:'visible'});
+ if(!await locked())throw Error('Pending account unlocked map');
+ await p.locator('[data-pending-logout]').click();await login.waitFor({state:'visible'});await p.evaluate(()=>window.__qaApproved=true);
+ await login.locator('[name=username]').fill('qa_owner');await login.locator('[name=password]').fill('fixture-password');await login.locator('[type=submit]').click();await p.waitForFunction(()=>!document.body.classList.contains('access-locked'));
+ await p.locator('#brandLogoCapsule').click();await p.locator('#toggleAccountBtn').click();await p.locator('[data-logout]').click();await p.waitForFunction(()=>document.body.classList.contains('access-locked'));await login.waitFor({state:'visible'});
+ if(!await locked()||await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'))!==backup)throw Error('Signout failed to restore gate or changed legacy data');
+ if(errors.length)throw Error(errors.join('; '));console.log('PASS: guest locked, pending approval locked, approved login unlocks, logout re-locks, local backup unchanged.');await b.close();return;
+}
 if(process.env.QA_HALF_EDITOR==='1'){
  await click(inspectorTrigger);await p.locator('#spotNameInput').waitFor({state:'visible'});await p.waitForTimeout(400);
  const r=await p.evaluate(()=>{const sheet=document.getElementById('countryInspectorDrawer').getBoundingClientRect(),save=document.getElementById('inspectorSaveActions').getBoundingClientRect(),info=document.getElementById('mapCreditsShortcut');return{screen:innerHeight,top:sheet.top,height:sheet.height,bottom:sheet.bottom,saveTop:save.top,saveBottom:save.bottom,infoHidden:getComputedStyle(info).visibility==='hidden'}});

@@ -4,6 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Places Plus — Spatial World Travel Map</title>
+    <style>
+      /* Locked before JavaScript executes, so saved data never flashes on sign-in. */
+      body.access-locked{background:#121814}
+      body.access-locked main > :not(#accountPopover):not(#toastNotification),body.access-locked main > :not(#accountPopover):not(#toastNotification) *{visibility:hidden!important;pointer-events:none!important}
+      body.access-locked #accountPopover{visibility:visible!important;opacity:1!important;pointer-events:auto!important;transform:none!important}
+      body.access-locked #closeAccountPopoverBtn{display:none!important}
+    </style>
 
     <!-- Tailwind utilities compiled locally; see UI_BUILD.md. -->
     <link rel="stylesheet" href="./tailwind-static.css" />
@@ -920,7 +927,7 @@
         }
     </style>
 </head>
-<body class="bg-[#0b0f0c] text-[#dbdbdb] h-screen w-screen overflow-hidden select-none">
+<body class="access-locked bg-[#0b0f0c] text-[#dbdbdb] h-screen w-screen overflow-hidden select-none">
 
     <!-- Full-Bleed 100vw x 100vh Interactive World Map -->
     <main class="relative w-screen h-screen overflow-hidden">
@@ -1061,12 +1068,12 @@
         <aside id="accountPopover" inert aria-label="Account" class="drawer-minimized fixed spatial-drawer-left glass-surface flex flex-col overflow-hidden" style="z-index:999;">
             <div class="md:hidden w-10 h-1 rounded-full bg-white/20 mx-auto mt-2.5 mb-1 shrink-0"></div>
             <div class="px-4 pt-4 pb-3 flex items-center justify-between gap-2 shrink-0">
-                <h2 class="text-[#daffd6] text-2xl font-semibold">Account</h2>
+                <h2 class="text-[#daffd6] text-2xl font-semibold"><span class="account-page-title">Account</span><span class="access-page-title">Places Plus</span></h2>
                 <button id="closeAccountPopoverBtn" type="button" title="Close Account" aria-label="Close Account" class="glass-btn w-10 h-10 rounded-full flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="flex-1 overflow-y-auto px-4 pb-4 space-y-3 no-scrollbar">
                 <section id="cloudProfilesPanel" class="p-3.5 rounded-2xl glass-card-inner space-y-2" aria-label="Private profile and sharing">
-                    <h3 class="text-[13px] font-semibold text-[#daffd6]" data-account-heading>Sign in</h3>
+                    <h3 class="text-[13px] font-semibold text-[#daffd6]" data-account-heading>Sign in</h3><p class="access-page-description">Private travel maps. Sign in with an approved account to continue.</p>
                     <p data-status role="status" class="text-[11px] text-[#dbdbdb]/80">Checking cloud connection…</p>
                     <form data-login hidden>
                         <label>Username<input name="username" type="text" minlength="3" maxlength="24" pattern="[a-zA-Z][a-zA-Z0-9_]{2,23}" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
@@ -2083,22 +2090,28 @@
                 return geojson;
             }
 
-            // Load World Countries GeoJSON (Prioritizing Natural Earth de-jure / UN boundaries + Crimea normalization)
-            Promise.resolve(map.basemapReady).then(()=>fetch('https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson'))
-                .then(r => r.json())
-                .then(data => {
-                    worldGeoJsonData = normalizeCrimeaInWorldGeoJson(data);
-                    renderGeoJsonCountries();
-                })
-                .catch(() => {
-                    // Fallback GeoJSON mirror
-                    fetch('https://raw.githubusercontent.com/holtzy/D3-graph-gallery/master/DATA/world.geojson')
-                        .then(r => r.json())
-                        .then(data => {
-                            worldGeoJsonData = normalizeCrimeaInWorldGeoJson(data);
-                            renderGeoJsonCountries();
-                        });
-                });
+            // Prioritize the base map; parse the geographic boundary data off
+            // the UI thread, keeping the existing country normalization.
+            async function fetchCountryGeometry(){
+                const urls=['https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson','https://raw.githubusercontent.com/holtzy/D3-graph-gallery/master/DATA/world.geojson'];
+                if(typeof Worker==='function'){
+                    try{return await new Promise((resolve,reject)=>{
+                        const worker=new Worker('./country-boundaries-worker.js');
+                        const finish=(fn,value)=>{clearTimeout(timer);worker.terminate();fn(value)};
+                        const timer=setTimeout(()=>finish(reject,Error('Country worker timed out')),26000);
+                        worker.onmessage=e=>e.data?.data?finish(resolve,e.data.data):finish(reject,Error(e.data?.error||'Boundary worker failed'));
+                        worker.onerror=()=>finish(reject,Error('Boundary worker unavailable'));
+                        worker.postMessage({simplify:!!L.nativeEngine});
+                    });}catch(error){console.warn(error.message);}
+                }
+                for(const url of urls){try{const response=await fetch(url,{signal:AbortSignal.timeout(12000)});if(response.ok)return await response.json();}catch{}}
+                throw Error('Country geometry unavailable');
+            }
+            let allowCountryGeometry;const countryAccessReady=new Promise(resolve=>allowCountryGeometry=resolve);
+            Promise.all([map.basemapReady,countryAccessReady]).then(fetchCountryGeometry).then(data=>{
+                worldGeoJsonData=normalizeCrimeaInWorldGeoJson(data);
+                renderGeoJsonCountries();
+            }).catch(error=>console.warn(error.message));
 
             function getFeatureCountryName(feature) {
                 if (!feature || !feature.properties) return 'Unknown';
@@ -2544,6 +2557,19 @@
                 return false;
             }
             function syncAccountEditingUI(active){
+                const wasLocked=document.body.classList.contains('access-locked');
+                document.body.classList.toggle('access-locked',!active);
+                if(!active){
+                    closeNavigationMenu();
+                    sidebar.classList.add('drawer-minimized');settingsPopover.classList.add('drawer-minimized');
+                    inspectorDrawer.classList.add('is-minimized');
+                    accountPopover.classList.remove('drawer-minimized');
+                    accountPopover.inert=false;
+                }else if(wasLocked){
+                    allowCountryGeometry();
+                    accountPopover.classList.add('drawer-minimized');
+                    accountPopover.inert=true;
+                }
                 document.body.classList.toggle('guest-read-only',!active);
                 document.getElementById('importDataInput').disabled=!active;
                 document.getElementById('resetDemoOrClearBtn').disabled=true;
@@ -4790,7 +4816,7 @@
             const settingsPopover = document.getElementById('settingsPopover');
             const accountPopover = document.getElementById('accountPopover');
             const toggleAccountBtn = document.getElementById('toggleAccountBtn');
-            function closeAccountPopover() { accountPopover.classList.add('drawer-minimized'); toggleAccountBtn.setAttribute('aria-expanded','false'); }
+            function closeAccountPopover() { if(document.body.classList.contains('access-locked'))return;accountPopover.classList.add('drawer-minimized'); toggleAccountBtn.setAttribute('aria-expanded','false'); }
             const toggleSidebarBtnEl = document.getElementById('toggleSidebarBtn');
             const toggleSettingsBtnEl = document.getElementById('toggleSettingsBtn');
             const brandMenuButton = document.getElementById('brandLogoCapsule');

@@ -32,7 +32,7 @@ await c.route('**/*',async r=>{
    else if(p.includes('/html2canvas/'))f=path.join(n,'html2canvas/dist/html2canvas.min.js');
  }else if(h==='fonts.googleapis.com')return r.fulfill({contentType:'text/css',body:[400,500,600,700].map(w=>`@font-face{font-family:Inter;font-style:normal;font-weight:${w};src:url('https://fonts.gstatic.com/test-inter-${w}.woff2') format('woff2')}`).join('')});
  else if(h==='fonts.gstatic.com')f=path.join(n,'@fontsource/inter/files/inter-latin-'+p.match(/(\d+)\.woff2/)?.[1]+'-normal.woff2');
- else if(h==='raw.githubusercontent.com')return r.fulfill({contentType:'application/json',body:JSON.stringify(world),headers:{'access-control-allow-origin':'*'}});
+ else if(h==='raw.githubusercontent.com')return r.fulfill({contentType:'application/json',body:process.env.QA_RAW_WORLD?fs.readFileSync(process.env.QA_RAW_WORLD,'utf8'):JSON.stringify(world),headers:{'access-control-allow-origin':'*'}});
  else if(h==='nominatim.openstreetmap.org'&&p.includes('/reverse')&&u.searchParams.get('polygon_geojson')==='1'){
  const isTown=Number(u.searchParams.get('zoom'))===12;
  const second=Number(u.searchParams.get('lat'))>36.18;
@@ -51,7 +51,7 @@ await c.route('**/*',async r=>{
    const z=Number(p.split('/').at(-3));satelliteRequests.push({z,blank:u.searchParams.get('blankTile')});return z>=15?r.fulfill({status:404,body:'Missing tile',headers:{'access-control-allow-origin':'*'}}):r.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAIAAADTED8xAAACv0lEQVR4nO3TQQEAEADAQCQRTSSRxfDYXYJ9Nvc9A6rW7wD4yQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSHtruwMQHm7fiwAAAABJRU5ErkJggg==','base64'),headers:{'access-control-allow-origin':'*'}});
  }
  else if(h==='tile.openstreetmap.org'||h.includes('cartocdn.com')||h.includes('arcgisonline.com'))return r.fulfill({contentType:'image/png',body:emptyTile});
- else if(h==='cdn.jsdelivr.net'&&p.includes('supabase-js'))return r.fulfill({contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:'export const createClient=()=>({auth:{getSession:async()=>({data:{session:null},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})}});'});
+ else if(h==='cdn.jsdelivr.net'&&p.includes('supabase-js'))return r.fulfill({contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:`const data=${JSON.stringify(fixture)};const user={id:'qa-me',email:'qa@fixture.invalid',username:'qa_owner',display_name:'QA owner'};function query(table){const q={select:()=>q,eq:()=>q,neq:()=>q,order:()=>q,maybeSingle:async()=>({data:table==='profiles'?user:table==='travel_data'?{data,revision:1}:null,error:null}),then(resolve){return Promise.resolve({data:[],error:null}).then(resolve)}};return q}export const createClient=()=>({auth:{getSession:async()=>({data:{session:${process.env.QA_GUEST==='1'?'null':'{user}'}},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},from:query,rpc:async()=>({data:false,error:null})});`});
  if(f&&fs.existsSync(f)&&fs.statSync(f).isFile())return r.fulfill({path:f,contentType:type(f),headers:{'access-control-allow-origin':'*'}});
  return r.abort();
 });
@@ -63,7 +63,19 @@ if(process.env.AXE_AUDIT==='1' && /^(01 |02 |04 |06 |11a |11b |11d |13 |15 |16 |
  accessibility.push({label,violations:report.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))});
 }
 const file=label.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png';await p.screenshot({path:path.join(out,file)});shots.push({label,file});}
-await p.goto(native?'http://placesplus.test/':'http://placesplus.test/?mapEngine=leaflet',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container');if(native){await p.waitForSelector('[data-map-engine=maplibre]',{timeout:8000});await p.waitForFunction(()=>__qaMap.gl.isStyleLoaded()&&__qaMap.geoLayers.size>0,{},{timeout:10000});}await p.waitForTimeout(700);await snap('01 Map and pins');
+await p.goto(native?'http://placesplus.test/':'http://placesplus.test/?mapEngine=leaflet',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container',{state:'attached'});if(native){await p.waitForSelector('[data-map-engine=maplibre]',{state:'attached',timeout:8000});if(process.env.QA_GUEST!=='1')await p.waitForFunction(()=>__qaMap.gl.isStyleLoaded()&&__qaMap.geoLayers.size>0,{},{timeout:15000});}await p.waitForTimeout(700);await snap('01 Map and pins');
+if(process.env.QA_ALL_RAILS==='1'){
+ const results=[];
+ for(const width of [1920,1280,1024,820]){
+ await p.setViewportSize({width,height:800});await p.waitForTimeout(320);
+ const rail=await p.evaluate(()=>({left:document.getElementById('brandLogoCapsule').getBoundingClientRect().left,right:document.getElementById('topCountrySearchWrapper').getBoundingClientRect().right,top:document.getElementById('brandLogoCapsule').getBoundingClientRect().bottom+8}));
+ for(const [id,open,close] of [['bucketListSidebar','#toggleSidebarBtn','#closeSidebarMobileBtn'],['settingsPopover','#toggleSettingsBtn','#closeSettingsPopoverBtn'],['accountPopover','#toggleAccountBtn','#closeAccountPopoverBtn']]){
+ if(id!=='bucketListSidebar')await p.locator('#brandLogoCapsule').click();await p.locator(open).click();await p.waitForTimeout(350);
+ const r=await p.locator('#'+id).evaluate(el=>{const x=el.getBoundingClientRect();return{left:x.left,right:x.right,top:x.top}});if(Object.keys(rail).some(k=>Math.abs(r[k]-rail[k])>1))throw Error(id+' rail mismatch '+JSON.stringify({rail,r}));results.push({width,id,r});await p.locator(close).click();await p.waitForTimeout(330);
+ }
+ }
+ if(errors.length)throw Error(errors.join('; '));console.log('PASS: shared desktop panel rails at 4 widths '+JSON.stringify(results));await b.close();return;
+}
 if(process.env.QA_FULL_PHONE_PAGES==='1'){
  const wait=()=>p.waitForTimeout(350);
  const dims=async(id)=>{await wait();const r=await p.evaluate(id=>{const panel=document.getElementById(id),b=panel.getBoundingClientRect(),dock=document.getElementById('unifiedTopLeftDock').getBoundingClientRect(),style=getComputedStyle(panel);return{width:innerWidth,height:innerHeight,left:b.left,right:innerWidth-b.right,top:b.top,bottom:innerHeight-b.bottom,panelHeight:b.height,dockBottom:dock.bottom,topRule:parseFloat(style.top),bottomRule:parseFloat(style.bottom),leftRule:parseFloat(style.left),rightRule:parseFloat(style.right)}},id);if(Math.abs(r.top-r.topRule)>1||Math.abs(r.bottom-r.bottomRule)>1||Math.abs(r.left-r.leftRule)>1||Math.abs(r.right-r.rightRule)>1||r.panelHeight<r.height*.90)throw Error('Phone page not full available screen: '+JSON.stringify(r));return r;};
@@ -280,32 +292,11 @@ if(process.env.QA_REGION==='1'){
  console.log('PASS: regional fade, click preserves zoom, real polygon scope, clear, no data changes.');await b.close();return;
 }
 if(process.env.QA_GUEST==='1'){
- const click=sel=>p.locator(sel).click({timeout:4000});
- const initial=await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'));
- if(!(await p.locator('body').evaluate(el=>el.classList.contains('guest-read-only'))))throw Error('Guest gate missing');
- await click(Number(process.env.PHONE_W||390)<768?'#mobileInspectorTrigger':'#topRightCountryToggleBtn');
- await p.waitForFunction(()=>!document.getElementById('accountPopover').classList.contains('drawer-minimized'));
- if(await p.locator('#tabPanelAddSpot').evaluate(el=>!el.classList.contains('hidden')))throw Error('Guest opened place editor');
- await click('#closeAccountPopoverBtn');
- await click('#toggleSidebarBtn');await click('[data-sidebar-open-country="Japan"]');
- if(await p.locator('#inspectorFooterToggleTabLabel').textContent()!=='Sign in to add')throw Error('Guest save CTA missing');
- await click('#inspectorFooterToggleTabBtn');
- await p.waitForFunction(()=>!document.getElementById('accountPopover').classList.contains('drawer-minimized'));
- await click('#closeAccountPopoverBtn');
- await click(Number(process.env.PHONE_W||390)<768?'#mobileInspectorTrigger':'#topRightCountryToggleBtn');
- await click('[data-status="visited"]');
- await p.waitForFunction(()=>!document.getElementById('accountPopover').classList.contains('drawer-minimized'));
- await click('#closeAccountPopoverBtn');
- if(await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'))!==initial||await p.locator('#statTotalPinsCount').textContent()!=='4')throw Error('Guest altered existing places');
- if(await p.locator('#importDataInput').isEnabled())throw Error('Guest import is available');
- if(errors.length)throw Error(errors.join(';'));
- console.log('PASS: guest can browse, Add and country tagging require account, local backup preserved.');await b.close();return;
+ await p.locator('[data-login]').waitFor({state:'visible'});
+ if(!await p.evaluate(()=>document.body.classList.contains('access-locked')&&getComputedStyle(document.getElementById('worldMap')).visibility==='hidden'))throw Error('Guest can view map');
+ if(await p.locator('#closeAccountPopoverBtn').isVisible())throw Error('Guest can dismiss login gate');
+ if(errors.length)throw Error(errors.join('; '));console.log('PASS: guest wall hides all map controls and preserves data.');await b.close();return;
 }
-const phoneCredits=Number(process.env.PHONE_W||390)<768;
-const creditBounds=()=>p.locator('#worldMap .leaflet-control-attribution').evaluate(el=>{const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,right:r.right,text:el.textContent};});
-const initialCredits=phoneCredits?await creditBounds():null;
-async function checkCredits(panel){if(!phoneCredits)return;const a=await creditBounds(),r=await p.locator(panel).evaluate(el=>el.getBoundingClientRect().bottom);if(Math.abs(a.top-initialCredits.top)>1||Math.abs(a.right-initialCredits.right)>1||r>a.top+1||!a.text.includes('OpenStreetMap'))throw Error('Mobile map credits moved or overlap '+panel);}
-
 if(!(await p.evaluate(()=>document.getElementById('settingsPopover').inert&&document.getElementById('accountPopover').inert&&document.getElementById('photoLightboxOverlay').inert)))throw Error('Closed panels must not be focusable');
 const click=sel=>p.locator(sel).click({timeout:4000});
 const inspectorTrigger=Number(process.env.PHONE_W||390)<768?'#mobileInspectorTrigger':'#topRightCountryToggleBtn';
