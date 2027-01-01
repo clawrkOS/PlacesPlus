@@ -1043,7 +1043,7 @@ body.access-locked .access-page-description{font-size:13px;line-height:1.5;color
  #brandLogoCapsule{width:var(--mobile-dock-brand);min-width:var(--mobile-dock-brand);height:50px;padding-inline:12px;gap:11px;}
  #brandLogoCapsule #brandLogoIconWrap,#brandLogoCapsule #brandLogoIconSvg{width:28px;height:28px;}
  #brandLogoWordmark{display:block!important;font-size:22px;}
- #brandLogoCapsule .brand-menu-chevron{position:static;width:11px;height:11px;}
+ #brandLogoCapsule .brand-menu-chevron{position:static;width:12px;height:12px;}
  #toggleSidebarBtn{width:var(--pointer-dock-places);min-width:var(--pointer-dock-places);height:50px;border-radius:25px!important;padding-inline:12px;}
  #toggleSidebarBtn .explore-dock-label{display:inline;}
  #unifiedTopLeftDock #topCountrySearchWrapper:not(.expanded){
@@ -1079,5 +1079,15 @@ body.access-locked .access-page-description{font-size:13px;line-height:1.5;color
  }
  body:not(.access-locked):has(#bucketListSidebar:not(.drawer-minimized),#settingsPopover:not(.drawer-minimized),#accountPopover:not(.drawer-minimized)) #unifiedTopLeftDock{
   visibility:visible!important;pointer-events:auto!important;
+ }
+}
+
+/* Window reflow is not an interactive pill morph: keep all text, rim and icon
+   geometry in the same frame while a pointer-driven browser is being resized. */
+@media(any-hover:hover) and (any-pointer:fine){
+ #brandLogoWordmark,#toggleSidebarBtn .explore-dock-label{flex-shrink:0;}
+ #unifiedTopLeftDock #topCountrySearchWrapper:not(.expanded){transition-property:width,height,border-radius,background-color;}
+ body.toolbar-resizing #unifiedTopLeftDock :is(#brandLogoCapsule,#toggleSidebarBtn,#topCountrySearchWrapper,#brandLogoIconWrap,#brandLogoWordmark,.brand-menu-chevron,.explore-dock-label){
+  transition:none!important;
  }
 }

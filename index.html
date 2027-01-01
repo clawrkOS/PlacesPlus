@@ -4931,7 +4931,15 @@
 
             syncLeftDrawersTransformOrigin();
             window.addEventListener('load', syncLeftDrawersTransformOrigin);
-            window.addEventListener('resize', syncLeftDrawersTransformOrigin);
+            let toolbarResizeEnd=0;
+            window.addEventListener('resize',()=>{
+                if(matchMedia('(any-hover:hover) and (any-pointer:fine)').matches){
+                    if(!document.body.classList.contains('toolbar-resizing'))document.body.classList.add('toolbar-resizing');
+                    clearTimeout(toolbarResizeEnd);
+                    toolbarResizeEnd=setTimeout(()=>document.body.classList.remove('toolbar-resizing'),160);
+                }
+                syncLeftDrawersTransformOrigin();
+            });
             if (document.fonts && document.fonts.ready) {
                 document.fonts.ready.then(syncLeftDrawersTransformOrigin);
             }

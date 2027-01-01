@@ -74,6 +74,23 @@ if(process.env.QA_RESTORE_NO_FLASH==='1'){
  if(await p.evaluate(()=>window.__qaLoginFlash||!window.__qaLoadingSeen||!window.__qaAllStars||window.__qaProgressBackwards||document.body.classList.contains('access-checking')))throw Error('Login flash after refresh');
  if(errors.length)throw Error(errors.join('; '));console.log('PASS: approved session restores on first load and refresh; centered 160px ring fills all 12 stars in order before map reveal and visible hold and fully white unoutlined hold and eased exit, sign-in never shown.');await b.close();return;
 }
+if(process.env.QA_PILL_TEXT_RESIZE==='1'){
+ await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
+ const geo=()=>p.evaluate(()=>{const rect=e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]};return {brand:rect(document.getElementById('brandLogoCapsule')),word:rect(document.getElementById('brandLogoWordmark')),icon:rect(document.getElementById('brandLogoIconWrap')),arrow:rect(document.querySelector('.brand-menu-chevron')),places:rect(document.getElementById('toggleSidebarBtn')),label:rect(document.querySelector('.explore-dock-label')),search:rect(document.getElementById('topCountrySearchWrapper'))};});
+ const original=await geo();
+ for(const width of [1200,1050,900,768,767,640,560,768,767,560]){
+  await p.setViewportSize({width,height:800});const a=await geo();
+  for(const k of Object.keys(original))if(a[k].some((v,i)=>Math.abs(v-original[k][i])>.05))throw Error('Pill text or outline moved '+JSON.stringify({width,k,a:a[k],original:original[k]}));
+ }
+ for(const width of [559,560,558,560,559]){
+  await p.setViewportSize({width,height:800});const a=await geo();
+  if(Math.abs(a.search[0]-(a.places[0]+a.places[2]+(width>=560?8:6)))>.05)throw Error('Search pill drags during reflow '+JSON.stringify({width,a}));
+ }
+ await p.waitForTimeout(220);
+ if(await p.locator('body').evaluate(b=>b.classList.contains('toolbar-resizing')))throw Error('Resize state did not clear');
+ await click('#topCountrySearchTriggerBtn');await p.waitForTimeout(280);if(!(await p.locator('#topCountrySearchWrapper').evaluate(e=>e.classList.contains('expanded'))))throw Error('Search morph stopped working');
+ if(errors.length)throw Error(errors.join('; '));console.log('PASS: text/icon/chevron positions identical across desktop breakpoints; search pill reflows immediately and opens normally');await b.close();return;
+}
 if(process.env.QA_PANEL_ANCHOR==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
  const result=[];
