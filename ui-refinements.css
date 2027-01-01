@@ -41,11 +41,6 @@ body, body > main, #worldMap { height: 100vh; height: 100dvh; }
 #sharedImportBanner { max-width:calc(100vw - 24px); flex-wrap:wrap; justify-content:center; border-radius:18px; }
 #toastNotification { max-width:calc(100vw - 24px); bottom:calc(var(--ui-bottom) + 8px)!important; text-align:center; }
 button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:2px solid #d8d8d8; outline-offset:2px; }
-@media (min-width:768px) and (max-width:1050px) {
-  #brandLogoWordmark { display:none!important; }
-  #brandLogoCapsule { width:50px; min-width:50px; padding:0; }
-  #topCountrySearchWrapper.expanded { width: clamp(180px, calc(100vw - 425px), 340px); }
-}
 @media (max-width:767px) {
   :root { --ui-inset:12px; }
   #brandLogoWordmark { display:none!important; }
@@ -135,7 +130,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 #mainNavigationMenu strong { font-size:14px; font-weight:600; color:var(--accent-soft); line-height:1.2; }
 #mainNavigationMenu small { font-size:12px; line-height:1.3; color:var(--text-muted); }
 #topCountrySearchWrapper.expanded { width:340px; }
-@media (max-width:1050px) { #brandLogoCapsule .brand-menu-chevron { position:absolute; right:4px; bottom:5px; width:10px; height:10px; } }
 @media (max-width:767px) {
   #mainNavigationMenu { top:calc(var(--ui-top) + 52px); }
   #countryInspectorDrawer.is-minimized, #countryInspectorDrawer.is-minimized.has-active-country { top:var(--ui-top); }
@@ -323,7 +317,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 #unifiedTopLeftDock #topCountrySearchResults.hidden { display:none!important; }
 .map-search-results button { min-height:44px; border-radius:12px; flex-shrink:0; }
 .map-search-results .map-search-submit { padding:10px 12px; width:100%; text-align:left; color:var(--accent-soft); font-size:13px; overflow-wrap:anywhere; }
-@media(min-width:768px) and (max-width:1050px){#unifiedTopLeftDock #topCountrySearchWrapper.expanded{width:clamp(190px,calc(100vw - 410px),320px);}}
 @media(max-width:767px){
  #unifiedTopLeftDock #topCountrySearchWrapper { position:fixed!important; left:calc(var(--ui-left) + 100px)!important; top:var(--ui-top)!important; right:auto!important; width:44px!important; height:44px!important; z-index:1400; border-radius:22px!important; }
  #unifiedTopLeftDock #topCountrySearchWrapper.expanded { left:var(--ui-left)!important; right:auto!important; width:calc(100vw - var(--ui-left) - var(--ui-right))!important; height:44px!important; border-radius:22px!important; }
@@ -836,13 +829,9 @@ body:not(.solid-mode) .leaflet-popup-content-wrapper{backdrop-filter:none!import
  #toggleSidebarBtn{width:var(--saved-dock-places-width);padding-inline:12px;}
  #unifiedTopLeftDock #topCountrySearchWrapper:not(.expanded){width:var(--saved-dock-search-width);}
  :is(#bucketListSidebar,#settingsPopover,#accountPopover,#mainNavigationMenu){width:var(--saved-rail-width);top:calc(var(--ui-top) + 50px + var(--saved-dock-gap));}
- #countryInspectorDrawer{width:var(--saved-rail-width);}
-}
-@media(min-width:768px) and (max-width:1050px){
- :root{--saved-rail-width:360px;--saved-dock-places-width:104px;}
- #brandLogoWordmark{display:block!important;font-size:19px;}
- #brandLogoCapsule{gap:7px;padding-inline:8px;}
- #brandLogoCapsule .brand-menu-chevron{position:static;width:10px;height:10px;}
+ /* Keep the toolbar and left rail fixed across desktop aspect ratios.
+    Only the opposite drawer yields space when two full rails cannot fit. */
+ #countryInspectorDrawer{width:min(var(--saved-rail-width),calc(100vw - var(--saved-rail-width) - var(--ui-left) - var(--ui-right) - 12px));}
 }
 
 /* Regional clicks use the actual map, never the coarse world-outline canvas. */

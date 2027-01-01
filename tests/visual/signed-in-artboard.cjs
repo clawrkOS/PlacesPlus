@@ -74,6 +74,24 @@ if(process.env.QA_RESTORE_NO_FLASH==='1'){
  if(await p.evaluate(()=>window.__qaLoginFlash||!window.__qaLoadingSeen||!window.__qaAllStars||window.__qaProgressBackwards||document.body.classList.contains('access-checking')))throw Error('Login flash after refresh');
  if(errors.length)throw Error(errors.join('; '));console.log('PASS: approved session restores on first load and refresh; centered 160px ring fills all 12 stars in order before map reveal and visible hold and fully white unoutlined hold and eased exit, sign-in never shown.');await b.close();return;
 }
+if(process.env.QA_FIXED_TOOLBAR==='1'){
+ await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
+ const results=[];
+ const sizes=()=>p.evaluate(()=>{const r=id=>{const b=document.getElementById(id).getBoundingClientRect();return {x:b.left,right:b.right,width:b.width,height:b.height,top:b.top}};return {brand:r('brandLogoCapsule'),places:r('toggleSidebarBtn'),search:r('topCountrySearchWrapper'),wordmark:getComputedStyle(document.getElementById('brandLogoWordmark')).fontSize,rightDrawer:r('countryInspectorDrawer')};});
+ for(const [width,height] of [[1920,1080],[1280,800],[1051,800],[1050,800],[900,720],[820,800],[768,800]]){
+  await p.setViewportSize({width,height});await p.waitForTimeout(300);const a=await sizes();
+  if(a.brand.width!==220||a.places.width!==114||a.search.width!==50||[a.brand,a.places,a.search].some(e=>e.height!==50)||a.wordmark!=='22px'||a.rightDrawer.x<a.search.right+11)throw Error('Desktop dock shrank or drawer overlaps '+JSON.stringify({width,a}));
+  await click('#toggleSidebarBtn');await p.waitForTimeout(320);
+  const rail=await p.locator('#bucketListSidebar').boundingBox();if(Math.abs(rail.x+rail.width-a.search.right)>1)throw Error('Left rail misaligned');
+  await click('#closeSidebarMobileBtn');await p.waitForTimeout(320);results.push({width,brand:a.brand.width,places:a.places.width,search:a.search.width,rightDrawer:a.rightDrawer.width});
+ }
+ await p.setViewportSize({width:820,height:800});await p.waitForTimeout(300);await click('#topRightCountryToggleBtn');await p.locator('#spotNameInput').waitFor({state:'visible'});await p.waitForTimeout(350);
+ const a=await sizes(),save=await p.locator('#inspectorSaveActions').boundingBox();if(save.x<a.rightDrawer.x||save.x+save.width>a.rightDrawer.right+.5)throw Error('Editor action clipped');
+ await snap('01 Narrow desktop consistent controls');
+ // Separate phone check: compact phone controls remain unchanged.
+ await p.setViewportSize({width:390,height:844});await p.waitForTimeout(350);const phone=await sizes();if(phone.brand.width!==60||phone.places.width!==44||phone.search.width!==44)throw Error('Phone layout changed '+JSON.stringify(phone));
+ if(errors.length)throw Error(errors.join('; '));console.log('PASS: fixed desktop toolbar across aspect ratios, aligned left rail, no right overlap, phone layout preserved '+JSON.stringify(results));await b.close();return;
+}
 if(process.env.QA_PROFILE_LIBRARY==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
  const count=()=>p.locator('#bucketListContainer [data-sidebar-spot]').count();
@@ -161,7 +179,7 @@ if(process.env.QA_RIGHT_RAIL==='1'){
  for(const width of [1920,1280,1024,820]){
   await p.setViewportSize({width,height:800});await p.waitForTimeout(360);
   const r=await p.evaluate(()=>{const a=document.getElementById('countryInspectorDrawer').getBoundingClientRect(),b=document.getElementById('bucketListSidebar').getBoundingClientRect(),save=document.getElementById('inspectorSaveActions').getBoundingClientRect();return{rightWidth:a.width,leftWidth:parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--saved-rail-width')),rightInset:innerWidth-a.right,saveInside:save.right<=a.right&&save.left>=a.left&&save.bottom<=a.bottom+1}});
-  if(Math.abs(r.rightWidth-r.leftWidth)>1||!r.saveInside||r.rightInset!==16)throw Error('Right rail mismatch '+JSON.stringify({width,r}));
+  if(Math.abs(r.rightWidth-Math.min(r.leftWidth,width-r.leftWidth-44))>1||!r.saveInside||r.rightInset!==16)throw Error('Right rail mismatch '+JSON.stringify({width,r}));
   sizes.push({width,...r});
  }
  if(errors.length)throw Error(errors.join('; '));console.log('PASS: right editor rail matches left panels and Save fits at all 4 widths '+JSON.stringify(sizes));await b.close();return;
