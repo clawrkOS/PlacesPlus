@@ -13,7 +13,7 @@ const args=chromium?chromium.args:[];const launchArgs=native?[...args.filter(a=>
 const b=await pw.launch(chromium?{executablePath:await chromium.executablePath(),args:launchArgs,headless:true}:{headless:true,args:launchArgs});
 const c=await b.newContext({viewport:{width:Number(process.env.PHONE_W||390),height:Number(process.env.PHONE_H||844)},deviceScaleFactor:Number(process.env.QA_DPR||1),isMobile:Number(process.env.PHONE_W||390)<768,hasTouch:Number(process.env.PHONE_W||390)<768,reducedMotion:process.env.QA_REDUCED_MOTION==='1'?'reduce':'no-preference'});
 await c.addInitScript(data=>{if(location.hostname==='placesplus.test')localStorage.setItem('places_plus_travel_data_v4',JSON.stringify(data));},fixture);
-let countryLookups=0;const startupRequests=[];
+let countryLookups=0;const startupRequests=[],satelliteRequests=[];
 await c.route('**/*',async r=>{
  const u=new URL(r.request().url()), p=u.pathname, h=u.hostname;
  if(process.env.QA_NATIVE_STARTUP==='1'){startupRequests.push({host:h,path:p,time:Date.now()});if(p.endsWith('/maplibre-gl.mjs')||h==='tiles.openfreemap.org')await new Promise(resolve=>setTimeout(resolve,350));}
@@ -47,6 +47,9 @@ await c.route('**/*',async r=>{
  }
  else if(h==='nominatim.openstreetmap.org')return r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify([{name:'Tokyo Tower',display_name:'Tokyo Tower, Minato, Tokyo, Japan',lat:'35.6584',lon:'139.7454',class:'man_made',type:'tower',addresstype:'man_made',address:{country:'Japan',country_code:'jp',state:'Tokyo'},extratags:{'man_made':'tower'}}])});
  else if(h==='api.openverse.org')return r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{"results":[]}'});
+ else if(process.env.QA_SATELLITE_FALLBACK==='1'&&h.includes('arcgisonline.com')){
+   const z=Number(p.split('/').at(-3));satelliteRequests.push({z,blank:u.searchParams.get('blankTile')});return z>=15?r.fulfill({status:404,body:'Missing tile',headers:{'access-control-allow-origin':'*'}}):r.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAIAAADTED8xAAACv0lEQVR4nO3TQQEAEADAQCQRTSSRxfDYXYJ9Nvc9A6rW7wD4yQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSDMAaQYgzQCkGYA0A5BmANIMQJoBSHtruwMQHm7fiwAAAABJRU5ErkJggg==','base64'),headers:{'access-control-allow-origin':'*'}});
+ }
  else if(h==='tile.openstreetmap.org'||h.includes('cartocdn.com')||h.includes('arcgisonline.com'))return r.fulfill({contentType:'image/png',body:emptyTile});
  else if(h==='cdn.jsdelivr.net'&&p.includes('supabase-js'))return r.fulfill({contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:'export const createClient=()=>({auth:{getSession:async()=>({data:{session:null},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})}});'});
  if(f&&fs.existsSync(f)&&fs.statSync(f).isFile())return r.fulfill({path:f,contentType:type(f),headers:{'access-control-allow-origin':'*'}});
@@ -61,6 +64,19 @@ if(process.env.AXE_AUDIT==='1' && /^(01 |02 |04 |06 |11a |11b |11d |13 |15 |16 |
 }
 const file=label.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png';await p.screenshot({path:path.join(out,file)});shots.push({label,file});}
 await p.goto(native?'http://placesplus.test/':'http://placesplus.test/?mapEngine=leaflet',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container');if(native){await p.waitForSelector('[data-map-engine=maplibre]',{timeout:8000});await p.waitForFunction(()=>__qaMap.gl.isStyleLoaded()&&__qaMap.geoLayers.size>0,{},{timeout:10000});}await p.waitForTimeout(700);await snap('01 Map and pins');
+if(process.env.QA_SATELLITE_FALLBACK==='1'){
+ if(!native)throw Error('Native engine expected');
+ await p.evaluate(()=>__qaMap.setView([35.7,139.7],13));await p.locator('#brandLogoCapsule').click();await p.locator('#toggleSettingsBtn').click();await p.locator('[data-map-style=satellite]').click();
+ await p.waitForFunction(()=>__qaMap.theme==='satellite'&&__qaMap.gl.loaded(),{},{timeout:10000});
+ const sample=()=>p.evaluate(async()=>{const data=await __qaMap.captureCanvas();const img=new Image();img.src=data;await img.decode();const canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;const c=canvas.getContext('2d');c.drawImage(img,0,0);return [...c.getImageData(Math.floor(img.width/2),Math.floor(img.height/2),1,1).data]});
+ const base=await sample();
+ await p.evaluate(()=>__qaMap.setView([35.7,139.7],19));await p.waitForTimeout(1800);const zoomed=await sample();
+ if(!satelliteRequests.some(r=>r.z>=15)||satelliteRequests.some(r=>r.blank!=='false'))throw Error('Expected missing requests with blankTile=false '+JSON.stringify(satelliteRequests));
+ const color=a=>a[1]>110&&a[1]>a[0]*2&&a[2]>65;
+ if(!color(base)||!color(zoomed))throw Error('Parent imagery disappeared: '+JSON.stringify({base,zoomed,requests:satelliteRequests}));
+ if(errors.length)throw Error(errors.join('; '));
+ console.log('PASS: missing high-resolution imagery preserves visible parent tiles at max zoom; '+JSON.stringify({base,zoomed}));await b.close();return;
+}
 if(process.env.QA_NATIVE_STARTUP==='1'){
  const engine=startupRequests.find(r=>r.path.endsWith('/maplibre-gl.mjs')),style=startupRequests.find(r=>r.host==='tiles.openfreemap.org'),countries=startupRequests.find(r=>r.host==='raw.githubusercontent.com');
  if(!engine||!style||!countries||Math.abs(engine.time-style.time)>300)throw Error('Engine and style requests did not overlap '+JSON.stringify({engine,style,countries}));
