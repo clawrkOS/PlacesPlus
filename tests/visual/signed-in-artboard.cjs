@@ -80,7 +80,7 @@ if(process.env.QA_SEASONAL_SNOW==='1'){
  await p.waitForTimeout(500);
  const next=await overlay.locator('.seasonal-flake').first().evaluate(f=>({y:f.getBoundingClientRect().y,transform:getComputedStyle(f).transform}));
  if(metrics.pointer!=='none'||metrics.aria!=='true'||metrics.flakes>(p.viewportSize().width<768?14:26)||metrics.flakes===0||next.y===metrics.position||!metrics.shape.includes('svg+xml')||next.transform===metrics.transform)throw Error('Snowflake shape, sizing, hit testing or motion failed '+JSON.stringify(metrics));
- const rotated=await p.evaluate(({a,b})=>{const x=new DOMMatrixReadOnly(a),y=new DOMMatrixReadOnly(b);return Math.abs(x.a-y.a)+Math.abs(x.b-y.b)>.005;},{a:metrics.transform,b:next.transform});
+ const rotated=await p.evaluate(({a,b})=>{const x=new DOMMatrixReadOnly(a),y=new DOMMatrixReadOnly(b);return !x.is2D&&!y.is2D&&(Math.abs(x.m13-y.m13)+Math.abs(x.m23-y.m23))>.005;},{a:metrics.transform,b:next.transform});
  if(!rotated)throw Error('Snowflakes do not rotate');
  const frameTiming=()=>p.evaluate(()=>new Promise(resolve=>{const times=[];function frame(t){times.push(t);if(times.length<45)requestAnimationFrame(frame);else{const gaps=times.slice(1).map((x,i)=>x-times[i]);resolve({mean:gaps.reduce((sum,x)=>sum+x,0)/gaps.length,max:Math.max(...gaps)})}}requestAnimationFrame(frame)}));
  const snowTiming=await frameTiming();

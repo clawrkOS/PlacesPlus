@@ -23,6 +23,10 @@
         flake.style.setProperty('--flake-opacity',(.53+(i*7%6)*.065).toFixed(2));
         flake.style.setProperty('--flake-angle',((i*47)%360)+'deg');
         flake.style.setProperty('--flake-spin',((i%2===0?1:-1)*(65+(i*13%90)))+'deg');
+        flake.style.setProperty('--flake-axis-x',(.35+(i*3%7)*.12).toFixed(2));
+        flake.style.setProperty('--flake-axis-y',((i%2===0?1:-1)*(.55+(i*5%5)*.1)).toFixed(2));
+        flake.style.setProperty('--flake-tilt',((i*31)%360)+'deg');
+        flake.style.setProperty('--flake-tumble',((i%2===0?1:-1)*(270+(i*23%120)))+'deg');
         fragment.append(flake);
       }
       overlay.append(fragment);
