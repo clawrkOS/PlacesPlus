@@ -14,6 +14,8 @@ export async function createMapFacade(L,defaultTheme='light'){
   constructor(container,options){
    super();this.container=typeof container==='string'?document.getElementById(container):container;this.options=options;this.layers=new Set();this.panes=new Map();this.geoLayers=new Set();this.theme=defaultTheme;this.themeGen=0;this.activePopup=null;this.hovered=null;this.ready=false;this.hoverFrame=0;this.hoverEvent=null;this.desktopHover=matchMedia('(min-width: 768px) and (hover: hover) and (pointer: fine)');
    this.gl=new GL.Map({container:this.container,style:initialStyle,center:lnglat(options.center),zoom:options.zoom-1,minZoom:options.minZoom-1,maxZoom:options.maxZoom-1,attributionControl:false,pitchWithRotate:false,dragRotate:false,touchPitch:false,maxPitch:0,renderWorldCopies:true});
+   // Wheel sensitivity is independent of the default trackpad and touch-pinch rates.
+   this.gl.scrollZoom.setWheelZoomRate(1/310);
    this.gl.touchZoomRotate.disableRotation();this.container.classList.add('places-gl-map','leaflet-container');this.container.dataset.mapEngine='maplibre';
    this.attributionControl={setPrefix:()=>this.attributionControl};this.credit=document.createElement('div');this.credit.className='leaflet-control-attribution places-gl-credit';this.container.append(this.credit);this.setCredits(defaultTheme);
    for(const type of ['movestart','moveend','zoom','zoomend','resize'])this.gl.on(type,e=>{if(type==='movestart')this.clearHover(e);this.fire(type,e)});

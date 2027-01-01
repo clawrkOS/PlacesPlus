@@ -60,6 +60,15 @@ if(process.env.AXE_AUDIT==='1' && /^(01 |02 |04 |06 |11a |11b |11d |13 |15 |16 |
 }
 const file=label.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png';await p.screenshot({path:path.join(out,file)});shots.push({label,file});}
 await p.goto(native?'http://placesplus.test/':'http://placesplus.test/?mapEngine=leaflet',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container');if(native){await p.waitForSelector('[data-map-engine=maplibre]',{timeout:8000});await p.waitForFunction(()=>__qaMap.gl.isStyleLoaded()&&__qaMap.geoLayers.size>0,{},{timeout:10000});}await p.waitForTimeout(700);await snap('01 Map and pins');
+if(process.env.QA_NATIVE_WHEEL==='1'){
+ if(!native)throw Error('Native engine expected');
+ const zoom=()=>p.evaluate(()=>__qaMap.getZoom());
+ const wheel=async()=>{await p.evaluate(()=>__qaMap.setView([36.15,138.2],6));await p.waitForTimeout(300);await p.mouse.move(800,450);const start=await zoom();for(let i=0;i<3;i++){await p.mouse.wheel(0,-120);await p.waitForTimeout(100);}await p.waitForTimeout(850);return (await zoom())-start;};
+ const tuned=await wheel();await p.evaluate(()=>__qaMap.gl.scrollZoom.setWheelZoomRate(1/450));const standard=await wheel();
+ if(!(tuned>standard*1.2))throw Error('Wheel gain too weak: '+tuned+' vs '+standard);
+ if(errors.length)throw Error(errors.join('; '));
+ console.log('PASS: mouse wheel zoom gain '+tuned.toFixed(3)+' vs '+standard.toFixed(3)+' zoom levels; '+(tuned/standard).toFixed(2)+'x');await b.close();return;
+}
 if(process.env.QA_NATIVE_PERFORMANCE==='1'){
  if(!native)throw Error('Native engine expected');
  const initial=await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'));
