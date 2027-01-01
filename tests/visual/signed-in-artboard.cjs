@@ -11,7 +11,7 @@ const chromium=process.env.QA_SERVERLESS_CHROME==='1'?(await import(require('url
 const native=process.env.QA_NATIVE==='1',nativeDir=process.env.QA_MAPLIBRE_DIR||'/tmp/places-maplibre-gl';
 const args=chromium?chromium.args:[];const launchArgs=native?[...args.filter(a=>!a.includes('disable-gpu')&&!a.includes('disable-webgl')&&!a.startsWith('--use-gl')&&!a.startsWith('--use-angle')),'--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']:args;
 const b=await pw.launch(chromium?{executablePath:await chromium.executablePath(),args:launchArgs,headless:true}:{headless:true,args:launchArgs});
-const c=await b.newContext({viewport:{width:Number(process.env.PHONE_W||390),height:Number(process.env.PHONE_H||844)},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+const c=await b.newContext({viewport:{width:Number(process.env.PHONE_W||390),height:Number(process.env.PHONE_H||844)},deviceScaleFactor:1,isMobile:Number(process.env.PHONE_W||390)<768,hasTouch:Number(process.env.PHONE_W||390)<768});
 await c.addInitScript(data=>{if(location.hostname==='placesplus.test')localStorage.setItem('places_plus_travel_data_v4',JSON.stringify(data));},fixture);
 if(process.env.QA_RESTORE_NO_FLASH==='1')await c.addInitScript(()=>{window.__qaLoginFlash=false;window.__qaLoadingSeen=false;window.__qaAllStars=false;window.__qaLastLit=0;window.__qaProgressBackwards=false;const check=()=>{const form=document.querySelector('[data-login]'),splash=document.getElementById('sessionLoadingGate'),account=document.getElementById('accountPopover');if(account&&getComputedStyle(account).visibility==='visible'&&document.body.classList.contains('access-locked'))window.__qaLoginFlash=true;if(splash&&getComputedStyle(splash).display!=='none'&&getComputedStyle(splash).visibility==='visible'){window.__qaLoadingSeen=true;const lit=splash.querySelectorAll('.is-filled').length;if(lit<window.__qaLastLit)window.__qaProgressBackwards=true;window.__qaLastLit=lit;if(lit===12)window.__qaAllStars=true;}requestAnimationFrame(check)};requestAnimationFrame(check)});
 await c.route('**/*',async r=>{
@@ -88,9 +88,21 @@ if(process.env.QA_FIXED_TOOLBAR==='1'){
  await p.setViewportSize({width:820,height:800});await p.waitForTimeout(300);await click('#topRightCountryToggleBtn');await p.locator('#spotNameInput').waitFor({state:'visible'});await p.waitForTimeout(350);
  const a=await sizes(),save=await p.locator('#inspectorSaveActions').boundingBox();if(save.x<a.rightDrawer.x||save.x+save.width>a.rightDrawer.right+.5)throw Error('Editor action clipped');
  await snap('01 Narrow desktop consistent controls');
- // Separate phone check: compact phone controls remain unchanged.
- await p.setViewportSize({width:390,height:844});await p.waitForTimeout(350);const phone=await sizes();if(phone.brand.width!==60||phone.places.width!==44||phone.search.width!==44)throw Error('Phone layout changed '+JSON.stringify(phone));
- if(errors.length)throw Error(errors.join('; '));console.log('PASS: fixed desktop toolbar across aspect ratios, aligned left rail, no right overlap, phone layout preserved '+JSON.stringify(results));await b.close();return;
+ // A mouse-operated window retains 50px targets after crossing the phone-width breakpoint.
+ for(const width of [767,680,560,559,480,390,320]){
+  await p.setViewportSize({width,height:844});await p.waitForTimeout(350);const small=await sizes();
+  const expected=width>=560?[220,114,50]:[68,50,50];
+  if([small.brand,small.places,small.search].some((el,i)=>el.width!==expected[i]||el.height!==50))throw Error('Narrow desktop controls shrank '+JSON.stringify({width,small}));
+  if(Math.abs(small.search.x-small.places.right-(width>=560?8:6))>1)throw Error('Search alignment changed '+JSON.stringify({width,small}));
+ }
+ await snap('02 Narrow mouse toolbar');
+ if(errors.length)throw Error(errors.join('; '));console.log('PASS: fixed desktop toolbar and 50px narrow-window controls across aspect ratios '+JSON.stringify(results));await b.close();return;
+}
+if(process.env.QA_TOUCH_TOOLBAR==='1'){
+ await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
+ const sizes=await p.evaluate(()=>[...['brandLogoCapsule','toggleSidebarBtn','topCountrySearchWrapper'].map(id=>{const r=document.getElementById(id).getBoundingClientRect();return [r.width,r.height]})]);
+ if(JSON.stringify(sizes)!==JSON.stringify([[60,44],[44,44],[44,44]])||errors.length)throw Error('Phone layout changed '+JSON.stringify({sizes,errors}));
+ console.log('PASS: actual touch-mode toolbar remains compact '+JSON.stringify(sizes));await b.close();return;
 }
 if(process.env.QA_PROFILE_LIBRARY==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));

@@ -1035,3 +1035,35 @@ body.access-locked .access-page-description{font-size:13px;line-height:1.5;color
  .profile-avatar{width:62px;height:62px;flex-basis:62px;}
  .profile-stat{min-height:88px;padding:10px;}
 }
+
+/* A narrow mouse-driven browser window is not a touch phone.
+   Preserve 50px control height; drop wordmarks only when space runs out. */
+@media(max-width:767px) and (any-hover:hover) and (any-pointer:fine){
+ :root{--mobile-dock-size:50px;--mobile-dock-brand:220px;--mobile-dock-gap:8px;--pointer-dock-places:114px;}
+ #brandLogoCapsule{width:var(--mobile-dock-brand);min-width:var(--mobile-dock-brand);height:50px;padding-inline:12px;gap:11px;}
+ #brandLogoCapsule #brandLogoIconWrap,#brandLogoCapsule #brandLogoIconSvg{width:28px;height:28px;}
+ #brandLogoWordmark{display:block!important;font-size:22px;}
+ #brandLogoCapsule .brand-menu-chevron{position:static;width:11px;height:11px;}
+ #toggleSidebarBtn{width:var(--pointer-dock-places);min-width:var(--pointer-dock-places);height:50px;border-radius:25px!important;padding-inline:12px;}
+ #toggleSidebarBtn .explore-dock-label{display:inline;}
+ #unifiedTopLeftDock #topCountrySearchWrapper:not(.expanded){
+  left:calc(var(--ui-left) + var(--mobile-dock-brand) + var(--pointer-dock-places) + 2 * var(--mobile-dock-gap))!important;
+  width:50px!important;height:50px!important;border-radius:25px!important;
+ }
+ #unifiedTopLeftDock #topCountrySearchWrapper.expanded:not(.has-query){height:50px!important;border-radius:25px!important;}
+ #topCountrySearchInner{flex-basis:48px;height:48px;}
+ #topCountrySearchTriggerBtn{width:48px;min-width:48px;height:48px;}
+ #mobileInspectorTrigger{min-width:50px;height:50px;border-radius:25px;}
+ #mainNavigationMenu{top:calc(var(--ui-top) + 58px);}
+ #clearMapFocusBtn.map-focus-pill{top:calc(var(--ui-top) + 58px);}
+}
+@media(max-width:559px) and (any-hover:hover) and (any-pointer:fine){
+ :root{--mobile-dock-brand:68px;--pointer-dock-places:50px;--mobile-dock-gap:6px;}
+ #brandLogoWordmark{display:none!important;}
+ #brandLogoCapsule{padding:0;gap:5px;}
+ #toggleSidebarBtn{padding:0;}
+ #toggleSidebarBtn .explore-dock-label{display:none;}
+}
+@media(max-width:319px) and (any-hover:hover) and (any-pointer:fine){
+ #mobileInspectorTrigger:has(#mobileInspectorBadge:not([hidden])){top:calc(var(--ui-top) + 58px);}
+}
