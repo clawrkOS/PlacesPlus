@@ -1182,10 +1182,21 @@
                     </button>
                 </div>
 
-                <label class="saved-library-view"><span>Browse</span><select id="savedSortSelect" class="glass-input" aria-label="Browse saved places">
-                    <optgroup label="Library"><option value="category">Categories</option><option value="countries">Countries</option><option value="collections">Collections</option></optgroup>
-                    <optgroup label="All places"><option value="name">Name A–Z</option><option value="favorites">Favorites first</option><option value="nearby">Nearest to map center</option></optgroup>
-                </select></label>
+                <div class="saved-library-view" id="savedLibraryView"><span>Browse</span>
+                    <button id="savedViewTrigger" type="button" class="glass-btn saved-view-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="savedViewMenu" aria-label="Browse saved places: Categories"><span id="savedViewLabel">Categories</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+                    <div id="savedViewMenu" class="saved-view-menu glass-surface" role="menu" aria-label="Browse saved places" hidden>
+                        <div role="group" aria-label="Library"><div class="saved-view-section" aria-hidden="true">Library</div>
+                            <button type="button" role="menuitemradio" aria-checked="true" tabindex="-1" data-saved-view="category"><span>Categories</span><i class="fa-solid fa-check" aria-hidden="true"></i></button>
+                            <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-saved-view="countries"><span>Countries</span><i class="fa-solid fa-check" aria-hidden="true"></i></button>
+                            <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-saved-view="collections"><span>Collections</span><i class="fa-solid fa-check" aria-hidden="true"></i></button>
+                        </div>
+                        <div role="group" aria-label="All places"><div class="saved-view-section" aria-hidden="true">All places</div>
+                            <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-saved-view="name"><span>Name A–Z</span><i class="fa-solid fa-check" aria-hidden="true"></i></button>
+                            <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-saved-view="favorites"><span>Favorites first</span><i class="fa-solid fa-check" aria-hidden="true"></i></button>
+                            <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-saved-view="nearby"><span>Nearest to map center</span><i class="fa-solid fa-check" aria-hidden="true"></i></button>
+                        </div>
+                    </div>
+                </div>
             </div>
 
         <!-- Inline Saved Places filters -->
@@ -3205,18 +3216,46 @@
                 });
             }
 
+            const savedViewControl=document.getElementById('savedLibraryView'),savedViewTrigger=document.getElementById('savedViewTrigger'),savedViewMenu=document.getElementById('savedViewMenu');
+            const savedViewOptions=[...savedViewMenu.querySelectorAll('[data-saved-view]')];
+            function closeSavedViewMenu(restoreFocus=false){
+                savedViewMenu.hidden=true;savedViewTrigger.setAttribute('aria-expanded','false');
+                if(restoreFocus)savedViewTrigger.focus({preventScroll:true});
+            }
+            function openSavedViewMenu(){
+                placesFilterPopover.classList.add('hidden');
+                savedViewMenu.hidden=false;savedViewTrigger.setAttribute('aria-expanded','true');
+                (savedViewOptions.find(b=>b.getAttribute('aria-checked')==='true')||savedViewOptions[0]).focus({preventScroll:true});
+            }
             function setSavedMode(mode,sort='category'){
                 savedBrowseMode=mode;savedSortMode=sort;
                 expandedSavedCategory=null;collapsedFilteredCategories.clear();
-                document.getElementById('savedSortSelect').value=mode==='places'?sort:mode;
+                const selected=mode==='places'?sort:mode;
+                for(const btn of savedViewOptions){
+                    const on=btn.dataset.savedView===selected;btn.setAttribute('aria-checked',String(on));
+                    if(on){const name=btn.querySelector('span').textContent;document.getElementById('savedViewLabel').textContent=name;savedViewTrigger.setAttribute('aria-label','Browse saved places: '+name);}
+                }
                 updatePlacesFilterIndicatorUI();renderBucketListSidebar();
                 document.getElementById('bucketListContainer').scrollTop=0;
             }
-            document.getElementById('savedSortSelect').addEventListener('change',event=>{
-                const view=event.target.value;
+            savedViewTrigger.addEventListener('click',()=>savedViewMenu.hidden?openSavedViewMenu():closeSavedViewMenu(true));
+            savedViewTrigger.addEventListener('keydown',event=>{if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();openSavedViewMenu();}});
+            savedViewOptions.forEach(btn=>btn.addEventListener('click',()=>{
+                const view=btn.dataset.savedView;closeSavedViewMenu(true);
                 if(view==='countries'||view==='collections')setSavedMode(view);
                 else setSavedMode('places',view);
+            }));
+            savedViewMenu.addEventListener('keydown',event=>{
+                const keys=['ArrowDown','ArrowUp','Home','End','Escape'];if(!keys.includes(event.key))return;
+                event.preventDefault();event.stopPropagation();
+                if(event.key==='Escape'){closeSavedViewMenu(true);return;}
+                const current=savedViewOptions.indexOf(document.activeElement),end=savedViewOptions.length-1;
+                const next=event.key==='Home'?0:event.key==='End'?end:event.key==='ArrowDown'?(current+1)%savedViewOptions.length:(current-1+savedViewOptions.length)%savedViewOptions.length;
+                savedViewOptions[next].focus({preventScroll:true});savedViewOptions[next].scrollIntoView({block:'nearest'});
             });
+            document.addEventListener('pointerdown',event=>{if(!savedViewMenu.hidden&&!savedViewControl.contains(event.target))closeSavedViewMenu();});
+            savedViewControl.addEventListener('focusout',event=>{if(!savedViewMenu.hidden&&!savedViewControl.contains(event.relatedTarget))closeSavedViewMenu();});
+            new MutationObserver(()=>{if(document.getElementById('bucketListSidebar').classList.contains('drawer-minimized'))closeSavedViewMenu();}).observe(document.getElementById('bucketListSidebar'),{attributes:true,attributeFilter:['class']});
             map.on('moveend',()=>{if(savedBrowseMode==='places'&&savedSortMode==='nearby'&&!document.getElementById('bucketListSidebar').classList.contains('drawer-minimized'))renderBucketListSidebar();});
 
             if (sidebarSearchInput) {
