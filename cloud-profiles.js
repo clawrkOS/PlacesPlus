@@ -105,17 +105,21 @@
         return result.signedUrl;
       }
       async function hydrate(data) {
-        const output=clone(data);
-        for(const spot of photoEntries(output)){
-          if (!Array.isArray(spot.photos)) continue;
-          for(let i=0;i<spot.photos.length;i++){
-            const src=spot.photos[i];
-            if(typeof src==='string' && src.startsWith(refPrefix)) {
-              // A temporary photo failure must not erase its stored reference.
-              try{spot.photos[i]=await signed(src.slice(refPrefix.length));}catch{}
-            }
+        const output=clone(data),refs=[];
+        for(const spot of photoEntries(output))if(Array.isArray(spot.photos)){
+          for(let i=0;i<spot.photos.length;i++){const src=spot.photos[i];if(typeof src==='string'&&src.startsWith(refPrefix))refs.push({spot,i,path:src.slice(refPrefix.length)});}
+        }
+        const paths=[...new Set(refs.map(r=>r.path))],resolved=new Map(),bucket=client.storage.from('place-photos');
+        // Batch signed URLs where the SDK supports it, instead of waiting for
+        // every saved image sequentially before revealing the approved map.
+        if(typeof bucket.createSignedUrls==='function'){
+          for(let i=0;i<paths.length;i+=50){
+            try{const rows=unwrap(await bucket.createSignedUrls(paths.slice(i,i+50),3600));for(const row of rows||[])if(row.path&&row.signedUrl){resolved.set(row.path,row.signedUrl);photoRefs.set(row.signedUrl,row.path);}}catch{}
           }
         }
+        const missing=paths.filter(path=>!resolved.has(path));
+        for(let i=0;i<missing.length;i+=6)await Promise.all(missing.slice(i,i+6).map(async path=>{try{resolved.set(path,await signed(path));}catch{}}));
+        for(const {spot,i,path} of refs)if(resolved.has(path))spot.photos[i]=resolved.get(path);
         return output;
       }
       async function flush() {
@@ -405,7 +409,7 @@
         }catch(e){fail(e);}
       });
       async function init(){
-        if(!config.url||!config.publishableKey){setStatus('Cloud profiles not connected yet. Your local places are unchanged.');login.hidden=true;return;}
+        if(!config.url||!config.publishableKey){setStatus('Cloud profiles not connected yet. Your local places are unchanged.');login.hidden=true;hooks.authReady?.();return;}
         try{
           const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
           client=createClient(config.url,config.publishableKey);
@@ -413,6 +417,7 @@
           const {session}=unwrap(await client.auth.getSession());
           if(session)await connect(session.user);
           else setStatus('Sign in or request an account. Your local places stay unchanged.');
+          hooks.authReady?.();
           function refreshVisibleAccount(){
             if(document.hidden)return;
             if(user)Promise.all([refreshRemote(),refreshInbox(),refreshRequests()]).catch(fail);
@@ -421,7 +426,7 @@
           setInterval(refreshVisibleAccount,15000);
           document.addEventListener('visibilitychange',refreshVisibleAccount);
           window.addEventListener('online',()=>{if(user){flush();refreshRemote().catch(fail);}});
-        }catch(e){fail(e);}
+        }catch(e){fail(e);hooks.authReady?.();}
       }
       init();
       return controller;

@@ -13,6 +13,7 @@ const args=chromium?chromium.args:[];const launchArgs=native?[...args.filter(a=>
 const b=await pw.launch(chromium?{executablePath:await chromium.executablePath(),args:launchArgs,headless:true}:{headless:true,args:launchArgs});
 const c=await b.newContext({viewport:{width:Number(process.env.PHONE_W||390),height:Number(process.env.PHONE_H||844)},deviceScaleFactor:1,isMobile:true,hasTouch:true});
 await c.addInitScript(data=>{if(location.hostname==='placesplus.test')localStorage.setItem('places_plus_travel_data_v4',JSON.stringify(data));},fixture);
+if(process.env.QA_RESTORE_NO_FLASH==='1')await c.addInitScript(()=>{window.__qaLoginFlash=false;window.__qaLoadingSeen=false;const check=()=>{const form=document.querySelector('[data-login]'),splash=document.getElementById('sessionLoadingGate'),account=document.getElementById('accountPopover');if(account&&getComputedStyle(account).visibility==='visible'&&document.body.classList.contains('access-locked'))window.__qaLoginFlash=true;if(splash&&getComputedStyle(splash).display!=='none'&&getComputedStyle(splash).visibility==='visible')window.__qaLoadingSeen=true;requestAnimationFrame(check)};requestAnimationFrame(check)});
 await c.route('**/*',async r=>{
  const u=new URL(r.request().url()), p=u.pathname, h=u.hostname;
  let f;
@@ -37,12 +38,12 @@ await c.route('**/*',async r=>{
  else if(h==='tile.openstreetmap.org'||h.includes('cartocdn.com')||h.includes('arcgisonline.com'))return r.fulfill({contentType:'image/png',body:emptyTile});
  else if(h==='cdn.jsdelivr.net'&&p.includes('supabase-js'))return r.fulfill({contentType:'application/javascript',headers:{'access-control-allow-origin':'*'},body:`
  const data=${JSON.stringify(fixture)};
- const loginWall=${process.env.QA_LOGIN_WALL==='1'};
+ const loginWall=${process.env.QA_LOGIN_WALL==='1'};const restoreSlow=${process.env.QA_RESTORE_NO_FLASH==='1'};
  const me={id:'qa-me',username:'qa_owner',display_name:'QA owner',email:'qa@fixture.invalid'}, friend={id:'qa-friend',username:'qa_friend',display_name:'QA friend'};
  const profiles=[me,friend];
  const shared={countries:{France:data.countries.France},customCategories:[]};
  function query(table){let filters={};const q={select:()=>q,eq:(k,v)=>(filters[k]=v,q),neq:(k,v)=>(filters.not=v,q),order:()=>q,maybeSingle:async()=>({data:table==='profiles'?(loginWall&&!window.__qaApproved?null:me):table==='travel_data'?{data:window.__qaRemoteData||data,revision:window.__qaRemoteRevision||1}:null,error:null}),then(resolve){let rows=table==='profiles'?profiles.filter(p=>p.id!==filters.not):table==='place_shares'?[{id:'qa-share',title:'Weekend museums',sender_id:friend.id,recipient_id:me.id,payload:shared,created_at:'2026-12-30T12:00:00Z'}]:table==='account_requests'?[{user_id:'qa-pending',username:'qa_pending',display_name:'QA pending'}]:[];return Promise.resolve({data:rows,error:null}).then(resolve);}};return q;}
- export const createClient=()=>({auth:{getSession:async()=>({data:{session:loginWall?null:{user:me}},error:null}),signInWithPassword:async()=>({data:{user:me},error:null}),signOut:async()=>({data:{},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},from:query,storage:{from:()=>({upload:async(path)=>({data:{path},error:null}),createSignedUrl:async(path)=>({data:{signedUrl:'https://qa-storage.invalid/'+path},error:null})})},rpc:async(name)=>name==='save_travel_data'&&window.__qaConflict?{data:null,error:{message:'SYNC_CONFLICT'}}:{data:name==='request_places_access'?'pending':name==='is_places_admin',error:null}});
+ export const createClient=()=>({auth:{getSession:async()=>{if(restoreSlow)await new Promise(r=>setTimeout(r,1200));return{data:{session:loginWall?null:{user:me}},error:null}},signInWithPassword:async()=>({data:{user:me},error:null}),signOut:async()=>({data:{},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},from:query,storage:{from:()=>({upload:async(path)=>({data:{path},error:null}),createSignedUrl:async(path)=>({data:{signedUrl:'https://qa-storage.invalid/'+path},error:null})})},rpc:async(name)=>name==='save_travel_data'&&window.__qaConflict?{data:null,error:{message:'SYNC_CONFLICT'}}:{data:name==='request_places_access'?'pending':name==='is_places_admin',error:null}});
  `});
  if(f&&fs.existsSync(f)&&fs.statSync(f).isFile())return r.fulfill({path:f,contentType:type(f),headers:{'access-control-allow-origin':'*'}});
  return r.abort();
@@ -58,6 +59,13 @@ const file=label.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png';await p.screen
 await p.goto(native?'http://placesplus.test/':'http://placesplus.test/?mapEngine=leaflet',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container',{state:'attached'});if(native)await p.waitForSelector('[data-map-engine=maplibre]',{state:'attached',timeout:8000});await p.locator('[data-account]').waitFor({state:'attached'});await p.waitForTimeout(1000);
 const click=sel=>p.locator(sel).click({timeout:4000});
 const inspectorTrigger=Number(process.env.PHONE_W||390)<768?'#mobileInspectorTrigger':'#topRightCountryToggleBtn';
+if(process.env.QA_RESTORE_NO_FLASH==='1'){
+ await p.waitForFunction(()=>!document.body.classList.contains('access-locked'),{},{timeout:12000});
+ if(await p.evaluate(()=>window.__qaLoginFlash||!window.__qaLoadingSeen||document.body.classList.contains('access-checking')))throw Error('Login flash or loading barrier missing');
+ await p.reload();await p.waitForFunction(()=>!document.body.classList.contains('access-locked'),{},{timeout:12000});
+ if(await p.evaluate(()=>window.__qaLoginFlash||!window.__qaLoadingSeen||document.body.classList.contains('access-checking')))throw Error('Login flash after refresh');
+ if(errors.length)throw Error(errors.join('; '));console.log('PASS: approved session restores on first load and refresh; neutral loading state visible, sign-in never shown.');await b.close();return;
+}
 if(process.env.QA_PHOTO_FALLBACK==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('access-locked'));
  await click('#toggleSidebarBtn');await click('[data-sidebar-open-country="Japan"]');

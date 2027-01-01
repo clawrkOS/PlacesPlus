@@ -7,9 +7,13 @@
     <style>
       /* Locked before JavaScript executes, so saved data never flashes on sign-in. */
       body.access-locked{background:#121814}
-      body.access-locked main > :not(#accountPopover):not(#toastNotification),body.access-locked main > :not(#accountPopover):not(#toastNotification) *{visibility:hidden!important;pointer-events:none!important}
+      body.access-locked main > :not(#accountPopover):not(#toastNotification):not(#sessionLoadingGate),body.access-locked main > :not(#accountPopover):not(#toastNotification):not(#sessionLoadingGate) *{visibility:hidden!important;pointer-events:none!important}
       body.access-locked #accountPopover{visibility:visible!important;opacity:1!important;pointer-events:auto!important;transform:none!important}
       body.access-locked #closeAccountPopoverBtn{display:none!important}
+      #sessionLoadingGate{display:none}
+      body.access-checking #sessionLoadingGate{display:grid!important;position:fixed;inset:0;place-content:center;gap:12px;text-align:center;background:#121814;color:#dce6da;z-index:1600;visibility:visible!important;pointer-events:auto!important;font:500 14px system-ui,sans-serif}
+      body.access-checking #sessionLoadingGate *{visibility:visible!important}
+      body.access-checking #accountPopover,body.access-checking #accountPopover *{visibility:hidden!important;pointer-events:none!important}
     </style>
 
     <!-- Tailwind utilities compiled locally; see UI_BUILD.md. -->
@@ -927,10 +931,11 @@
         }
     </style>
 </head>
-<body class="access-locked bg-[#0b0f0c] text-[#dbdbdb] h-screen w-screen overflow-hidden select-none">
+<body class="access-locked access-checking bg-[#0b0f0c] text-[#dbdbdb] h-screen w-screen overflow-hidden select-none">
 
     <!-- Full-Bleed 100vw x 100vh Interactive World Map -->
     <main class="relative w-screen h-screen overflow-hidden">
+        <div id="sessionLoadingGate" role="status" aria-live="polite"><strong>Places Plus</strong><span>Restoring your session…</span></div>
         <div id="worldMap"><div id="countryHoverLabel" aria-hidden="true"><span></span></div></div>
         <button id="clearMapFocusBtn" type="button" class="glass-surface map-focus-pill" hidden aria-label="Show all saved map pins">
             <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><span id="mapFocusLabel"></span><span class="map-focus-clear" aria-hidden="true">×</span>
@@ -2534,6 +2539,7 @@
             function syncAccountEditingUI(active){
                 const wasLocked=document.body.classList.contains('access-locked');
                 document.body.classList.toggle('access-locked',!active);
+                if(active)document.body.classList.remove('access-checking');
                 if(!active){
                     closeNavigationMenu();
                     sidebar.classList.add('drawer-minimized');settingsPopover.classList.add('drawer-minimized');
@@ -5475,11 +5481,13 @@
                 notify: showToast,
                 replace: data => { appData = data; resetSpotForm(); renderSavedData(); },
                 mode: active => {syncAccountEditingUI(active);},
+                authReady: () => {document.body.classList.remove('access-checking');},
                 openSettings: () => {
                     if (accountPopover.classList.contains('drawer-minimized')) toggleAccountBtn.click();
                 }
             }) || null;
             syncAccountEditingUI(!!cloudController?.active());
+            if(!cloudController)document.body.classList.remove('access-checking');
         });
     </script>
 </body>
