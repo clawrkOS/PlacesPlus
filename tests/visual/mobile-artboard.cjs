@@ -64,6 +64,12 @@ if(process.env.AXE_AUDIT==='1' && /^(01 |02 |04 |06 |11a |11b |11d |13 |15 |16 |
 }
 const file=label.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png';await p.screenshot({path:path.join(out,file)});shots.push({label,file});}
 await p.goto(native?'http://placesplus.test/':'http://placesplus.test/?mapEngine=leaflet',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container',{state:'attached'});if(native){await p.waitForSelector('[data-map-engine=maplibre]',{state:'attached',timeout:8000});if(process.env.QA_GUEST!=='1')await p.waitForFunction(()=>__qaMap.gl.isStyleLoaded()&&__qaMap.geoLayers.size>0,{},{timeout:15000});}await p.waitForTimeout(700);await snap('01 Map and pins');
+if(process.env.QA_FAVORITE_BADGE==='1'){
+ await p.evaluate(()=>__qaMap.setView([35.6584,139.7454],14,{animate:false}));await p.waitForTimeout(300);const pin=p.locator('.places-gl-pin[title="Tokyo Tower"]');await pin.waitFor({state:'visible'});const badge=await pin.locator('.place-pin-star').evaluate(el=>{const b=el.getBoundingClientRect(),v=el.querySelector('svg').getBoundingClientRect(),d=el.parentElement.querySelector('.place-pin-disc').getBoundingClientRect();return {width:b.width,height:b.height,offsetX:(b.left+b.right-v.left-v.right)/2,offsetY:(b.top+b.bottom-v.top-v.bottom)/2,radius:getComputedStyle(el).borderRadius,edgeDistance:Math.hypot((b.left+b.right-d.left-d.right)/2,(b.top+b.bottom-d.top-d.bottom)/2),discRadius:d.width/2}});
+ if(Math.abs(badge.width-badge.height)>.2||Math.abs(badge.offsetX)>.5||Math.abs(badge.offsetY)>.5||badge.radius!=='50%'||Math.abs(badge.edgeDistance-badge.discRadius)>2)throw Error('Favorite badge geometry '+JSON.stringify(badge));
+ await pin.click();await p.locator('.places-gl-popup .spot-popup-card').waitFor({state:'visible'});const maps=p.locator('.places-gl-popup a').filter({hasText:'Open in Maps'});if(await maps.getAttribute('target')==='_blank')throw Error('Maps still opens new tab');
+ await snap('02 Favorite pin badge and direct Maps link');if(errors.length)throw Error(errors.join('; '));console.log('PASS: circular, centered star bracket and direct same-tab Maps link '+JSON.stringify(badge));await b.close();return;
+}
 if(process.env.QA_ALL_RAILS==='1'){
  const results=[];
  for(const width of [1920,1280,1024,820]){

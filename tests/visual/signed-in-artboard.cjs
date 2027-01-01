@@ -28,6 +28,10 @@ await c.route('**/*',async r=>{
  else if(h==='fonts.gstatic.com')f=path.join(n,'@fontsource/inter/files/inter-latin-'+p.match(/(\d+)\.woff2/)?.[1]+'-normal.woff2');
  else if(h==='raw.githubusercontent.com')return r.fulfill({contentType:'application/json',body:JSON.stringify(world),headers:{'access-control-allow-origin':'*'}});
  else if(h==='nominatim.openstreetmap.org')return r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify([{name:'Tokyo Tower',display_name:'Tokyo Tower, Minato, Tokyo, Japan',lat:'35.6584',lon:'139.7454',class:'man_made',type:'tower',addresstype:'man_made',address:{country:'Japan',country_code:'jp',state:'Tokyo'},extratags:{'man_made':'tower'}}])});
+ else if(h==='commons.wikimedia.org'&&process.env.QA_PHOTO_FALLBACK==='1'){
+   const photo=(title,id)=>({title:'File:'+title+'.jpg',imageinfo:[{mime:'image/jpeg',thumburl:'https://qa-storage.invalid/'+id+'.png',descriptionurl:'https://commons.wikimedia.org/wiki/File:'+id+'.jpg',extmetadata:{ObjectName:{value:title},LicenseShortName:{value:'CC BY-SA 4.0'},LicenseUrl:{value:'https://creativecommons.org/licenses/by-sa/4.0/'},Artist:{value:'Fixture photographer'}}}]});
+   return r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({query:{pages:{1:photo('Kiyosumi Coffee storefront','coffee'),2:photo('Nearby neighborhood street','street')}}})});
+ }
  else if(h==='api.openverse.org')return r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{"results":[]}'});
  else if(h==='qa-storage.invalid')return r.fulfill({contentType:'image/png',body:emptyTile,headers:{'access-control-allow-origin':'*'}});
  else if(h==='tile.openstreetmap.org'||h.includes('cartocdn.com')||h.includes('arcgisonline.com'))return r.fulfill({contentType:'image/png',body:emptyTile});
@@ -54,6 +58,19 @@ const file=label.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png';await p.screen
 await p.goto(native?'http://placesplus.test/':'http://placesplus.test/?mapEngine=leaflet',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container',{state:'attached'});if(native)await p.waitForSelector('[data-map-engine=maplibre]',{state:'attached',timeout:8000});await p.locator('[data-account]').waitFor({state:'attached'});await p.waitForTimeout(1000);
 const click=sel=>p.locator(sel).click({timeout:4000});
 const inspectorTrigger=Number(process.env.PHONE_W||390)<768?'#mobileInspectorTrigger':'#topRightCountryToggleBtn';
+if(process.env.QA_PHOTO_FALLBACK==='1'){
+ await p.waitForFunction(()=>!document.body.classList.contains('access-locked'));
+ await click('#toggleSidebarBtn');await click('[data-sidebar-open-country="Japan"]');
+ await click('[data-spot-card="qa-coffee"] [data-card-actions] summary');await click('[data-edit-spot="qa-coffee"]');
+ const initial=await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'));
+ await click('#autoFetchSpotPhotosBtn');await p.waitForFunction(()=>document.getElementById('photoCountLabel').textContent==='1 of 3'&&!document.getElementById('photoSuggestionPicker').hidden,{},{timeout:20000});
+ if(await p.locator('#photoSuggestionGrid button').count()!==1)throw Error('Uncertain nearby match should remain separate');
+ await p.locator('#photoSuggestionGrid button').click();await p.waitForFunction(()=>document.getElementById('photoCountLabel').textContent==='2 of 3');
+ const credits=await p.locator('#spotPhotoCredits').textContent();if(!credits.includes('Wikimedia Commons'))throw Error('Missing provider attribution');
+ if(await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'))!==initial)throw Error('Find photos changed existing stored places');
+ await click('#cancelEditSpotBtn');
+ if(errors.length)throw Error(errors.join('; '));console.log('PASS: old saved place receives confident Commons photo; nearby image requires explicit selection; no data saved.');await b.close();return;
+}
 if(process.env.QA_LOGIN_WALL==='1'){
  const login=p.locator('[data-login]');await login.waitFor({state:'visible'});
  const locked=async()=>p.evaluate(()=>document.body.classList.contains('access-locked')&&getComputedStyle(document.getElementById('worldMap')).visibility==='hidden'&&getComputedStyle(document.getElementById('brandLogoCapsule')).visibility==='hidden'&&getComputedStyle(document.getElementById('closeAccountPopoverBtn')).display==='none');
