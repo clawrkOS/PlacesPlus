@@ -6300,15 +6300,17 @@
         const fine=matchMedia('(hover:hover) and (pointer:fine)'),reduced=matchMedia('(prefers-reduced-motion:reduce)');
         const primary='#brandLogoCapsule,#toggleSidebarBtn,#topCountrySearchWrapper:not(.has-query),#mapToolsTrigger:not([aria-expanded=true]),#rightPanelDock #topRightCountryToggleBtn,#rightPanelDock #mobileInspectorTrigger,#clearMapFocusBtn';
         const panel='#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer,#worldProgressModal .profile-page,#mapToolsHub,#mapToolsPanel,#placesChoiceMenu,.saved-view-menu,#mainNavigationMenu,#quickPinPopover,#topCountrySearchWrapper.has-query,#worldMap .leaflet-popup-content-wrapper';
+        const card='#bucketListContainer .saved-discovery-row,#bucketListContainer .country-library-main,#bucketListContainer .saved-folder-toggle,#bucketListContainer .saved-collection-toggle,#inspectorSpotsList [data-spot-card]';
         const secondary='.glass-btn.rounded-full,#addSpotForm .add-map-pick,#pickCoordsOnMapBtn,#categoryPickerBtn,#spotStarredToggleBtn,#spotVisitedToggleBtn,#inspectorFooterFocusMapBtn,#inspectorFooterToggleTabBtn,#inspectorFooterCancelBtn,#cancelEditSpotBtn,#closeInspectorBtn,#shareCurrentCountryBtn,#mapToolsPanel .mtp-close,#mapToolsHub .tools-hub-header-action';
         let active=null,pending=null,frame=0;
-        const clear=()=>{if(active){active.removeAttribute('data-glass-light');for(const key of ['--glass-light-x','--glass-light-y','--glass-light-alpha'])active.style.removeProperty(key);active=null;}};
+        const clear=()=>{if(active){active.removeAttribute('data-glass-light');for(const key of ['--glass-light-x','--glass-light-y','--glass-light-alpha','--glass-pointer-x','--glass-pointer-y','--glass-face-alpha'])active.style.removeProperty(key);active=null;}};
         const reset=()=>{if(frame)cancelAnimationFrame(frame);frame=0;pending=null;clear();};
         const paint=()=>{frame=0;const event=pending;pending=null;if(!event||!fine.matches||reduced.matches||document.body.classList.contains('solid-mode')){clear();return;}
             const target=event.target instanceof Element?event.target:null;
             if(!target){clear();return;}
             let el=target.closest(primary),kind='primary';
             if(!el){el=target.closest(secondary);kind='secondary';}
+            if(!el){el=target.closest(card);kind='card';}
             if(!el){el=target.closest(panel);kind='panel';}
             if(!el){clear();return;}
             const r=el.getBoundingClientRect(),x=event.clientX-r.left,y=event.clientY-r.top;
@@ -6320,7 +6322,10 @@
             if(active!==el){clear();active=el;el.setAttribute('data-glass-light',kind);}
             el.style.setProperty('--glass-light-x',(1+(dx-1)*proximity).toFixed(2)+'px');
             el.style.setProperty('--glass-light-y',(2+(dy-2)*proximity).toFixed(2)+'px');
-            el.style.setProperty('--glass-light-alpha',((kind==='primary'?.225:kind==='secondary'?.15:.15)+.035*proximity).toFixed(3));
+            el.style.setProperty('--glass-light-alpha',((kind==='primary'?.225:kind==='secondary'?.15:kind==='card'?.11:.15)+.035*proximity).toFixed(3));
+            el.style.setProperty('--glass-pointer-x',x.toFixed(1)+'px');
+            el.style.setProperty('--glass-pointer-y',y.toFixed(1)+'px');
+            el.style.setProperty('--glass-face-alpha',((kind==='primary'?.085:kind==='secondary'?.07:.055)+.02*proximity).toFixed(3));
         };
         document.addEventListener('pointermove',event=>{if(event.pointerType!=='mouse'||!fine.matches||reduced.matches||document.body.classList.contains('solid-mode')){reset();return;}pending={target:event.target,clientX:event.clientX,clientY:event.clientY};if(!frame)frame=requestAnimationFrame(paint);},{passive:true});
         document.documentElement.addEventListener('pointerleave',reset);
