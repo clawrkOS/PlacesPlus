@@ -649,7 +649,6 @@ body:not(.solid-mode) button.glass-surface:hover {
 
 #worldProgressModal [role=region]:focus-visible{outline:2px solid var(--accent-soft);outline-offset:-2px;border-radius:8px;}
 @media(max-width:360px) and (min-height:620px){
- body:not(.mobile-keyboard-open) #bucketListSidebar:has(#placesFilterPopover:not(.hidden)){max-height:min(84dvh,calc(100dvh - var(--ui-top) - 58px))!important;}
  #bucketListSidebar #placesFilterPopover:not(.hidden){max-height:min(310px,calc(84dvh - 265px));}
 }
 
@@ -900,3 +899,34 @@ body.raster-dark-fallback #worldMap .leaflet-tile-pane{filter:invert(100%) hue-r
    visibility:hidden;pointer-events:none;
  }
 }
+
+
+/* Informational phone pages use the full safe-area canvas. Map-related
+   editing keeps half the screen free for the map itself. */
+@media(max-width:767px){
+ body:not(.mobile-keyboard-open) :is(#bucketListSidebar,#settingsPopover,#accountPopover){
+   top:var(--ui-top)!important;
+   bottom:var(--ui-bottom)!important;
+   height:auto!important;
+   max-height:none!important;
+ }
+ :is(#bucketListSidebar,#settingsPopover,#accountPopover):not(.drawer-minimized){z-index:1250!important;}
+ body:has(#bucketListSidebar:not(.drawer-minimized),#settingsPopover:not(.drawer-minimized),#accountPopover:not(.drawer-minimized)) :is(#unifiedTopLeftDock,#mobileInspectorTrigger){
+   visibility:hidden!important;pointer-events:none!important;
+ }
+ body.mobile-keyboard-open :is(#bucketListSidebar,#settingsPopover,#accountPopover){
+   top:calc(var(--mobile-visual-top,0px) + 8px)!important;
+   height:auto!important;
+ }
+ #worldProgressModal>div{max-width:none;max-height:100%!important;height:100%;}
+ #worldProgressModal .overflow-y-auto{flex:1;min-height:0;}
+ body:not(.mobile-keyboard-open) #countryInspectorDrawer.is-place-editor:not(.is-minimized){
+   height:min(54dvh,calc(100dvh - var(--ui-top) - 62px - var(--ui-bottom)))!important;
+   max-height:min(54dvh,calc(100dvh - var(--ui-top) - 62px - var(--ui-bottom)))!important;
+ }
+}
+
+/* A 50% radius is elliptical for a non-square logo pill. Keep the end cap
+   radius at exactly half the actual control height at each breakpoint. */
+#brandLogoCapsule{border-radius:25px!important;}
+@media(max-width:767px){#brandLogoCapsule{border-radius:calc(var(--mobile-dock-size) / 2)!important;}}

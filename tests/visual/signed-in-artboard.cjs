@@ -53,6 +53,13 @@ const file=label.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png';await p.screen
 await p.goto(native?'http://placesplus.test/':'http://placesplus.test/?mapEngine=leaflet',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container');if(native)await p.waitForSelector('[data-map-engine=maplibre]',{timeout:8000});await p.locator('[data-account]').waitFor({state:'attached'});await p.waitForTimeout(1000);
 const click=sel=>p.locator(sel).click({timeout:4000});
 const inspectorTrigger=Number(process.env.PHONE_W||390)<768?'#mobileInspectorTrigger':'#topRightCountryToggleBtn';
+if(process.env.QA_HALF_EDITOR==='1'){
+ await click(inspectorTrigger);await p.locator('#spotNameInput').waitFor({state:'visible'});await p.waitForTimeout(400);
+ const r=await p.evaluate(()=>{const sheet=document.getElementById('countryInspectorDrawer').getBoundingClientRect(),save=document.getElementById('inspectorSaveActions').getBoundingClientRect(),info=document.getElementById('mapCreditsShortcut');return{screen:innerHeight,top:sheet.top,height:sheet.height,bottom:sheet.bottom,saveTop:save.top,saveBottom:save.bottom,infoHidden:getComputedStyle(info).visibility==='hidden'}});
+ if(r.height/r.screen<.47||r.height/r.screen>.56||r.saveBottom>r.bottom+1||r.saveTop<r.top||!r.infoHidden)throw Error('Editor not a half-height map sheet '+JSON.stringify(r));
+ await p.locator('#spotNameInput').fill('Unsaved QA');await p.locator('#closeInspectorBtn').click();await click(inspectorTrigger);if(await p.locator('#spotNameInput').inputValue()!=='Unsaved QA')throw Error('Draft not preserved');
+ console.log('PASS: half-height editor with visible Save and preserved draft '+JSON.stringify(r));await b.close();return;
+}
 await click('#brandLogoCapsule');await click('#toggleAccountBtn');await p.locator('[data-account-tab=identity]').waitFor({state:'visible'});await snap('21 Signed-in account');await click('[data-account-tab=sharing]');await p.locator('[data-inbox-count]').waitFor({state:'visible'});
 await p.locator('[data-inbox] details summary').click();await p.locator('[data-inbox] details[open]').waitFor();
 await p.evaluate(()=>window.__qaInboxNode=document.querySelector('[data-inbox] article'));

@@ -64,6 +64,19 @@ if(process.env.AXE_AUDIT==='1' && /^(01 |02 |04 |06 |11a |11b |11d |13 |15 |16 |
 }
 const file=label.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png';await p.screenshot({path:path.join(out,file)});shots.push({label,file});}
 await p.goto(native?'http://placesplus.test/':'http://placesplus.test/?mapEngine=leaflet',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container');if(native){await p.waitForSelector('[data-map-engine=maplibre]',{timeout:8000});await p.waitForFunction(()=>__qaMap.gl.isStyleLoaded()&&__qaMap.geoLayers.size>0,{},{timeout:10000});}await p.waitForTimeout(700);await snap('01 Map and pins');
+if(process.env.QA_FULL_PHONE_PAGES==='1'){
+ const wait=()=>p.waitForTimeout(350);
+ const dims=async(id)=>{await wait();const r=await p.evaluate(id=>{const panel=document.getElementById(id),b=panel.getBoundingClientRect(),dock=document.getElementById('unifiedTopLeftDock').getBoundingClientRect(),style=getComputedStyle(panel);return{width:innerWidth,height:innerHeight,left:b.left,right:innerWidth-b.right,top:b.top,bottom:innerHeight-b.bottom,panelHeight:b.height,dockBottom:dock.bottom,topRule:parseFloat(style.top),bottomRule:parseFloat(style.bottom),leftRule:parseFloat(style.left),rightRule:parseFloat(style.right)}},id);if(Math.abs(r.top-r.topRule)>1||Math.abs(r.bottom-r.bottomRule)>1||Math.abs(r.left-r.leftRule)>1||Math.abs(r.right-r.rightRule)>1||r.panelHeight<r.height*.90)throw Error('Phone page not full available screen: '+JSON.stringify(r));return r;};
+ const results=[];
+ for(const [width,height] of [[390,844],[320,568]]){
+ await p.setViewportSize({width,height});await wait();
+ const capsule=await p.locator('#brandLogoCapsule').evaluate(el=>({height:el.getBoundingClientRect().height,radius:parseFloat(getComputedStyle(el).borderTopLeftRadius)}));if(Math.abs(capsule.height/2-capsule.radius)>0.25)throw Error('Elliptical brand cap '+JSON.stringify(capsule));
+ await p.locator('#toggleSidebarBtn').click();results.push(await dims('bucketListSidebar'));await p.locator('#closeSidebarMobileBtn').click();await wait();
+ await p.locator('#brandLogoCapsule').click();await p.locator('#toggleSettingsBtn').click();results.push(await dims('settingsPopover'));await p.locator('#closeSettingsPopoverBtn').click();await wait();
+ await p.locator('#brandLogoCapsule').click();await p.locator('#toggleAccountBtn').click();results.push(await dims('accountPopover'));await p.locator('#closeAccountPopoverBtn').click();await wait();
+ }
+ console.log('PASS: full available safe-area height for all phone pages '+JSON.stringify(results));await b.close();return;
+}
 if(process.env.QA_MOBILE_CREDITS_LAYOUT==='1'){
  const button=p.locator('#mapCreditsShortcut');
  for(const width of [390,320]){await p.setViewportSize({width,height:844});await p.waitForTimeout(250);await button.waitFor({state:'visible'});const overlap=await p.evaluate(()=>{const icon=document.querySelector('#mapCreditsShortcut').getBoundingClientRect();return ['unifiedTopLeftDock','mobileInspectorTrigger'].some(id=>{const el=document.getElementById(id),r=el.getBoundingClientRect();return getComputedStyle(el).visibility==='visible'&&icon.left<r.right&&icon.right>r.left&&icon.top<r.bottom&&icon.bottom>r.top})});if(overlap)throw Error('Icon overlaps phone toolbar');
