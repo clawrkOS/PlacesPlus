@@ -167,7 +167,7 @@ if(process.env.QA_PROFILE_LIBRARY==='1'){
  const openProfile=async()=>{if(await p.locator('#bucketListSidebar').evaluate(el=>!el.classList.contains('drawer-minimized')))await click('#closeSidebarMobileBtn');await click('#brandLogoCapsule');await click('#openWorldProgressModalBtn');};
  await click('#toggleSidebarBtn');await p.waitForTimeout(350);
  if(await count()!==0||await p.locator('[data-saved-group]').count()!==3||await p.locator('#statTotalPinsCount').textContent()!=='4')throw Error('Default category folders missing saved data');
- if(await p.locator('#exploreSavedControls button:visible').count()!==2||!await p.locator('#savedViewTrigger').isVisible())throw Error('Unnecessary controls visible');
+ if(await p.locator('#exploreSavedControls button:visible').count()!==3||!await p.locator('#savedViewTrigger').isVisible())throw Error('Unnecessary controls visible');
  await snap('01 Category folder library');
  await click('[data-saved-group=sight]');if(await count()!==2||!(await p.locator('#showFilteredMapBtn').textContent()).includes('2 pins'))throw Error('Folder expansion or scoped map failed');
  await click('[data-saved-group=cafe]');if(await count()!==1||await p.locator('[data-saved-group=sight]').getAttribute('aria-expanded')!=='false')throw Error('More than one category opened');
@@ -175,8 +175,8 @@ if(process.env.QA_PROFILE_LIBRARY==='1'){
  await click('#savedViewTrigger');await click('[data-saved-view=name]');if((await names())[0]!=='Colosseum')throw Error('A to Z sort failed');
  await click('#savedViewTrigger');await click('[data-saved-view=nearby]');if(await p.locator('.saved-discovery-distance').count()!==4)throw Error('Nearby sort failed');
  await filter();await p.locator('#filterCategorySelect').selectOption('starred');if(await count()!==2)throw Error('Favorite filter failed');await done();
- await p.locator('#sidebarSearchInput').fill('Tokyo');if(await count()!==1)throw Error('Search and filter do not compose');
- await p.locator('#sidebarSearchInput').fill('');await filter();await p.locator('#filterCategorySelect').selectOption('visited_place');if(await count()!==1)throw Error('Visited filter failed');
+ await click('#savedSearchToggleBtn');await p.locator('#sidebarSearchInput').fill('Tokyo');if(await count()!==1)throw Error('Search and filter do not compose');
+ await click('#savedSearchToggleBtn');await filter();await p.locator('#filterCategorySelect').selectOption('visited_place');if(await count()!==1)throw Error('Visited filter failed');
  await click('#resetPlacesFiltersBtn');if(await p.locator('[data-saved-view=nearby]').getAttribute('aria-checked')!=='true'||await count()!==4)throw Error('Reset changed view or failed');await done();
  await click('#savedViewTrigger');await click('[data-saved-view=countries]');if(await p.locator('[data-sidebar-open-country]').count()!==3)throw Error('Country library missing');
  await click('#savedViewTrigger');await click('[data-saved-view=collections]');if(await p.locator('[data-saved-collection="tag:architecture"]').count()!==1)throw Error('Tag collection missing');
@@ -195,7 +195,7 @@ if(process.env.QA_PROFILE_LIBRARY==='1'){
 if(process.env.QA_SAVED_VIEW_RESTORE==='1'){
  const ready=()=>p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
  await ready();await click('#toggleSidebarBtn');
- for(const [view,label,selector] of [['countries','Countries','[data-sidebar-open-country]'],['collections','Collections','[data-saved-collection]'],['nearby','Nearest to map center','.saved-discovery-distance'],['category','Categories','[data-saved-group]']]){
+ for(const [view,label,selector] of [['countries','Countries','[data-sidebar-open-country]'],['collections','Collections','[data-saved-collection]'],['nearby','Nearest','.saved-discovery-distance'],['category','Categories','[data-saved-group]']]){
   await click('#savedViewTrigger');await click('[data-saved-view='+view+']');
   await p.reload({waitUntil:'domcontentloaded'});await ready();await click('#toggleSidebarBtn');
   if(await p.locator('#savedViewLabel').textContent()!==label||await p.locator('[data-saved-view='+view+']').getAttribute('aria-checked')!=='true'||!await p.locator(selector).count())throw Error('Last browser view not restored '+view);
@@ -205,6 +205,19 @@ if(process.env.QA_SAVED_VIEW_RESTORE==='1'){
  await p.reload({waitUntil:'domcontentloaded'});await ready();await click('#toggleSidebarBtn');
  if(await p.locator('#savedViewLabel').textContent()!=='Categories'||errors.length)throw Error('Invalid view did not fall back '+errors.join('; '));
  console.log('PASS: browser restores last category/country/collection/nearby view after reload; invalid value safely falls back');await b.close();return;
+}
+if(process.env.QA_LIBRARY_TOOLBAR==='1'){
+ await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
+ await click('#toggleSidebarBtn');await p.waitForTimeout(320);
+ const check=()=>p.evaluate(()=>{const r=id=>{const e=document.getElementById(id),b=e.getBoundingClientRect();return{top:b.top,bottom:b.bottom,left:b.left,right:b.right,h:b.height,w:b.width,visible:!e.hidden};};return{toolbar:r('savedToolbar'),search:r('savedSearchToggleBtn'),view:r('savedViewTrigger'),filter:r('togglePlacesFilterPopoverBtn'),input:r('savedSearchField')};});
+ const initial=await check();if(initial.input.visible||initial.search.top!==initial.filter.top||initial.view.top!==initial.search.top||initial.toolbar.h>48)throw Error('Unified toolbar geometry '+JSON.stringify(initial));
+ await snap('01 One unified toolbar');
+ await click('#savedSearchToggleBtn');await p.locator('#sidebarSearchInput').fill('Tokyo');if(await p.locator('[data-sidebar-spot]').count()!==1||await p.locator('#savedViewTrigger').isVisible())throw Error('Inline search failed');
+ await snap('02 Search expands in toolbar');
+ await click('#togglePlacesFilterPopoverBtn');if(!await p.locator('#placesFilterPopover').isVisible())throw Error('Search and filters do not compose');
+ await click('#closePlacesFiltersBtn');await click('#savedSearchToggleBtn');if(await p.locator('#sidebarSearchInput').inputValue()||!await p.locator('#savedViewTrigger').isVisible())throw Error('Search did not return to normal');
+ await click('#savedViewTrigger');await snap('03 View menu anchored to toolbar');await click('[data-saved-view=nearby]');if(await p.locator('#savedViewLabel').textContent()!=='Nearest'||await p.locator('.saved-discovery-distance').count()!==4)throw Error('Nearest view failed');
+ if(errors.length)throw Error(errors.join('; '));console.log('PASS: unified aligned search/view/filter toolbar on one row; inline search, filters, menu and nearest work '+JSON.stringify(initial));await b.close();return;
 }
 if(process.env.QA_LIBRARY_MENU==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
@@ -230,7 +243,7 @@ if(process.env.QA_LIBRARY_SCALE==='1'){
  await sight.click();if(await p.locator('[data-sidebar-spot]').count()!==sights||!(await p.locator('#showFilteredMapBtn').textContent()).includes(sights+' pins'))throw Error('Scoped expanded category failed');
  await snap('02 Category contents grouped by country');
  await click('[data-saved-group=custom_12345678]');if(await sight.getAttribute('aria-expanded')!=='false'||await p.locator('[data-saved-group][aria-expanded=true]').count()!==1)throw Error('Custom category accordion failed');
- await p.locator('#sidebarSearchInput').fill('Fixture 07');if(await p.locator('[data-sidebar-spot]').count()!==1)throw Error('Search did not expose one matching place');
+ await click('#savedSearchToggleBtn');await p.locator('#sidebarSearchInput').fill('Fixture 07');if(await p.locator('[data-sidebar-spot]').count()!==1)throw Error('Search did not expose one matching place');
  if(await p.locator('#statTotalPinsCount').textContent()!=='47'||errors.length)throw Error('Data changed '+errors.join('; '));
  console.log('PASS: 47 saved places organized into '+counts.length+' folders, category scope, custom categories and search');await b.close();return;
 }

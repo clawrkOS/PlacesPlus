@@ -1109,12 +1109,12 @@ body.viewport-resizing :is(#countryInspectorDrawer,#countryInspectorMorphRim,#to
 }
 
 /* One understated library view selector instead of tabs and a second sort menu. */
- .saved-library-view{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 0 0;font-size:12px;color:var(--text-muted);z-index:5;}
-.saved-view-trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;width:min(176px,65%);min-height:35px;padding:7px 10px;border-radius:10px;font-size:12px;font-weight:550;color:#eee;text-align:left;}
+.saved-library-view{display:flex;flex:1;min-width:0;align-items:center;}
+.saved-view-trigger{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:42px;min-width:0;padding:7px 10px;border-radius:10px;font-size:13px;font-weight:600;color:#eee;text-align:center;background:transparent;}
 .saved-view-trigger span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .saved-view-trigger>i{flex:none;font-size:10px;color:#bdbdbd;transition:transform 140ms ease;}
 .saved-view-trigger[aria-expanded=true]>i{transform:rotate(180deg);}
-.saved-view-menu{position:absolute;right:0;top:calc(100% + 5px);width:min(234px,100%);max-height:min(310px,calc(100dvh - 215px));overflow:auto;z-index:20;border-radius:16px;padding:6px;color:#eee;background:#282828;box-shadow:0 9px 26px #0005;}
+.saved-view-menu{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 6px);width:min(234px,calc(100% - 12px));max-height:min(310px,calc(100dvh - 165px));overflow:auto;z-index:20;border-radius:16px;padding:6px;color:#eee;background:#282828;box-shadow:0 9px 26px #0005;}
 .saved-view-menu[hidden]{display:none!important;}
 .saved-view-menu [role=group]+[role=group]{margin-top:4px;padding-top:4px;border-top:1px solid #ffffff14;}
 .saved-view-section{padding:5px 10px 3px;font-size:10px;color:#aaa;font-weight:600;}
@@ -1140,4 +1140,23 @@ body.viewport-resizing :is(#countryInspectorDrawer,#countryInspectorMorphRim,#to
 .saved-folder-content .saved-discovery-icon{width:35px;height:35px;flex-basis:35px;border-radius:9px;}
 .saved-folder-content .saved-discovery-text strong{font-size:13px;}
 @media(hover:hover) and (pointer:fine){.saved-folder-toggle:hover{background:#ffffff0b;}}
-@media(max-width:767px){.saved-folder-toggle{min-height:54px;}.saved-view-trigger{min-height:40px;}.saved-view-menu button{min-height:40px;}}
+@media(max-width:767px){.saved-folder-toggle{min-height:54px;}.saved-view-menu button{min-height:40px;}}
+
+/* Search, browse mode and filters share one calm segmented control. */
+.saved-toolbar{position:relative;z-index:5;display:flex;align-items:center;gap:0;min-width:0;height:46px;border:1px solid #ffffff15;border-radius:15px;background:#ffffff09;padding:1px;}
+.saved-toolbar-icon{display:grid;place-items:center;position:relative;width:43px;height:42px;flex:0 0 43px;padding:0;border-radius:12px;background:transparent;color:#ddd;}
+.saved-toolbar-icon svg{width:19px;height:19px;}
+.saved-toolbar-icon .saved-search-close-glyph,#savedSearchToggleBtn[aria-expanded=true] .saved-search-glyph{display:none;}
+#savedSearchToggleBtn[aria-expanded=true] .saved-search-close-glyph{display:block;}
+.saved-toolbar .saved-library-view,.saved-toolbar-search{flex:1;min-width:0;border-inline:1px solid #ffffff12;}
+.saved-toolbar-search{display:flex;align-items:center;height:42px;padding:0 10px;}
+.saved-toolbar-search input{appearance:none;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;color:#ededed;min-width:0;width:100%;height:42px;font-size:13px;}
+.saved-toolbar-search input::-webkit-search-cancel-button{display:none;}
+.saved-toolbar-search input::placeholder{color:#b0b0b0;}
+.saved-toolbar-search input:focus-visible{outline:0!important;}
+.saved-toolbar-search:focus-within{background:#ffffff06;}
+.saved-toolbar :is(.saved-library-view,.saved-toolbar-search)[hidden]{display:none!important;}
+.saved-toolbar .saved-toolbar-icon[aria-expanded=true],.saved-toolbar .saved-toolbar-icon.tonal-pill-selected,.saved-toolbar .saved-view-trigger[aria-expanded=true]{background:#ffffff14;}
+.saved-toolbar #placesFilterActiveDot{top:5px;right:5px;width:6px;height:6px;}
+@media(hover:hover) and (pointer:fine){.saved-toolbar :is(.saved-toolbar-icon,.saved-view-trigger):hover{background:#ffffff0e;}}
+@media(max-width:767px){.saved-toolbar{height:48px;}.saved-toolbar-icon{height:44px;width:44px;flex-basis:44px;}.saved-toolbar-search input,.saved-toolbar .saved-view-trigger{height:44px;}}

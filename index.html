@@ -1156,17 +1156,32 @@
 
 
 
-            <!-- Search + Circular Filter Button Row & Apple Liquid Glass Sliding Switch -->
-            <div id="exploreSavedControls" class="px-4 pb-3 space-y-2.5 shrink-0">
-                <div class="flex items-center gap-2">
-                    <div class="relative flex-1 min-w-0">
-                        <svg class="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#dbdbdb]/50 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="11" cy="11" r="8"></circle>
-                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                        </svg>
-                        <input id="sidebarSearchInput" type="text" placeholder="Search saved places" aria-label="Search saved places" class="w-full h-[42px] pl-9 pr-3 rounded-full text-[13px] glass-input" />
+            <!-- A single library toolbar with a contextual inline search. -->
+            <div id="exploreSavedControls" class="px-4 pb-3 shrink-0">
+                <div id="savedToolbar" class="saved-toolbar" role="group" aria-label="Saved places controls">
+                    <button id="savedSearchToggleBtn" class="saved-toolbar-icon glass-btn" type="button" aria-label="Search saved places" aria-expanded="false" aria-controls="savedSearchField" title="Search saved places">
+                        <svg class="saved-search-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>
+                        <svg class="saved-search-close-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+                    </button>
+                    <div id="savedSearchField" class="saved-toolbar-search" hidden>
+                        <input id="sidebarSearchInput" type="search" placeholder="Search places" autocomplete="off" aria-label="Search saved places">
                     </div>
-                    <button id="togglePlacesFilterPopoverBtn" type="button" title="Filter places" aria-label="Filter places" style="width: 42px; height: 42px; min-width: 42px; border-radius: 50%;" class="relative glass-btn inline-flex items-center justify-center text-[#dbdbdb] hover:text-white shrink-0">
+                    <div class="saved-library-view" id="savedLibraryView">
+                    <button id="savedViewTrigger" type="button" class="glass-btn saved-view-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="savedViewMenu" aria-label="Browse saved places: Categories"><span id="savedViewLabel">Categories</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+                    <div id="savedViewMenu" class="saved-view-menu glass-surface" role="menu" aria-label="Browse saved places" hidden>
+                        <div role="group" aria-label="Library"><div class="saved-view-section" aria-hidden="true">Library</div>
+                            <button type="button" role="menuitemradio" aria-checked="true" tabindex="-1" data-saved-view="category"><span>Categories</span><i class="fa-solid fa-check" aria-hidden="true"></i></button>
+                            <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-saved-view="countries"><span>Countries</span><i class="fa-solid fa-check" aria-hidden="true"></i></button>
+                            <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-saved-view="collections"><span>Collections</span><i class="fa-solid fa-check" aria-hidden="true"></i></button>
+                        </div>
+                        <div role="group" aria-label="All places"><div class="saved-view-section" aria-hidden="true">All places</div>
+                            <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-saved-view="name"><span>Name A–Z</span><i class="fa-solid fa-check" aria-hidden="true"></i></button>
+                            <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-saved-view="favorites" data-short-label="Favorites"><span>Favorites first</span><i class="fa-solid fa-check" aria-hidden="true"></i></button>
+                            <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-saved-view="nearby" data-short-label="Nearest"><span>Nearest to map center</span><i class="fa-solid fa-check" aria-hidden="true"></i></button>
+                        </div>
+                    </div>
+                </div>
+                                        <button id="togglePlacesFilterPopoverBtn" type="button" title="Filter places" aria-label="Filter places" class="saved-toolbar-icon glass-btn">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
                             <line x1="4" y1="21" x2="4" y2="14"></line>
                             <line x1="4" y1="10" x2="4" y2="3"></line>
@@ -1180,22 +1195,6 @@
                         </svg>
                         <span id="placesFilterActiveDot" class="hidden absolute top-2 right-2 w-2 h-2 rounded-full bg-white"></span>
                     </button>
-                </div>
-
-                <div class="saved-library-view" id="savedLibraryView"><span>Browse</span>
-                    <button id="savedViewTrigger" type="button" class="glass-btn saved-view-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="savedViewMenu" aria-label="Browse saved places: Categories"><span id="savedViewLabel">Categories</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-                    <div id="savedViewMenu" class="saved-view-menu glass-surface" role="menu" aria-label="Browse saved places" hidden>
-                        <div role="group" aria-label="Library"><div class="saved-view-section" aria-hidden="true">Library</div>
-                            <button type="button" role="menuitemradio" aria-checked="true" tabindex="-1" data-saved-view="category"><span>Categories</span><i class="fa-solid fa-check" aria-hidden="true"></i></button>
-                            <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-saved-view="countries"><span>Countries</span><i class="fa-solid fa-check" aria-hidden="true"></i></button>
-                            <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-saved-view="collections"><span>Collections</span><i class="fa-solid fa-check" aria-hidden="true"></i></button>
-                        </div>
-                        <div role="group" aria-label="All places"><div class="saved-view-section" aria-hidden="true">All places</div>
-                            <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-saved-view="name"><span>Name A–Z</span><i class="fa-solid fa-check" aria-hidden="true"></i></button>
-                            <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-saved-view="favorites"><span>Favorites first</span><i class="fa-solid fa-check" aria-hidden="true"></i></button>
-                            <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-saved-view="nearby"><span>Nearest to map center</span><i class="fa-solid fa-check" aria-hidden="true"></i></button>
-                        </div>
-                    </div>
                 </div>
             </div>
 
@@ -3234,7 +3233,7 @@
             function syncSavedViewLabel(selected){
                 for(const btn of savedViewOptions){
                     const on=btn.dataset.savedView===selected;btn.setAttribute('aria-checked',String(on));
-                    if(on){const name=btn.querySelector('span').textContent;document.getElementById('savedViewLabel').textContent=name;savedViewTrigger.setAttribute('aria-label','Browse saved places: '+name);}
+                    if(on){const name=btn.querySelector('span').textContent;document.getElementById('savedViewLabel').textContent=btn.dataset.shortLabel||name;savedViewTrigger.setAttribute('aria-label','Browse saved places: '+name);}
                 }
             }
             syncSavedViewLabel(initialSavedView);
@@ -3247,6 +3246,28 @@
                 updatePlacesFilterIndicatorUI();renderBucketListSidebar();
                 document.getElementById('bucketListContainer').scrollTop=0;
             }
+            const savedSearchToggle=document.getElementById('savedSearchToggleBtn'),savedSearchField=document.getElementById('savedSearchField');
+            function closeSavedSearch(restoreFocus=false){
+                const hadQuery=!!sidebarSearchInput.value;
+                sidebarSearchInput.value='';savedSearchField.hidden=true;savedViewControl.hidden=false;
+                savedSearchToggle.setAttribute('aria-expanded','false');
+                savedSearchToggle.setAttribute('aria-label','Search saved places');savedSearchToggle.title='Search saved places';
+                if(hadQuery){expandedSavedCategory=null;collapsedFilteredCategories.clear();renderBucketListSidebar();}
+                if(restoreFocus)savedSearchToggle.focus({preventScroll:true});
+            }
+            function openSavedSearch(){
+                closeSavedViewMenu();placesFilterPopover.classList.add('hidden');
+                savedViewControl.hidden=true;savedSearchField.hidden=false;
+                savedSearchToggle.setAttribute('aria-expanded','true');
+                savedSearchToggle.setAttribute('aria-label','Close saved places search');savedSearchToggle.title='Close search';
+                sidebarSearchInput.focus({preventScroll:true});
+            }
+            savedSearchToggle.addEventListener('click',()=>savedSearchField.hidden?openSavedSearch():closeSavedSearch(true));
+            sidebarSearchInput.addEventListener('keydown',event=>{
+                if(event.key==='Escape'&&!savedSearchField.hidden&&placesFilterPopover.classList.contains('hidden')){
+                    event.preventDefault();event.stopPropagation();closeSavedSearch(true);
+                }
+            });
             savedViewTrigger.addEventListener('click',()=>savedViewMenu.hidden?openSavedViewMenu():closeSavedViewMenu(true));
             savedViewTrigger.addEventListener('keydown',event=>{if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();openSavedViewMenu();}});
             savedViewOptions.forEach(btn=>btn.addEventListener('click',()=>{
@@ -5328,7 +5349,7 @@
                 const key=button.dataset.profileLibrary;
                 closeWorldProgress();
                 document.getElementById('resetPlacesFiltersBtn').click();
-                sidebarSearchInput.value='';
+                closeSavedSearch();
                 activeSidebarCatFilter=key==='favorites'?'starred':key==='visited-places'?'visited_place':'all';
                 activeSidebarStatusFilter=key==='want'?'want':key==='visited-countries'?'visited':'all';
                 document.getElementById('filterCategorySelect').value=activeSidebarCatFilter;
