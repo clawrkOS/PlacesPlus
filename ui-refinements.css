@@ -420,12 +420,16 @@ body:not(.solid-mode) .drawer-minimized {
   backdrop-filter:none!important;
   -webkit-backdrop-filter:none!important;
 }
-body.map-in-motion:not(.solid-mode) .glass-surface {
-  backdrop-filter:none!important;
-  -webkit-backdrop-filter:none!important;
+/* Keep one surface in motion and at rest. Re-enabling a live blur on a
+   detailed light map caused a bright flash and an expensive composite. */
+body:not(.solid-mode) {
+  --surface-bg:#202622;
+  --surface-blur:none;
 }
-body.map-in-motion:not(.solid-mode) .glass-surface:not(#topCountrySearchWrapper):not(#countryInspectorDrawer) {
-  background-color:rgba(18,23,21,.94);
+body:not(.solid-mode) #brandLogoCapsule:is(:hover,[aria-expanded=true]),
+body:not(.solid-mode) #toggleSidebarBtn:is(:hover,[aria-expanded=true]),
+body:not(.solid-mode) button.glass-surface:hover {
+  background-color:#303a33;
 }
 #worldMap {contain:layout paint;}
 
@@ -722,7 +726,7 @@ body.map-in-motion:not(.solid-mode) .glass-surface:not(#topCountrySearchWrapper)
  border-radius:50%;font-size:23px!important;color:#e7f5e3!important;background:#111a14d9;z-index:3;
 }
 #worldMap .leaflet-popup-close-button:focus-visible{outline:2px solid var(--accent-soft);outline-offset:2px;}
-body.map-in-motion:not(.solid-mode) .leaflet-popup-content-wrapper{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#16201b!important;}
+body:not(.solid-mode) .leaflet-popup-content-wrapper{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#16201b!important;}
 @media(max-width:767px){
  #worldMap .leaflet-popup-close-button{width:40px!important;height:40px!important;}
  #worldMap .spot-popup-card{max-width:calc(100vw - 32px);}

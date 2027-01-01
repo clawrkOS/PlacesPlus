@@ -1890,10 +1890,7 @@
                 if(map.getMinZoom()!==min)map.setMinZoom(min);
             });
 
-            // Avoid repeated backdrop recomposition while the map is flying or being dragged.
-            let mapSurfaceRestore;
-            map.on('movestart',()=>{clearTimeout(mapSurfaceRestore);document.body.classList.add('map-in-motion');});
-            map.on('moveend',()=>{clearTimeout(mapSurfaceRestore);mapSurfaceRestore=setTimeout(()=>document.body.classList.remove('map-in-motion'),120);});
+            // Map-facing surfaces use a stable lightweight finish, including during camera motion.
 
             const tileSets = L.nativeEngine ? L.mapThemes : {
                 dark: L.tileLayer(`https://tile.openstreetmap.org/{z}/{x}/{y}.png`, {

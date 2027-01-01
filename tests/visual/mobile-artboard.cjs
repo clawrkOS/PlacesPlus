@@ -60,6 +60,22 @@ if(process.env.AXE_AUDIT==='1' && /^(01 |02 |04 |06 |11a |11b |11d |13 |15 |16 |
 }
 const file=label.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png';await p.screenshot({path:path.join(out,file)});shots.push({label,file});}
 await p.goto(native?'http://placesplus.test/':'http://placesplus.test/?mapEngine=leaflet',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container');if(native){await p.waitForSelector('[data-map-engine=maplibre]',{timeout:8000});await p.waitForFunction(()=>__qaMap.gl.isStyleLoaded()&&__qaMap.geoLayers.size>0,{},{timeout:10000});}await p.waitForTimeout(700);await snap('01 Map and pins');
+if(process.env.QA_NATIVE_PERFORMANCE==='1'){
+ if(!native)throw Error('Native engine expected');
+ const initial=await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'));
+ await p.evaluate(()=>{window.__events=[];new PerformanceObserver(list=>{for(const e of list.getEntries())if(e.interactionId)window.__events.push({name:e.name,duration:e.duration,inputDelay:e.processingStart-e.startTime,target:e.target?.id})}).observe({type:'event',durationThreshold:16});const group=[...__qaMap.geoLayers][0],src=__qaMap.gl.getSource(group.id);window.__geoWrites=0;const setData=src.setData.bind(src);src.setData=(...a)=>{window.__geoWrites++;return setData(...a)};});
+ await p.evaluate(()=>__qaMap.setView([36.15,138.2],6,{animate:false}));await p.waitForTimeout(350);
+ const pos=await p.evaluate(()=>[__qaMap.latLngToContainerPoint([36.15,138.2]),__qaMap.latLngToContainerPoint([37,125])].map(q=>[q.x,q.y]));
+ for(let i=0;i<4;i++){await p.mouse.move(...pos[0]);await p.waitForTimeout(130);await p.mouse.move(...pos[1]);await p.waitForTimeout(130);}
+ await p.locator('#toggleSidebarBtn').click();await p.mouse.move(800,420);await p.waitForTimeout(350);
+ const surfaces=()=>p.evaluate(()=>Object.fromEntries(['brandLogoCapsule','toggleSidebarBtn','bucketListSidebar'].map(id=>{const c=getComputedStyle(document.getElementById(id));return [id,[c.backgroundColor,c.backdropFilter]]})));
+ const rest=await surfaces();await p.evaluate(()=>__qaMap.gl.easeTo({zoom:6.5,duration:600}));await p.waitForTimeout(150);const moving=await surfaces();await p.waitForTimeout(650);const settled=await surfaces();
+ if(JSON.stringify(rest)!==JSON.stringify(moving)||JSON.stringify(rest)!==JSON.stringify(settled))throw Error('Surface changed during map motion');
+ if(await p.evaluate(()=>window.__geoWrites)>0)throw Error('Country interaction rebuilt GeoJSON');
+ await p.locator('#toggleSidebarBtn').click();await p.locator('#brandLogoCapsule').click();await p.locator('#toggleSettingsBtn').click();await p.locator('[data-map-style=dark]').click();await p.waitForFunction(()=>__qaMap.theme==='dark'&&__qaMap.gl.isStyleLoaded());await p.waitForTimeout(500);
+ if(await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'))!==initial)throw Error('Stored data changed');
+ if(errors.length)throw Error(errors.join('; '));console.log('PASS: no GeoJSON rebuilds during hover, toolbar and drawer surfaces constant during camera motion. Timings: '+JSON.stringify(await p.evaluate(()=>window.__events)));await b.close();return;
+}
 if(process.env.QA_NATIVE_POPUP==='1'){
  if(!native)throw Error('Native engine expected');
  const initial=await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'));

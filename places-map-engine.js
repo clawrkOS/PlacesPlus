@@ -12,21 +12,21 @@ export async function createMapFacade(L,defaultTheme='light'){
  const waitPaint=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,0))));
  class NativeMap extends L.Evented{
   constructor(container,options){
-   super();this.container=typeof container==='string'?document.getElementById(container):container;this.options=options;this.layers=new Set();this.panes=new Map();this.geoLayers=new Set();this.theme=defaultTheme;this.themeGen=0;this.activePopup=null;this.hovered=null;this.ready=false;
+   super();this.container=typeof container==='string'?document.getElementById(container):container;this.options=options;this.layers=new Set();this.panes=new Map();this.geoLayers=new Set();this.theme=defaultTheme;this.themeGen=0;this.activePopup=null;this.hovered=null;this.ready=false;this.hoverFrame=0;this.hoverEvent=null;this.desktopHover=matchMedia('(min-width: 768px) and (hover: hover) and (pointer: fine)');
    this.gl=new GL.Map({container:this.container,style:initialStyle,center:lnglat(options.center),zoom:options.zoom-1,minZoom:options.minZoom-1,maxZoom:options.maxZoom-1,attributionControl:false,pitchWithRotate:false,dragRotate:false,touchPitch:false,maxPitch:0,renderWorldCopies:true});
    this.gl.touchZoomRotate.disableRotation();this.container.classList.add('places-gl-map','leaflet-container');this.container.dataset.mapEngine='maplibre';
    this.attributionControl={setPrefix:()=>this.attributionControl};this.credit=document.createElement('div');this.credit.className='leaflet-control-attribution places-gl-credit';this.container.append(this.credit);this.setCredits(defaultTheme);
    for(const type of ['movestart','moveend','zoom','zoomend','resize'])this.gl.on(type,e=>{if(type==='movestart')this.clearHover(e);this.fire(type,e)});
    this.gl.on('style.load',()=>{this.ready=true;for(const group of this.geoLayers)group.sync();});
-   this.gl.on('idle',()=>{this.ready=true;for(const group of this.geoLayers)if(!this.gl.getSource(group.id)||!this.gl.getLayer(group.fillId))group.sync();});
+   this.gl.on('idle',()=>{this.ready=true;for(const group of this.geoLayers)if(!this.gl.getSource(group.id)||!this.gl.getLayer(group.fillId))group.sync();else group.flush();});
    this.gl.on('click',e=>this.dispatch('click',e));
-   this.gl.on('mousemove',e=>{if(!this.gl.isMoving())this.dispatch('mousemove',e)});
+   this.gl.on('mousemove',e=>{if(!this.desktopHover.matches||this.gl.isMoving())return;this.hoverEvent=e;if(!this.hoverFrame)this.hoverFrame=requestAnimationFrame(()=>{this.hoverFrame=0;const event=this.hoverEvent;this.hoverEvent=null;if(event&&!this.gl.isMoving())this.dispatch('mousemove',event)});});
    this.gl.on('mouseout',e=>this.clearHover(e));
    this.gl.on('contextmenu',e=>{e.originalEvent?.preventDefault();this.fire('contextmenu',this.event(e))});
    this.gl.on('error',e=>{if(e.error)console.warn('Map source:',e.error.message);});
   }
   event(e){return {originalEvent:e.originalEvent,latlng:e.lngLat?L.latLng(e.lngLat.lat,e.lngLat.lng):this.getCenter(),containerPoint:e.point?L.point(e.point.x,e.point.y):this.getSize().divideBy(2)}}
-  clearHover(e){if(this.hovered){this.hovered.fire('mouseout',this.event(e||{}));this.hovered=null;}}
+  clearHover(e){if(this.hoverFrame)cancelAnimationFrame(this.hoverFrame);this.hoverFrame=0;this.hoverEvent=null;if(this.hovered){this.hovered.fire('mouseout',this.event(e||{}));this.hovered=null;}}
   dispatch(type,e){
    if(e.originalEvent?.target?.closest?.('.maplibregl-marker,.maplibregl-popup'))return;
    let hit=null;
@@ -80,12 +80,12 @@ export async function createMapFacade(L,defaultTheme='light'){
  }
  class Feature extends L.Evented{
   constructor(group,feature,index,style){super();this.group=group;this.feature=feature;this.index=index;this.style=style||{};}
-  setStyle(style){this.style={...this.style,...style};this.group.schedule();return this}
-  getBounds(){return L.geoJSON(this.feature).getBounds()}
+  setStyle(style){const next={...this.style,...style};if(Object.keys(next).some(k=>next[k]!==this.style[k])){this.style=next;this.group.schedule(this);}return this}
+  getBounds(){if(!this.bounds){const b=L.latLngBounds([]);const visit=a=>{if(typeof a[0]==='number'){b.extend([a[1],a[0]]);return}for(const part of a)visit(part)};visit(this.feature.geometry.coordinates);this.bounds=b;}return this.bounds}
  }
  class GeoLayer{
   constructor(data,options={}){
-   this.options=options;this.interactive=options.interactive!==false;this.id='pp-geo-'+(++uid);this.fillId=this.id+'-fill';this.lineId=this.id+'-line';this.features=(data.type==='FeatureCollection'?data.features:[data.type==='Feature'?data:{type:'Feature',properties:{},geometry:data}]).map((f,i)=>{
+   this.options=options;this.interactive=options.interactive!==false;this.id='pp-geo-'+(++uid);this.fillId=this.id+'-fill';this.lineId=this.id+'-line';this.dirty=new Set();this.features=(data.type==='FeatureCollection'?data.features:[data.type==='Feature'?data:{type:'Feature',properties:{},geometry:data}]).map((f,i)=>{
     const child=new Feature(this,f,i,typeof options.style==='function'?options.style(f):options.style);options.onEachFeature?.(f,child);return child;
    });
   }
@@ -93,15 +93,18 @@ export async function createMapFacade(L,defaultTheme='light'){
   isHitEnabled(){return !this.pane?.classList.contains('is-local-scale')&&this.options.interactive!==false}
   opacity(){return this.pane?Number(this.pane.style.opacity||1):1}
   getBounds(){const b=L.latLngBounds([]);for(const f of this.features)b.extend(f.getBounds());return b}
-  setStyle(style){for(const f of this.features)f.style={...f.style,...(typeof style==='function'?style(f.feature):style)};this.schedule();return this}
-  resetStyle(f){f.style=typeof this.options.style==='function'?this.options.style(f.feature):this.options.style||{};this.schedule();return this}
-  data(){return{type:'FeatureCollection',features:this.features.map(f=>{const s=f.style;return{type:'Feature',geometry:f.feature.geometry,properties:{ppIndex:f.index,fillColor:s.fillColor||s.color||'#fff',strokeColor:s.color||'#fff',fillOpacity:s.fillOpacity??.1,lineOpacity:s.opacity??1,lineWidth:s.weight??1}}})}}
-  specs(){const opacity=this.opacity();return[{id:this.fillId,type:'fill',source:this.id,paint:{'fill-color':['get','fillColor'],'fill-opacity':['*',['get','fillOpacity'],opacity]}},{id:this.lineId,type:'line',source:this.id,paint:{'line-color':['get','strokeColor'],'line-opacity':['*',['get','lineOpacity'],opacity],'line-width':['get','lineWidth']}}]}
-  inject(style){style.sources[this.id]={type:'geojson',data:this.data()};const i=style.layers.findIndex(l=>l.type==='symbol');style.layers.splice(i<0?style.layers.length:i,0,...this.specs())}
+  setStyle(style){for(const f of this.features)f.setStyle(typeof style==='function'?style(f.feature):style);return this}
+  resetStyle(f){f.setStyle(typeof this.options.style==='function'?this.options.style(f.feature):this.options.style||{});return this}
+  properties(f){const s=f.style;return{ppIndex:f.index,fillColor:s.fillColor||s.color||'#fff',strokeColor:s.color||'#fff',fillOpacity:s.fillOpacity??.1,lineOpacity:s.opacity??1,lineWidth:s.weight??1}}
+  data(){return this.sourceData??=( {type:'FeatureCollection',features:this.features.map(f=>({type:'Feature',id:f.index,geometry:f.feature.geometry,properties:this.properties(f)}))} )}
+  value(key){return ['coalesce',['feature-state',key],['get',key]]}
+  specs(){const opacity=this.opacity();return[{id:this.fillId,type:'fill',source:this.id,paint:{'fill-color':this.value('fillColor'),'fill-opacity':['*',this.value('fillOpacity'),opacity]}},{id:this.lineId,type:'line',source:this.id,paint:{'line-color':this.value('strokeColor'),'line-opacity':['*',this.value('lineOpacity'),opacity],'line-width':this.value('lineWidth')}}]}
+  inject(style){style.sources[this.id]={type:'geojson',data:this.data()};for(const f of this.features)this.dirty.add(f);const i=style.layers.findIndex(l=>l.type==='symbol');style.layers.splice(i<0?style.layers.length:i,0,...this.specs())}
   onAdd(map){this.map=map;this.pane=map.panes.get(this.options.pane);map.geoLayers.add(this);if(this.pane){this.observer=new MutationObserver(()=>this.updateOpacity());this.observer.observe(this.pane,{attributes:true,attributeFilter:['style','class']});}this.sync()}
-  updateOpacity(){const gl=this.map?.gl;if(!gl)return;const o=this.opacity();if(gl.getLayer(this.fillId))gl.setPaintProperty(this.fillId,'fill-opacity',['*',['get','fillOpacity'],o]);if(gl.getLayer(this.lineId))gl.setPaintProperty(this.lineId,'line-opacity',['*',['get','lineOpacity'],o]);}
-  sync(){const gl=this.map?.gl;if(!gl||!this.map.ready)return;try{if(!gl.getSource(this.id))gl.addSource(this.id,{type:'geojson',data:this.data()});else gl.getSource(this.id).setData(this.data());const before=gl.getStyle().layers.find(l=>l.type==='symbol')?.id;for(const spec of this.specs())if(!gl.getLayer(spec.id))gl.addLayer(spec,before);}catch(e){console.warn('Map overlay:',e.message)}}
-  schedule(){if(!this.map||this.frame)return;this.frame=requestAnimationFrame(()=>{this.frame=0;const source=this.map?.gl.getSource(this.id);if(source)source.setData(this.data());});}
+  updateOpacity(){const gl=this.map?.gl;if(!gl)return;const o=this.opacity();if(gl.getLayer(this.fillId))gl.setPaintProperty(this.fillId,'fill-opacity',['*',this.value('fillOpacity'),o]);if(gl.getLayer(this.lineId))gl.setPaintProperty(this.lineId,'line-opacity',['*',this.value('lineOpacity'),o]);}
+  sync(){const gl=this.map?.gl;if(!gl||!this.map.ready)return;try{if(!gl.getSource(this.id))gl.addSource(this.id,{type:'geojson',data:this.data()});const before=gl.getStyle().layers.find(l=>l.type==='symbol')?.id;for(const spec of this.specs())if(!gl.getLayer(spec.id))gl.addLayer(spec,before);this.flush();}catch(e){console.warn('Map overlay:',e.message)}}
+  schedule(feature){this.dirty.add(feature);if(!this.map||this.frame)return;this.frame=requestAnimationFrame(()=>{this.frame=0;this.flush()});}
+  flush(){const gl=this.map?.gl;if(!gl?.getSource(this.id))return;for(const f of this.dirty)gl.setFeatureState({source:this.id,id:f.index},this.properties(f));this.dirty.clear();}
   onRemove(map){this.observer?.disconnect();if(this.frame)cancelAnimationFrame(this.frame);this.frame=0;map.geoLayers.delete(this);const gl=map.gl;for(const id of [this.lineId,this.fillId])if(gl.getLayer(id))gl.removeLayer(id);if(gl.getSource(this.id))gl.removeSource(this.id);this.map=null;}
  }
  class Marker extends L.Evented{
