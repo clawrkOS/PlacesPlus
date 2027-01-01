@@ -89,3 +89,15 @@
 #directShareDialog .direct-share-status:empty{display:none}
 #directShareDialog [data-share-inbox] .share-review-place{border:0}
 #directShareDialog [data-share-preview-list]{scrollbar-width:thin;scrollbar-color:#777 transparent}
+#directShareDialog [data-share-history],#directShareDialog [data-share-sent]{display:grid;gap:10px}
+#directShareDialog [data-share-history][hidden],#directShareDialog [data-share-sent][hidden]{display:none!important}
+#directShareDialog .share-history-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#directShareDialog .share-history-tabs button{text-align:center;min-height:42px;color:#ddd;border-radius:999px;background:#ffffff0c}
+#directShareDialog .share-history-tabs button[aria-pressed=true]{background:#dedede;color:#232323;font-weight:600}
+#directShareDialog [data-outbox]{display:grid;gap:7px}
+#directShareDialog .sent-share-card{padding:12px;border-radius:14px;gap:4px;background:#ffffff0c;margin:0}
+#directShareDialog .sent-share-card strong{font-size:14px;line-height:1.35}
+#directShareDialog .sent-share-recipient{font-size:12px;color:#e0e0e0;overflow-wrap:anywhere}
+#directShareDialog .sent-share-card small{font-size:11px;color:#bcbcbc}
+#directShareDialog .sent-share-card summary{cursor:pointer;font-size:12px;padding-top:7px;color:#ddd}
+#directShareDialog .sent-share-card ul{padding:5px 0 0;list-style:none;display:grid;gap:5px;font-size:11px;max-height:140px;overflow:auto;scrollbar-width:thin;scrollbar-color:#777 transparent}

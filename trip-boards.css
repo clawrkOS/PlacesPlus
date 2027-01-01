@@ -89,3 +89,18 @@
 @media(min-width:768px){:is(#profilePlanningArea,#toolsTripsMount) .plan-route-actions{grid-template-columns:repeat(3,minmax(0,1fr))}:is(#profilePlanningArea,#toolsTripsMount) .plan-route-actions .plan-preview-route{grid-column:auto}}
 @media(max-width:767px){:is(#profilePlanningArea,#toolsTripsMount) .plan-leg-toggle{min-height:44px}}
 @media(max-width:380px){:is(#profilePlanningArea,#toolsTripsMount) .plan-leg{margin-left:15px;padding-left:7px}}
+/* Match the Saved Places list: compact photo/category, two quiet text lines,
+   optional favorite star and round check. Keep the hub as the single scroller. */
+:is(#profilePlanningArea,#toolsTripsMount) .plan-pick-list{gap:5px;min-width:0}
+:is(#profilePlanningArea,#toolsTripsMount) .plan-pick-list .plan-pick-row{min-height:52px;padding:6px 8px;gap:8px;border-radius:12px}
+:is(#profilePlanningArea,#toolsTripsMount) .plan-pick-list .plan-thumbnail{width:38px;height:38px;flex-basis:38px;border-radius:9px;font-size:15px}
+:is(#profilePlanningArea,#toolsTripsMount) .plan-pick-list .plan-row-text{gap:2px;overflow:hidden}
+:is(#profilePlanningArea,#toolsTripsMount) .plan-pick-list .plan-row-text :is(strong,small){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;min-width:0}
+:is(#profilePlanningArea,#toolsTripsMount) .plan-pick-list .plan-pick-favorite{font-size:11px;flex:none;color:#c7c7c7}
+:is(#profilePlanningArea,#toolsTripsMount) .plan-pick-list .plan-pick-row input{width:19px;height:19px;flex-basis:19px;border-radius:50%;background:#202020;border-color:#ffffff60}
+:is(#profilePlanningArea,#toolsTripsMount) .plan-pick-list .plan-pick-row input:checked{background:#dedede url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12 4 4 8-8' fill='none' stroke='%23242424' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/15px 15px no-repeat;border-color:#dedede}
+.tools-hub-body:has(#toolsTripsMount .plan-pick-list),.profile-scroll:has(#profilePlanningArea .plan-pick-list){scrollbar-width:thin;scrollbar-color:#707070 transparent}
+.tools-hub-body:has(#toolsTripsMount .plan-pick-list)::-webkit-scrollbar,.profile-scroll:has(#profilePlanningArea .plan-pick-list)::-webkit-scrollbar{width:5px}
+.tools-hub-body:has(#toolsTripsMount .plan-pick-list)::-webkit-scrollbar-thumb,.profile-scroll:has(#profilePlanningArea .plan-pick-list)::-webkit-scrollbar-thumb{background:#707070;border-radius:999px}
+.tools-hub-body:has(#toolsTripsMount .plan-pick-list)::-webkit-scrollbar-track,.profile-scroll:has(#profilePlanningArea .plan-pick-list)::-webkit-scrollbar-track{background:transparent}
+@media(forced-colors:active){:is(#profilePlanningArea,#toolsTripsMount) .plan-pick-list .plan-pick-row input,:is(#profilePlanningArea,#toolsTripsMount) .plan-pick-list .plan-pick-row input:checked{appearance:auto;-webkit-appearance:auto;background:none;border:1px solid ButtonText;forced-color-adjust:auto}}

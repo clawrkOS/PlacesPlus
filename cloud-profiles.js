@@ -52,8 +52,8 @@
       const sharing=window.PlacesSharing, categories=window.PlacesCategories,circle=window.PlacesCircleSharing;
       const circleEnabled=()=>window.PLACES_PRIVATE_CIRCLE_ENABLED===true&&!!circle;
       let friends=[],friendOwner=null,peopleLoad=null,friendReady=false,peopleSignature=null;
-      let circleCursor=null,circleNext=null,circlePaging=false;
-      function resetFriendState(){friends=[];friendOwner=null;peopleLoad=null;friendReady=false;peopleSignature=null;circleCursor=null;circleNext=null;circlePaging=false;}
+      let circleCursor=null,circleNext=null,circlePaging=false,outboxCursor=null,outboxNext=null,outboxSequence=0;
+      function resetFriendState(){friends=[];friendOwner=null;peopleLoad=null;friendReady=false;peopleSignature=null;circleCursor=null;circleNext=null;circlePaging=false;outboxCursor=null;outboxNext=null;outboxSequence++;sharePanel.querySelector('[data-outbox]').replaceChildren();}
       async function circleFriends(){
         if(!circleEnabled()||!user)return [];
         const owner=user.id,e=epoch;
@@ -648,7 +648,7 @@
         changed(data){if(!user)return false;pending=clone(data);const backedUp=keepDraft();if(!conflict)schedule();updateShareSource();return backedUp;},
         async openSharing(){
           if(!user)return false;
-          showDirectShare('inbox');refreshInbox().catch(fail);return true;
+          showDirectShare('inbox');return true;
         },
         async openShareRefs(refs,title){
           if(!user||sendingShare)return false;
@@ -724,12 +724,49 @@
       }
       function showDirectShare(mode){
         sharePanel.querySelector('[data-share-compose]').hidden=mode!=='compose';
-        sharePanel.querySelector('[data-share-inbox]').hidden=mode!=='inbox';
-        sharePanel.querySelector('#directShareHeading').textContent=mode==='compose'?'Share '+(shareSource?.kind==='trip'?'trip':shareSource?.kind==='trail'?'trail':'places'):'Shared with you';
+        sharePanel.querySelector('[data-share-history]').hidden=mode==='compose';
+        sharePanel.querySelector('#directShareHeading').textContent=mode==='compose'?'Share '+(shareSource?.kind==='trip'?'trip':shareSource?.kind==='trail'?'trail':'places'):'Shared places';
         sharePanel.querySelector('[data-direct-status]').textContent='';
         if(mode==='compose'){recipient.value='';updateShareSource();}
         if(!sharePanel.open)sharePanel.showModal();
+        if(mode!=='compose')showShareHistory(mode);
       }
+      function showShareHistory(mode){
+        const sent=mode==='sent';
+        sharePanel.querySelector('[data-share-inbox]').hidden=sent;
+        sharePanel.querySelector('[data-share-sent]').hidden=!sent;
+        for(const b of sharePanel.querySelectorAll('[data-share-history-tab]'))b.setAttribute('aria-pressed',String(b.dataset.shareHistoryTab===mode));
+        sharePanel.querySelector('[data-direct-status]').textContent='';
+        if(sent){outboxCursor=null;loadOutbox().catch(fail);}else refreshInbox().catch(fail);
+      }
+      async function loadOutbox(){
+        if(!user||!circleEnabled())return;
+        const owner=user.id,sessionEpoch=epoch,seq=++outboxSequence,page=outboxCursor;
+        const mount=sharePanel.querySelector('[data-outbox]');mount.textContent='Checking sent shares…';
+        const [rows,people]=await Promise.all([controller.circleRPC('circle_share_list',{p_box:'outbox',p_before_time:page?.created_at||null,p_before_id:page?.id||null,p_limit:10}),circleFriends()]);
+        if(epoch!==sessionEpoch||user?.id!==owner||seq!==outboxSequence)return;
+        if(!Array.isArray(rows))throw Error('Could not load sent shares.');
+        const last=rows.length===10?rows.at(-1):null;
+        outboxNext=last?.id&&last?.created_at?{id:last.id,created_at:last.created_at}:null;
+        sharePanel.querySelector('[data-outbox-pagination]').hidden=!outboxCursor&&!outboxNext;
+        sharePanel.querySelector('[data-outbox-latest]').hidden=!outboxCursor;sharePanel.querySelector('[data-outbox-older]').hidden=!outboxNext;
+        mount.replaceChildren();
+        for(const row of rows){
+          if(row?.sender_id!==owner||!circle.validShare(row.kind,row.snapshot))continue;
+          const recipient=people.find(p=>p.user_id===row.recipient_id),card=document.createElement('article');card.className='cloud-share sent-share-card';card.dataset.outboxShare=row.id;
+          const title=document.createElement('strong');title.textContent=String(row.title||'Shared places').slice(0,160);
+          const who=document.createElement('span');who.className='sent-share-recipient';who.textContent='To '+(recipient?((recipient.display_name||recipient.username)+' (@'+recipient.username+')'):'Former friend');
+          const count=document.createElement('small'),date=new Date(row.created_at);count.textContent=row.snapshot.points.length+' '+(row.snapshot.points.length===1?'place':'places')+(row.kind==='points'?'':' · '+row.kind)+(Number.isFinite(date.getTime())?' · '+date.toLocaleDateString(undefined,{month:'short',day:'numeric'}):'');
+          const details=document.createElement('details'),summary=document.createElement('summary'),list=document.createElement('ul');summary.textContent='View places';details.append(summary,list);
+          for(const point of row.snapshot.points){const li=document.createElement('li');li.textContent=point.name+' · '+point.country;list.append(li);}
+          card.append(title,who,count,details);mount.append(card);
+        }
+        if(!mount.children.length)mount.textContent='No sent shares yet.';
+      }
+      for(const b of sharePanel.querySelectorAll('[data-share-history-tab]'))b.addEventListener('click',()=>showShareHistory(b.dataset.shareHistoryTab));
+      sharePanel.querySelector('[data-outbox-refresh]').addEventListener('click',()=>loadOutbox().catch(fail));
+      sharePanel.querySelector('[data-outbox-latest]').addEventListener('click',()=>{outboxCursor=null;loadOutbox().catch(fail);});
+      sharePanel.querySelector('[data-outbox-older]').addEventListener('click',()=>{if(outboxNext){outboxCursor=outboxNext;loadOutbox().catch(fail);}});
       function closeDirectShare(){if(!sendingShare&&sharePanel.open)sharePanel.close();}
       sharePanel.querySelector('[data-close-share]').addEventListener('click',closeDirectShare);
       sharePanel.addEventListener('cancel',event=>{event.preventDefault();closeDirectShare();});
@@ -803,7 +840,7 @@
           if(typeof result!=='string'||!result)throw Error('Could not confirm the share. Retry safely.');
           try{sessionStorage.removeItem(retry.key);}catch{}
           shareSource=null;sharePanel.querySelector('[data-share-title]').value='';
-          setStatus('Shared privately.');hooks.notify?.('Shared privately.');window.PlacesSavedLibrarySelection?.clear();sharePanel.close();
+          const sentTo=friends.find(p=>p.user_id===recipientId);const confirmation='Shared '+count+' '+(count===1?'place':'places')+(sentTo?' with '+(sentTo.display_name||sentTo.username):' privately')+'.';setStatus(confirmation);hooks.notify?.(confirmation);window.PlacesSavedLibrarySelection?.clear();sharePanel.close();
         }catch(e){if(guard()){fail(e);refreshPeople().catch(()=>{});}}finally{
           if(epoch===sessionEpoch&&user?.id===owner){sendingShare=false;updateShareSource();}
         }

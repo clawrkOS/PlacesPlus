@@ -1136,10 +1136,18 @@
                 <input type="hidden" data-share-title maxlength="160"><p data-circle-share-status class="circle-share-status" role="status"></p>
                 <button type="button" class="glass-btn direct-share-send" data-send disabled>Share privately</button>
             </div>
-            <div data-share-inbox hidden>
-                        <div class="share-inbox-heading"><h4>Received places and routes</h4><span data-inbox-count>0</span></div><div data-inbox>No shared places yet.</div>
-                        <div class="circle-share-pagination" data-circle-pagination hidden><button type="button" data-circle-latest hidden>Latest shares</button><button type="button" data-circle-older hidden>Earlier shares</button></div>
-                        <button type="button" data-refresh>Check for updates</button>
+            <div data-share-history hidden>
+                <nav class="share-history-tabs" aria-label="Share history"><button type="button" class="glass-btn" data-share-history-tab="inbox" aria-pressed="true">Received</button><button type="button" class="glass-btn" data-share-history-tab="sent" aria-pressed="false">Sent</button></nav>
+                <div data-share-inbox>
+                    <div class="share-inbox-heading"><h4>Received places and routes</h4><span data-inbox-count>0</span></div><div data-inbox>No shared places yet.</div>
+                    <div class="circle-share-pagination" data-circle-pagination hidden><button type="button" data-circle-latest hidden>Latest shares</button><button type="button" data-circle-older hidden>Earlier shares</button></div>
+                    <button type="button" class="glass-btn" data-refresh>Check for updates</button>
+                </div>
+                <div data-share-sent hidden>
+                    <div data-outbox role="region" aria-label="Sent shares">No sent shares yet.</div>
+                    <div class="circle-share-pagination" data-outbox-pagination hidden><button type="button" class="glass-btn" data-outbox-latest hidden>Latest shares</button><button type="button" class="glass-btn" data-outbox-older hidden>Earlier shares</button></div>
+                    <button type="button" class="glass-btn" data-outbox-refresh>Check for updates</button>
+                </div>
             </div>
             <p data-direct-status class="direct-share-status" role="status"></p>
         </dialog>
@@ -1553,7 +1561,7 @@
                     <path d="M12 3 4 6v6c0 5 4 8 8 10 4-2 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/>
                 </svg>
             <span id="profileEditAccountBtn">Account</span></button>
-                        <button id="profileSharingBtn" type="button" class="glass-btn profile-action" aria-label="Received shares"><i class="fa-solid fa-inbox" aria-hidden="true"></i><span>Received</span></button>
+                        <button id="profileSharingBtn" type="button" class="glass-btn profile-action" aria-label="Shared places and routes"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i><span>Shares</span></button>
                         <button id="toggleSettingsBtn" type="button" aria-controls="settingsPopover" aria-expanded="false" title="Settings" aria-label="Settings" class="glass-btn profile-action">
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="3"></circle>
@@ -1561,8 +1569,8 @@
                 </svg>
             <span>Settings</span></button>
                     </nav>
-                    <div id="modalSummaryTiles" class="profile-stats-grid"></div>
                     <div id="profileCircleMount" hidden></div>
+                    <div id="modalSummaryTiles" class="profile-stats-grid"></div>
                     <div id="profilePlanningArea"></div>
                     <div class="p-4 rounded-2xl glass-card-inner space-y-2">
                         <div class="profile-section-label">World explored</div>
@@ -1653,7 +1661,7 @@
     <link rel="stylesheet" href="profile-avatar.css">
     <script src="profile-avatar.js"></script>
     <link rel="stylesheet" href="private-circle.css">
-    <script>window.PLACES_PRIVATE_CIRCLE_ENABLED ??= location.hostname === "places-plus-git-interface-polish-cls-projects-035904b2.vercel.app";</script>
+    <script>window.PLACES_PRIVATE_CIRCLE_ENABLED ??= ["places-plus.vercel.app","places-plus-git-interface-polish-cls-projects-035904b2.vercel.app"].includes(location.hostname);</script>
     <script src="private-circle.js"></script>
     <link rel="stylesheet" href="seasonal-snow.css">
     <script src="seasonal-snow.js" defer></script>
@@ -5697,7 +5705,7 @@
                 mount:document.getElementById('profilePlanningArea'),sections:['visits'],
                 getApprovedUserId:()=>cloudController?.getApprovedUserId?.()||null,
                 getPlaces:()=>Object.entries(appData.countries||{}).filter(([countryName,c])=>!isDraftCountryName(countryName)&&c).flatMap(([countryName,c])=>(Array.isArray(c.spots)?c.spots:[]).map(spot=>({countryName,spot}))),
-                categoryGlyph:spot=>({icon:placePinGlyphs[spot?.category],emoji:getCategoryMeta(spot?.category).emoji}),
+                categoryGlyph:spot=>({icon:placePinGlyphs[spot?.category],emoji:getCategoryMeta(spot?.category).emoji,label:getCategoryMeta(spot?.category).label}),
                 showMap:(items,label)=>{closeWorldProgress();showMapSelection(items,label);},
                 showRoute:(tripId,trip)=>{closeWorldProgress();mapTools?.open('routes',trip);},
                 openPlace:({countryName,spot})=>{
@@ -6263,7 +6271,7 @@
                 mount:document.getElementById('toolsTripsMount'),sections:['trips'],onBack:()=>openToolsHub('home'),
                 getApprovedUserId:()=>cloudController?.getApprovedUserId?.()||null,
                 getPlaces:()=>Object.entries(appData.countries||{}).filter(([countryName,c])=>!isDraftCountryName(countryName)&&c).flatMap(([countryName,c])=>(Array.isArray(c.spots)?c.spots:[]).map(spot=>({countryName,spot}))),
-                categoryGlyph:spot=>({icon:placePinGlyphs[spot?.category],emoji:getCategoryMeta(spot?.category).emoji}),
+                categoryGlyph:spot=>({icon:placePinGlyphs[spot?.category],emoji:getCategoryMeta(spot?.category).emoji,label:getCategoryMeta(spot?.category).label}),
                 showMap:(items,label)=>{mapToolsHub?.close(false);showMapSelection(items,label);},
                 showRoute:(tripId,trip)=>mapTools?.open('routes',trip),
                 canShareTrip:()=>window.PLACES_PRIVATE_CIRCLE_ENABLED===true,

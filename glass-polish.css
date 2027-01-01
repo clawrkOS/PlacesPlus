@@ -683,3 +683,18 @@ body:not(.solid-mode) #brandLogoCapsule #dockAvatarInitials::after{
   box-shadow:inset var(--glass-light-x,1px) var(--glass-light-y,1px) 3px 1px rgba(255,255,255,.12);
  }
 }
+/* Profile action controls follow the same pill standard; statistics are
+   content cards and retain their compact grid geometry. */
+#worldProgressModal .profile-identity-actions .profile-action,
+#profileCircleMount :is(.circle-header,.circle-invite input,.circle-button){border-radius:999px!important}
+#worldProgressModal .profile-identity-actions .profile-action,#profileCircleMount :is(.circle-header,.circle-invite input,.circle-button){min-height:42px}
+body:not(.solid-mode) #profileCircleMount :is(.circle-header,.circle-invite input,.circle-button){border:0!important;box-shadow:var(--inner-glass-edge)!important}
+@media(pointer:coarse){#worldProgressModal .profile-identity-actions .profile-action,#profileCircleMount :is(.circle-header,.circle-invite input,.circle-button){min-height:44px}}
+/* Map-tool action controls use the same pill system as the library. Lists
+   remain compact cards, and the mode row does not sit inside a square frame. */
+#mapToolsPanel .mtp-modes{border:0!important;background:transparent!important;gap:5px;padding:0}
+#mapToolsPanel :is(.mtp-btn:not(.mtp-place-row),.mtp-leg-picker summary){border-radius:999px!important}
+#mapToolsPanel :is(.mtp-mode,.mtp-footer .mtp-btn){min-height:42px}
+#mapToolsPanel .mtp-footer{border:0!important;padding-top:9px}
+body:not(.solid-mode) #mapToolsPanel :is(.mtp-btn:not(.mtp-place-row),.mtp-leg-picker summary){border:0!important;box-shadow:var(--inner-glass-edge)!important}
+@media(pointer:coarse){#mapToolsPanel :is(.mtp-mode,.mtp-footer .mtp-btn){min-height:44px}}

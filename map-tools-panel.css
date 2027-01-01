@@ -84,3 +84,40 @@
 .mtp-playback .mtp-btn{min-height:38px;flex:0 0 auto;padding:6px 11px}
 .mtp-playback>small{font-size:11px;color:var(--text-muted,#bbb)}
 @media(pointer:coarse){.mtp-playback .mtp-btn{min-height:44px}}
+
+/* Stable, readable saved-place picker. The summary and search do not change
+   dimensions when a stop is added; only the selected check state changes. */
+#mapToolsPanel .mtp-place-picker{margin:4px 2px 10px}
+#mapToolsPanel .mtp-place-picker summary{min-height:44px;border-radius:999px;padding:10px 14px;font-size:13px;font-weight:600;background:var(--surface-elevated-bg,#ffffff0a)}
+#mapToolsPanel .mtp-place-picker summary svg{flex:none}
+#mapToolsPanel .mtp-place-picker[open] summary svg{transform:rotate(180deg)}
+#mapToolsPanel .mtp-picker-content{display:grid;gap:6px;padding:8px 0 0}
+#mapToolsPanel .mtp-place-search{margin:0;min-height:44px;border-radius:999px;padding:10px 14px;font:inherit;font-size:13px}
+#mapToolsPanel .mtp-picker-status{font-size:11px;color:var(--text-muted,#bdbdbd);padding:1px 8px}
+#mapToolsPanel .mtp-place-options{max-height:min(40dvh,340px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column;gap:5px;padding:1px 2px;scroll-padding:4px}
+#mapToolsPanel .mtp-place-row{display:flex;flex:none;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:6px 9px;border-radius:15px;text-align:left;gap:8px}
+#mapToolsPanel .mtp-place-row[hidden]{display:none!important}
+#mapToolsPanel .mtp-place-info{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;flex:1}
+#mapToolsPanel .mtp-place-info strong{font-size:13px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+#mapToolsPanel .mtp-place-info small{font-size:11px;line-height:1.2;color:var(--text-muted,#bdbdbd);max-width:100%;overflow-wrap:anywhere}
+#mapToolsPanel .mtp-place-action{display:grid;place-items:center;width:26px;height:26px;flex:0 0 26px;border-radius:50%;background:#ffffff0b;color:#ddd;font-size:16px}
+#mapToolsPanel .mtp-place-row.is-picked{opacity:.72;background:#ffffff06;border-color:transparent}
+#mapToolsPanel .mtp-place-row.is-picked .mtp-place-action{font-size:12px;background:#ffffff17}
+#mapToolsPanel .mtp-picker-empty{margin:0;padding:10px 12px;color:var(--text-muted,#bbb);font-size:12px}
+#mapToolsPanel .mtp-picker-empty[hidden]{display:none}
+@media(max-width:767px){
+ #mapToolsPanel:has(.mtp-place-picker[open]){height:min(60dvh,490px);max-height:calc(100dvh - 112px)}
+ #mapToolsPanel .mtp-place-options{max-height:min(31dvh,238px)}
+ #mapToolsPanel .mtp-place-search{font-size:16px}
+}
+
+#mapToolsPanel .mtp-place-glyph{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border-radius:9px;background:#ffffff0c;color:#c9c9c9;font-size:14px}
+#mapToolsPanel .mtp-place-title{display:flex;align-items:center;gap:5px;min-width:0;width:100%}
+#mapToolsPanel .mtp-place-title strong{min-width:0}
+#mapToolsPanel .mtp-place-star{color:#c8c8c8;font-size:11px;flex:none}
+#mapToolsPanel .mtp-place-row .mtp-place-action{width:24px;height:24px;flex-basis:24px}
+#mapToolsPanel .mtp-place-options{overflow-x:hidden;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#85858566 transparent}
+#mapToolsPanel .mtp-place-options::-webkit-scrollbar{width:6px;height:0}
+#mapToolsPanel .mtp-place-options::-webkit-scrollbar-track{background:transparent}
+#mapToolsPanel .mtp-place-options::-webkit-scrollbar-thumb{border-radius:999px;background:#85858566}
+#mapToolsPanel .mtp-place-options::-webkit-scrollbar-thumb:hover{background:#a0a0a088}

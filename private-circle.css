@@ -23,3 +23,27 @@
 @media(max-width:360px){.circle-person{flex-wrap:wrap}.circle-person-actions{flex:1 1 100%;justify-content:stretch}.circle-person-actions button{flex:1}}
 #profileAvatarEditor .profile-avatar-use-device{margin:8px 0 0;min-height:40px;width:100%;border-radius:10px;font-size:12px;font-weight:600}
 #profileAvatarEditor .profile-avatar-use-device[hidden]{display:none!important}
+/* Friends are an actual visible part of the profile, not a subsidiary page. */
+#profileCircleMount{min-width:0}
+#profileCircleMount .circle-header{min-height:36px;padding:4px 2px;background:transparent;border:0!important;box-shadow:none!important;font-size:14px;gap:8px}
+#profileCircleMount .circle-header>.fa-user-group{font-size:14px;color:#cfcfcf}
+#profileCircleMount .circle-count{font-size:12px;font-weight:600;color:#d3d3d3}
+#profileCircleMount .circle-content{margin:2px 0 0;padding:0;background:transparent;gap:8px}
+#profileCircleMount .circle-person{gap:9px;min-height:48px;padding:6px 8px;background:#ffffff08;border-radius:11px;flex-wrap:nowrap}
+#profileCircleMount .circle-person-avatar{width:38px;height:38px;flex-basis:38px;font-size:13px}
+#profileCircleMount .circle-person-name{font-size:13px;gap:3px}
+#profileCircleMount .circle-person-name strong{font-weight:650}
+#profileCircleMount .circle-person-name small{font-size:11px}
+#profileCircleMount .circle-person-actions{flex:0 0 auto;gap:4px;justify-content:flex-end}
+#profileCircleMount .circle-person-actions .circle-button{min-height:36px;min-width:0;padding-inline:8px}
+#profileCircleMount [data-circle-action=remove]:not(.circle-remove-confirm){background:transparent;color:#c5c5c5}
+#profileCircleMount .circle-remove-confirm,#profileCircleMount [data-circle-action=decline]{color:#ffc3bd;background:#a13b3320}
+#profileCircleMount .circle-section-title{margin:7px 2px 1px;font-size:12px;font-weight:650;color:#ddd}
+#profileCircleMount .circle-empty{padding:8px;background:#ffffff07;border-radius:9px;color:#c7c7c7}
+#profileCircleMount .circle-invite{margin-top:2px}
+#profileCircleMount .circle-invite input{background:#ffffff0c}
+@media(pointer:coarse){#profileCircleMount .circle-header,#profileCircleMount .circle-person-actions .circle-button{min-height:44px}}
+@media(max-width:360px){
+ #profileCircleMount .circle-person[data-state=incoming],#profileCircleMount .circle-person:has(.circle-remove-confirm){flex-wrap:wrap}
+ #profileCircleMount .circle-person[data-state=incoming] .circle-person-actions,#profileCircleMount .circle-person:has(.circle-remove-confirm) .circle-person-actions{flex:1 1 100%;justify-content:stretch}
+}

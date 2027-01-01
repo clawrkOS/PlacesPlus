@@ -87,6 +87,13 @@
     const id=()=>options.makeId?.()||globalThis.crypto?.randomUUID?.()||('trip-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
     const node=(tag,cls='',text='')=>{const e=doc.createElement(tag);if(cls)e.className=cls;if(text!=='')e.textContent=text;return e;};
     const icon=name=>{const e=node('i','fa-solid fa-'+name);e.setAttribute('aria-hidden','true');return e;};
+    function categoryOf(item){
+      const spot=item?.spot||{},provided=categoryGlyph?.(spot)?.label;
+      if(typeof provided==='string'&&provided.trim())return provided.trim();
+      const categories=typeof window!=='undefined'?window.PlacesCategories:null;
+      const fallback=categories?.meta?.(spot.category,{customCategories:spot.categoryDefinition?[spot.categoryDefinition]:[]})?.label;
+      return typeof fallback==='string'&&fallback.trim()?fallback:'Other';
+    }
     function thumbnail(item){
       const frame=node('span','plan-thumbnail');frame.setAttribute('aria-hidden','true');
       const glyph=categoryGlyph?.(item?.spot);
@@ -367,7 +374,7 @@
       const available=[...places().values()].filter(item=>!present.has(refKey(makeRef(item)))).sort((a,b)=>a.countryName.localeCompare(b.countryName)||nameOf(a).localeCompare(nameOf(b)));
       const input=node('input','glass-input plan-search');input.type='search';input.placeholder='Search saved places';input.setAttribute('aria-label','Search saved places');
       const selected=new Map();let limit=120;
-      const list=node('div','plan-list'),status=node('p','plan-pick-count');status.setAttribute('aria-live','polite');
+      const list=node('div','plan-list plan-pick-list'),status=node('p','plan-pick-count');status.setAttribute('aria-live','polite');
       const add=button('Add selected',()=>{
         if(!verified())return;
         const fresh=places(),chosen=[...selected.values()].filter(r=>fresh.has(refKey(r)));
@@ -377,13 +384,18 @@
       const recount=()=>{add.querySelector('span').textContent=selected.size?'Add '+selected.size+' '+(selected.size===1?'place':'places'):'Add selected';add.disabled=!selected.size;};
       function fill(){
         if(!verified())return;
-        const q=input.value.trim().toLocaleLowerCase();const matches=available.filter(item=>!q||(nameOf(item)+' '+item.countryName).toLocaleLowerCase().includes(q));
+        const q=input.value.trim().toLocaleLowerCase();const matches=available.filter(item=>!q||(nameOf(item)+' '+item.countryName+' '+categoryOf(item)).toLocaleLowerCase().includes(q));
         list.replaceChildren();status.textContent=matches.length+' '+(matches.length===1?'place':'places')+' available';
         if(!matches.length)list.append(node('p','plan-empty','No matching saved places.'));
         for(const item of matches.slice(0,limit)){
           const ref=makeRef(item),key=refKey(ref),row=node('label','plan-pick-row'),check=node('input');check.type='checkbox';check.checked=selected.has(key);
-          const text=node('span','plan-row-text');text.append(node('strong','',nameOf(item)),node('small','',item.countryName));
-          row.append(thumbnail(item),text,check);bind(check,'change',()=>{if(!verified())return;if(check.checked)selected.set(key,ref);else selected.delete(key);recount();});
+          const title=nameOf(item),detail=item.countryName+' · '+categoryOf(item);
+          const text=node('span','plan-row-text');const name=node('strong','',title),subtitle=node('small','',detail);
+          name.title=title;subtitle.title=detail;text.append(name,subtitle);
+          check.setAttribute('aria-label',title+', '+detail+(item.spot.starred?', Favorite':''));
+          row.append(thumbnail(item),text);
+          if(item.spot.starred){const star=icon('star');star.classList.add('plan-pick-favorite');row.append(star);}
+          row.append(check);bind(check,'change',()=>{if(!verified())return;if(check.checked)selected.set(key,ref);else selected.delete(key);recount();});
           list.append(row);
         }
         if(matches.length>limit)list.append(button('Show more',()=>{limit+=120;fill();}));
