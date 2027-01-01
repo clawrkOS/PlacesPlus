@@ -4,13 +4,13 @@ body:not(.solid-mode){
  --pill-glass-bg:rgba(34,34,34,.40);
  --pill-glass-blur:blur(10px) saturate(1) brightness(.63);
  --glass-edge-band:3.5px;
- --glass-edge-gradient:linear-gradient(145deg,rgba(255,255,255,.36) 0%,rgba(255,255,255,.18) 32%,rgba(255,255,255,.08) 52%,rgba(0,0,0,.16) 76%,rgba(255,255,255,.11) 100%);
- --panel-edge-gradient:linear-gradient(145deg,rgba(255,255,255,.25),rgba(255,255,255,.08) 46%,rgba(0,0,0,.14) 78%,rgba(255,255,255,.09));
  --pill-glass-hover:rgba(42,42,42,.46);
  --pill-glass-selected:rgba(49,49,49,.50);
  --pill-glass-highlight:radial-gradient(ellipse at 22% 0%,rgba(255,255,255,.10),transparent 52%),linear-gradient(155deg,rgba(255,255,255,.03),transparent 48%,rgba(0,0,0,.11));
  --pill-glass-rim:1px solid transparent;
- --pill-glass-shadow:inset 0 0 5px 1px rgba(255,255,255,.10),inset 1px 3px 5px rgba(255,255,255,.16),inset -1px -2px 5px rgba(0,0,0,.20),0 4px 12px rgba(0,0,0,.18);
+ --pill-glass-shadow:0 4px 12px rgba(0,0,0,.18);
+ --pill-edge-shade:inset 0 0 3px calc(var(--glass-edge-band) - 1px) rgba(255,255,255,.08),inset 1px 2px 4px 2px rgba(255,255,255,.19),inset -1px -2px 4px 2px rgba(0,0,0,.18);
+ --panel-edge-shade:inset 0 0 4px calc(var(--glass-edge-band) - 1px) rgba(255,255,255,.055),inset 1px 2px 5px 2px rgba(255,255,255,.105),inset -1px -2px 5px 2px rgba(0,0,0,.12);
 }
 /* Keep these explicit: no rules touch map pins, popups, credits, photo tools,
    or the expanded search result sheet. The material changes, not the geometry. */
@@ -32,7 +32,7 @@ body:not(.solid-mode) #mapToolsTrigger[aria-expanded=true]{
  background-color:rgba(224,224,224,.82)!important;
  background-image:linear-gradient(170deg,#ffffff40,transparent 60%)!important;
  border-color:transparent!important;color:#222!important;
- box-shadow:inset 0 0 5px 1px #fff8,inset 1px 3px 5px #fff9,inset 0 -2px 5px #0002,0 4px 12px #0003!important;
+ box-shadow:0 4px 12px #0003!important;
 }
 body:not(.solid-mode) #topCountrySearchInput{color:#fff!important}
 body:not(.solid-mode) #topCountrySearchInput::placeholder{color:#fff;opacity:1}
@@ -104,9 +104,9 @@ body:not(.solid-mode){
  --surface-selected-bg:rgba(255,255,255,.135);
  --frost-panel-highlight:radial-gradient(ellipse at 18% 0%,rgba(255,255,255,.065),transparent 55%),linear-gradient(145deg,rgba(255,255,255,.022),transparent 42%,rgba(0,0,0,.04));
  --frost-panel-border:1px solid transparent;
- --frost-panel-shadow:inset 0 0 7px 1px rgba(255,255,255,.08),inset 1px 3px 6px rgba(255,255,255,.12),inset 0 -2px 7px rgba(0,0,0,.15),0 9px 26px rgba(0,0,0,.24);
+ --frost-panel-shadow:0 9px 26px rgba(0,0,0,.24);
  --frost-menu-bg:rgba(32,32,32,.88);
- --frost-menu-shadow:inset 0 0 6px 1px rgba(255,255,255,.08),inset 1px 2px 5px rgba(255,255,255,.12),inset 0 -2px 6px rgba(0,0,0,.15),0 7px 18px rgba(0,0,0,.3);
+ --frost-menu-shadow:0 7px 18px rgba(0,0,0,.3);
 }
 /* Existing dimensions, positions, corner radii, scroll and hidden states
    intentionally remain owned by each component, including the full-width
@@ -197,30 +197,25 @@ body:not(.solid-mode) #worldProgressModal #profileAvatarButton #profileAvatar{
  box-shadow:var(--pill-glass-shadow);
 }
 
-/* TRUE OPTICAL EDGE: a 3.5px directional band, not a line drawn around
-   a 1px border. The masked center has zero paint and the band occupies real
-   CSS pixels over the existing bevel. A transparent structural border keeps
-   original layout and avatar aperture measurements identical. */
-@supports ((mask-composite:exclude) or (-webkit-mask-composite:xor)){
- body:not(.solid-mode) :is(#toggleSidebarBtn,#rightPanelDock #topRightCountryToggleBtn,#rightPanelDock #mobileInspectorTrigger){position:relative!important}
- body:not(.solid-mode) :is(#worldProgressModal .profile-page,#worldMap .leaflet-popup-content-wrapper,#worldMap .places-gl-hover-preview .maplibregl-popup-content){position:relative}
- body:not(.solid-mode) :is(#brandLogoCapsule,#toggleSidebarBtn,#topCountrySearchWrapper,#mapToolsTrigger,#rightPanelDock #topRightCountryToggleBtn,#rightPanelDock #mobileInspectorTrigger,#clearMapFocusBtn,#sharedImportBanner,#worldProgressModal #profileAvatarButton #profileAvatar,#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer,#mapToolsHub,#mapToolsPanel,#worldProgressModal .profile-page,#quickPinPopover,#placesChoiceMenu,.saved-view-menu,#mainNavigationMenu,#worldMap .leaflet-popup-content-wrapper,#worldMap .places-gl-hover-preview .maplibregl-popup-content)::after{
-  content:"";position:absolute;inset:-1px;padding:var(--glass-edge-band);border-radius:inherit;
-  background:var(--glass-edge-gradient);pointer-events:none;z-index:1;
-  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
-  -webkit-mask-composite:xor;
-  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
-  mask-composite:exclude;
- }
- body:not(.solid-mode) :is(#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer,#mapToolsHub,#mapToolsPanel,#worldProgressModal .profile-page,#quickPinPopover,#topCountrySearchWrapper.has-query,#placesChoiceMenu,.saved-view-menu,#mainNavigationMenu,#worldMap .leaflet-popup-content-wrapper,#worldMap .places-gl-hover-preview .maplibregl-popup-content)::after{
-  background:var(--panel-edge-gradient);
- }
- body:not(.solid-mode) #mapToolsTrigger[aria-expanded=true]::after{background:linear-gradient(145deg,#fff9,#fff2 45%,#0002 80%,#fff4)}
- /* Full-bleed Country sheet intentionally has no side/bottom rims. */
- @media(max-width:767px){
-  body:not(.solid-mode):not(.mobile-keyboard-open) #countryInspectorDrawer:not(.is-minimized):not(.is-place-editor):not(.mobile-sheet-peeking)::after{
-   inset:-1px 0 0;padding:var(--glass-edge-band) 0 0;
-  }
+/* One continuous optical edge. Paint fully inside the padding/clip box;
+   a bright hard mask outside that boundary used to be clipped on Search and
+   Avatar and produced a second, cut-off contour on other pills. Spread sets
+   the broad rim; softly directional inset light blends into the glass fill.
+   No change to clipping/containment, geometry, blur, tint or interaction. */
+body:not(.solid-mode) :is(#toggleSidebarBtn,#rightPanelDock #topRightCountryToggleBtn,#rightPanelDock #mobileInspectorTrigger){position:relative!important}
+body:not(.solid-mode) :is(#worldProgressModal .profile-page,#worldMap .leaflet-popup-content-wrapper,#worldMap .places-gl-hover-preview .maplibregl-popup-content){position:relative}
+body:not(.solid-mode) :is(#brandLogoCapsule,#toggleSidebarBtn,#topCountrySearchWrapper,#mapToolsTrigger,#rightPanelDock #topRightCountryToggleBtn,#rightPanelDock #mobileInspectorTrigger,#clearMapFocusBtn,#sharedImportBanner,#worldProgressModal #profileAvatarButton #profileAvatar,#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer,#mapToolsHub,#mapToolsPanel,#worldProgressModal .profile-page,#quickPinPopover,#placesChoiceMenu,.saved-view-menu,#mainNavigationMenu,#worldMap .leaflet-popup-content-wrapper,#worldMap .places-gl-hover-preview .maplibregl-popup-content)::after{
+ content:"";position:absolute;inset:0;border-radius:inherit;
+ background:none;pointer-events:none;z-index:1;
+ box-shadow:var(--pill-edge-shade);
+}
+body:not(.solid-mode) :is(#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer,#mapToolsHub,#mapToolsPanel,#worldProgressModal .profile-page,#quickPinPopover,#topCountrySearchWrapper.has-query,#placesChoiceMenu,.saved-view-menu,#mainNavigationMenu,#worldMap .leaflet-popup-content-wrapper,#worldMap .places-gl-hover-preview .maplibregl-popup-content)::after{
+ box-shadow:var(--panel-edge-shade);
+}
+body:not(.solid-mode) #mapToolsTrigger[aria-expanded=true]::after{box-shadow:inset 0 0 3px 2.5px #ffffff28,inset 1px 2px 4px 2px #ffffff48,inset -1px -2px 4px 2px #0002}
+@media(max-width:767px){
+ body:not(.solid-mode):not(.mobile-keyboard-open) #countryInspectorDrawer:not(.is-minimized):not(.is-place-editor):not(.mobile-sheet-peeking)::after{
+  box-shadow:inset 0 4px 6px -2px rgba(255,255,255,.16);
  }
 }
 
