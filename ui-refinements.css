@@ -6,11 +6,11 @@
   --ui-right: max(var(--ui-inset), env(safe-area-inset-right, 0px));
   --ui-bottom: max(var(--ui-inset), env(safe-area-inset-bottom, 0px));
   --ui-panel-width: clamp(304px, 28vw, 356px);
-  --surface-bg: rgba(18, 23, 21, .76);
+  --surface-bg: rgba(32,32,32,.76);
   --surface-blur: blur(22px) saturate(155%);
   --text-muted: rgba(219,219,219,.75);
 }
-body.solid-mode { --surface-bg: #121513; --surface-blur: none; }
+body.solid-mode { --surface-bg: #151515; --surface-blur: none; }
 body, body > main, #worldMap { height: 100vh; height: 100dvh; }
 #unifiedTopLeftDock { top: var(--ui-top); left: var(--ui-left); }
 .spatial-drawer-left { top: calc(var(--ui-top) + 66px); left: var(--ui-left); bottom: var(--ui-bottom); width: var(--ui-panel-width); }
@@ -23,8 +23,8 @@ body, body > main, #worldMap { height: 100vh; height: 100dvh; }
 #closeSettingsPopoverBtn { width:42px; height:42px; flex-shrink:0; }
 #cloudProfilesPanel { padding: 14px; }
 #cloudProfilesPanel h3 { font-size:16px; font-weight:600; letter-spacing:-.02em; }
-#cloudProfilesPanel [data-status] { font-size:12px; line-height:1.4; color:#bde9b5; }
-#cloudProfilesPanel [data-email] { font-size:14px; font-weight:600; color:#e6f9e2; }
+#cloudProfilesPanel [data-status] { font-size:12px; line-height:1.4; color:#c9c9c9; }
+#cloudProfilesPanel [data-email] { font-size:14px; font-weight:600; color:#f2f2f2; }
 #cloudProfilesPanel h4 { font-size:13px; margin-top:2px; }
 #cloudProfilesPanel label { font-size:13px; }
 #cloudProfilesPanel input, #cloudProfilesPanel select { min-height:42px; font:inherit; background:rgba(255,255,255,.08); }
@@ -40,7 +40,7 @@ body, body > main, #worldMap { height: 100vh; height: 100dvh; }
 #worldProgressModal > div { max-height:calc(100dvh - var(--ui-top) - var(--ui-bottom)); overflow-y:auto; }
 #sharedImportBanner { max-width:calc(100vw - 24px); flex-wrap:wrap; justify-content:center; border-radius:18px; }
 #toastNotification { max-width:calc(100vw - 24px); bottom:calc(var(--ui-bottom) + 8px)!important; text-align:center; }
-button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:2px solid #adf08b; outline-offset:2px; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:2px solid #d8d8d8; outline-offset:2px; }
 @media (min-width:768px) and (max-width:1050px) {
   #brandLogoWordmark { display:none!important; }
   #brandLogoCapsule { width:50px; min-width:50px; padding:0; }
@@ -97,7 +97,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 #addSpotForm { min-width:0; }
 #addSpotForm > div:last-child { position:sticky; bottom:0; z-index:2; padding-top:8px; background:var(--surface-bg); border-radius:14px; }
 #pasteMapsLinkInput:focus-visible, #spotPhotoInput:focus-visible, #topCountrySearchInput:focus-visible { outline:none; }
-#tabPanelAddSpot .glass-input:focus-within, #topCountrySearchWrapper:focus-within { box-shadow:0 0 0 2px rgba(28,182,14,.45); }
+#tabPanelAddSpot .glass-input:focus-within, #topCountrySearchWrapper:focus-within { box-shadow:0 0 0 2px rgba(255,255,255,.26); }
 #bucketListContainer [data-sidebar-open-country], #bucketListContainer [data-sidebar-spot] { min-height:36px; }
 #bucketListContainer [data-sidebar-spot] > span:first-child { white-space:normal; overflow-wrap:anywhere; }
 #inspectorSpotsList [data-spot-card] > div > div:first-child > div:first-child { white-space:normal; overflow-wrap:anywhere; font-size:14px; }
@@ -169,7 +169,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 #inspectorSaveActions[hidden] { display:none!important; }
 #inspectorSaveActions { position:relative;z-index:4; display:grid; grid-template-columns:minmax(82px,.75fr) minmax(0,1.25fr); gap:8px; }
 #inspectorSaveActions button { min-height:46px; border-radius:14px; font-size:14px; font-weight:600; }
-.add-save-button { background:var(--accent-primary); color:#091408; }
+.add-save-button { background:var(--accent-primary); color:#101010; }
 #countryInspectorDrawer:has(#tabPanelAddSpot:not(.hidden)) #inspectorFooterBar,
 #countryInspectorDrawer:has(#tabPanelAddSpot:not(.hidden)) #inspectorStatusSwitchTrack,
 #countryInspectorDrawer:has(#tabPanelAddSpot:not(.hidden)) #shareCurrentCountryBtn { display:none!important; }
@@ -182,7 +182,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .add-location-form textarea { resize:vertical; }
 .maps-link-row { display:grid; grid-template-columns:minmax(0,1fr) 44px; align-items:center; border-radius:12px; padding:3px; min-height:50px; }
 .maps-link-row input { width:100%; min-width:0; padding:8px 9px; background:transparent; color:var(--accent-soft); outline:none; font-size:14px; }
-#resolveMapsLinkBtn { background:var(--accent-primary); color:#091408; border-radius:10px; width:44px; height:44px; display:grid; place-items:center; }
+#resolveMapsLinkBtn { background:var(--surface-selected-bg); color:var(--accent-soft); border-radius:10px; width:44px; height:44px; display:grid; place-items:center; }
 .add-map-pick,.add-star { min-height:44px; display:flex; align-items:center; justify-content:center; gap:8px; border-radius:12px; font-size:13px; }
 .add-category-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
 .add-category-grid .spot-cat-pill { min-height:48px; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:6px 3px; border-radius:12px; font-size:12px; line-height:1.15; text-align:center; }
@@ -205,7 +205,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .photo-credits:empty { display:none; }
 .photo-credits a { color:var(--accent-soft); text-decoration:underline; }
 .add-auto-photo { display:flex; align-items:center; gap:9px; min-height:44px; font-size:13px; color:var(--accent-soft); cursor:pointer; }
-.add-auto-photo input { width:18px; height:18px; accent-color:var(--accent-primary); flex-shrink:0; }
+.add-auto-photo input { width:18px; height:18px; accent-color:#9a9a9a; flex-shrink:0; }
 
 /* Reusable category picker: searchable, grouped, custom library on demand. */
 .category-picker-trigger { min-height:46px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 13px; border-radius:12px; font-size:14px; text-align:left; }
@@ -223,8 +223,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .category-create label { display:grid; gap:4px; font-size:12px; }
 .category-create small { color:var(--text-muted); }
 .new-category-button { display:block; width:100%; color:var(--accent-soft); }
-#customCategoryIcon,#filterCategorySelect,#quickPinCategorySelect { background:rgba(30,38,33,.94); color:var(--accent-soft); }
-#customCategoryIcon option,#filterCategorySelect option,#quickPinCategorySelect option { background:#19201c; color:#daffd6; }
+#customCategoryIcon,#filterCategorySelect,#quickPinCategorySelect { background:rgba(34,34,34,.94); color:var(--accent-soft); }
+#customCategoryIcon option,#filterCategorySelect option,#quickPinCategorySelect option { background:#202020; color:#f2f2f2; }
 
 /* Compact, coherent glass form controls, with photo review given priority. */
 .add-location-source { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:6px; }
@@ -277,19 +277,19 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .photo-heading-tools .add-auto-photo input { position:absolute; opacity:0; width:100%; height:100%; margin:0; inset:0; cursor:pointer; }
 .photo-switch { display:inline-block; flex-shrink:0; width:28px; height:17px; background:rgba(255,255,255,.14); border-radius:999px; position:relative; }
 .photo-switch::after { content:''; position:absolute; left:3px; top:3px; width:11px; height:11px; border-radius:50%; background:var(--accent-soft); transition:transform .16s ease; }
-.add-auto-photo input:checked + .photo-switch { background:var(--accent-primary); }
-.add-auto-photo input:checked + .photo-switch::after { transform:translateX(11px); background:#091408; }
+.add-auto-photo input:checked + .photo-switch { background:#858585; }
+.add-auto-photo input:checked + .photo-switch::after { transform:translateX(11px); background:#ffffff; }
 .add-auto-photo input:focus-visible + .photo-switch { outline:2px solid var(--accent-soft); outline-offset:3px; }
 .photo-credit-menu { position:relative; }
 .photo-credit-menu summary { display:grid; place-items:center; list-style:none; width:40px; height:44px; color:var(--text-muted); cursor:pointer; font-size:15px; }
 .photo-credit-menu summary::-webkit-details-marker { display:none; }
-.photo-credit-panel { position:absolute; top:42px; right:0; z-index:20; width:min(285px,calc(100vw - 64px)); padding:12px; border:1px solid rgba(255,255,255,.13); border-radius:14px; background:#1c251f; box-shadow:0 8px 24px rgba(0,0,0,.4); display:grid; gap:8px; }
+.photo-credit-panel { position:absolute; top:42px; right:0; z-index:20; width:min(285px,calc(100vw - 64px)); padding:12px; border:1px solid rgba(255,255,255,.13); border-radius:14px; background:#242424; box-shadow:0 8px 24px rgba(0,0,0,.4); display:grid; gap:8px; }
 .photo-credit-panel strong { color:var(--accent-soft); font-size:13px; }
 .photo-credit-panel .photo-credits { font-size:11px; }
 .add-photo-actions { grid-template-columns:1.3fr 1fr .8fr; gap:4px; }
 .add-photo-actions button,.add-photo-actions label { min-height:44px; border-radius:12px; font-size:12px; padding:6px 4px; background:transparent; }
 .add-photo-actions button:hover,.add-photo-actions label:hover { background:rgba(255,255,255,.08); }
-.add-photo-actions .tonal-pill-selected { background:rgba(28,182,14,.18); }
+.add-photo-actions .tonal-pill-selected { background:rgba(255,255,255,.14); }
 .add-photo-link[hidden] { display:none!important; }
 #photoLookupStatus { margin:0; min-height:15px; font-size:11px; }
 #addNotesDetails summary,#addCoordinatesDetails summary { min-height:44px; }
@@ -348,7 +348,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   width:auto!important; max-width:none!important; margin:0 16px 8px!important;
   padding:12px!important; flex-shrink:0; max-height:min(31dvh,280px);
   overflow:auto; box-shadow:none!important; backdrop-filter:none!important;
-  background:rgba(24,38,25,.92); border-radius:14px;
+  background:rgba(36,36,36,.94); border-radius:14px;
 }
 #bucketListSidebar #placesFilterPopover.hidden {display:none!important;}
 .filter-header-actions {display:flex;gap:8px;align-items:center;}
@@ -392,10 +392,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 #spotPhotoPreviewStrip .photo-preview-open {position:absolute;inset:0;padding:0;display:block;width:100%;height:100%;border-radius:inherit;overflow:hidden;}
 #spotPhotoPreviewStrip .spot-photo-empty {display:grid;place-items:center;width:100%;color:var(--text-muted);border:1px dashed rgba(255,255,255,.23);background:rgba(255,255,255,.035);}
 #spotPhotoPreviewStrip .spot-photo-empty:hover {background:rgba(255,255,255,.08);color:var(--accent-soft);}
-#spotPhotoPreviewStrip .spot-photo-remove-btn {width:28px;height:28px;top:5px;right:5px;font-size:19px;background:rgba(12,16,14,.83);}
+#spotPhotoPreviewStrip .spot-photo-remove-btn {width:28px;height:28px;top:5px;right:5px;font-size:19px;background:rgba(14,14,14,.83);}
 .add-photo-actions {grid-template-columns:1.5fr 1fr .8fr;gap:5px;}
 .add-photo-actions button,.add-photo-actions label {border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04);min-height:44px;border-radius:12px;white-space:nowrap;line-height:1;}
-#autoFetchSpotPhotosBtn {background:rgba(28,182,14,.13);border-color:rgba(28,182,14,.20);color:var(--accent-soft);font-weight:600;}
+#autoFetchSpotPhotosBtn {background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.15);color:var(--accent-soft);font-weight:600;}
 #autoFetchSpotPhotosBtn:disabled {opacity:.68;}
 #photoLookupStatus:empty {display:none;min-height:0;}
 #photoLookupStatus:not(:empty) {padding:4px 2px;line-height:1.4;}
@@ -404,8 +404,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 /* The Glass setting uses one restrained, stable frosted material.
    Never toggle the effect on map move/zoom events. Solid mode stays opaque. */
 body:not(.solid-mode) {
-  --surface-bg:rgba(32,38,34,.86);
-  --surface-blur:blur(10px) saturate(115%);
+  --surface-bg:rgba(35,35,35,.86);
+  --surface-blur:blur(10px) saturate(0%);
 }
 body:not(.solid-mode) #unifiedTopLeftDock #topCountrySearchWrapper,
 body:not(.solid-mode) #countryInspectorDrawer {
@@ -424,7 +424,7 @@ body:not(.solid-mode) .drawer-minimized{
 body:not(.solid-mode) #brandLogoCapsule:is(:hover,[aria-expanded=true]),
 body:not(.solid-mode) #toggleSidebarBtn:is(:hover,[aria-expanded=true]),
 body:not(.solid-mode) button.glass-surface:hover {
-  background-color:#303a33;
+  background-color:#363636;
 }
 #worldMap {contain:layout paint;}
 
@@ -477,7 +477,7 @@ body:not(.solid-mode) button.glass-surface:hover {
 @media(max-width:767px){.saved-browse-tabs button{min-height:42px;}.saved-discovery-row{min-height:58px;}.saved-collection-toggle{min-height:44px;}}
 /* Sharing and inbox cards are identifiable, private and reviewable. */
 .share-source-card {display:flex;align-items:center;gap:10px;border-radius:14px;padding:10px;background:var(--surface-elevated-bg);}
-.share-source-icon{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:12px;background:#315032;color:#c7efac;}
+.share-source-icon{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:12px;background:#3b3b3b;color:#ededed;}
 .share-source-card>div {flex:1;display:grid;gap:3px;min-width:0;}
 .share-source-card strong{font-size:13px;color:var(--accent-soft);overflow-wrap:anywhere;}
 .share-source-card small{font-size:10px;color:var(--text-muted);}
@@ -509,7 +509,7 @@ body:not(.solid-mode) button.glass-surface:hover {
 #countryInspectorDrawer.is-place-editor .inspector-title-stack #inspectorCountryName {line-height:1.1;}
 @media(max-width:767px){
  #bucketListSidebar #placesFilterPopover {max-height:min(42dvh,360px);}
- #bucketListSidebar #placesFilterPopover>div:first-child {position:sticky;top:0;background:#18271c;z-index:2;padding-bottom:5px;}
+ #bucketListSidebar #placesFilterPopover>div:first-child {position:sticky;top:0;background:#272727;z-index:2;padding-bottom:5px;}
  #categoryPicker.is-creating-category .category-create {gap:7px;}
 }
 @media(prefers-reduced-motion:no-preference){
@@ -538,8 +538,8 @@ body:not(.solid-mode) button.glass-surface:hover {
 .country-spot-list .saved-discovery-text strong{font-size:12px;}
 
 /* Provider credits stay readable and out of the main controls. */
-#worldMap .leaflet-control-attribution {background:rgba(13,18,15,.80);color:#d4dfd4;border-radius:5px 5px 0 0;font-size:10px;line-height:1.4;padding:3px 7px;max-width:calc(100vw - 20px);position:fixed;left:50%;right:auto;bottom:0;transform:translateX(-50%);margin:0;white-space:normal;text-align:center;}
-#worldMap .leaflet-control-attribution a,.map-source-details a {color:#c0dfaf;text-decoration:underline;text-underline-offset:2px;}
+#worldMap .leaflet-control-attribution {background:rgba(15,15,15,.80);color:#d5d5d5;border-radius:5px 5px 0 0;font-size:10px;line-height:1.4;padding:3px 7px;max-width:calc(100vw - 20px);position:fixed;left:50%;right:auto;bottom:0;transform:translateX(-50%);margin:0;white-space:normal;text-align:center;}
+#worldMap .leaflet-control-attribution a,.map-source-details a {color:#d2d2d2;text-decoration:underline;text-underline-offset:2px;}
 .map-source-details {padding:10px 14px;border-radius:14px;font-size:12px;color:var(--text-muted);}
 .map-source-details summary {cursor:pointer;min-height:28px;display:list-item;color:var(--accent-soft);font-weight:600;}
 .map-source-details p {line-height:1.5;margin:6px 0 0;}
@@ -549,7 +549,7 @@ body:not(.solid-mode) button.glass-surface:hover {
 .place-flag-row .add-star {min-height:38px;display:flex;justify-content:center;align-items:center;gap:6px;border-radius:12px;font-size:12px;}
 .place-pin-visit {position:absolute;right:-1px;top:0;width:15px;height:15px;z-index:3;display:grid;place-items:center;border:1px solid #18231b;color:#172a1a;background:#adf08b;border-radius:50%;font-size:10px;font-weight:700;}
 .place-pin-visited .place-pin-disc {background:#294431;}
-.place-visited-badge {display:inline-block;font-size:10px;font-weight:600;line-height:1.4;color:var(--accent-visited);white-space:nowrap;}
+.place-visited-badge {display:inline-block;font-size:10px;font-weight:600;line-height:1.4;color:var(--text-neutral);white-space:nowrap;}
 .category-header-row {display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;}
 .category-header-row>.add-field-label {margin:0;flex:0 0 auto;font-size:12px;}
 .category-header-row .place-flag-row {display:flex;align-items:center;gap:4px;min-width:0;}
@@ -563,7 +563,7 @@ body:not(.solid-mode) button.glass-surface:hover {
  #worldMap .leaflet-control-attribution {
    top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 2px);
    right:var(--ui-right);left:auto;transform:none;
-   background:rgba(13,18,15,.85);color:#b8c3b8;border-radius:4px;
+   background:rgba(15,15,15,.85);color:#bdbdbd;border-radius:4px;
    font-size:10px;line-height:14px;padding:2px 5px;
    max-width:calc(100vw - var(--ui-left) - var(--ui-right));text-align:right;
  }
@@ -586,7 +586,7 @@ body:not(.solid-mode) button.glass-surface:hover {
 /* Keyboard focus and reduced motion apply to secondary overlays too. */
 #photoLightboxOverlay:not(.is-open){visibility:hidden;transition:opacity 220ms cubic-bezier(.16,1,.3,1),visibility 0s linear 220ms;}
 #photoLightboxOverlay.is-open{visibility:visible;transition:opacity 220ms cubic-bezier(.16,1,.3,1);}
-.country-local-search-row:focus-within{box-shadow:0 0 0 2px #adf08b80;}
+.country-local-search-row:focus-within{box-shadow:0 0 0 2px #bdbdbd80;}
 @media(prefers-reduced-motion:reduce){
  #photoLightboxOverlay,#photoLightboxImg,#worldProgressModal .glass-surface,.glass-btn,.glass-card-inner,.glass-input,.tonal-pill-selected{transition:none!important;animation:none!important;}
 }
@@ -621,7 +621,7 @@ body:not(.solid-mode) button.glass-surface:hover {
  position:fixed;top:var(--ui-top);left:50%;transform:translateX(-50%);z-index:1004;
  display:flex;align-items:center;gap:8px;max-width:calc(100vw - 24px);min-height:42px;
  padding:7px 12px;border-radius:999px;color:var(--accent-soft);font-size:12px;font-weight:600;
- background:#17291b;box-shadow:0 6px 18px #0004;white-space:nowrap;
+ background:#292929;box-shadow:0 6px 18px #0004;white-space:nowrap;
 }
 #clearMapFocusBtn[hidden]{display:none!important;}
 #mapFocusLabel{overflow:hidden;text-overflow:ellipsis;min-width:0;}
@@ -639,7 +639,7 @@ body:not(.solid-mode) button.glass-surface:hover {
 
 .saved-filter-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;}
 .saved-filter-field{min-width:0;display:grid;gap:5px;font-size:11px;font-weight:600;color:var(--text-muted);}
-.saved-filter-field select{min-width:0;width:100%;font-size:12px;padding:8px 7px;background-color:#26332c;color:var(--accent-soft);}
+.saved-filter-field select{min-width:0;width:100%;font-size:12px;padding:8px 7px;background-color:#2e2e2e;color:var(--accent-soft);}
 @media(max-width:360px){.saved-filter-field select{font-size:11px;}}
 
 #worldProgressModal [role=region]:focus-visible{outline:2px solid var(--accent-soft);outline-offset:-2px;border-radius:8px;}
@@ -658,7 +658,7 @@ body:not(.solid-mode) button.glass-surface:hover {
 }
 .place-card-thumbnail img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
 .place-card-thumbnail img[hidden]{display:none!important;}
-.place-thumb-count{position:absolute;right:4px;bottom:4px;min-width:19px;display:grid;place-items:center;padding:2px 4px;border-radius:7px;background:#101812d9;color:#eef7e9;font-size:10px;font-weight:600;}
+.place-thumb-count{position:absolute;right:4px;bottom:4px;min-width:19px;display:grid;place-items:center;padding:2px 4px;border-radius:7px;background:#151515d9;color:#f1f1f1;font-size:10px;font-weight:600;}
 .place-card-thumbnail:not(.has-photo) .place-thumb-count{display:none;}
 #inspectorSpotsList .place-card-summary{min-width:0;display:grid;gap:2px;align-content:start;}
 #inspectorSpotsList [data-spot-card] .spot-card-name{font-size:14px!important;line-height:1.35;min-height:24px!important;padding:0 3px 0 0;width:100%!important;overflow-wrap:anywhere;}
@@ -678,7 +678,7 @@ body:not(.solid-mode) button.glass-surface:hover {
 #photoLightboxNavigation[hidden]{display:none!important;}
 .photo-gallery-nav{
  position:absolute;z-index:1;bottom:max(12px,env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);
- display:flex;align-items:center;gap:7px;border:1px solid #70827465;background:#18251d;
+ display:flex;align-items:center;gap:7px;border:1px solid #80808065;background:#272727;
  border-radius:999px;padding:5px;color:var(--accent-soft);cursor:default;
 }
 .photo-gallery-nav button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;}
@@ -717,10 +717,10 @@ body:not(.solid-mode) button.glass-surface:hover {
 #worldMap .leaflet-popup-content{max-width:calc(100vw - 28px);max-height:min(420px,calc(100dvh - 106px));overflow-y:auto;overscroll-behavior:contain;}
 #worldMap .leaflet-popup-close-button{
  display:grid!important;place-items:center;width:38px!important;height:38px!important;top:8px!important;right:8px!important;
- border-radius:50%;font-size:23px!important;color:#e7f5e3!important;background:#111a14d9;z-index:3;
+ border-radius:50%;font-size:23px!important;color:#f0f0f0!important;background:#171717d9;z-index:3;
 }
 #worldMap .leaflet-popup-close-button:focus-visible{outline:2px solid var(--accent-soft);outline-offset:2px;}
-body:not(.solid-mode) .leaflet-popup-content-wrapper{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#16201b!important;}
+body:not(.solid-mode) .leaflet-popup-content-wrapper{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#242424!important;}
 @media(max-width:767px){
  #worldMap .leaflet-popup-close-button{width:40px!important;height:40px!important;}
  #worldMap .spot-popup-card{max-width:calc(100vw - 32px);}
@@ -796,11 +796,11 @@ body:not(.solid-mode) .leaflet-popup-content-wrapper{backdrop-filter:none!import
 
 /* Country markings dissolve as local map detail becomes more informative. */
 .country-status-overlay {transition:opacity 180ms ease-out;}
-.active-region-badge {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px 7px 12px;border:1px solid rgba(154,177,142,.22);border-radius:13px;background:#25302a;color:#d5e0cf;}
+.active-region-badge {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px 7px 12px;border:1px solid rgba(177,177,177,.22);border-radius:13px;background:#303030;color:#dedede;}
 .active-region-badge[hidden],#countryInspectorDrawer.is-place-editor .active-region-badge{display:none!important;}
 .active-region-badge>div{display:grid;min-width:0;gap:2px;}
 .active-region-badge strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.active-region-badge small{font-size:10px;color:#b3beb0;text-transform:capitalize;}
+.active-region-badge small{font-size:10px;color:#bcbcbc;text-transform:capitalize;}
 .active-region-badge button{width:32px;height:32px;min-width:32px;border-radius:50%;font-size:18px;}
 @media(max-width:767px){
  #countryInspectorDrawer.mobile-sheet-peeking:not(.is-minimized):has(.active-region-badge:not([hidden])){max-height:170px!important;}
@@ -814,7 +814,7 @@ body:not(.solid-mode) .leaflet-popup-content-wrapper{backdrop-filter:none!import
 /* One compositor-friendly country label, not a sticky Leaflet tooltip. */
 #countryHoverLabel {position:absolute;left:0;top:0;z-index:680;pointer-events:none;opacity:0;visibility:hidden;will-change:transform;transition:opacity 100ms ease;}
 #countryHoverLabel.is-visible {opacity:1;visibility:visible;}
-#countryHoverLabel>span {display:block;width:max-content;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:absolute;transform:translate(-50%,-100%);transform-origin:center bottom;background:#202923;color:#dce9d5;border:1px solid #59695c;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:500;line-height:1.25;box-shadow:0 2px 6px #0005;}
+#countryHoverLabel>span {display:block;width:max-content;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:absolute;transform:translate(-50%,-100%);transform-origin:center bottom;background:#292929;color:#e7e7e7;border:1px solid #666666;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:500;line-height:1.25;box-shadow:0 2px 6px #0005;}
 @media(max-width:767px),(hover:none),(pointer:coarse){#countryHoverLabel{display:none!important;}}
 @media(prefers-reduced-motion:reduce){#countryHoverLabel{transition:none;}}
 
@@ -878,11 +878,11 @@ body.raster-dark-fallback #worldMap .leaflet-tile-pane{filter:invert(100%) hue-r
 #worldMap .map-credits-shortcut{
  position:absolute;right:var(--ui-right);bottom:var(--ui-bottom);
  z-index:690;width:36px;height:36px;padding:0;display:grid;justify-items:end;align-items:end;
- background:none;color:#e4efe4;cursor:pointer;border:0;touch-action:manipulation;
+ background:none;color:#eeeeee;cursor:pointer;border:0;touch-action:manipulation;
 }
 #worldMap .map-credits-shortcut span{
  display:grid;place-items:center;width:24px;height:24px;border-radius:50%;
- background:#202622e8;border:1px solid #d4dfd4a0;font:600 12px/1 Inter,system-ui,sans-serif;
+ background:#272727e8;border:1px solid #d5d5d5a0;font:600 12px/1 Inter,system-ui,sans-serif;
 }
 #worldMap .map-credits-shortcut:focus-visible{outline:2px solid var(--accent-soft);outline-offset:0;border-radius:10px;}
 @media(pointer:coarse){#worldMap .map-credits-shortcut{width:44px;height:44px;}}
@@ -938,7 +938,7 @@ body.access-locked #accountPopover{
  transform:translate(-50%,-50%)!important;z-index:1550!important;
  width:min(420px,calc(100vw - 32px))!important;height:auto!important;
  max-height:calc(100dvh - 32px)!important;bottom:auto!important;border-radius:24px!important;
- background:#202622!important;box-shadow:0 14px 60px #0005!important;
+ background:#232323!important;box-shadow:0 14px 60px #0005!important;
 }
 body.access-locked #accountPopover .overflow-y-auto{overflow:auto;}
 body.access-locked #accountPopover h2{font-size:26px;}
@@ -972,7 +972,7 @@ body.access-locked .access-page-description{font-size:13px;line-height:1.5;color
 
 /* Neutral startup state while an existing session/approval is being checked. */
 #sessionLoadingGate strong{font:600 25px/1.1 Inter,system-ui,sans-serif;letter-spacing:-.035em;}
-#sessionLoadingGate span{font-size:12px;color:#a1b1a0;}
+#sessionLoadingGate span{font-size:12px;color:#aaaaaa;}
 
 /* Inline account review confirmation, no blocking browser dialog. */
 #cloudProfilesPanel [data-requests] [data-review-action="cancel"]{color:var(--text-neutral);background:var(--surface-elevated-bg);}
@@ -980,11 +980,17 @@ body.access-locked .access-page-description{font-size:13px;line-height:1.5;color
 #cloudProfilesPanel [data-requests] [data-review-action="decline"]{color:#f3b9b9;background:rgba(220,92,92,.10);}
 #cloudProfilesPanel [data-requests] button:disabled{opacity:.5;cursor:wait;}
 
-#placesConfirmDialog{position:fixed;inset:0;margin:auto;width:min(380px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:20px;color:#f3f5f2;background:#1a201d;border:1px solid #ffffff20;border-radius:22px;box-shadow:0 16px 55px #0008;overflow:auto;}
+#placesConfirmDialog{position:fixed;inset:0;margin:auto;width:min(380px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:20px;color:#f2f2f2;background:#202020;border:1px solid #ffffff20;border-radius:22px;box-shadow:0 16px 55px #0008;overflow:auto;}
 #placesConfirmDialog::backdrop{background:#0008;}
 #placesConfirmDialog h2{font-size:19px;font-weight:650;letter-spacing:-.02em;margin:0 0 9px;}
-#placesConfirmDialog p{font-size:14px;line-height:1.5;color:#c5cec2;overflow-wrap:anywhere;margin:0;}
+#placesConfirmDialog p{font-size:14px;line-height:1.5;color:#cdcdcd;overflow-wrap:anywhere;margin:0;}
 .places-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px;}
-.places-confirm-actions button{min-height:44px;padding:10px 12px;border-radius:12px;background:#ffffff12;color:#edf2ea;font-size:13px;font-weight:600;}
-.places-confirm-actions #placesConfirmAccept{background:#dce8d3;color:#202a1d;}
-.places-confirm-actions button:focus-visible{outline:2px solid #b0d881;outline-offset:2px;}
+.places-confirm-actions button{min-height:44px;padding:10px 12px;border-radius:12px;background:#ffffff12;color:#eeeeee;font-size:13px;font-weight:600;}
+.places-confirm-actions #placesConfirmAccept{background:#e2e2e2;color:#232323;}
+.places-confirm-actions button:focus-visible{outline:2px solid #d0d0d0;outline-offset:2px;}
+
+/* Neutral secondary data and control palette; geographic marker colors are unchanged. */
+.ui-progress-visited{background:#dcdcdc;}
+.ui-progress-want{background:#777777;}
+/* Dark ink on the green primary actions preserves practical contrast. */
+:is(#sharedImportConfirmBtn,#quickPinSaveBtn,#downloadMapSnapshotBtn){color:#101010;}

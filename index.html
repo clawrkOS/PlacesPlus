@@ -6,12 +6,12 @@
     <title>Places Plus — Spatial World Travel Map</title>
     <style>
       /* Locked before JavaScript executes, so saved data never flashes on sign-in. */
-      body.access-locked{background:#121814}
+      body.access-locked{background:#131313}
       body.access-locked main > :not(#accountPopover):not(#toastNotification):not(#sessionLoadingGate),body.access-locked main > :not(#accountPopover):not(#toastNotification):not(#sessionLoadingGate) *{visibility:hidden!important;pointer-events:none!important}
       body.access-locked #accountPopover{visibility:visible!important;opacity:1!important;pointer-events:auto!important;transform:none!important}
       body.access-locked #closeAccountPopoverBtn{display:none!important}
       #sessionLoadingGate{display:grid;position:fixed;inset:0;place-items:center;color:#fff;z-index:1600;visibility:hidden;pointer-events:none;transition:visibility 0s linear 1200ms}
-      #sessionLoadingGate::before{content:"";position:absolute;inset:0;background:#121814;opacity:0;transition:opacity 400ms cubic-bezier(.4,0,.2,1);will-change:opacity}
+      #sessionLoadingGate::before{content:"";position:absolute;inset:0;background:#131313;opacity:0;transition:opacity 400ms cubic-bezier(.4,0,.2,1);will-change:opacity}
       #sessionLoadingGate svg{position:relative;display:block;width:160px;height:160px;overflow:visible;opacity:0;transition:opacity 350ms cubic-bezier(.4,0,.2,1) 850ms;will-change:opacity}
       body.access-checking #sessionLoadingGate{visibility:visible;pointer-events:auto;transition:none}
       body.access-checking #sessionLoadingGate::before{opacity:1;transition:none}
@@ -52,17 +52,17 @@
     <style>
         :root {
             --accent-primary: #1cb60e;
-            --accent-soft: #daffd6;
+            --accent-soft: #f2f2f2;
             --accent-visited: #adf08b;
             --accent-want: #b0d881;
             --text-neutral: #dbdbdb;
             --text-muted: rgba(219, 219, 219, 0.58);
 
-            --surface-bg: rgba(22, 26, 28, 0.28);
+            --surface-bg: rgba(24,24,24,.28);
             --surface-elevated-bg: rgba(255, 255, 255, 0.06);
             --surface-hover-bg: rgba(255, 255, 255, 0.12);
             --surface-input-bg: rgba(255, 255, 255, 0.06);
-            --surface-selected-bg: rgba(28, 182, 14, 0.22);
+            --surface-selected-bg: rgba(255, 255, 255, 0.13);
             --surface-border: 1.5px solid rgba(255, 255, 255, 0.24);
             --surface-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.38), inset 0 -1px 1px rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.22);
             --surface-blur: blur(26px) saturate(210%) brightness(1.06);
@@ -70,11 +70,11 @@
         }
 
         body.solid-mode {
-            --surface-bg: #121513;
-            --surface-elevated-bg: #1b201d;
-            --surface-hover-bg: #262e29;
-            --surface-input-bg: #242b27;
-            --surface-selected-bg: rgba(28, 182, 14, 0.22);
+            --surface-bg: #151515;
+            --surface-elevated-bg: #212121;
+            --surface-hover-bg: #303030;
+            --surface-input-bg: #292929;
+            --surface-selected-bg: rgba(255, 255, 255, 0.13);
             --surface-border: none;
             --surface-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
             --surface-blur: none;
@@ -90,7 +90,7 @@
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
             overflow: hidden;
             color: var(--text-neutral);
-            background: #0b0f0c;
+            background: #101010;
             letter-spacing: -0.011em;
             -webkit-font-smoothing: antialiased;
         }
@@ -101,7 +101,7 @@
             inset: 0;
             width: 100vw;
             height: 100vh;
-            background: #0b0f0c;
+            background: #101010;
             z-index: 1;
         }
 
@@ -129,7 +129,7 @@
         .glass-input {
             background: var(--surface-input-bg);
             border: none !important;
-            color: #daffd6;
+            color: #f2f2f2;
             transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 150ms ease, opacity 150ms ease;
         }
         .glass-input::placeholder {
@@ -137,11 +137,11 @@
         }
         .glass-input:focus {
             background: rgba(255, 255, 255, 0.10);
-            box-shadow: 0 0 0 2px rgba(28, 182, 14, 0.35);
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25);
             outline: none;
         }
         body.solid-mode .glass-input:focus {
-            background: #2b342f;
+            background: #333333;
         }
 
         .glass-btn {
@@ -152,12 +152,12 @@
         }
         .glass-btn:hover {
             background: var(--surface-hover-bg);
-            color: #daffd6;
+            color: #f2f2f2;
         }
 
         .tonal-pill-selected {
             background: var(--surface-selected-bg) !important;
-            color: #daffd6 !important;
+            color: #f2f2f2 !important;
         }
 
         /* Top-Left Floating Row & Full 50px Height on Both PC & Mobile (Zero Downscaling) */
@@ -215,7 +215,7 @@
         }
         .circle-glass-bubble:hover {
             background: var(--surface-hover-bg);
-            color: #daffd6;
+            color: #f2f2f2;
         }
         .circle-glass-bubble svg {
             width: 21px;
@@ -242,7 +242,7 @@
         }
         #topCountrySearchWrapper:not(.expanded):hover {
             background: var(--surface-hover-bg);
-            color: #daffd6;
+            color: #f2f2f2;
         }
         #topCountrySearchWrapper.expanded {
             width: 340px;
@@ -462,7 +462,7 @@
             background: transparent !important;
             box-shadow: none !important;
             border: none !important;
-            color: #daffd6;
+            color: #f2f2f2;
         }
         #minimizedPinTrigger {
             width: 50px;
@@ -490,7 +490,7 @@
             background: rgba(255, 255, 255, 0.08);
             font-size: 11px;
             font-weight: 600;
-            color: #adf08b;
+            color: #d8d8d8;
             text-transform: uppercase;
             letter-spacing: 0.05em;
             display: inline-flex;
@@ -555,14 +555,14 @@
             }
         }
 
-        /* Borderless tonal green elevation for highlighted spot cards in the right drawer */
+        /* Borderless tonal neutral elevation for highlighted spot cards in the right drawer */
         #inspectorSpotsList {
             display: block;
             padding: 2px;
             margin: 10px 0 0 0;
         }
         .inspector-spot-highlight {
-            background: rgba(28, 182, 14, 0.24) !important;
+            background: rgba(255, 255, 255, 0.15) !important;
             border: none !important;
             outline: none !important;
             box-shadow: none !important;
@@ -611,7 +611,7 @@
             padding: 0 !important;
         }
         body.solid-mode .leaflet-popup-content-wrapper {
-            background: #121513 !important;
+            background: #151515 !important;
             backdrop-filter: none !important;
             -webkit-backdrop-filter: none !important;
             border: none !important;
@@ -670,12 +670,12 @@
             display: none !important;
         }
         .leaflet-container .leaflet-popup-content a {
-            color: #1cb60e !important;
+            color: #ededed !important;
             font-weight: 600;
             text-decoration: none;
         }
         .leaflet-container .leaflet-popup-content a:hover {
-            color: #adf08b !important;
+            color: #d8d8d8 !important;
             text-decoration: underline;
         }
 
@@ -686,7 +686,7 @@
             -webkit-backdrop-filter: var(--surface-blur);
             border: 1.5px solid rgba(173, 240, 139, 0.55);
             box-shadow: var(--surface-shadow);
-            color: #daffd6;
+            color: #f2f2f2;
             border-radius: 9999px;
             display: flex;
             align-items: center;
@@ -756,7 +756,7 @@
             align-items: center;
             justify-content: center;
             padding: 20px;
-            background: rgba(6, 10, 8, 0.82);
+            background: rgba(9, 9, 9, 0.82);
             backdrop-filter: blur(18px) saturate(140%);
             -webkit-backdrop-filter: blur(18px) saturate(140%);
             opacity: 0;
@@ -805,7 +805,7 @@
             height: 18px;
             border-radius: 50%;
             border: none;
-            background: rgba(12, 16, 14, 0.78);
+            background: rgba(14, 14, 14, 0.78);
             color: #ffffff;
             font-size: 10px;
             display: flex;
@@ -828,7 +828,7 @@
             transition: background 180ms ease;
         }
         .ios-switch.active {
-            background: #1cb60e;
+            background: #777777;
         }
         .ios-switch-thumb {
             position: absolute;
@@ -867,14 +867,14 @@
             height: 36px;
             width: calc((100% - 6px) / 3);
             border-radius: 9999px;
-            background: rgba(28, 182, 14, 0.24);
+            background: rgba(255, 255, 255, 0.15);
             box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.32), 0 2px 10px rgba(0, 0, 0, 0.24);
             transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
             pointer-events: none;
             z-index: 0;
         }
         body.solid-mode .liquid-segmented-thumb {
-            background: rgba(28, 182, 14, 0.28);
+            background: rgba(255, 255, 255, 0.18);
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
         }
         .liquid-segmented-btn {
@@ -895,7 +895,7 @@
             background: transparent !important;
         }
         .liquid-segmented-btn.active {
-            color: #daffd6;
+            color: #f2f2f2;
             font-weight: 600;
         }
 
@@ -907,7 +907,7 @@
             width: 290px;
             border-radius: 20px;
             z-index: 1350;
-            background: rgba(20, 25, 22, 0.84);
+            background: rgba(23, 23, 23, 0.84);
             backdrop-filter: blur(32px) saturate(190%);
             -webkit-backdrop-filter: blur(32px) saturate(190%);
             border: var(--surface-border);
@@ -916,7 +916,7 @@
             transition: background var(--ease-spring), box-shadow var(--ease-spring), transform var(--ease-spring), opacity var(--ease-spring);
         }
         body.solid-mode #placesFilterPopover {
-            background: #121513;
+            background: #151515;
             backdrop-filter: none;
             -webkit-backdrop-filter: none;
             border: none !important;
@@ -937,7 +937,7 @@
         }
     </style>
 </head>
-<body class="access-locked access-checking bg-[#0b0f0c] text-[#dbdbdb] h-screen w-screen overflow-hidden select-none">
+<body class="access-locked access-checking bg-black text-[#dbdbdb] h-screen w-screen overflow-hidden select-none">
 
     <!-- Full-Bleed 100vw x 100vh Interactive World Map -->
     <main class="relative w-screen h-screen overflow-hidden">
@@ -1026,8 +1026,8 @@
 
         <!-- Incoming Shared Travel List Banner (#share=...) -->
         <div id="sharedImportBanner" style="top: 82px; left: 50%; transform: translateX(-50%); z-index: 1350;" class="hidden fixed glass-surface rounded-full px-4 py-2.5 flex items-center gap-3">
-            <span id="sharedImportBannerText" class="text-[13px] font-medium text-[#daffd6]">Shared travel list detected — Import places?</span>
-            <button id="sharedImportConfirmBtn" type="button" class="px-3 py-1 rounded-full bg-[#1cb60e] text-[#091408] text-[12px] font-semibold hover:brightness-110 transition">
+            <span id="sharedImportBannerText" class="text-[13px] font-medium text-white">Shared travel list detected — Import places?</span>
+            <button id="sharedImportConfirmBtn" type="button" class="px-3 py-1 rounded-full bg-[#1cb60e] text-black text-[12px] font-semibold hover:brightness-110 transition">
                 Merge with Mine
             </button>
             <button id="sharedImportDismissBtn" type="button" class="px-2.5 py-1 rounded-full glass-btn text-[12px]">
@@ -1041,7 +1041,7 @@
             <div class="md:hidden w-10 h-1 rounded-full bg-white/20 mx-auto mt-2.5 mb-1 shrink-0"></div>
 
             <div class="px-4 pt-4 pb-3 flex items-center justify-between gap-2 shrink-0">
-                <h2 class="text-[#daffd6] truncate" style="font-size: 24px; font-weight: 600; letter-spacing: -0.02em;">Settings</h2>
+                <h2 class="text-white truncate" style="font-size: 24px; font-weight: 600; letter-spacing: -0.02em;">Settings</h2>
                 <button id="closeSettingsPopoverBtn" type="button" title="Close Settings" class="w-9 h-9 rounded-full glass-btn flex items-center justify-center text-xs">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
@@ -1051,7 +1051,7 @@
                 <!-- Liquid Glass Mode Switch -->
                 <div class="p-3.5 rounded-2xl glass-card-inner flex items-center justify-between gap-3">
                     <div>
-                        <div class="text-[13px] font-semibold text-[#daffd6]">Liquid Glass UI</div>
+                        <div class="text-[13px] font-semibold text-white">Liquid Glass UI</div>
                         <div class="text-[11px] text-[#dbdbdb]/60">Optical frosted blur vs. solid slate</div>
                     </div>
                     <button id="liquidGlassToggleBtn" type="button" aria-label="Liquid Glass interface" role="switch" aria-checked="true" class="ios-switch active shrink-0">
@@ -1061,7 +1061,7 @@
 
                 <!-- 3-Way Map Style Selector -->
                 <div class="p-3.5 rounded-2xl glass-card-inner space-y-2">
-                    <div class="text-[12px] font-semibold text-[#daffd6]">Map Surface Style</div>
+                    <div class="text-[12px] font-semibold text-white">Map Surface Style</div>
                     <div class="grid grid-cols-3 gap-1.5">
                         <button type="button" data-map-style="dark" class="map-style-btn py-2 rounded-xl text-[12px] font-medium glass-btn tonal-pill-selected">Dark</button>
                         <button type="button" data-map-style="light" class="map-style-btn py-2 rounded-xl text-[12px] font-medium glass-btn">Light</button>
@@ -1072,7 +1072,7 @@
                 <!-- Backup & Data Management -->
                 <details id="mapSourceDetails" class="map-source-details glass-card-inner"><summary>Map sources &amp; credits</summary><p>Street map: <a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>, <a href="https://openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a>, and <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors. Satellite imagery: Powered by <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>. <a href="https://goto.arcgisonline.com/maps/World_Imagery" target="_blank" rel="noopener noreferrer">Esri World Imagery</a>, Vantor, Earthstar Geographics and the GIS User Community. Place lookup: <a href="https://operations.osmfoundation.org/policies/nominatim/" target="_blank" rel="noopener noreferrer">OSM Nominatim usage policy</a>.</p></details>
                 <div class="p-3.5 rounded-2xl glass-card-inner space-y-2">
-                    <div class="text-[12px] font-semibold text-[#daffd6]">Local Data Backup</div>
+                    <div class="text-[12px] font-semibold text-white">Local Data Backup</div>
                     <div class="grid grid-cols-2 gap-2">
                         <button id="exportDataBtn" type="button" class="py-2 px-3 rounded-xl glass-btn text-[12px] font-medium flex items-center justify-center gap-1.5">
                             <i class="fa-solid fa-download text-xs"></i>
@@ -1095,12 +1095,12 @@
         <aside id="accountPopover" inert aria-label="Account" class="drawer-minimized fixed spatial-drawer-left glass-surface flex flex-col overflow-hidden" style="z-index:999;">
             <div class="md:hidden w-10 h-1 rounded-full bg-white/20 mx-auto mt-2.5 mb-1 shrink-0"></div>
             <div class="px-4 pt-4 pb-3 flex items-center justify-between gap-2 shrink-0">
-                <h2 class="text-[#daffd6] text-2xl font-semibold"><span class="account-page-title">Account</span><span class="access-page-title">Places Plus</span></h2>
+                <h2 class="text-white text-2xl font-semibold"><span class="account-page-title">Account</span><span class="access-page-title">Places Plus</span></h2>
                 <button id="closeAccountPopoverBtn" type="button" title="Close Account" aria-label="Close Account" class="glass-btn w-10 h-10 rounded-full flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="flex-1 overflow-y-auto px-4 pb-4 space-y-3 no-scrollbar">
                 <section id="cloudProfilesPanel" class="p-3.5 rounded-2xl glass-card-inner space-y-2" aria-label="Private profile and sharing">
-                    <h3 class="text-[13px] font-semibold text-[#daffd6]" data-account-heading>Sign in</h3><p class="access-page-description">Private travel maps. Sign in with an approved account to continue.</p>
+                    <h3 class="text-[13px] font-semibold text-white" data-account-heading>Sign in</h3><p class="access-page-description">Private travel maps. Sign in with an approved account to continue.</p>
                     <p data-status role="status" class="text-[11px] text-[#dbdbdb]/80">Checking cloud connection…</p>
                     <form data-login hidden>
                         <label>Username<input name="username" type="text" minlength="3" maxlength="24" pattern="[a-zA-Z][a-zA-Z0-9_]{2,23}" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
@@ -1147,8 +1147,8 @@
 
             <!-- Header with Prominent 28px "Places" Title & Top-Right Circular Close Button Only -->
             <div class="px-4 pt-4 pb-3 flex items-center justify-between gap-2 shrink-0 relative">
-                <h2 id="explorePanelHeading" class="text-[#daffd6] truncate" style="font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.05;">Saved places</h2>
-                <button id="closeSidebarMobileBtn" type="button" title="Minimize" style="width: 42px; height: 42px; min-width: 42px; border-radius: 50%; padding: 0; margin-right: 0; display: inline-flex; align-items: center; justify-content: center;" class="glass-btn text-[#dbdbdb] hover:text-[#daffd6] shrink-0">
+                <h2 id="explorePanelHeading" class="text-white truncate" style="font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.05;">Saved places</h2>
+                <button id="closeSidebarMobileBtn" type="button" title="Minimize" style="width: 42px; height: 42px; min-width: 42px; border-radius: 50%; padding: 0; margin-right: 0; display: inline-flex; align-items: center; justify-content: center;" class="glass-btn text-[#dbdbdb] hover:text-white shrink-0">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
                         <line x1="18" y1="6" x2="6" y2="18"></line>
                         <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -1168,7 +1168,7 @@
                         </svg>
                         <input id="sidebarSearchInput" type="text" placeholder="Search saved places" aria-label="Search saved places" class="w-full h-[42px] pl-9 pr-3 rounded-full text-[13px] glass-input" />
                     </div>
-                    <button id="togglePlacesFilterPopoverBtn" type="button" title="Filter Places" style="width: 42px; height: 42px; min-width: 42px; border-radius: 50%;" class="relative glass-btn inline-flex items-center justify-center text-[#dbdbdb] hover:text-[#daffd6] shrink-0">
+                    <button id="togglePlacesFilterPopoverBtn" type="button" title="Filter Places" style="width: 42px; height: 42px; min-width: 42px; border-radius: 50%;" class="relative glass-btn inline-flex items-center justify-center text-[#dbdbdb] hover:text-white shrink-0">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
                             <line x1="4" y1="21" x2="4" y2="14"></line>
                             <line x1="4" y1="10" x2="4" y2="3"></line>
@@ -1180,7 +1180,7 @@
                             <line x1="9" y1="8" x2="15" y2="8"></line>
                             <line x1="17" y1="16" x2="23" y2="16"></line>
                         </svg>
-                        <span id="placesFilterActiveDot" class="hidden absolute top-2 right-2 w-2 h-2 rounded-full bg-[#1cb60e]"></span>
+                        <span id="placesFilterActiveDot" class="hidden absolute top-2 right-2 w-2 h-2 rounded-full bg-white"></span>
                     </button>
                 </div>
 
@@ -1194,8 +1194,8 @@
         <!-- Inline Saved Places filters -->
         <div id="placesFilterPopover" class="hidden p-4 space-y-3.5">
             <div class="flex items-center justify-between">
-                <span class="text-[13px] font-semibold text-[#daffd6]">Filter Places</span>
-                <div class="filter-header-actions"><button id="resetPlacesFiltersBtn" type="button" class="hidden text-[11px] font-semibold text-[#1cb60e] hover:underline">
+                <span class="text-[13px] font-semibold text-white">Filter Places</span>
+                <div class="filter-header-actions"><button id="resetPlacesFiltersBtn" type="button" class="hidden text-[11px] font-semibold text-[#dbdbdb] hover:underline">
                     Reset
                 </button><button id="closePlacesFiltersBtn" type="button" class="glass-btn filter-done">Done</button></div>
             </div>
@@ -1233,9 +1233,9 @@
             <!-- Static Pinned Footer Summary Bar -->
             <div id="exploreSavedFooter" class="px-4 pb-4 shrink-0" style="margin-top: auto; padding-top: 14px;">
                 <div style="height: 42px; border-radius: 9999px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; line-height: 1;" class="px-4 glass-card-inner text-[12px] tabular-nums">
-                    <span class="text-[#b0d881] font-medium"><span id="statWantCount">0</span> Want to Go</span>
+                    <span class="text-[#dbdbdb] font-medium"><span id="statWantCount">0</span> Want to Go</span>
                     <span class="opacity-30">•</span>
-                    <span class="text-[#adf08b] font-medium"><span id="statVisitedCount">0</span> Visited</span>
+                    <span class="text-[#dbdbdb] font-medium"><span id="statVisitedCount">0</span> Visited</span>
                     <span class="opacity-30">•</span>
                     <span class="text-[#dbdbdb]/80 font-medium"><span id="statTotalPinsCount">0</span> Places</span>
                 </div>
@@ -1270,18 +1270,18 @@
             <div class="px-4 pt-4 pb-3 shrink-0 space-y-2.5">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                        <div class="inspector-title-stack"><span class="inspector-mode-label" aria-hidden="true">Place editor</span><h2 id="inspectorCountryName" class="drawer-morph-fade text-[#daffd6]" style="font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 0;">Japan</h2></div>
+                        <div class="inspector-title-stack"><span class="inspector-mode-label" aria-hidden="true">Place editor</span><h2 id="inspectorCountryName" class="drawer-morph-fade text-white" style="font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 0;">Japan</h2></div>
                         <span id="inspectorCountryCodeBadge" class="shrink-0">JPN</span>
                     </div>
                     <div class="drawer-morph-fade flex items-center gap-2 shrink-0" style="gap: 8px;">
-                        <button id="shareCurrentCountryBtn" type="button" title="Share Country List" style="width: 42px; height: 42px; min-width: 42px; border-radius: 50%; padding: 0; display: inline-flex; align-items: center; justify-content: center;" class="glass-btn text-[#dbdbdb] hover:text-[#daffd6] shrink-0">
+                        <button id="shareCurrentCountryBtn" type="button" title="Share Country List" style="width: 42px; height: 42px; min-width: 42px; border-radius: 50%; padding: 0; display: inline-flex; align-items: center; justify-content: center;" class="glass-btn text-[#dbdbdb] hover:text-white shrink-0">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
                                 <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
                                 <polyline points="16 6 12 2 8 6"></polyline>
                                 <line x1="12" y1="2" x2="12" y2="15"></line>
                             </svg>
                         </button>
-                        <button id="closeInspectorBtn" type="button" title="Minimize Country Panel" style="width: 42px; height: 42px; min-width: 42px; border-radius: 50%; padding: 0; display: inline-flex; align-items: center; justify-content: center;" class="glass-btn text-[#dbdbdb] hover:text-[#daffd6] shrink-0">
+                        <button id="closeInspectorBtn" type="button" title="Minimize Country Panel" style="width: 42px; height: 42px; min-width: 42px; border-radius: 50%; padding: 0; display: inline-flex; align-items: center; justify-content: center;" class="glass-btn text-[#dbdbdb] hover:text-white shrink-0">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
                                 <polyline points="18 15 12 9 6 15"></polyline>
                             </svg>
@@ -1399,8 +1399,8 @@
             <!-- Static 42px Pill Action Footer at Bottom of Country Drawer -->
             <div id="inspectorFooterBar" class="drawer-morph-fade px-4 pb-4 shrink-0" style="margin-top: auto; padding-top: 14px;">
                 <div class="flex items-center gap-2" style="gap: 8px;">
-                    <button id="inspectorFooterFocusMapBtn" type="button" style="height: 42px; border-radius: 9999px; flex: 1;" class="glass-btn px-3.5 text-[12px] font-medium text-[#daffd6] inline-flex items-center justify-center gap-2">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#adf08b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
+                    <button id="inspectorFooterFocusMapBtn" type="button" style="height: 42px; border-radius: 9999px; flex: 1;" class="glass-btn px-3.5 text-[12px] font-medium text-white inline-flex items-center justify-center gap-2">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
                             <circle cx="12" cy="12" r="10"></circle>
                             <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
                         </svg>
@@ -1409,7 +1409,7 @@
                     <button id="inspectorFooterToggleTabBtn" type="button" style="height: 42px; border-radius: 9999px; flex: 1;" class="tonal-pill-selected glass-btn px-3.5 text-[12px] font-semibold inline-flex items-center justify-center gap-1.5">
                         <span id="inspectorFooterToggleTabLabel">+ Add place</span>
                     </button>
-                    <button id="inspectorFooterCancelBtn" type="button" style="height: 42px; border-radius: 9999px; flex: 1;" class="hidden glass-btn px-3.5 text-[12px] font-medium text-[#dbdbdb] hover:text-[#daffd6] inline-flex items-center justify-center">
+                    <button id="inspectorFooterCancelBtn" type="button" style="height: 42px; border-radius: 9999px; flex: 1;" class="hidden glass-btn px-3.5 text-[12px] font-medium text-[#dbdbdb] hover:text-white inline-flex items-center justify-center">
                         Cancel
                     </button>
                 </div>
@@ -1419,7 +1419,7 @@
         <!-- Right-Click / Long-Press Floating Quick-Pin Popover -->
         <div id="quickPinPopover" style="z-index: 1400;" class="hidden fixed w-72 glass-surface rounded-2xl p-3.5 space-y-2.5">
             <div class="flex items-center justify-between">
-                <span id="quickPinCountryLabel" class="text-[12px] font-semibold text-[#adf08b] truncate">Quick Pin</span>
+                <span id="quickPinCountryLabel" class="text-[12px] font-semibold text-[#dbdbdb] truncate">Quick Pin</span>
                 <button id="closeQuickPinBtn" type="button" aria-label="Close quick pin" class="w-6 h-6 rounded-full glass-btn flex items-center justify-center text-[11px]">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
@@ -1430,7 +1430,7 @@
                 <button id="quickPinStarBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-[11px] glass-btn flex items-center gap-1">
                     <i class="fa-solid fa-star"></i><span>Must-Visit</span>
                 </button>
-                <button id="quickPinSaveBtn" type="button" class="flex-1 py-1.5 rounded-xl bg-[#1cb60e] text-[#091408] font-semibold text-[12px] hover:brightness-110 transition">
+                <button id="quickPinSaveBtn" type="button" class="flex-1 py-1.5 rounded-xl bg-[#1cb60e] text-black font-semibold text-[12px] hover:brightness-110 transition">
                     Review place
                 </button>
             </div>
@@ -1441,7 +1441,7 @@
             <div class="w-full max-w-md glass-surface rounded-[24px] p-5 space-y-4 max-h-[90vh] flex flex-col overflow-hidden">
                 <div class="flex items-center justify-between shrink-0">
                     <div>
-                        <h3 id="travelProfileTitle" class="text-[16px] font-semibold text-[#daffd6]">Travel profile</h3>
+                        <h3 id="travelProfileTitle" class="text-[16px] font-semibold text-white">Travel profile</h3>
                         <p class="text-[12px] text-[#dbdbdb]/65">Your personal travel footprint across 195 countries</p>
                     </div>
                     <button id="closeWorldProgressModalBtn" type="button" aria-label="Close travel profile" class="w-8 h-8 rounded-full glass-btn flex items-center justify-center text-xs">
@@ -1452,11 +1452,11 @@
                 <div class="overflow-y-auto space-y-3.5 pr-0.5 no-scrollbar" tabindex="0" role="region" aria-label="Travel statistics">
                     <div class="p-4 rounded-2xl glass-card-inner space-y-2">
                         <div class="flex items-baseline justify-between">
-                            <span class="text-[24px] font-bold text-[#adf08b] tabular-nums" id="modalWorldPercent">0%</span>
+                            <span class="text-[24px] font-bold text-[#dbdbdb] tabular-nums" id="modalWorldPercent">0%</span>
                             <span class="text-[12px] text-[#dbdbdb]/75 tabular-nums"><span id="modalVisitedRatio">0 / 195</span> Visited</span>
                         </div>
                         <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
-                            <div id="modalWorldProgressBar" class="h-full bg-[#1cb60e] rounded-full transition-all duration-500" style="width: 0%;"></div>
+                            <div id="modalWorldProgressBar" class="h-full ui-progress-visited rounded-full transition-all duration-500" style="width: 0%;"></div>
                         </div>
                     </div>
 
@@ -1466,8 +1466,8 @@
                         <div class="flex items-center justify-between px-1">
                             <span class="text-[11px] font-semibold uppercase tracking-wider text-[#dbdbdb]/60">Continent Breakdown</span>
                             <span class="text-[11px] text-[#dbdbdb]/55 flex items-center gap-2.5">
-                                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#adf08b]"></span>Visited</span>
-                                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#b0d881]/55"></span>Want to Go</span>
+                                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full ui-progress-visited"></span>Visited</span>
+                                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full ui-progress-want"></span>Want to Go</span>
                             </span>
                         </div>
                         <div id="continentBreakdownList" class="space-y-2"></div>
@@ -1475,7 +1475,7 @@
                 </div>
 
                 <div class="flex items-center gap-2 pt-1 shrink-0">
-                    <button id="downloadMapSnapshotBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-[#1cb60e] text-[#091408] font-semibold text-[13px] flex items-center justify-center gap-2 hover:brightness-110 transition">
+                    <button id="downloadMapSnapshotBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-[#1cb60e] text-black font-semibold text-[13px] flex items-center justify-center gap-2 hover:brightness-110 transition">
                         <i class="fa-solid fa-camera"></i>
                         <span>Save Map Snapshot</span>
                     </button>
@@ -1485,8 +1485,8 @@
 
         <!-- Subtle Toast Notification -->
         <div id="localStorageWarning" hidden role="alert">Local storage is full. Export a JSON backup or sign in before closing this page.</div>
-        <div id="toastNotification" role="status" aria-live="polite" style="bottom: 24px; z-index: 1600;" class="pointer-events-none fixed left-1/2 -translate-x-1/2 opacity-0 translate-y-2 glass-surface px-4 py-2 rounded-full text-[13px] font-medium text-[#daffd6] flex items-center gap-2 transition-all duration-200">
-            <i class="fa-solid fa-circle-check text-[#1cb60e]"></i>
+        <div id="toastNotification" role="status" aria-live="polite" style="bottom: 24px; z-index: 1600;" class="pointer-events-none fixed left-1/2 -translate-x-1/2 opacity-0 translate-y-2 glass-surface px-4 py-2 rounded-full text-[13px] font-medium text-white flex items-center gap-2 transition-all duration-200">
+            <i class="fa-solid fa-circle-check text-[#dbdbdb]"></i>
             <span id="toastMessageText">Saved</span>
         </div>
 
@@ -1531,13 +1531,13 @@
       #cloudProfilesPanel [hidden]{display:none!important}
       #cloudProfilesPanel form,#cloudProfilesPanel [data-account]{display:grid;gap:9px}
       #cloudProfilesPanel label{display:grid;gap:4px;font-size:12px}
-      #cloudProfilesPanel input,#cloudProfilesPanel select{width:100%;min-width:0;padding:9px;border-radius:10px;background:#202820;color:#e8f4e7;border:1px solid #ffffff25}
-      #cloudProfilesPanel button{padding:8px 10px;border-radius:10px;background:#ffffff12;color:#daffd6;font-size:12px;text-align:left}
+      #cloudProfilesPanel input,#cloudProfilesPanel select{width:100%;min-width:0;padding:9px;border-radius:10px;background:#292929;color:#eeeeee;border:1px solid #ffffff25}
+      #cloudProfilesPanel button{padding:8px 10px;border-radius:10px;background:#ffffff12;color:#f2f2f2;font-size:12px;text-align:left}
       #cloudProfilesPanel button:hover{background:#ffffff24}
       #cloudProfilesPanel button:disabled{opacity:.4}
-      #cloudProfilesPanel [data-send],#cloudProfilesPanel form button{background:#1cb60e;color:#091408;font-weight:600}
+      #cloudProfilesPanel [data-send],#cloudProfilesPanel form button{background:#1cb60e;color:#101010;font-weight:600}
       #cloudProfilesPanel hr{border:0;border-top:1px solid #ffffff20}
-      #cloudProfilesPanel h4{font-weight:600;font-size:12px;color:#daffd6}
+      #cloudProfilesPanel h4{font-weight:600;font-size:12px;color:#f2f2f2}
       #cloudProfilesPanel [data-inbox],#cloudProfilesPanel p{font-size:11px;overflow-wrap:anywhere}
       #cloudProfilesPanel .cloud-share{display:grid;gap:6px;padding:8px;background:#ffffff0c;border-radius:10px;margin-bottom:5px}
     </style>
@@ -2748,7 +2748,7 @@
                             marker.on('popupopen',()=>marker.getElement()?.classList.add('is-pin-selected'));
                             marker.on('popupclose',()=>marker.getElement()?.classList.remove('is-pin-selected'));
                             const tagsHtml = Array.isArray(spot.tags) && spot.tags.length
-                                ? `<div class="flex flex-wrap gap-1 mt-1.5">${spot.tags.map(t => `<span class="px-2 py-0.5 rounded-full text-[10px] bg-white/10 text-[#adf08b]">${escapeHtml(t)}</span>`).join('')}</div>`
+                                ? `<div class="flex flex-wrap gap-1 mt-1.5">${spot.tags.map(t => `<span class="px-2 py-0.5 rounded-full text-[10px] bg-white/10 text-[#dbdbdb]">${escapeHtml(t)}</span>`).join('')}</div>`
                                 : '';
                             const mapsUrl = safeHttpsUrl(spot.mapsUrl) || `https://www.google.com/maps/search/?api=1&query=${spot.lat},${spot.lng}`;
                             const photos = Array.isArray(spot.photos) ? spot.photos.slice(0, 3) : [];
@@ -2772,11 +2772,11 @@
                                     <div class="spot-popup-body">
                                         ${photoCreditsHtml(photos,spot.photoCredits || {}) ? `<details class="spot-popup-credits"><summary>Photo credits</summary><div class="photo-credits">${photoCreditsHtml(photos,spot.photoCredits || {})}</div></details>` : ''}
                                         <div class="flex items-center justify-between gap-2">
-                                            <span class="text-[11px] font-medium text-[#adf08b]">${escapeHtml(cat.emoji)} ${escapeHtml(cat.label)}</span>
+                                            <span class="text-[11px] font-medium text-[#dbdbdb]">${escapeHtml(cat.emoji)} ${escapeHtml(cat.label)}</span>
                                             <span class="text-[10px] text-[#dbdbdb]/60">${escapeHtml(countryName)}</span>
                                         </div>
-                                        <div class="text-[15px] font-semibold text-[#daffd6] leading-snug">
-                                            ${spot.starred ? '<span class="text-[#1cb60e] mr-1">★</span>' : ''}${escapeHtml(spot.name)}
+                                        <div class="text-[15px] font-semibold text-white leading-snug">
+                                            ${spot.starred ? '<span class="text-[#dbdbdb] mr-1">★</span>' : ''}${escapeHtml(spot.name)}
                                         </div>
                                         ${spot.visited?'<div class="place-visited-badge">✓ Visited</div>':''}
                                         ${spot.notes ? `<p class="text-[12.5px] text-[#dbdbdb]/80 leading-relaxed">${escapeHtml(spot.notes)}</p>` : ''}
@@ -3004,7 +3004,7 @@
                         : 'No saved places match your current search or filters.';
                     container.innerHTML = `
                         <div class="p-5 rounded-2xl glass-card-inner text-center space-y-1.5">
-                            <div class="text-[13px] font-medium text-[#daffd6]">${allSavedEntries.length === 0 ? 'No saved places yet' : 'No matching places'}</div>
+                            <div class="text-[13px] font-medium text-white">${allSavedEntries.length === 0 ? 'No saved places yet' : 'No matching places'}</div>
                             <p class="text-[12px] text-[#dbdbdb]/60 leading-relaxed">${emptyText}</p>
                         </div>
                     `;
@@ -3059,12 +3059,12 @@
                             <div class="flex items-center justify-between gap-2">
                                 <button type="button" data-sidebar-open-country="${escapeHtml(countryName)}" class="flex items-center gap-2.5 min-w-0 flex-1 text-left group">
                                     <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: ${dotColor};"></span>
-                                    <span class="text-[13px] font-semibold text-[#daffd6] group-hover:text-white truncate">${escapeHtml(countryName)}</span>
-                                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-white/10 text-[#adf08b] shrink-0">${escapeHtml(iso)}</span>
+                                    <span class="text-[13px] font-semibold text-white group-hover:text-white truncate">${escapeHtml(countryName)}</span>
+                                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-white/10 text-[#dbdbdb] shrink-0">${escapeHtml(iso)}</span>
                                 </button>
                                 <div class="flex items-center gap-1.5 shrink-0">
                                     ${spots.length > 0 ? `
-                                        <button type="button" data-sidebar-toggle-country="${escapeHtml(countryName)}" title="${isExpanded ? 'Collapse spots' : 'Expand spots'}" class="h-7 px-2 rounded-full glass-btn text-[11px] font-medium text-[#dbdbdb]/80 hover:text-[#daffd6] inline-flex items-center gap-1.5">
+                                        <button type="button" data-sidebar-toggle-country="${escapeHtml(countryName)}" title="${isExpanded ? 'Collapse spots' : 'Expand spots'}" class="h-7 px-2 rounded-full glass-btn text-[11px] font-medium text-[#dbdbdb]/80 hover:text-white inline-flex items-center gap-1.5">
                                             <span class="tabular-nums">${spots.length}</span>
                                             <i class="fa-solid fa-chevron-${isExpanded ? 'up' : 'down'} text-[9px] opacity-75"></i>
                                         </button>
@@ -3433,7 +3433,7 @@
                 if (spots.length === 0) {
                     listEl.innerHTML = `
                         <div class="p-5 rounded-[16px] glass-card-inner text-center space-y-2.5">
-                            <div class="text-[13px] font-medium text-[#daffd6]">No saved places in ${escapeHtml(countryName)}</div>
+                            <div class="text-[13px] font-medium text-white">No saved places in ${escapeHtml(countryName)}</div>
                             <p class="text-[12px] text-[#dbdbdb]/60">Search within this country or use Add place below.</p>
                         </div>
                     `;
@@ -3443,7 +3443,7 @@
                 listEl.innerHTML = spots.map(spot => {
                     const cat = getCategoryMeta(spot.category);
                     const tagsHtml = Array.isArray(spot.tags) && spot.tags.length
-                        ? `<div class="flex flex-wrap gap-1 mt-1">${spot.tags.map(t => `<span class="px-2 py-0.5 rounded-full text-[10px] bg-white/10 text-[#adf08b]">${escapeHtml(t)}</span>`).join('')}</div>`
+                        ? `<div class="flex flex-wrap gap-1 mt-1">${spot.tags.map(t => `<span class="px-2 py-0.5 rounded-full text-[10px] bg-white/10 text-[#dbdbdb]">${escapeHtml(t)}</span>`).join('')}</div>`
                         : '';
                     const photos=Array.isArray(spot.photos)?spot.photos.filter(Boolean).slice(0,3):[];
                     const color=/^#[0-9a-f]{6}$/i.test(cat.color)?cat.color:'#b0d881';
@@ -3454,8 +3454,8 @@
                             <div class="place-card-grid">
                                 ${thumbnail}
                                 <div class="place-card-summary text-left min-w-0">
-                                    <button type="button" class="spot-card-name text-[13px] font-semibold text-[#daffd6] text-left">
-                                        ${spot.starred ? '<span class="text-[#1cb60e] mr-1">★</span>' : ''}${escapeHtml(spot.name)}
+                                    <button type="button" class="spot-card-name text-[13px] font-semibold text-white text-left">
+                                        ${spot.starred ? '<span class="text-[#dbdbdb] mr-1">★</span>' : ''}${escapeHtml(spot.name)}
                                     </button>
                                     <div class="place-card-meta">${escapeHtml(cat.label)}${spot.visited?' <span class="place-visited-badge">✓ Visited</span>':''}</div>
                                     
@@ -4246,8 +4246,8 @@
                 countryEntries.forEach(entry => {
                     itemsHtml.push(`
                         <button type="button" data-search-item="country" data-country-name="${escapeHtml(entry.name)}" class="w-full px-3 py-2 rounded-xl hover:bg-white/10 flex items-center justify-between gap-2 text-left transition">
-                            <span class="text-[13px] font-medium text-[#daffd6] truncate">${escapeHtml(entry.name)}</span>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#1cb60e]/25 text-[#adf08b] shrink-0">COUNTRY</span>
+                            <span class="text-[13px] font-medium text-white truncate">${escapeHtml(entry.name)}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 text-[#dbdbdb] shrink-0">COUNTRY</span>
                         </button>
                     `);
                 });
@@ -5154,17 +5154,17 @@
                 document.getElementById('modalSummaryTiles').innerHTML = `
                     <div class="p-3 rounded-xl glass-card-inner">
                         <div class="text-[11px] text-[#dbdbdb]/60">Visited Countries</div>
-                        <div class="text-[18px] font-semibold text-[#adf08b] mt-0.5 tabular-nums">${visited}</div>
+                        <div class="text-[18px] font-semibold text-[#dbdbdb] mt-0.5 tabular-nums">${visited}</div>
                     </div>
                     <div class="p-3 rounded-xl glass-card-inner">
                         <div class="text-[11px] text-[#dbdbdb]/60">Want to Go</div>
-                        <div class="text-[18px] font-semibold text-[#b0d881] mt-0.5 tabular-nums">${want}</div>
+                        <div class="text-[18px] font-semibold text-[#dbdbdb] mt-0.5 tabular-nums">${want}</div>
                     </div>
                     <div class="p-3 rounded-xl glass-card-inner">
                         <div class="text-[11px] text-[#dbdbdb]/60">Saved Spots</div>
-                        <div class="text-[18px] font-semibold text-[#daffd6] mt-0.5 tabular-nums">${totalSpots}</div>
+                        <div class="text-[18px] font-semibold text-white mt-0.5 tabular-nums">${totalSpots}</div>
                     </div>
-                    <div class="p-3 rounded-xl glass-card-inner"><div class="text-[11px] text-[#dbdbdb]/60">Visited Places</div><div class="text-[18px] font-semibold text-[#adf08b] mt-0.5 tabular-nums">${visitedSpots}</div></div>
+                    <div class="p-3 rounded-xl glass-card-inner"><div class="text-[11px] text-[#dbdbdb]/60">Visited Places</div><div class="text-[18px] font-semibold text-[#dbdbdb] mt-0.5 tabular-nums">${visitedSpots}</div></div>
                 `;
 
                 document.getElementById('continentBreakdownList').innerHTML = CONTINENT_META.map(meta => {
@@ -5175,12 +5175,12 @@
                     return `
                         <div class="p-3 rounded-xl glass-card-inner space-y-1.5">
                             <div class="flex items-center justify-between text-[12px]">
-                                <span class="font-medium text-[#daffd6]">${meta.key} <span class="text-[#dbdbdb]/55 font-normal tabular-nums">• ${stat.visited} / ${meta.total}</span></span>
-                                <span class="text-[11px] font-semibold text-[#adf08b] tabular-nums">${displayPct}%</span>
+                                <span class="font-medium text-white">${meta.key} <span class="text-[#dbdbdb]/55 font-normal tabular-nums">• ${stat.visited} / ${meta.total}</span></span>
+                                <span class="text-[11px] font-semibold text-[#dbdbdb] tabular-nums">${displayPct}%</span>
                             </div>
                             <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden flex">
-                                <div class="h-full bg-[#adf08b] transition-all duration-500" style="width: ${vPct.toFixed(1)}%;"></div>
-                                <div class="h-full bg-[#b0d881]/50 transition-all duration-500" style="width: ${wPct.toFixed(1)}%;"></div>
+                                <div class="h-full ui-progress-visited transition-all duration-500" style="width: ${vPct.toFixed(1)}%;"></div>
+                                <div class="h-full ui-progress-want transition-all duration-500" style="width: ${wPct.toFixed(1)}%;"></div>
                             </div>
                         </div>
                     `;
