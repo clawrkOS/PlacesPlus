@@ -1,13 +1,13 @@
-/* A softly illuminated glass face, not a rim. The entire surface carries
-   the gradient; no perimeter stroke, mask, inset shadow or extra layer. */
+/* Retain the original liquid-glass light and shading on the surface.
+   No structural border or separate outline layer. */
 body:not(.solid-mode){
  --pill-glass-bg:rgba(34,34,34,.40);
  --pill-glass-blur:blur(10px) saturate(1) brightness(.63);
  --pill-glass-hover:rgba(42,42,42,.46);
  --pill-glass-selected:rgba(49,49,49,.50);
- --pill-glass-highlight:radial-gradient(ellipse 125% 145% at 8% -42%,rgba(255,255,255,.17),transparent 80%),linear-gradient(155deg,rgba(255,255,255,.025),transparent 48%,rgba(0,0,0,.07));
+ --pill-glass-highlight:radial-gradient(ellipse at 22% 0%,rgba(255,255,255,.10),transparent 52%),linear-gradient(155deg,rgba(255,255,255,.03),transparent 48%,rgba(0,0,0,.11));
  --pill-glass-rim:0; /* Chrome backdrop filters leak a seam through transparent borders. */
- --pill-glass-shadow:0 5px 15px rgba(0,0,0,.16);
+ --pill-glass-shadow:inset 0 0 3px 2.5px rgba(255,255,255,.08),inset 1px 2px 4px 2px rgba(255,255,255,.19),inset -1px -2px 4px 2px rgba(0,0,0,.18),0 4px 12px rgba(0,0,0,.18);
 }
 /* Over an already-dark basemap, lift the upper and mid face slightly.
    Bright-map faces keep their original luminance for readable white labels. */
@@ -34,7 +34,7 @@ body:not(.solid-mode) #mapToolsTrigger[aria-expanded=true]{
  background-color:rgba(224,224,224,.82)!important;
  background-image:linear-gradient(170deg,#ffffff40,transparent 60%)!important;
  border-color:transparent!important;color:#222!important;
- box-shadow:0 4px 12px #0003!important;
+ box-shadow:inset 0 0 3px 2.5px #ffffff28,inset 1px 2px 4px 2px #ffffff48,inset -1px -2px 4px 2px #0002,0 4px 12px #0003!important;
 }
 body:not(.solid-mode) #topCountrySearchInput{color:#fff!important}
 body:not(.solid-mode) #topCountrySearchInput::placeholder{color:#fff;opacity:1}
@@ -105,7 +105,7 @@ body:not(.solid-mode){
  --surface-selected-bg:rgba(255,255,255,.135);
  --frost-panel-highlight:radial-gradient(ellipse 120% 95% at 10% -24%,rgba(255,255,255,.10),transparent 78%),linear-gradient(145deg,rgba(255,255,255,.015),transparent 45%,rgba(0,0,0,.045));
  --frost-panel-border:0;
- --frost-panel-shadow:0 9px 26px rgba(0,0,0,.22);
+ --frost-panel-shadow:inset 0 0 4px 2.5px rgba(255,255,255,.055),inset 1px 2px 5px 2px rgba(255,255,255,.105),inset -1px -2px 5px 2px rgba(0,0,0,.12),0 9px 26px rgba(0,0,0,.24);
  --surface-border:0;
  --surface-shadow:var(--frost-panel-shadow);
  --frost-menu-bg:rgba(32,32,32,.88);
