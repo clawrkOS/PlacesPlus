@@ -616,3 +616,35 @@ body:not(.solid-mode) #directShareDialog{
 }
 body:not(.solid-mode) #directShareDialog .glass-btn{box-shadow:var(--inner-glass-edge)!important;border:0!important}
 body.solid-mode #directShareDialog{background:#333;backdrop-filter:none}
+
+/* Two separate control rows, not one squared outer glass enclosure.
+   The destination track, search, and circular buttons each own their shape. */
+#bucketListSidebar #exploreSavedControls{gap:9px}
+#bucketListSidebar #savedToolbar{
+ border:0!important;background:transparent!important;box-shadow:none!important;
+ border-radius:0!important;padding:0;gap:8px 6px;align-items:center;
+}
+#bucketListSidebar #savedToolbar .saved-destinations{
+ padding:0;gap:6px;border:0!important;border-radius:999px!important;
+ flex:0 0 100%;min-width:0;box-sizing:border-box;background:transparent!important;box-shadow:none!important;
+}
+body:not(.solid-mode) #bucketListSidebar #savedToolbar .saved-destinations button:not([aria-pressed=true]){
+ border:0!important;background-color:rgba(255,255,255,.055);box-shadow:var(--inner-glass-edge)!important;
+}
+#bucketListSidebar #savedToolbar .saved-toolbar-search{
+ min-width:78px;flex:1 1 78px;height:42px;
+ border:0!important;border-radius:999px!important;
+}
+#bucketListSidebar #savedToolbar .saved-toolbar-icon{flex:0 0 42px;width:42px;height:42px;border:0!important;border-radius:999px!important}
+#bucketListSidebar #savedSelectionBar{
+ padding:0;gap:7px;border:0!important;box-shadow:none!important;background:transparent!important;border-radius:0;
+}
+#bucketListSidebar #savedSelectionBar :is(.saved-selection-heading,.saved-selection-actions){gap:6px}
+#bucketListSidebar #savedSelectionBar button{border:0!important;border-radius:999px!important;min-height:36px}
+#bucketListSidebar #savedToolbar .saved-toolbar-search:focus-within{outline:none!important}
+body[data-glass-keyboard] #bucketListSidebar #savedToolbar .saved-toolbar-search:has(input:focus-visible){outline:2px solid #d0d0d0!important;outline-offset:-3px!important}
+@media(max-width:767px){
+ #bucketListSidebar #savedToolbar .saved-toolbar-search{height:44px}
+ #bucketListSidebar #savedToolbar .saved-toolbar-icon{flex-basis:44px;width:44px;height:44px}
+ #bucketListSidebar #savedSelectionBar button{min-height:42px}
+}
