@@ -1310,8 +1310,9 @@ body.access-locked #accountPopover h2{font-size:26px!important;}
 
 /* Explicit photo chooser: thumbnails are toggle buttons, source credit separate. */
 #photoSuggestionPicker{display:grid;gap:7px}
-#photoSuggestionGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:310px;overflow-y:auto;overscroll-behavior:contain;padding:2px}
-.photo-suggestion-card{display:grid;min-width:0;gap:3px;border-radius:11px;background:var(--surface-elevated-bg,#ffffff0a);overflow:hidden}
+#photoSuggestionGrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;align-items:start;gap:7px;max-height:310px;overflow-y:auto;overscroll-behavior:contain;padding:2px}
+.photo-suggestion-card{display:grid;grid-template-rows:max-content max-content;align-content:start;min-width:0;gap:3px;border-radius:11px;background:var(--surface-elevated-bg,#ffffff0a);overflow:hidden}
+.photo-suggestion img{object-fit:contain;background:var(--surface-elevated-bg,#ffffff0a);height:auto;aspect-ratio:4/3;width:100%}
 .photo-suggestion-card[hidden]{display:none}
 .photo-suggestion{position:relative;width:100%;border:1px solid transparent;border-radius:11px}
 .photo-suggestion[aria-pressed=true]{border-color:#ddd;background:var(--surface-selected-bg,#ffffff18)}

@@ -1,0 +1,176 @@
+/* One optical material for floating pills: a neutral tint, one rim, and a
+   restrained inset glint. No extra overlay/filter layers or layout changes. */
+body:not(.solid-mode){
+ --pill-glass-bg:rgba(34,34,34,.82);
+ --pill-glass-hover:rgba(49,49,49,.88);
+ --pill-glass-selected:rgba(59,59,59,.92);
+ --pill-glass-highlight:linear-gradient(155deg,rgba(255,255,255,.075),transparent 54%,rgba(0,0,0,.06));
+ --pill-glass-rim:1px solid rgba(255,255,255,.25);
+ --pill-glass-shadow:inset 0 1px 1px rgba(255,255,255,.13),0 4px 12px rgba(0,0,0,.18);
+}
+/* Keep these explicit: no rules touch map pins, popups, credits, photo tools,
+   or the expanded search result sheet. The material changes, not the geometry. */
+body:not(.solid-mode) :is(#brandLogoCapsule,#toggleSidebarBtn,#topCountrySearchWrapper:not(.has-query),#mapToolsTrigger,#rightPanelDock #topRightCountryToggleBtn,#rightPanelDock #mobileInspectorTrigger,#clearMapFocusBtn,#sharedImportBanner){
+ background-color:var(--pill-glass-bg)!important;
+ background-image:var(--pill-glass-highlight)!important;
+ border:var(--pill-glass-rim)!important;
+ box-shadow:var(--pill-glass-shadow)!important;
+ background-clip:padding-box;
+ backdrop-filter:var(--surface-blur)!important;
+ -webkit-backdrop-filter:var(--surface-blur)!important;
+ text-shadow:none;
+}
+body:not(.solid-mode) :is(#brandLogoCapsule,#toggleSidebarBtn,#mapToolsTrigger,#rightPanelDock #topRightCountryToggleBtn,#rightPanelDock #mobileInspectorTrigger,#clearMapFocusBtn):hover{
+ background-color:var(--pill-glass-hover)!important;
+}
+body:not(.solid-mode) :is(#brandLogoCapsule,#toggleSidebarBtn)[aria-expanded=true]{background-color:var(--pill-glass-selected)!important}
+body:not(.solid-mode) #mapToolsTrigger[aria-expanded=true]{
+ background-color:#dedede!important;
+ background-image:linear-gradient(170deg,#ffffff40,transparent 60%)!important;
+ border-color:#ffffff80!important;color:#222!important;
+ box-shadow:inset 0 1px 1px #fff7,0 4px 12px #0003!important;
+}
+/* Preserve the quiet opaque mode, including the exact same rim geometry.
+   A transparent border prevents the avatar/icon from shifting by a pixel. */
+body.solid-mode :is(#brandLogoCapsule,#toggleSidebarBtn,#topCountrySearchWrapper:not(.has-query),#mapToolsTrigger,#rightPanelDock #topRightCountryToggleBtn,#rightPanelDock #mobileInspectorTrigger,#clearMapFocusBtn,#sharedImportBanner){
+ border:1px solid transparent!important;
+ background-image:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+/* A single full-bleed avatar crop sits within the same centered primary pill.
+   Eliminate the former nested inset circle/extra border in both photo and
+   initials states; the profile image uses its whole 58/48px frame as well. */
+#brandLogoCapsule.profile-dock-avatar{position:relative;overflow:hidden;place-items:center!important;align-content:center!important;justify-content:center!important;padding:0!important;border-radius:50%!important}
+#brandLogoCapsule #dockAvatarInitials{
+ position:absolute;inset:1px;width:auto;height:auto;inline-size:auto;block-size:auto;min-width:0;min-height:0;
+ border:0!important;box-shadow:none!important;border-radius:50%;margin:0;
+ display:grid;place-items:center;overflow:hidden;background:transparent;
+}
+
+#brandLogoCapsule #dockAvatarInitials>img,#worldProgressModal #profileAvatar>img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:50%;margin:0}
+#worldProgressModal #profileAvatarButton{--profile-avatar-diameter:58px;width:var(--profile-avatar-diameter);height:var(--profile-avatar-diameter);flex:0 0 var(--profile-avatar-diameter);display:grid;place-items:center;border-radius:50%;margin:0}
+#worldProgressModal #profileAvatarButton #profileAvatar{position:absolute;inset:0;width:auto;height:auto;flex:none;box-sizing:border-box;margin:0;display:grid;place-items:center;border:1px solid #ffffff38;overflow:hidden;border-radius:50%}
+#worldProgressModal #profileAvatarButton #profileAvatar:has(img){padding:1px}
+#worldProgressModal #profileAvatarButton .profile-avatar-edit-mark{right:-1px;bottom:-1px;width:22px;height:22px;border:2px solid #292929;background:#4a4a4a;box-shadow:none}
+@media(max-width:767px){#worldProgressModal #profileAvatarButton{--profile-avatar-diameter:48px}#worldProgressModal #profileAvatarButton .profile-avatar-edit-mark{width:20px;height:20px}}
+/* Geometry stays identical when Liquid Glass is switched off. */
+:is(#addSpotForm .add-map-pick,#pickCoordsOnMapBtn,#categoryPickerBtn,#spotStarredToggleBtn,#spotVisitedToggleBtn,#inspectorFooterFocusMapBtn,#inspectorFooterToggleTabBtn,#inspectorFooterCancelBtn,#cancelEditSpotBtn,#closeInspectorBtn,#shareCurrentCountryBtn,#mapToolsPanel .mtp-close,#mapToolsHub .tools-hub-header-action){border-radius:9999px!important}
+/* Secondary pill actions use a quieter single inset edge, never a separate
+   border that competes with the parent panel. Existing selection colors and
+   destructive actions remain unchanged. */
+body:not(.solid-mode) :is(#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer,#worldProgressModal,#mapToolsHub,#mapToolsPanel) .glass-btn.rounded-full,
+body:not(.solid-mode) :is(#addSpotForm .add-map-pick,#pickCoordsOnMapBtn,#categoryPickerBtn,#spotStarredToggleBtn,#spotVisitedToggleBtn,#inspectorFooterFocusMapBtn,#inspectorFooterToggleTabBtn,#inspectorFooterCancelBtn,#cancelEditSpotBtn,#closeInspectorBtn,#shareCurrentCountryBtn,#mapToolsPanel .mtp-close,#mapToolsHub .tools-hub-header-action){
+ background-image:linear-gradient(160deg,#ffffff05,transparent 70%)!important;
+ box-shadow:inset 0 0 0 1px #ffffff12;
+ border-radius:9999px!important;
+}
+body:not(.solid-mode) :is(#addSpotForm .maps-link-row,.add-location-source .maps-link-row){
+ box-shadow:inset 0 0 0 1px #ffffff19;
+ background-image:linear-gradient(160deg,#ffffff04,transparent 70%);
+}
+/* A focused control retains a crisp inset indicator, with no overlapping
+   focus halo. It is distinct from the resting glass rim and remains visible
+   against both map palettes and the bright Tools selected state. */
+:is(#brandLogoCapsule,#toggleSidebarBtn,#mapToolsTrigger,#rightPanelDock #topRightCountryToggleBtn,#rightPanelDock #mobileInspectorTrigger,#clearMapFocusBtn):focus-visible{
+ outline:2px solid #eee!important;outline-offset:-4px!important;
+}
+#mapToolsTrigger[aria-expanded=true]:focus-visible{outline-color:#242424!important}
+#topCountrySearchWrapper:not(.has-query):focus-within{outline:2px solid #eee;outline-offset:-4px}
+
+/* Complete the same optical material across the workspace. One frosted
+   surface per independent panel; nested cards/fields are quiet tints rather
+   than a second sheet of glass. Retain the existing neutral 10px blur. */
+body:not(.solid-mode){
+ --surface-bg:rgba(30,30,30,.79);
+ --surface-blur:blur(10px) saturate(0%);
+ --surface-elevated-bg:rgba(255,255,255,.055);
+ --surface-input-bg:rgba(255,255,255,.062);
+ --surface-hover-bg:rgba(255,255,255,.105);
+ --surface-selected-bg:rgba(255,255,255,.135);
+ --frost-panel-highlight:linear-gradient(145deg,rgba(255,255,255,.052),transparent 42%,rgba(0,0,0,.035));
+ --frost-panel-border:1px solid rgba(255,255,255,.17);
+ --frost-panel-shadow:inset 0 1px 1px rgba(255,255,255,.10),0 9px 26px rgba(0,0,0,.24);
+ --frost-menu-bg:rgba(32,32,32,.94);
+ --frost-menu-shadow:inset 0 1px 1px rgba(255,255,255,.08),0 7px 18px rgba(0,0,0,.3);
+}
+/* Existing dimensions, positions, corner radii, scroll and hidden states
+   intentionally remain owned by each component, including the full-width
+   mobile Country sheet and the separate half-map editor. */
+body:not(.solid-mode) :is(#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer,#mapToolsHub,#mapToolsPanel,#worldProgressModal .profile-page,#topCountrySearchWrapper.has-query,#quickPinPopover){
+ background-color:var(--surface-bg)!important;
+ background-image:var(--frost-panel-highlight)!important;
+ background-clip:padding-box;
+ border:var(--frost-panel-border)!important;
+ box-shadow:var(--frost-panel-shadow)!important;
+ backdrop-filter:var(--surface-blur)!important;
+ -webkit-backdrop-filter:var(--surface-blur)!important;
+ text-shadow:none;
+}
+/* The Profile already has a modal scrim. Do not stack another heavy blur
+   behind it: the modal card uses the same lightweight 10px material. */
+body:not(.solid-mode) #worldProgressModal{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body:not(.solid-mode) :is(#bucketListSidebar,#settingsPopover,#accountPopover).drawer-minimized{
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+body:not(.solid-mode) #countryInspectorDrawer.is-minimized{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* Avoid changing the panel's content geometry when switching material. */
+body.solid-mode :is(#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer,#mapToolsHub,#mapToolsPanel,#worldProgressModal .profile-page,#topCountrySearchWrapper.has-query,#quickPinPopover){
+ border:1px solid transparent!important;background-image:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+@media(max-width:767px){
+ body:not(.mobile-keyboard-open) #countryInspectorDrawer:not(.is-minimized):not(.is-place-editor):not(.mobile-sheet-peeking){border-inline:0!important;border-bottom:0!important}
+}
+/* Menus are slightly denser for readable text floating over any map. No
+   added overlay elements; one rim and a soft edge replace the older heavy
+   outer shadows. Inline filters remain inline, not another blurred sheet. */
+body:not(.solid-mode) :is(#placesChoiceMenu,.saved-view-menu,#mainNavigationMenu){
+ background-color:var(--frost-menu-bg)!important;
+ background-image:var(--frost-panel-highlight)!important;
+ background-clip:padding-box;
+ border:var(--frost-panel-border)!important;
+ box-shadow:var(--frost-menu-shadow)!important;
+ backdrop-filter:var(--surface-blur)!important;-webkit-backdrop-filter:var(--surface-blur)!important;
+ text-shadow:none;
+}
+body.solid-mode :is(#placesChoiceMenu,.saved-view-menu,#mainNavigationMenu){
+ background-image:none!important;border:1px solid transparent!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+body:not(.solid-mode) #placesFilterPopover{
+ background-color:rgba(255,255,255,.035)!important;
+ background-image:none!important;
+ border:0!important;box-shadow:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ text-shadow:none;
+}
+/* Accessible choice/text fields share a restrained quiet edge. Focus is a
+   single high-contrast inset outline, not a stacked highlight + border.
+   Photo grids/chooser geometry and the dedicated joined note card are exempt. */
+body:not(.solid-mode) :is(#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer,#mapToolsHub,#mapToolsPanel,#worldProgressModal,#quickPinPopover) .places-choice-trigger{
+ background-color:var(--surface-input-bg);
+ border:1px solid rgba(255,255,255,.10);
+ box-shadow:none;
+}
+body:not(.solid-mode) :is(#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer,#mapToolsHub,#mapToolsPanel,#worldProgressModal,#quickPinPopover) .glass-input:focus-visible{
+ outline:2px solid #e7e7e7!important;outline-offset:-2px!important;box-shadow:none!important;
+}
+body:not(.solid-mode) :is(#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer,#mapToolsHub,#mapToolsPanel,#worldProgressModal,#quickPinPopover) :is(.glass-btn,.places-choice-trigger):focus-visible{
+ outline:2px solid #eee!important;outline-offset:-3px!important;
+}
+/* The map popup already intentionally avoids backdrop effects for camera
+   smoothness. Echo the panel's tint and edge using a static gradient only;
+   preserve photo/card dimensions, anchor geometry and the no-X behavior. */
+body:not(.solid-mode) #worldMap :is(.leaflet-popup-content-wrapper,.places-gl-hover-preview .maplibregl-popup-content){
+ background-color:#2b2b2b!important;
+ background-image:var(--frost-panel-highlight)!important;
+ background-clip:padding-box;
+ border:1px solid rgba(255,255,255,.17)!important;
+ box-shadow:var(--frost-menu-shadow)!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ text-shadow:none;
+}
+body.solid-mode #worldMap :is(.leaflet-popup-content-wrapper,.places-gl-hover-preview .maplibregl-popup-content){
+ background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ border:1px solid transparent!important;
+}

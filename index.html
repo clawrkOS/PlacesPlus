@@ -1668,6 +1668,7 @@
     <script src="sharing-places.js"></script>
     <script src="circle-sharing.js"></script>
     <link rel="stylesheet" href="sharing-places.css">
+    <link rel="stylesheet" href="glass-polish.css">
     <script src="saved-map-views.js"></script>
     <script src="place-search.js"></script>
     <script src="place-photo-search.js"></script>
@@ -4115,9 +4116,11 @@
                 const selected=new Set(photoChosen);for(const item of photoCandidates)if(selected.has(item.src)&&currentSpotPhotos.length<3)addPhotoToCurrentSpot(item.src);
                 clearPhotoSuggestions();
             });
-            function renderPhotoSuggestions(){
-                suggestionGrid.replaceChildren();
-                for(const [i,item] of photoCandidates.slice(0,photoVisible).entries()){
+            function renderPhotoSuggestions(append=false){
+                if(!append){suggestionGrid.replaceChildren();suggestionGrid.scrollTop=0;}
+                const start=suggestionGrid.children.length;
+                for(const [offset,item] of photoCandidates.slice(start,photoVisible).entries()){
+                    const i=start+offset;
                     const card=document.createElement('div');card.className='photo-suggestion-card';
                     const button=document.createElement('button');button.type='button';button.className='photo-suggestion';button.dataset.photoCandidate=i;button.title=item.title+' · '+item.provider;button.setAttribute('aria-pressed','false');
                     const img=document.createElement('img');img.src=item.src;img.alt='';img.loading='lazy';
@@ -4131,7 +4134,11 @@
                 }
                 updatePhotoChoices();
             }
-            suggestionMore.addEventListener('click',()=>{if(!candidateCurrent())return clearPhotoSuggestions();photoVisible+=6;renderPhotoSuggestions();});
+            suggestionMore.addEventListener('click',()=>{
+                if(!candidateCurrent())return clearPhotoSuggestions();
+                const firstNew=photoVisible;photoVisible=Math.min(photoCandidates.length,photoVisible+6);renderPhotoSuggestions(true);
+                const card=suggestionGrid.children[firstNew];if(card&&!card.hidden){const top=card.getBoundingClientRect().top-suggestionGrid.getBoundingClientRect().top+suggestionGrid.scrollTop;suggestionGrid.scrollTop=Math.max(0,top-2);}
+            });
             function showPhotoSuggestions(items,owner,context){
                 clearPhotoSuggestions();
                 photoCandidates=items.filter(item=>!currentSpotPhotos.includes(item.src)).slice(0,24);
