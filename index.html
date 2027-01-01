@@ -3094,7 +3094,7 @@
                         for(const item of flat)item.distance=window.PlacesDiscovery.distanceKm(center,item.spot);
                         flat.sort((a,b)=>a.distance-b.distance||byName(a,b));
                     }else flat.sort((a,b)=>savedSortMode==='country'?a.countryName.localeCompare(b.countryName)||byName(a,b):savedSortMode==='name'?byName(a,b):Number(!!b.spot.starred)-Number(!!a.spot.starred)||byName(a,b));
-                    container.innerHTML=(savedSortMode==='nearby'?'<div class="saved-mode-note">Nearest to map center</div>':'')+(flat.length?flat.map(item=>savedDiscoveryRow(item)).join(''):'<div class="saved-mode-note">No individual places yet. Switch to Countries to see your travel list.</div>');
+                    container.innerHTML=flat.length?flat.map(item=>savedDiscoveryRow(item)).join(''):'<div class="saved-mode-note">No individual places yet. Switch to Countries to see your travel list.</div>';
                     }
                 }else if(savedBrowseMode==='collections'){
                     const groups=window.PlacesDiscovery.collections(filteredEntries);

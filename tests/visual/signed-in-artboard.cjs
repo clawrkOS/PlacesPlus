@@ -216,7 +216,7 @@ if(process.env.QA_LIBRARY_TOOLBAR==='1'){
  await snap('02 Search expands in toolbar');
  await click('#togglePlacesFilterPopoverBtn');if(!await p.locator('#placesFilterPopover').isVisible())throw Error('Search and filters do not compose');
  await click('#closePlacesFiltersBtn');await click('#savedSearchToggleBtn');if(await p.locator('#sidebarSearchInput').inputValue()||!await p.locator('#savedViewTrigger').isVisible())throw Error('Search did not return to normal');
- await click('#savedViewTrigger');await snap('03 View menu anchored to toolbar');await click('[data-saved-view=nearby]');if(await p.locator('#savedViewLabel').textContent()!=='Nearest'||await p.locator('.saved-discovery-distance').count()!==4)throw Error('Nearest view failed');
+ await click('#savedViewTrigger');await snap('03 View menu anchored to toolbar');await click('[data-saved-view=nearby]');if(await p.locator('#savedViewLabel').textContent()!=='Nearest'||await p.locator('.saved-discovery-distance').count()!==4||await p.locator('#bucketListContainer .saved-mode-note').count())throw Error('Nearest view failed or has redundant subtitle');
  if(errors.length)throw Error(errors.join('; '));console.log('PASS: unified aligned search/view/filter toolbar on one row; inline search, filters, menu and nearest work '+JSON.stringify(initial));await b.close();return;
 }
 if(process.env.QA_LIBRARY_MENU==='1'){
