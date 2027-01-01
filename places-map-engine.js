@@ -18,12 +18,11 @@ export async function createMapFacade(L,defaultTheme='light'){
    this.gl.touchZoomRotate.disableRotation();
    this.basemapReady=new Promise(resolve=>{let timer;const done=()=>{clearTimeout(timer);this.gl.off('load',done);resolve()};this.gl.once('load',done);timer=setTimeout(done,1800)});this.container.classList.add('places-gl-map','leaflet-container');this.container.dataset.mapEngine='maplibre';
    this.attributionControl={setPrefix:()=>this.attributionControl};
-   this.credit=document.createElement('div');this.credit.className='leaflet-control-attribution places-gl-credit';this.container.append(this.credit);this.setCredits(defaultTheme);
-   this.creditButton=document.createElement('button');this.creditButton.type='button';this.creditButton.id='mapCreditsShortcut';this.creditButton.className='map-credits-shortcut';this.creditButton.setAttribute('aria-label','Map sources and credits');this.creditButton.title='Map sources and credits';this.creditButton.innerHTML='<span aria-hidden="true">i</span>';this.creditButton.hidden=true;this.container.append(this.creditButton);
+   this.credit=document.createElement('div');this.credit.className='leaflet-control-attribution places-gl-credit';this.credit.hidden=true;this.container.append(this.credit);this.setCredits(defaultTheme);
+   this.creditButton=document.createElement('button');this.creditButton.type='button';this.creditButton.id='mapCreditsShortcut';this.creditButton.className='map-credits-shortcut';this.creditButton.setAttribute('aria-label','Map sources and credits');this.creditButton.title='Map sources and credits';this.creditButton.innerHTML='<span aria-hidden="true">i</span>';this.container.append(this.creditButton);
    for(const event of ['pointerdown','mousedown','touchstart','dblclick'])this.creditButton.addEventListener(event,e=>e.stopPropagation());
    this.creditButton.addEventListener('click',e=>{e.stopPropagation();this.container.dispatchEvent(new CustomEvent('openmapcredits'));});
-   // OSM's interactive map guidelines permit collapse after five seconds.
-   this.basemapReady.then(()=>setTimeout(()=>{this.credit.hidden=true;this.creditButton.hidden=false;},5000));
+   // Full attribution remains a one-action settings disclosure and is included in exported snapshots.
    for(const type of ['movestart','moveend','zoom','zoomend','resize'])this.gl.on(type,e=>{if(type==='movestart')this.clearHover(e);this.fire(type,e)});
    this.gl.on('style.load',()=>{this.ready=true;for(const group of this.geoLayers)group.sync();});
    this.gl.on('idle',()=>{this.ready=true;for(const group of this.geoLayers)if(!this.gl.getSource(group.id)||!this.gl.getLayer(group.fillId))group.sync();else group.flush();});
