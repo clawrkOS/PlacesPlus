@@ -977,7 +977,7 @@
             <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><span id="mapFocusLabel"></span><span class="map-focus-clear" aria-hidden="true">×</span>
         </button>
 
-        <!-- Top-Left Floating Controls (Exact 5-Item Order at Locked 50px Height: Logo Pill, ⚙, 🌍, ≡, 🔍) -->
+        <!-- Left rail: Profile, Places, Tools, Search. Country inspector remains independent. -->
         <div id="unifiedTopLeftDock" class="fixed">
             <!-- 1. Standalone Brand Logo Capsule (28x28 SVG + 22px Arial Narrow) -->
             <button id="brandLogoCapsule" class="glass-surface profile-dock-avatar" type="button" aria-label="Profile" title="Profile" aria-controls="worldProgressModal" aria-haspopup="dialog" aria-expanded="false">
@@ -987,6 +987,9 @@
             <button id="toggleSidebarBtn" type="button" title="Saved places" aria-label="Saved places" aria-controls="bucketListSidebar" aria-expanded="false" class="glass-surface circle-glass-bubble">
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg><span class="explore-dock-label">Places</span>
             </button>
+            <button id="mapToolsTrigger" class="glass-surface" type="button" aria-label="Map tools" aria-controls="mapToolsHub mapToolsPanel" aria-expanded="false" title="Map tools">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="18" r="2.5"/><circle cx="12" cy="5" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="m6.2 15.8 4.6-8.5m2.4 0 4.6 8.5M7.5 18h9"/></svg><span>Tools</span>
+        </button>
             <div id="topCountrySearchWrapper" class="glass-surface">
                 <div id="topCountrySearchInner">
                     <button id="topCountrySearchTriggerBtn" type="button" title="Search map" aria-label="Search map" aria-controls="topCountrySearchResults" aria-expanded="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg></button>
@@ -1261,9 +1264,7 @@
         </aside>
 
         <!-- The right dock stays independent from the expanded country/editor panel. -->
-        <button id="mapToolsTrigger" class="glass-surface" type="button" aria-label="Map tools" aria-controls="mapToolsHub mapToolsPanel" aria-expanded="false" title="Map tools">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="18" r="2.5"/><circle cx="12" cy="5" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="m6.2 15.8 4.6-8.5m2.4 0 4.6 8.5M7.5 18h9"/></svg><span>Tools</span>
-        </button>
+
 
         <div id="rightPanelDock">
             <button id="topRightCountryToggleBtn" type="button" class="glass-surface inspector-dock-trigger" aria-controls="countryInspectorDrawer" title="Add place or import map link" aria-label="Add place or import map link">
@@ -6307,7 +6308,7 @@
         // optical bevel. No image assets, secondary glow or pointer tracking
         // when idle; touch, solid mode and reduced motion retain static glass.
         const fine=matchMedia('(hover:hover) and (pointer:fine)'),reduced=matchMedia('(prefers-reduced-motion:reduce)');
-        const primary='#brandLogoCapsule,#toggleSidebarBtn,#topCountrySearchWrapper:not(.has-query),#mapToolsTrigger:not([aria-expanded=true]),#rightPanelDock #topRightCountryToggleBtn,#rightPanelDock #mobileInspectorTrigger,#clearMapFocusBtn';
+        const primary='#brandLogoCapsule,#toggleSidebarBtn,#topCountrySearchWrapper:not(.has-query),#mapToolsTrigger,#rightPanelDock #topRightCountryToggleBtn,#rightPanelDock #mobileInspectorTrigger,#clearMapFocusBtn';
         const panel='#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer,#worldProgressModal .profile-page,#mapToolsHub,#mapToolsPanel,#placesChoiceMenu,.saved-view-menu,#mainNavigationMenu,#quickPinPopover,#topCountrySearchWrapper.has-query,#worldMap .leaflet-popup-content-wrapper';
         const card='#bucketListContainer .saved-discovery-row,#bucketListContainer .country-library-main,#bucketListContainer .saved-folder-toggle,#bucketListContainer .saved-collection-toggle,#inspectorSpotsList [data-spot-card]';
         const secondary='.glass-btn.rounded-full,#addSpotForm .add-map-pick,#pickCoordsOnMapBtn,#categoryPickerBtn,#spotStarredToggleBtn,#spotVisitedToggleBtn,#inspectorFooterFocusMapBtn,#inspectorFooterToggleTabBtn,#inspectorFooterCancelBtn,#cancelEditSpotBtn,#closeInspectorBtn,#shareCurrentCountryBtn,#mapToolsPanel .mtp-close,#mapToolsHub .tools-hub-header-action';

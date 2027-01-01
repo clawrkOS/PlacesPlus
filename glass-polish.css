@@ -31,10 +31,10 @@ body:not(.solid-mode) :is(#brandLogoCapsule,#toggleSidebarBtn,#topCountrySearchW
 }
 body:not(.solid-mode) :is(#brandLogoCapsule,#toggleSidebarBtn)[aria-expanded=true]{background-color:var(--pill-glass-selected)!important}
 body:not(.solid-mode) #mapToolsTrigger[aria-expanded=true]{
- background-color:rgba(224,224,224,.82)!important;
- background-image:linear-gradient(170deg,#ffffff40,transparent 60%)!important;
- border-color:transparent!important;color:#222!important;
- box-shadow:inset 0 0 2.5px 2.5px #ffffff28,inset 1px 2px 3.25px 2px #ffffff48,inset -1px -2px 6px 0 #0000000d,0 4px 12px #0003!important;
+ background-color:var(--pill-glass-selected)!important;
+ background-image:var(--pill-glass-highlight)!important;
+ border:0!important;color:#e4e4e4!important;
+ box-shadow:var(--pill-glass-shadow)!important;
 }
 body:not(.solid-mode) #topCountrySearchInput{color:#e4e4e4!important}
 body:not(.solid-mode) #topCountrySearchInput::placeholder{color:#e4e4e4;opacity:1}
@@ -50,7 +50,7 @@ body.solid-mode :is(#brandLogoCapsule,#toggleSidebarBtn,#topCountrySearchWrapper
    initials states; the profile image uses its whole 58/48px frame as well. */
 #brandLogoCapsule.profile-dock-avatar{position:relative;overflow:hidden;place-items:center!important;align-content:center!important;justify-content:center!important;padding:0!important;border-radius:50%!important}
 #brandLogoCapsule #dockAvatarInitials{
- position:absolute;inset:2px;width:auto;height:auto;inline-size:auto;block-size:auto;min-width:0;min-height:0;
+ position:absolute;inset:3px;width:auto;height:auto;inline-size:auto;block-size:auto;min-width:0;min-height:0;
  border:0!important;box-shadow:none!important;border-radius:50%;margin:0;
  display:grid;place-items:center;overflow:hidden;background:transparent;
 }
@@ -81,7 +81,7 @@ body:not(.solid-mode) :is(#addSpotForm .maps-link-row,.add-location-source .maps
 :is(#brandLogoCapsule,#toggleSidebarBtn,#mapToolsTrigger,#rightPanelDock #topRightCountryToggleBtn,#rightPanelDock #mobileInspectorTrigger,#clearMapFocusBtn):focus-visible{
  outline:2px solid #eee!important;outline-offset:-4px!important;
 }
-#mapToolsTrigger[aria-expanded=true]:focus-visible{outline-color:#242424!important}
+body.solid-mode #mapToolsTrigger[aria-expanded=true]:focus-visible{outline-color:#242424!important}
 /* Search programmatically focuses its input on pointer opening; a bare
    focus-within/focus-visible input selector falsely draws a keyboard ring.
    Use Search-local modality, rendering one inset ring on the bar only. */
@@ -306,7 +306,7 @@ body:not(.solid-mode) :is(#bucketListSidebar,#settingsPopover,#accountPopover,#c
  --frost-menu-shadow:var(--glass-edge-shade),0 7px 18px rgba(0,0,0,.3);
 }
 @media(hover:hover) and (pointer:fine){
- body:not(.solid-mode) :is(#brandLogoCapsule,#toggleSidebarBtn,#topCountrySearchWrapper:not(.has-query),#mapToolsTrigger:not([aria-expanded=true]),#rightPanelDock #topRightCountryToggleBtn,#rightPanelDock #mobileInspectorTrigger,#clearMapFocusBtn)[data-glass-light="primary"]{
+ body:not(.solid-mode) :is(#brandLogoCapsule,#toggleSidebarBtn,#topCountrySearchWrapper:not(.has-query),#mapToolsTrigger,#rightPanelDock #topRightCountryToggleBtn,#rightPanelDock #mobileInspectorTrigger,#clearMapFocusBtn)[data-glass-light="primary"]{
   box-shadow:inset 0 0 2.5px 2.5px rgba(255,255,255,var(--glass-edge-diffuse-live,.08)),inset var(--glass-light-x,1px) var(--glass-light-y,2px) 3.25px 2px rgba(255,255,255,var(--glass-light-alpha,.225)),inset -1px -2px 6px 0 rgba(0,0,0,.045),0 4px 12px rgba(0,0,0,.18)!important;
  }
  body:not(.solid-mode) :is(#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer,#worldProgressModal,#mapToolsHub,#mapToolsPanel) .glass-btn.rounded-full[data-glass-light="secondary"],
@@ -323,7 +323,7 @@ body:not(.solid-mode) :is(#bucketListSidebar,#settingsPopover,#accountPopover,#c
    joins the directional optical edge. The gradient is clipped by the real
    button shape, without an extra outline, halo or overlay element. */
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
- body:not(.solid-mode) :is(#brandLogoCapsule,#toggleSidebarBtn,#topCountrySearchWrapper:not(.has-query),#mapToolsTrigger:not([aria-expanded=true]),#rightPanelDock #topRightCountryToggleBtn,#rightPanelDock #mobileInspectorTrigger,#clearMapFocusBtn)[data-glass-light="primary"]{
+ body:not(.solid-mode) :is(#brandLogoCapsule,#toggleSidebarBtn,#topCountrySearchWrapper:not(.has-query),#mapToolsTrigger,#rightPanelDock #topRightCountryToggleBtn,#rightPanelDock #mobileInspectorTrigger,#clearMapFocusBtn)[data-glass-light="primary"]{
   background-image:radial-gradient(ellipse var(--glass-ellipse-x) var(--glass-ellipse-y) at var(--glass-pointer-x) var(--glass-pointer-y),rgba(255,255,255,var(--glass-face-alpha)) 0%,rgba(255,255,255,calc(var(--glass-face-alpha) * .76)) 28%,rgba(255,255,255,calc(var(--glass-face-alpha) * .30)) 59%,rgba(255,255,255,calc(var(--glass-face-alpha) * .05)) 84%,transparent 100%),var(--pill-glass-highlight)!important;
  }
  body:not(.solid-mode) :is(#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer,#worldProgressModal,#mapToolsHub,#mapToolsPanel) .glass-btn.rounded-full[data-glass-light="secondary"],
@@ -646,4 +646,40 @@ body:not(.solid-mode) #bucketListSidebar #savedToolbar .saved-destinations butto
 body[data-glass-keyboard] #bucketListSidebar #savedToolbar .saved-toolbar-search:has(input:focus-visible){outline:2px solid #d0d0d0!important;outline-offset:-3px!important}
 @media(max-width:767px){
  #bucketListSidebar #exploreSavedControls{--saved-control-height:44px}
+}
+
+/* Tools keeps the very same cursor light when it is active. No change to its
+   optical edge or pointer state; opening uses a small composited movement. */
+#mapToolsTrigger{transition:background-color 180ms ease,color 180ms ease,transform 160ms ease}
+#mapToolsTrigger:active{transform:scale(.98)}
+#mapToolsHub,#mapToolsPanel{transform-origin:76% top}
+@media(prefers-reduced-motion:no-preference){
+ @supports(transition-behavior:allow-discrete){
+  #mapToolsHub,#mapToolsPanel{
+   opacity:1;transform:none;
+   transition:opacity 170ms ease,transform 220ms cubic-bezier(.22,1,.36,1),display 220ms allow-discrete;
+  }
+  #mapToolsHub[hidden],#mapToolsPanel[hidden]{opacity:0;transform:translateY(-6px) scale(.985);pointer-events:none!important}
+  @starting-style{
+   #mapToolsHub:not([hidden]),#mapToolsPanel:not([hidden]){opacity:0;transform:translateY(-6px) scale(.985)}
+  }
+ }
+ @supports not (transition-behavior:allow-discrete){
+  #mapToolsHub:not([hidden]),#mapToolsPanel:not([hidden]){animation:tools-surface-in 210ms cubic-bezier(.22,1,.36,1) both}
+  @keyframes tools-surface-in{from{opacity:0;transform:translateY(-6px) scale(.985)}to{opacity:1;transform:none}}
+ }
+}
+@media(prefers-reduced-motion:reduce){#mapToolsTrigger,#mapToolsHub,#mapToolsPanel{transition:none!important;animation:none!important}}
+/* The photo is inside the optical surface; a subtle reflection above the
+   photo joins its edge instead of being hidden underneath the image. */
+body:not(.solid-mode) #brandLogoCapsule #dockAvatarInitials::after{
+ content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+ background:linear-gradient(155deg,rgba(255,255,255,.085),transparent 47%,rgba(0,0,0,.035));
+ box-shadow:inset 0 0 2px 1px rgba(255,255,255,.09);
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ body:not(.solid-mode) #brandLogoCapsule[data-glass-light="primary"] #dockAvatarInitials::after{
+  background:radial-gradient(ellipse var(--glass-ellipse-x) var(--glass-ellipse-y) at calc(var(--glass-pointer-x) - 3px) calc(var(--glass-pointer-y) - 3px),rgba(255,255,255,calc(var(--glass-face-alpha)*1.25)),rgba(255,255,255,calc(var(--glass-face-alpha)*.55)) 50%,transparent 100%),linear-gradient(155deg,rgba(255,255,255,.085),transparent 47%,rgba(0,0,0,.035));
+  box-shadow:inset var(--glass-light-x,1px) var(--glass-light-y,1px) 3px 1px rgba(255,255,255,.12);
+ }
 }

@@ -2,7 +2,7 @@
 #mapToolsTrigger svg{flex:none}
 #mapToolsTrigger[aria-expanded=true]{background:#dedede!important;color:#222!important;text-shadow:none!important}
 #mapToolsPanel{position:fixed;z-index:1005;left:var(--ui-left);top:calc(var(--ui-top) + 58px);bottom:var(--ui-bottom);width:min(400px,calc(100vw - var(--ui-left) - var(--ui-right)));border-radius:24px;display:flex;flex-direction:column;overflow:hidden}
-#mapToolsPanel[hidden],body.access-locked #mapToolsTrigger,body.access-checking #mapToolsTrigger,body.mobile-search-open #mapToolsTrigger,body:has(#countryInspectorDrawer:not(.is-minimized)) #mapToolsTrigger{display:none!important}
+#mapToolsPanel[hidden],body.access-locked #mapToolsTrigger,body.access-checking #mapToolsTrigger,body.mobile-search-open #mapToolsTrigger{display:none!important}
 body.map-tools-open #worldMap{cursor:crosshair}
 body.map-tools-open #worldMap .map-tool-selected .place-pin-silhouette path{stroke:#fff;stroke-width:3}
 body.map-tools-open #worldMap .map-tool-selected .place-pin{filter:drop-shadow(0 0 3px #fff7)}
@@ -87,4 +87,34 @@ body.map-tools-open #mapCreditsShortcut{display:none!important}
  body.desktop-map-search-open #topCountrySearchTriggerBtn{visibility:visible!important;pointer-events:auto!important}
  body.desktop-map-search-open #unifiedTopLeftDock>:not(#topCountrySearchWrapper){visibility:hidden!important;pointer-events:none!important}
  body.desktop-map-search-open:has(#topCountrySearchWrapper.has-query) :is(#countryInspectorDrawer,#rightPanelDock,#mapToolsTrigger){visibility:hidden!important;pointer-events:none!important}
+}
+
+/* One left navigation rail, in DOM/tab order: Profile, Places, Tools, Search.
+   The desktop resting rail exactly matches the common 400px panel width. */
+@media(min-width:768px){
+ #unifiedTopLeftDock{--shell-places-width:calc(var(--saved-rail-width,400px) - 2 * var(--shell-dock-size,50px) - 116px - 3 * var(--shell-dock-gap,8px))}
+ #unifiedTopLeftDock #mapToolsTrigger{width:116px!important;min-width:116px!important;flex:0 0 116px!important}
+}
+#unifiedTopLeftDock #mapToolsTrigger{
+ position:relative!important;top:auto!important;right:auto!important;left:auto!important;bottom:auto!important;
+ height:var(--shell-dock-size)!important;box-sizing:border-box;
+ justify-content:center;align-items:center;z-index:auto;white-space:nowrap;
+}
+#unifiedTopLeftDock #mapToolsTrigger svg{flex:none}
+@media(max-width:767px){
+ #unifiedTopLeftDock #mapToolsTrigger{width:var(--shell-dock-size)!important;min-width:var(--shell-dock-size)!important;height:var(--shell-dock-size)!important;flex:0 0 var(--shell-dock-size)!important;padding:0!important;border-radius:50%!important}
+ #unifiedTopLeftDock #mapToolsTrigger span{display:none}
+ /* A normal phone has room to keep its separate inspector on the same
+    top line. Very narrow devices retain the existing second-row fallback. */
+}
+@media(min-width:360px) and (max-width:767px){
+ :root{--right-dock-top:var(--ui-top)}
+}
+@media(max-width:767px) and (any-hover:hover) and (any-pointer:fine){
+ #unifiedTopLeftDock #mapToolsTrigger{width:84px!important;min-width:84px!important;flex-basis:84px!important;padding:0 8px!important;border-radius:999px!important}
+ #unifiedTopLeftDock #mapToolsTrigger span{display:inline}
+}
+@media(max-width:559px) and (any-hover:hover) and (any-pointer:fine){
+ #unifiedTopLeftDock #mapToolsTrigger{width:var(--shell-dock-size)!important;min-width:var(--shell-dock-size)!important;flex-basis:var(--shell-dock-size)!important;border-radius:50%!important;padding:0!important}
+ #unifiedTopLeftDock #mapToolsTrigger span{display:none}
 }
