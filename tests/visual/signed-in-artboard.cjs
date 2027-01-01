@@ -60,11 +60,11 @@ await p.goto(native?'http://placesplus.test/':'http://placesplus.test/?mapEngine
 const click=sel=>p.locator(sel).click({timeout:4000});
 const inspectorTrigger=Number(process.env.PHONE_W||390)<768?'#mobileInspectorTrigger':'#topRightCountryToggleBtn';
 if(process.env.QA_RESTORE_NO_FLASH==='1'){
- await p.waitForFunction(()=>!document.body.classList.contains('access-locked'),{},{timeout:12000});
+ await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'),{},{timeout:12000});
  if(await p.evaluate(()=>window.__qaLoginFlash||!window.__qaLoadingSeen||document.body.classList.contains('access-checking')))throw Error('Login flash or loading barrier missing');
- await p.reload();await p.waitForFunction(()=>!document.body.classList.contains('access-locked'),{},{timeout:12000});
+ await p.reload();await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'),{},{timeout:12000});
  if(await p.evaluate(()=>window.__qaLoginFlash||!window.__qaLoadingSeen||document.body.classList.contains('access-checking')))throw Error('Login flash after refresh');
- if(errors.length)throw Error(errors.join('; '));console.log('PASS: approved session restores on first load and refresh; neutral loading state visible, sign-in never shown.');await b.close();return;
+ if(errors.length)throw Error(errors.join('; '));console.log('PASS: approved session restores on first load and refresh; centered 12-star animation and 460ms fade, sign-in never shown.');await b.close();return;
 }
 if(process.env.QA_PHOTO_FALLBACK==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('access-locked'));

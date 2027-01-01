@@ -10,9 +10,13 @@
       body.access-locked main > :not(#accountPopover):not(#toastNotification):not(#sessionLoadingGate),body.access-locked main > :not(#accountPopover):not(#toastNotification):not(#sessionLoadingGate) *{visibility:hidden!important;pointer-events:none!important}
       body.access-locked #accountPopover{visibility:visible!important;opacity:1!important;pointer-events:auto!important;transform:none!important}
       body.access-locked #closeAccountPopoverBtn{display:none!important}
-      #sessionLoadingGate{display:none}
-      body.access-checking #sessionLoadingGate{display:grid!important;position:fixed;inset:0;place-content:center;gap:12px;text-align:center;background:#121814;color:#dce6da;z-index:1600;visibility:visible!important;pointer-events:auto!important;font:500 14px system-ui,sans-serif}
-      body.access-checking #sessionLoadingGate *{visibility:visible!important}
+      #sessionLoadingGate{display:grid;position:fixed;inset:0;place-items:center;background:#121814;color:#dce6da;z-index:1600;opacity:0;visibility:hidden;pointer-events:none;transition:opacity 460ms cubic-bezier(.22,.61,.36,1),visibility 0s linear 460ms}
+      body.access-checking #sessionLoadingGate{opacity:1;visibility:visible;pointer-events:auto;transition:none}
+      #sessionLoadingGate svg{display:block;width:84px;height:84px;overflow:visible}
+      .startup-star{fill:currentColor;opacity:.23;animation:startup-star-wave 1.56s ease-in-out infinite;animation-delay:calc(var(--step)*130ms);animation-play-state:paused}
+      body.access-checking .startup-star{animation-play-state:running}
+      @keyframes startup-star-wave{0%,100%{opacity:.23}27%{opacity:1}58%{opacity:.36}}
+      @media(prefers-reduced-motion:reduce){#sessionLoadingGate{transition:none}.startup-star{animation:none;opacity:.82}}
       body.access-checking #accountPopover,body.access-checking #accountPopover *{visibility:hidden!important;pointer-events:none!important}
     </style>
 
@@ -935,7 +939,7 @@
 
     <!-- Full-Bleed 100vw x 100vh Interactive World Map -->
     <main class="relative w-screen h-screen overflow-hidden">
-        <div id="sessionLoadingGate" role="status" aria-live="polite"><strong>Places Plus</strong><span>Restoring your session…</span></div>
+        <div id="sessionLoadingGate" role="status" aria-live="polite" aria-label="Loading PlacesPlus"><svg viewBox="0 0 84 84" aria-hidden="true"><defs><path id="startupStar" d="M0 -4.8 1.41 -1.94 4.57 -1.48 2.28 .74 2.82 3.88 0 2.4 -2.82 3.88 -2.28 .74 -4.57 -1.48 -1.41 -1.94Z"/></defs><use href="#startupStar" x="42.000" y="12.000" class="startup-star" style="--step:0"/><use href="#startupStar" x="57.000" y="16.019" class="startup-star" style="--step:1"/><use href="#startupStar" x="67.981" y="27.000" class="startup-star" style="--step:2"/><use href="#startupStar" x="72.000" y="42.000" class="startup-star" style="--step:3"/><use href="#startupStar" x="67.981" y="57.000" class="startup-star" style="--step:4"/><use href="#startupStar" x="57.000" y="67.981" class="startup-star" style="--step:5"/><use href="#startupStar" x="42.000" y="72.000" class="startup-star" style="--step:6"/><use href="#startupStar" x="27.000" y="67.981" class="startup-star" style="--step:7"/><use href="#startupStar" x="16.019" y="57.000" class="startup-star" style="--step:8"/><use href="#startupStar" x="12.000" y="42.000" class="startup-star" style="--step:9"/><use href="#startupStar" x="16.019" y="27.000" class="startup-star" style="--step:10"/><use href="#startupStar" x="27.000" y="16.019" class="startup-star" style="--step:11"/></svg></div>
         <div id="worldMap"><div id="countryHoverLabel" aria-hidden="true"><span></span></div></div>
         <button id="clearMapFocusBtn" type="button" class="glass-surface map-focus-pill" hidden aria-label="Show all saved map pins">
             <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><span id="mapFocusLabel"></span><span class="map-focus-clear" aria-hidden="true">×</span>
@@ -2536,10 +2540,16 @@
                 if(accountPopover.classList.contains('drawer-minimized'))toggleAccountBtn.click();
                 return false;
             }
+            function finishStartupLoading(active){
+                if(!document.body.classList.contains('access-checking'))return;
+                const finish=()=>document.body.classList.remove('access-checking');
+                if(active)Promise.resolve(map.basemapReady).then(finish,finish);
+                else finish();
+            }
             function syncAccountEditingUI(active){
                 const wasLocked=document.body.classList.contains('access-locked');
                 document.body.classList.toggle('access-locked',!active);
-                if(active)document.body.classList.remove('access-checking');
+                if(active)finishStartupLoading(true);
                 if(!active){
                     closeNavigationMenu();
                     sidebar.classList.add('drawer-minimized');settingsPopover.classList.add('drawer-minimized');
@@ -5481,7 +5491,7 @@
                 notify: showToast,
                 replace: data => { appData = data; resetSpotForm(); renderSavedData(); },
                 mode: active => {syncAccountEditingUI(active);},
-                authReady: () => {document.body.classList.remove('access-checking');},
+                authReady: () => finishStartupLoading(!!cloudController?.active()),
                 openSettings: () => {
                     if (accountPopover.classList.contains('drawer-minimized')) toggleAccountBtn.click();
                 }
