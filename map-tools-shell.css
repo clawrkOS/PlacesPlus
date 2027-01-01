@@ -57,3 +57,34 @@ body.map-tools-open #mapCreditsShortcut{display:none!important}
 
 @media(max-width:767px){body.map-tools-hub-open #mapToolsTrigger{visibility:hidden;pointer-events:none}}
 @media(max-width:767px){body.map-tools-hub-open :is(#unifiedTopLeftDock,#rightPanelDock,#mapToolsTrigger,#brandLogoCapsule,#toggleSidebarBtn,#topCountrySearchTriggerBtn,#topRightCountryToggleBtn,#mobileInspectorTrigger){visibility:hidden!important;pointer-events:none!important}}
+
+
+/* Search and Tools are independent on desktop. Only occlude the left rail
+   while the expanded query results would cover it; state and input DOM stay intact. */
+@media(max-width:1149px){
+ body.desktop-map-search-open:has(#topCountrySearchWrapper.has-query) :is(#mapToolsHub,#mapToolsPanel){visibility:hidden!important;pointer-events:none!important}
+}
+@media(min-width:1150px){
+ /* Wide desktop has room for a separate search column; retain both rails. */
+ body.desktop-map-search-open:has(:is(#mapToolsHub,#mapToolsPanel):not([hidden])) #unifiedTopLeftDock #topCountrySearchWrapper.expanded{
+  position:fixed!important;left:calc(var(--ui-left) + 412px)!important;right:auto!important;top:var(--ui-top)!important;
+  width:min(340px,calc(100vw - 824px - var(--ui-left) - var(--ui-right)))!important;z-index:1410;
+ }
+}
+@media(min-width:768px) and (max-width:1023px){
+ body.desktop-map-search-open:has(#countryInspectorDrawer:not(.is-minimized)) #unifiedTopLeftDock #topCountrySearchWrapper.expanded{
+  position:fixed!important;left:var(--ui-left)!important;right:auto!important;top:var(--ui-top)!important;width:min(400px,calc(100vw - 32px))!important;z-index:1410;
+ }
+ body.desktop-map-search-open:has(#countryInspectorDrawer:not(.is-minimized)) #unifiedTopLeftDock>:not(#topCountrySearchWrapper){visibility:hidden;pointer-events:none}
+}
+@media(max-width:767px) and (any-hover:hover) and (any-pointer:fine){
+ /* On a narrow mouse window keep the Tools workspace reachable beneath both
+    dock rows. Search results can temporarily occupy the small viewport. */
+ body.map-tools-hub-open:not(.desktop-map-search-open) #mapToolsHub{top:calc(var(--right-dock-top,var(--ui-top)) + 58px)}
+ body.map-tools-hub-open:not(.desktop-map-search-open) :is(#unifiedTopLeftDock,#brandLogoCapsule,#toggleSidebarBtn,#topCountrySearchTriggerBtn,#topCountrySearchWrapper){visibility:visible!important;pointer-events:auto!important}
+ body.desktop-map-search-open #unifiedTopLeftDock{z-index:1500;visibility:visible!important}
+ body.desktop-map-search-open #unifiedTopLeftDock #topCountrySearchWrapper.expanded,
+ body.desktop-map-search-open #topCountrySearchTriggerBtn{visibility:visible!important;pointer-events:auto!important}
+ body.desktop-map-search-open #unifiedTopLeftDock>:not(#topCountrySearchWrapper){visibility:hidden!important;pointer-events:none!important}
+ body.desktop-map-search-open:has(#topCountrySearchWrapper.has-query) :is(#countryInspectorDrawer,#rightPanelDock,#mapToolsTrigger){visibility:hidden!important;pointer-events:none!important}
+}

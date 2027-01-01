@@ -57,3 +57,51 @@
  #bucketListContainer.large-saved-list[data-library-layout=grid-2] .saved-discovery-row{content-visibility:auto;contain-intrinsic-block-size:auto calc((100cqw - 7px)/2 + 46px)}
  #bucketListContainer.large-saved-list[data-library-layout=grid-3] .saved-discovery-row{content-visibility:auto;contain-intrinsic-block-size:auto calc((100cqw - 14px)/3 + 46px)}
 }
+
+/* Trip creation is contextual: no extra permanent library control. */
+.saved-selection-heading>span{flex:1}
+.saved-selection-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#savedSelectionBar .saved-selection-actions button{padding-inline:4px;white-space:normal;line-height:1.15}
+/* Three destinations, one search/action strip. No secondary Browse menus. */
+#savedToolbar{display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:3px}
+#savedToolbar .saved-destinations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;flex:0 0 100%;padding:2px;background:#ffffff07;border-radius:11px}
+.saved-destinations button{min-width:0;min-height:36px;border-radius:9px;font-size:12px;font-weight:600;color:#d4d4d4;padding:6px 3px}
+.saved-destinations button[aria-pressed=true]{background:#dedede;color:#151515}
+.saved-destinations button:focus-visible{outline:2px solid #eee;outline-offset:1px}
+#savedToolbar .saved-toolbar-search{flex:1 1 80px;min-width:78px;padding:0 7px;border:0;border-radius:9px}
+#savedToolbar .saved-toolbar-search input{font-size:13px}
+#savedToolbar .saved-toolbar-icon{flex:0 0 40px;width:40px;height:40px}
+#savedToolbar [hidden],#placesFilterPopover [hidden]{display:none!important}
+#bucketListSidebar[data-library-task=collections] #exploreSavedFooter{display:none}
+#bucketListSidebar[data-library-task=countries] #exploreSavedFooter:has(button:disabled){display:none}
+#placesFilterPopover .saved-filter-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#placesFilterPopover [data-place-filter]:not([hidden]):last-child{grid-column:auto}
+.country-library-group{display:grid;gap:3px;margin-bottom:13px}
+.country-library-group h3{display:flex;justify-content:space-between;align-items:center;margin:4px 3px 3px;color:#c9c9c9;font-size:12px;font-weight:650}
+.country-library-group h3 span{font-size:11px;font-weight:500;color:#9e9e9e}
+.country-library-row{border-bottom:1px solid #ffffff12;padding:2px 0}
+.country-library-row:last-child{border-bottom:0}
+.country-library-main{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px}
+.country-library-main>button:first-child{flex:1;min-width:0;min-height:42px;text-align:left;padding:8px 5px}
+.country-library-main strong{display:block;font-size:13px;line-height:1.3;overflow-wrap:anywhere;color:#eee}
+.country-library-expand{min-height:36px;display:inline-flex;align-items:center;gap:7px;border-radius:9px;padding:6px 8px;background:#ffffff08;color:#d2d2d2;font-size:11px}
+.country-library-expand i{font-size:9px}
+.country-library-empty{color:#9e9e9e;font-size:11px;white-space:nowrap;padding:0 8px}
+.country-library-main button:focus-visible{outline:2px solid #eee;outline-offset:1px}
+.country-library-row .country-spot-list{margin:0 0 8px;padding:4px 0;border:0;display:grid;gap:4px}
+.country-library-row .country-spot-list .saved-discovery-row{background:#ffffff06}
+#bucketListContainer[data-library-task=collections] .planning-collection-header{margin:2px 0 4px}
+#bucketListContainer[data-library-task=collections] .saved-collection-toggle{min-height:44px}
+#bucketListContainer[data-library-layout^=grid-] .saved-discovery-icon:not(:has(img:not([hidden]))){background:#ffffff05;border-color:transparent;color:#d1d1d1}
+#bucketListContainer[data-library-layout^=grid-] .saved-discovery-icon:not(:has(img:not([hidden]))) .saved-discovery-glyph{font-size:24px}
+@media(pointer:coarse){.saved-destinations button,.country-library-main>button:first-child,.country-library-expand{min-height:42px}#savedToolbar .saved-toolbar-icon{flex-basis:42px;width:42px;height:42px}}
+@media(hover:hover){.country-library-main button:hover{background:#ffffff10;border-radius:9px}}
+#bucketListSidebar[data-library-task=countries] #exploreSavedFooter{display:none}
+#bucketListContainer[data-library-task=places][data-library-layout=list] .saved-discovery-row{min-height:52px;padding:6px 3px;gap:9px}
+#bucketListContainer[data-library-task=places][data-library-layout=list] .saved-discovery-icon{width:38px;height:38px;flex-basis:38px}
+.country-library-row{padding:0}
+.country-library-main{min-height:42px}
+#bucketListContainer[data-library-task=collections] .planning-local-note{font-size:11px;font-weight:500;text-transform:none;letter-spacing:0;color:#aaa}
+#bucketListContainer[data-library-task=collections] [data-planning-new]{min-height:38px}
+@media(pointer:coarse){#bucketListContainer[data-library-task=collections] [data-planning-new]{min-height:42px}}
+#exploreSavedFooter[hidden]{display:none!important}

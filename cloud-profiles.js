@@ -181,7 +181,7 @@
           if(epoch!==e||busy||pending||Number(remote.revision)<=revision)return;
           if(holdRemoteForDraft(remote))return;
           revision=Number(remote.revision);base=remote.data;deferredRemoteRevision=null;
-          hooks.replace(hydrated);setStatus('Synced from another device');
+          hooks.replace(hydrated);updateShareSource();setStatus('Synced from another device');
         }
       }
       async function refreshPeople(){
@@ -232,12 +232,16 @@
           const date=new Date(row.created_at);meta.textContent=sender+' · '+review.length+' '+(review.length===1?'place':'places')+(Number.isFinite(date.getTime())?' · '+date.toLocaleDateString(undefined,{month:'short',day:'numeric'}):'');
           const label=document.createElement('div');label.className='cloud-inbox-title';label.append(title,meta);
           const preview=document.createElement('details');preview.dataset.shareId=row.id;preview.open=previouslyOpen.has(row.id);
-          const summary=document.createElement('summary');summary.textContent='Review places';preview.append(summary);
+          const summary=document.createElement('summary');
+          const summaryLabel=document.createElement('span');summaryLabel.textContent='Review places';summary.append(summaryLabel);
+          const matches=review.filter(entry=>entry.match.status!=='new').length;
+          if(matches){const count=document.createElement('small');count.className='share-match-count';count.textContent=matches+' '+(matches===1?'match':'matches');summary.append(count);}
+          preview.append(summary);
           const list=document.createElement('div');list.className='share-review-list';preview.append(list);
           const decisions=new Map(),controls=[];
           function updateAdd(){
             const count=sharing.chosen(review,decisions).length;
-            add.disabled=!count||importingShares.has(row.id);add.textContent=count?'Add '+count+' '+(count===1?'place':'places'):'Nothing selected';
+            add.disabled=!count||importingShares.has(row.id);add.textContent=count?'Add '+count+' '+(count===1?'place':'places'):'No places selected';
           }
           function comparePlace(title,country,spot){
             const section=document.createElement('div');section.className='share-compare-place';
@@ -262,7 +266,10 @@
             const mode=entry.match.status==='new'?'add':'copy';decisions.set(entry.key,mode==='add'?'add':'skip');
             function renderDecision(){
               const selected=decisions.get(entry.key)===mode;decision.setAttribute('aria-pressed',String(selected));
-              decision.textContent=mode==='add'?(selected?'Selected · Add place':'Skipped · Add place'):(selected?'Selected · Separate copy':'Skipped · Save separately');
+              const glyph=document.createElement('span');glyph.className='share-review-check';glyph.setAttribute('aria-hidden','true');glyph.textContent=selected?'✓':'';
+              const label=document.createElement('span');label.textContent=mode==='add'?'Add place':'Save separate copy';
+              decision.replaceChildren(glyph,label);
+              decision.setAttribute('aria-label',label.textContent+': '+entry.spot.name);
             }
             decision.addEventListener('click',()=>{
               if(epoch!==sessionEpoch||user?.id!==owner||!card.isConnected||importingShares.has(row.id))return;
@@ -272,6 +279,10 @@
             if(entry.match.status!=='new'){
               const details=document.createElement('details');details.className='share-comparison';
               const heading=document.createElement('summary');heading.textContent='Compare places';details.append(heading);
+              const reason=document.createElement('small');reason.className='share-comparison-reason';
+              const meters=entry.match.distance;
+              const distance=Number.isFinite(meters)?(meters<1?'Same location':meters<1000?Math.round(meters)+' m apart':(meters/1000).toFixed(1)+' km apart'):'';
+              reason.textContent=[entry.match.reason,distance].filter(Boolean).join(' · ');details.append(reason);
               const comparison=document.createElement('div');comparison.className='share-comparison-grid';
               comparison.append(comparePlace(entry.match.withinShare?'Earlier in share':'Yours',entry.match.country,entry.match.spot),comparePlace('Shared',entry.country,entry.spot));details.append(comparison);item.append(details);
             }
@@ -311,7 +322,7 @@
               }
             }
           });
-          card.append(label,preview,add);inbox.append(card);
+          preview.append(add);card.append(label,preview);inbox.append(card);
         }
       }
       async function refreshRequests(){
@@ -486,17 +497,33 @@
         return sharing.scopePayload(canonical(hooks.current()),shareSource.refs,{categories});
       }
       function updateShareSource(){
-        const payload=sourcePayload(),count=sharing.entries(payload).length;
-        panel.querySelector('[data-share-source]').textContent=shareSource?.label||'Select places';
-        const detail=panel.querySelector('[data-share-count]');if(detail)detail.textContent=count+' '+(count===1?'place':'places')+' · private share';
+        const payload=sourcePayload(),entries=sharing.entries(payload),count=entries.length;
+        panel.querySelector('[data-share-source]').textContent=count?(shareSource?.label==='Selected places'&&count===1?entries[0].spot.name:shareSource?.label||'Places selected'):'No places selected';
+        const detail=panel.querySelector('[data-share-count]');if(detail){detail.hidden=!count;detail.textContent=count+' '+(count===1?'place':'places')+' · private share';}
+        const preview=panel.querySelector('[data-share-preview]'),list=panel.querySelector('[data-share-preview-list]'),previewDetail=panel.querySelector('[data-share-preview-detail]');
+        if(preview&&list&&previewDetail){
+          preview.hidden=!count;if(!count)preview.open=false;
+          const fingerprint=JSON.stringify(entries.map(({country,spot})=>[country,spot.name,!!spot.notes,spot.photos?.length||0]));
+          if(list.dataset.entries!==fingerprint){
+            list.dataset.entries=fingerprint;list.replaceChildren();
+            for(const {country,spot} of entries){
+              const row=document.createElement('li'),name=document.createElement('strong'),location=document.createElement('small');
+              name.textContent=spot.name;location.textContent=country;row.append(name,location);list.append(row);
+            }
+            const included=[entries.some(r=>r.spot.notes?.trim())?'notes':'',entries.some(r=>r.spot.photos?.length)?'photos':''].filter(Boolean);
+            previewDetail.textContent=included.length?'Includes saved '+included.join(' and ')+'.':'';
+            previewDetail.hidden=!included.length;
+          }
+        }
         const reset=panel.querySelector('[data-share-reset]');if(reset){reset.hidden=!shareSource;reset.disabled=sendingShare;}
-        if(user){recipient.disabled=sendingShare||recipient.options.length<2;panel.querySelector('[data-share-title]').disabled=sendingShare;}
-        const all=panel.querySelector('[data-share-all]');if(all)all.disabled=sendingShare||!user||!sharing.allRefs(hooks.current()).length;
-        const select=panel.querySelector('[data-share-select]');if(select)select.disabled=sendingShare||!user||!sharing.allRefs(hooks.current()).length;
+        if(user){recipient.disabled=sendingShare||recipient.options.length<2;const title=panel.querySelector('[data-share-title]');title.disabled=sendingShare;title.placeholder=count===1?entries[0].spot.name.slice(0,200):'Shared places';}
+        const total=sharing.allRefs(hooks.current()).length;
+        const all=panel.querySelector('[data-share-all]');if(all){all.disabled=sendingShare||!user||!total;all.setAttribute('aria-pressed',String(count>0&&count===total));}
+        const select=panel.querySelector('[data-share-select]');if(select){select.disabled=sendingShare||!user||!total;select.textContent=count?'Change selection':'Choose places';}
         panel.querySelector('[data-send]').disabled=sendingShare||!recipient.value||!count;
       }
       panel.querySelector('[data-share-reset]')?.addEventListener('click',()=>{if(sendingShare)return;shareSource=null;panel.querySelector('[data-share-title]').value='';updateShareSource();});
-      panel.querySelector('[data-share-select]')?.addEventListener('click',()=>{if(!user||sendingShare)return;window.PlacesSavedLibrarySelection?.beginSelection();});
+      panel.querySelector('[data-share-select]')?.addEventListener('click',()=>{if(!user||sendingShare)return;window.PlacesSavedLibrarySelection?.beginSelection(shareSource?.owner===user.id?shareSource.refs:[]);});
       panel.querySelector('[data-share-all]')?.addEventListener('click',()=>{
         if(!user||sendingShare)return;
         controller.openShareRefs(sharing.allRefs(hooks.current()),'All saved places');
@@ -508,7 +535,7 @@
         if(!count)return;
         const owner=user.id,sessionEpoch=epoch,recipientId=recipient.value,source=shareSource;
         const guard=()=>epoch===sessionEpoch&&user?.id===owner&&shareSource===source;
-        const title=panel.querySelector('[data-share-title]').value.trim()||'My places';
+        const title=panel.querySelector('[data-share-title]').value.trim()||(count===1?sharing.entries(payload)[0].spot.name.slice(0,200):'Shared places');
         sendingShare=true;updateShareSource();
         try{
           setStatus('Sharing '+count+' '+(count===1?'place':'places')+'…');

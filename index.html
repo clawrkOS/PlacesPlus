@@ -1106,10 +1106,13 @@
                         </section>
                         <section data-account-section="sharing" class="account-content-section" hidden>
                         <h4>Share places</h4>
-                        <div class="share-source-card"><span class="share-source-icon" aria-hidden="true"><i class="fa-solid fa-location-dot"></i></span><div><strong data-share-source>Select places</strong><small data-share-count></small></div><button type="button" data-share-reset hidden>Clear</button></div>
-                        <div class="share-source-actions"><button type="button" data-share-select>Choose places</button><button type="button" data-share-all>All saved places</button></div>
+                        <div class="share-composer" aria-label="Places to share">
+                            <div class="share-source-card"><span class="share-source-icon" aria-hidden="true"><i class="fa-solid fa-location-dot"></i></span><div><strong data-share-source>No places selected</strong><small data-share-count hidden></small></div><button type="button" data-share-reset hidden>Clear</button></div>
+                            <div class="share-source-actions"><button type="button" data-share-select>Choose places</button><button type="button" data-share-all>All places</button></div>
+                            <details data-share-preview hidden><summary>Review selection</summary><ul data-share-preview-list></ul><p data-share-preview-detail hidden></p></details>
+                        </div>
                         <label>Recipient<select data-recipient></select></label>
-                        <label>Collection title<input data-share-title maxlength="200" placeholder="My places"></label>
+                        <label>Title (optional)<input data-share-title maxlength="200" placeholder="My places"></label>
                         <button type="button" data-send>Share privately</button>
                         <hr>
                         <div class="share-inbox-heading"><h4>Shared with you</h4><span data-inbox-count>0</span></div><div data-inbox>No shared places yet.</div>
@@ -1145,28 +1148,14 @@
             <!-- A single library toolbar with a contextual inline search. -->
             <div id="exploreSavedControls" class="px-4 pb-3 shrink-0">
                 <div id="savedToolbar" class="saved-toolbar" role="group" aria-label="Saved places controls">
-                    <button id="savedSearchToggleBtn" class="saved-toolbar-icon glass-btn" type="button" aria-label="Search saved places" aria-expanded="false" aria-controls="savedSearchField" title="Search saved places">
-                        <svg class="saved-search-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>
-                        <svg class="saved-search-close-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
-                    </button>
+                    <div class="saved-destinations" id="savedLibraryView" role="group" aria-label="Library destination">
+                        <button type="button" data-saved-view="places" aria-pressed="true">Places</button>
+                        <button type="button" data-saved-view="countries" aria-pressed="false">Countries</button>
+                        <button type="button" data-saved-view="collections" aria-pressed="false">Collections</button>
+                    </div>
                     <div id="savedSearchField" class="saved-toolbar-search">
-                        <input id="sidebarSearchInput" type="search" placeholder="Search places" autocomplete="off" aria-label="Search saved places">
+                        <input id="sidebarSearchInput" type="search" placeholder="Search places" autocomplete="off" aria-label="Search places">
                     </div>
-                    <div class="saved-library-view" id="savedLibraryView">
-                    <button id="savedViewTrigger" type="button" class="glass-btn saved-view-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="savedViewMenu" aria-label="Browse saved places: Categories"><span id="savedViewLabel">Categories</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-                    <div id="savedViewMenu" class="saved-view-menu glass-surface" role="menu" aria-label="Browse saved places" hidden>
-                        <div role="group" aria-label="Library"><div class="saved-view-section" aria-hidden="true">Library</div>
-                            <button type="button" role="menuitemradio" aria-checked="true" tabindex="-1" data-saved-view="category"><span>Categories</span><i class="fa-solid fa-check" aria-hidden="true"></i></button>
-                            <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-saved-view="countries"><span>Countries</span><i class="fa-solid fa-check" aria-hidden="true"></i></button>
-                            <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-saved-view="collections"><span>Collections</span><i class="fa-solid fa-check" aria-hidden="true"></i></button>
-                        </div>
-                        <div role="group" aria-label="All places"><div class="saved-view-section" aria-hidden="true">All places</div>
-                            <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-saved-view="name"><span>Name A–Z</span><i class="fa-solid fa-check" aria-hidden="true"></i></button>
-                            <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-saved-view="favorites" data-short-label="Favorites"><span>Favorites first</span><i class="fa-solid fa-check" aria-hidden="true"></i></button>
-                            <button type="button" role="menuitemradio" aria-checked="false" tabindex="-1" data-saved-view="nearby" data-short-label="Nearest"><span>Nearest to map center</span><i class="fa-solid fa-check" aria-hidden="true"></i></button>
-                        </div>
-                    </div>
-                </div>
                                         <button id="togglePlacesFilterPopoverBtn" type="button" title="Filter places" aria-label="Filter places" class="saved-toolbar-icon glass-btn">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
                             <line x1="4" y1="21" x2="4" y2="14"></line>
@@ -1188,19 +1177,19 @@
                     </button>
                     <button id="savedSelectBtn" type="button" class="glass-btn saved-toolbar-icon" aria-label="Select places" aria-pressed="false" title="Select places"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m7 12 3 3 7-7"/></svg></button>
                 </div>
-                <div id="savedSelectionBar" hidden aria-label="Selected places actions"><div class="saved-selection-heading"><span data-library-count role="status">0 selected</span><button type="button" class="glass-btn" data-library-all>Select shown</button></div><div class="saved-selection-actions"><button type="button" class="glass-btn" data-library-map>View map</button><button type="button" class="glass-btn" data-library-share>Share</button><button type="button" class="glass-btn" data-library-collection>Collect</button><button type="button" class="glass-btn" data-library-done>Done</button></div></div>
+                <div id="savedSelectionBar" hidden aria-label="Selected places actions"><div class="saved-selection-heading"><span data-library-count role="status">0 selected</span><button type="button" class="glass-btn" data-library-all>Select shown</button><button type="button" class="glass-btn" data-library-done>Done</button></div><div class="saved-selection-actions"><button type="button" class="glass-btn" data-library-map>View map</button><button type="button" class="glass-btn" data-library-share>Share</button><button type="button" class="glass-btn" data-library-collection>Collect</button><button type="button" class="glass-btn" data-library-trip>Create trip</button></div></div>
             </div>
 
         <!-- Inline Saved Places filters -->
         <div id="placesFilterPopover" class="hidden p-4 space-y-3.5">
             <div class="flex items-center justify-between">
-                <span class="text-[13px] font-semibold text-white">Filter places</span>
+                <span id="savedFilterHeading" class="text-[13px] font-semibold text-white">Filter places</span>
                 <div class="filter-header-actions"><button id="resetPlacesFiltersBtn" type="button" class="hidden text-[11px] font-semibold text-[#dbdbdb] hover:underline">
                     Reset
                 </button><button id="closePlacesFiltersBtn" type="button" class="glass-btn filter-done">Done</button></div>
             </div>
 
-            <div class="space-y-1.5"><div class="text-[10px] font-semibold uppercase tracking-wider text-[#dbdbdb]/55">Country status</div>                <!-- Continuous Pill-Shaped Apple Liquid Glass Sliding Switch -->
+            <div class="space-y-1.5" data-country-filter><div class="text-[10px] font-semibold uppercase tracking-wider text-[#dbdbdb]/55">Country status</div>                <!-- Continuous Pill-Shaped Apple Liquid Glass Sliding Switch -->
                 <div class="liquid-segmented-track">
                     <div id="sidebarStatusThumb" class="liquid-segmented-thumb" style="transform: translateX(0%);"></div>
                     <button type="button" data-filter="all" data-idx="0" class="sidebar-filter-btn liquid-segmented-btn active">
@@ -1214,21 +1203,25 @@
                     </button>
                 </div>
 </div>
-            <button id="savedAreaFilterBtn" type="button" class="glass-btn saved-area-switch" role="switch" aria-checked="false" disabled>
+            <button data-place-filter id="savedAreaFilterBtn" type="button" class="glass-btn saved-area-switch" role="switch" aria-checked="false" disabled>
                 <span>In this map area</span><span class="ios-switch" aria-hidden="true"><span class="ios-switch-thumb"></span></span>
             </button>
             <div class="saved-filter-fields">
-                <label class="saved-filter-field"><span>Continent</span>
+                <label data-country-filter class="saved-filter-field"><span>Continent</span>
                     <select id="filterContinentSelect" aria-label="Filter continent" class="glass-input add-field">
                         <option value="all">All continents</option><option>Europe</option><option>Asia</option><option>North America</option><option>South America</option><option>Africa</option><option>Oceania</option>
                     </select>
                 </label>
-                <label class="saved-filter-field"><span>Category</span>
+                <label data-place-filter class="saved-filter-field"><span>Category</span>
                     <select id="filterCategorySelect" aria-label="Filter category" class="glass-input add-field"></select>
                 </label>
-
+                <label data-place-filter class="saved-filter-field"><span>Place status</span>
+                    <select id="filterPlaceStatusSelect" aria-label="Filter place status" class="glass-input add-field"><option value="all">All places</option><option value="starred">Favorites</option><option value="visited_place">Visited places</option><option value="unvisited">Not visited</option></select>
+                </label>
+                <label data-place-filter class="saved-filter-field"><span>Sort</span>
+                    <select id="savedSortSelect" aria-label="Sort places" class="glass-input add-field"><option value="name">Name A–Z</option><option value="nearby">Nearest to map center</option></select>
+                </label>
             </div>
-            
         </div>
 
             <!-- Saved Countries List (Collapsed by default for 100+ scalability) -->
@@ -1518,8 +1511,15 @@
 
                 <div class="overflow-y-auto space-y-3.5 pr-0.5 no-scrollbar profile-scroll" tabindex="0" role="region" aria-label="Profile and travel statistics">
                     <section class="profile-identity">
-                        <div class="profile-avatar" id="profileAvatar" aria-hidden="true"><i class="fa-solid fa-user"></i></div>
+                        <button id="profileAvatarButton" class="profile-avatar-button" type="button" aria-label="Edit profile photo" aria-expanded="false" aria-controls="profileAvatarEditor" title="Edit profile photo"><span class="profile-avatar" id="profileAvatar" aria-hidden="true"><i class="fa-solid fa-user"></i></span><span class="profile-avatar-edit-mark" aria-hidden="true"><i class="fa-solid fa-pencil"></i></span></button>
                         <div class="profile-identity-text"><strong id="profileDisplayName">Your profile</strong><span id="profileUsername"></span><small><i class="fa-solid fa-lock" aria-hidden="true"></i> Private account</small></div>
+                    </section>
+                    <section id="profileAvatarEditor" class="profile-avatar-editor glass-card-inner" aria-label="Profile photo" hidden>
+                        <div class="profile-avatar-editor-top">
+                            <span id="profileAvatarPreview" class="profile-avatar-crop" aria-hidden="true"></span>
+                            <div class="profile-avatar-file-wrap"><label class="profile-avatar-file-label" for="profileAvatarFile"><i class="fa-solid fa-image" aria-hidden="true"></i> Choose photo<input id="profileAvatarFile" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="profileAvatarStatus"></label><small id="profileAvatarStatus" role="status" aria-live="polite">On this device only.</small></div>
+                        </div>
+                        <div class="profile-avatar-editor-actions"><button type="button" id="profileAvatarRemove" class="glass-btn">Remove</button><button type="button" id="profileAvatarCancel" class="glass-btn">Cancel</button><button type="button" id="profileAvatarSave" class="glass-btn profile-avatar-save" disabled>Save</button></div>
                     </section>
                     <nav class="profile-identity-actions" aria-label="Profile actions">
                         <button id="toggleAccountBtn" type="button" title="Account" aria-label="Account" aria-controls="accountPopover" aria-expanded="false" class="glass-btn profile-action">
@@ -1622,6 +1622,8 @@
     </style>
     <link rel="stylesheet" href="ui-refinements.css">
     <link rel="stylesheet" href="profile-shell.css">
+    <link rel="stylesheet" href="profile-avatar.css">
+    <script src="profile-avatar.js"></script>
     <link rel="stylesheet" href="seasonal-snow.css">
     <script src="seasonal-snow.js" defer></script>
     <link rel="stylesheet" href="trip-boards.css">
@@ -1676,8 +1678,9 @@
             const UI_MODE_KEY = 'places_plus_solid_mode_v1';
             const MAP_STYLE_KEY = 'places_plus_map_style_v1';
             const SAVED_VIEW_KEY = 'places_plus_saved_view_v1';
-            const SAVED_VIEWS = new Set(['category','countries','collections','name','favorites','nearby']);
-            function readSavedView(){try{const view=localStorage.getItem(SAVED_VIEW_KEY);return SAVED_VIEWS.has(view)?view:'category';}catch{return 'category';}}
+            const SAVED_VIEWS = new Set(['places','countries','collections']);
+            function readSavedView(){try{const view=localStorage.getItem(SAVED_VIEW_KEY);return SAVED_VIEWS.has(view)?view:'places';}catch{return 'places';}}
+            function readSavedSort(){try{return localStorage.getItem('places_plus_saved_sort_v1')==='nearby'||localStorage.getItem(SAVED_VIEW_KEY)==='nearby'?'nearby':'name';}catch{return 'name';}}
 
 
             let geocodeQueue=Promise.resolve(),lastGeocodeStart=0;
@@ -1736,8 +1739,7 @@
             let isQuickImportDraftMode = false;
             let activeSidebarStatusFilter = 'all';
             const initialSavedView=readSavedView();
-            let savedBrowseMode=['countries','collections'].includes(initialSavedView)?initialSavedView:'places',savedSortMode=savedBrowseMode==='places'?initialSavedView:'category',expandedSavedCategory=null;
-            const collapsedFilteredCategories=new Set();
+            let savedBrowseMode=initialSavedView,savedSortMode=readSavedSort();
             const expandedSavedCollections=new Set();
             let quickInboxSave=false,quickPinCategoryChosen=false;
             const libraryPlanning=window.PlacesLibraryPlanning.create({
@@ -1750,7 +1752,7 @@
                 notify:showToast,confirm:(message,action)=>window.confirmPlacesAction(message,action),
                 openPlace:(country,id)=>{openEditSpotInInspector(country,id);if(document.getElementById('editingSpotId').value===id)document.getElementById('libraryPlanningEditor').open=true;}
             });
-            let activeSidebarCatFilter = 'all';
+            let activeSidebarCatFilter = 'all',activePlaceStatusFilter='all';
             let activeSidebarContinentFilter = 'all';
             let expandedCountriesInDrawer = new Set();
             let selectedSpotCat = 'sight';
@@ -2767,6 +2769,7 @@
                 if(active)queueMicrotask(refreshDockAvatar);else refreshDockAvatar();
                 if(active)finishStartupLoading(true);
                 if(!active){
+                    resetTaskFilters();sidebarSearchInput.value='';expandedCountriesInDrawer.clear();expandedSavedCollections.clear();updatePlacesFilterIndicatorUI();
                     if(reloadDraftOwner&&approvedUserId()!==reloadDraftOwner){clearTimeout(reloadDraftTimer);reloadDraftOwner=null;reloadDraftLast='';draftCommitAwaiting=null;for(const gate of Object.values(requestGates))gate.cancel();}
                     profilePlanning?.clear();
                     if(!worldProgressModal.classList.contains('hidden'))closeWorldProgress();
@@ -2800,6 +2803,7 @@
                 const resetScope=!!mapPinScope;
                 mapPinScope=null;
                 refreshCategorySelectors();
+                updatePlacesFilterIndicatorUI();
                 updateCountersAndMarkers();
                 if(resetScope||mapVisibility.pins!=='all'||mapToolRevealPins||mapRevealedPinId)syncMapPinMembership();
                 renderBucketListSidebar();
@@ -2851,6 +2855,17 @@
                 setMapVisibility({pins:'all',country:true});
                 if(mapPinScope)clearMapFocus();else syncMapPinMembership();
             }
+            function syncSavedMapFooter(){
+                const footer=document.getElementById('exploreSavedFooter'),btn=document.getElementById('showFilteredMapBtn');
+                if(!footer||!btn)return;
+                const filtered=filteredMapSelectionLabel!=='Saved places';
+                const differentScope=mapPinScope?mapPinScope.ids.size!==filteredMapSelection.length||filteredMapSelection.some(({spot})=>!mapPinScope.ids.has(spot.id)):mapVisibility.pins!=='all';
+                const count=filteredMapSelection.length;
+                footer.hidden=savedBrowseMode!=='places'||!count||(!filtered&&!differentScope);
+                btn.disabled=!count;
+                const label=filtered?'Show '+count+' matching '+(count===1?'pin':'pins'):'Show all '+count+' '+(count===1?'pin':'pins');
+                btn.title=label;btn.querySelector('span').textContent=label;
+            }
             function syncMapPinMembership(){
                 const add=[],remove=[];
                 for(const [id,marker] of spotMarkerMap){
@@ -2859,6 +2874,7 @@
                 }
                 if(remove.length)markerClusterGroup.removeLayers(remove);
                 if(add.length)markerClusterGroup.addLayers(add);
+                syncSavedMapFooter();
                 clearMapFocusBtn.hidden=!mapPinScope;
                 if(mapPinScope){mapFocusLabel.textContent=mapPinScope.label+' · '+mapPinScope.ids.size+' '+(mapPinScope.ids.size===1?'pin':'pins');clearMapFocusBtn.setAttribute('aria-label',mapFocusLabel.textContent+'. Show all saved map pins');}
             }
@@ -3014,7 +3030,7 @@
             }
             document.addEventListener('keydown',event=>{
                 if(!activeDialog)return;
-                if(event.key==='Escape'&&event.target.closest?.('#profilePlanningArea .plan-leg-options:not([hidden]), #profilePlanningArea .plan-leg-toggle[aria-expanded="true"]'))return;
+                if(event.key==='Escape'&&event.target.closest?.('#profileAvatarEditor:not([hidden]), #profilePlanningArea .plan-leg-options:not([hidden]), #profilePlanningArea .plan-leg-toggle[aria-expanded="true"]'))return;
                 if(event.key==='Escape'){event.preventDefault();event.stopPropagation();activeDialog.close();return;}
                 if(event.key!=='Tab')return;
                 const controls=[...activeDialog.dialog.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]')].filter(el=>el.getClientRects().length&&!el.closest('[hidden],[inert]'));
@@ -3105,7 +3121,23 @@
             const savedAreaFilterBtn=document.getElementById('savedAreaFilterBtn');
             const savedAreaFilter=window.PlacesViewportFilter.create(map);
             const selectedLibraryItems=refs=>refs.flatMap(({country,spotId})=>{const spot=(appData.countries[country]?.spots||[]).find(s=>s.id===spotId);return spot?[{countryName:country,spot}]:[];});
-            const savedLibrary=window.PlacesSavedLibrary.create({container:document.getElementById('bucketListContainer'),controls:document.getElementById('exploreSavedControls'),getOwner:()=>cloudController?.getApprovedUserId?.()||null,getItems:()=>Object.entries(appData.countries).flatMap(([countryName,c])=>(c?.spots||[]).map(spot=>({countryName,spot}))),onMap:refs=>showMapSelection(selectedLibraryItems(refs),'Selected places'),onShare:refs=>document.dispatchEvent(new CustomEvent('places:share-selection',{detail:{refs}})),onCollection:refs=>openSavedCollectionDraft(refs),notify:showToast});
+            const savedLibrary=window.PlacesSavedLibrary.create({container:document.getElementById('bucketListContainer'),controls:document.getElementById('exploreSavedControls'),getOwner:()=>cloudController?.getApprovedUserId?.()||null,getItems:()=>Object.entries(appData.countries).flatMap(([countryName,c])=>(c?.spots||[]).map(spot=>({countryName,spot}))),onMap:refs=>showMapSelection(selectedLibraryItems(refs),'Selected places'),onShare:refs=>document.dispatchEvent(new CustomEvent('places:share-selection',{detail:{refs}})),onCollection:refs=>openSavedCollectionDraft(refs),onTrip:refs=>openSavedTripDraft(refs),notify:showToast});
+            function openSavedTripDraft(refs){
+                const owner=approvedUserId();
+                if(!owner||!cloudController?.active()||!Array.isArray(refs)||!refs.length)return false;
+                const seen=new Set(),valid=refs.every(r=>{
+                    if(typeof r?.country!=='string'||typeof r?.spotId!=='string'||isDraftCountryName(r.country))return false;
+                    const key=JSON.stringify([r.country,r.spotId]);
+                    if(seen.has(key))return false;
+                    seen.add(key);
+                    return (appData.countries[r.country]?.spots||[]).filter(s=>s?.id===r.spotId).length===1;
+                });
+                if(!valid||!toolsTripsPlanning?.openNewTrip){showToast('A selected place is unavailable for this trip.');return false;}
+                if(!window.PlacesPlanning?.read('trips',owner)?.ok){showToast('Trip storage is unavailable on this device.');return false;}
+                if(owner!==approvedUserId()||!openToolsHub('trips',refs.map(r=>({country:r.country,spotId:r.spotId}))))return false;
+                savedLibrary.clear();
+                return true;
+            }
             function openSavedCollectionDraft(refs){
                 if(!cloudController?.active()||!Array.isArray(refs)||!refs.length)return false;
                 const known=libraryPlanning.model.all();
@@ -3116,12 +3148,13 @@
                 if(opened)savedLibrary.clear();
                 return opened;
             }
-            function beginSavedLibrarySelection(){
+            function beginSavedLibrarySelection(seed){
                 if(!cloudController?.active())return false;
+                if(seed!==undefined){setSavedMode('places');resetTaskFilters();sidebarSearchInput.value='';updatePlacesFilterIndicatorUI();renderBucketListSidebar();}
                 closeAccountPopover();
                 if(!worldProgressModal.classList.contains('hidden'))closeWorldProgress();
                 if(document.getElementById('bucketListSidebar').classList.contains('drawer-minimized'))document.getElementById('toggleSidebarBtn').click();
-                return savedLibrary.beginSelection();
+                return savedLibrary.beginSelection(seed);
             }
             window.PlacesSavedLibrarySelection={getSelectedRefs:()=>savedLibrary.getSelectedRefs(),clear:()=>savedLibrary.clear(),openCollectionDraft:openSavedCollectionDraft,beginSelection:beginSavedLibrarySelection};
             savedLibrary.refresh();
@@ -3133,7 +3166,7 @@
             function setSavedAreaFilter(enabled){
                 if(!savedAreaFilter.set(enabled))return;
                 if(mapPinScope?.viewportBound)clearMapFocus();
-                expandedSavedCategory=null;collapsedFilteredCategories.clear();
+
                 syncSavedAreaFilter();updatePlacesFilterIndicatorUI();renderBucketListSidebar();
             }
             savedAreaFilterBtn.addEventListener('click',()=>{savedAreaFilter.refresh();setSavedAreaFilter(!savedAreaFilter.enabled);});
@@ -3142,7 +3175,7 @@
 
             function updatePlacesFilterIndicatorUI() {
                 window.PlacesSelects?.syncAll();
-                const hasActiveFilters = activeSidebarStatusFilter!=='all' || activeSidebarCatFilter !== 'all' || activeSidebarContinentFilter !== 'all' || savedAreaFilter.enabled;
+                const hasActiveFilters = savedBrowseMode==='countries'?(activeSidebarStatusFilter!=='all'||activeSidebarContinentFilter!=='all'):savedBrowseMode==='places'?(activeSidebarCatFilter!=='all'||activePlaceStatusFilter!=='all'||savedAreaFilter.enabled||savedSortMode==='nearby'):false;
                 if (placesFilterActiveDot) {
                     placesFilterActiveDot.classList.toggle('hidden', !hasActiveFilters);
                 }
@@ -3178,30 +3211,30 @@
 
                 const libraryCount=allSavedEntries.reduce((n,[,c])=>n+(Array.isArray(c.spots)?c.spots.length:0),0);
                 container.classList.toggle('saved-all-list',savedBrowseMode==='places');
+                container.dataset.libraryTask=savedBrowseMode;
+                document.getElementById('bucketListSidebar').dataset.libraryTask=savedBrowseMode;
                 container.classList.remove('saved-folder-library');
-                const filteredEntries = [];
+                const filteredEntries = [], preSearchEntries=[];
                 allSavedEntries.forEach(([countryName, cData]) => {
-                    if (activeSidebarStatusFilter !== 'all' && cData.status !== activeSidebarStatusFilter) {
+                    if (savedBrowseMode==='countries'&&activeSidebarStatusFilter !== 'all' && cData.status !== activeSidebarStatusFilter) {
                         return;
                     }
-                    if (activeSidebarContinentFilter !== 'all') {
+                    if (savedBrowseMode==='countries'&&activeSidebarContinentFilter !== 'all') {
                         const cont = resolveContinentForCountry(countryName, cData);
                         if (cont !== activeSidebarContinentFilter) return;
                     }
 
                     const allSpots = Array.isArray(cData.spots) ? cData.spots : [];
                     let matchingSpots = allSpots.filter(sp => {
+                        if(savedBrowseMode!=='places')return true;
                         if(!savedAreaFilter.matches(sp))return false;
-                        if (activeSidebarCatFilter === 'all') return true;
-                        if (activeSidebarCatFilter === 'starred') return !!sp.starred;
-                        if(activeSidebarCatFilter==='visited_place')return !!sp.visited;
-                        return (sp.category || 'other') === activeSidebarCatFilter;
+                        if(activePlaceStatusFilter==='starred'&&!sp.starred)return false;
+                        if(activePlaceStatusFilter==='visited_place'&&!sp.visited)return false;
+                        if(activePlaceStatusFilter==='unvisited'&&sp.visited)return false;
+                        return activeSidebarCatFilter==='all'||(registry.has(sp.category)?sp.category:'other')===activeSidebarCatFilter;
                     });
-
-                    if ((activeSidebarCatFilter !== 'all'||savedAreaFilter.enabled) && matchingSpots.length === 0) {
-                        return;
-                    }
-
+                    if(savedBrowseMode==='places'&&!matchingSpots.length)return;
+                    preSearchEntries.push({countryName,cData,spots:matchingSpots});
                     const countryMatchesSearch = !searchQ ||
                         countryName.toLowerCase().includes(searchQ) ||
                         String(cData.code || '').toLowerCase().includes(searchQ);
@@ -3212,7 +3245,7 @@
                             const noteHit = (sp.notes || '').toLowerCase().includes(searchQ);
                             const catMeta = categoryFor(sp.category);
                             const catHit = (catMeta.label || '').toLowerCase().includes(searchQ);
-                            const tagHit = Array.isArray(sp.tags) && sp.tags.some(t => t.toLowerCase().includes(searchQ));
+                            const tagHit = Array.isArray(sp.tags) && sp.tags.some(t => String(t).toLowerCase().includes(searchQ));
                             return nameHit || noteHit || catHit || tagHit;
                         });
                         if (!countryMatchesSearch && spotsMatchingSearch.length === 0) {
@@ -3223,29 +3256,27 @@
                         }
                     }
 
-                    matchingSpots.sort((a, b) => Number(!!b.starred) - Number(!!a.starred));
+                    matchingSpots=matchingSpots.slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
                     filteredEntries.push({ countryName, cData, spots: matchingSpots });
                 });
 
                 filteredEntries.sort((a, b) => a.countryName.localeCompare(b.countryName));
                 filteredMapSelection=filteredEntries.flatMap(({countryName,spots})=>spots.map(spot=>({countryName,spot}))).filter(({spot})=>Number.isFinite(spot.lat)&&Number.isFinite(spot.lng));
-                filteredMapSelectionLabel=savedAreaFilter.enabled?'In this map area':searchQ||activeSidebarStatusFilter!=='all'||activeSidebarCatFilter!=='all'||activeSidebarContinentFilter!=='all'?'Filtered places':'Saved places';
+                filteredMapSelectionLabel=savedBrowseMode==='places'&&savedAreaFilter.enabled?'In this map area':searchQ||activeSidebarStatusFilter!=='all'||activeSidebarCatFilter!=='all'||activePlaceStatusFilter!=='all'||activeSidebarContinentFilter!=='all'?'Filtered places':'Saved places';
                 const matchedPlaces=filteredEntries.reduce((n,e)=>n+e.spots.length,0);
-                const countText=!savedAreaFilter.enabled&&matchedPlaces===libraryCount?libraryCount+' '+(libraryCount===1?'place':'places')+' · '+allSavedEntries.length+' '+(allSavedEntries.length===1?'country':'countries'):matchedPlaces+' of '+libraryCount+' saved places';
+                const countText=savedBrowseMode==='countries'?(filteredEntries.length===allSavedEntries.length?filteredEntries.length+' countries':filteredEntries.length+' of '+allSavedEntries.length+' countries'):matchedPlaces===libraryCount?libraryCount+' '+(libraryCount===1?'place':'places'):matchedPlaces+' of '+libraryCount+' saved places';
                 const countEl=document.getElementById('savedLibraryCount');if(countEl.textContent!==countText)countEl.textContent=countText;
                 const showFilteredMapBtn=document.getElementById('showFilteredMapBtn');
-                showFilteredMapBtn.disabled=!filteredMapSelection.length;
-                showFilteredMapBtn.title='Show matching saved places on map';
-                showFilteredMapBtn.querySelector('span').textContent=filteredMapSelection.length?'View '+filteredMapSelection.length+' '+(filteredMapSelection.length===1?'pin':'pins')+' on map':'No matching pins';
+                syncSavedMapFooter();
 
                 if (filteredEntries.length === 0 && savedBrowseMode!=='collections') {
                     const emptyArea=savedAreaFilter.enabled&&allSavedEntries.length>0;
-                    const emptyText = allSavedEntries.length === 0
+                    const emptyText = (savedBrowseMode==='places'?libraryCount===0:allSavedEntries.length===0)
                         ? 'Click any country on the map or use the top-right pin button to start building your Places list.'
                         : emptyArea?'No saved places in this area match your filters.':'No saved places match your current search or filters.';
                     container.innerHTML = `
                         <div class="p-5 rounded-2xl glass-card-inner text-center space-y-1.5">
-                            <div class="text-[13px] font-medium text-white">${allSavedEntries.length === 0 ? 'No saved places yet' : 'No matching places'}</div>
+                            <div class="text-[13px] font-medium text-white">${(savedBrowseMode==='places'?libraryCount===0:allSavedEntries.length===0)?'Nothing saved yet':savedBrowseMode==='countries'?'No matching countries':'No matching places'}</div>
                             <p class="text-[12px] text-[#dbdbdb]/60 leading-relaxed">${emptyText}</p>
                             ${emptyArea?'<button id="clearSavedAreaFilterBtn" type="button" class="glass-btn saved-area-clear">Clear area filter</button>':''}
                         </div>
@@ -3264,55 +3295,19 @@
                 if(savedBrowseMode==='places'){
                     const flat=filteredEntries.flatMap(({countryName,spots})=>spots.map(spot=>({countryName,spot})));
                     const byName=(a,b)=>String(a.spot.name||'').localeCompare(String(b.spot.name||''));
-                    if(savedSortMode==='category'&&flat.length){
-                        const categories=new Map();
-                        for(const item of flat){
-                            const key=registry.has(item.spot.category)?item.spot.category:'other',cat=registry.get(key);
-                            if(!categories.has(key))categories.set(key,{key,cat,items:[]});
-                            categories.get(key).items.push(item);
-                        }
-                        const groups=[...categories.values()].sort((a,b)=>a.cat.label.localeCompare(b.cat.label)||a.key.localeCompare(b.key));
-                        const opened=autoExpand?null:groups.find(g=>g.key===expandedSavedCategory);
-                        if(opened){
-                            filteredMapSelection=opened.items.filter(({spot})=>Number.isFinite(spot.lat)&&Number.isFinite(spot.lng));
-                            showFilteredMapBtn.disabled=!filteredMapSelection.length;
-                            showFilteredMapBtn.querySelector('span').textContent=filteredMapSelection.length?'View '+filteredMapSelection.length+' '+(filteredMapSelection.length===1?'pin':'pins')+' on map':'No matching pins';
-                            filteredMapSelectionLabel=opened.cat.label;
-                            showFilteredMapBtn.title='Show '+opened.cat.label+' on map';
-                        }else showFilteredMapBtn.title='Show matching saved places on map';
-                        container.classList.add('saved-folder-library');
-                        container.innerHTML=groups.map(g=>{
-                            const open=autoExpand?!collapsedFilteredCategories.has(g.key):expandedSavedCategory===g.key;
-                            const glyph=placePinGlyphs[g.key]? `<i class="fa-solid fa-${placePinGlyphs[g.key]}" aria-hidden="true"></i>`:escapeHtml(g.cat.emoji);
-                            let children='';
-                            if(open){
-                                const countries=new Map();
-                                for(const item of g.items){if(!countries.has(item.countryName))countries.set(item.countryName,[]);countries.get(item.countryName).push(item);}
-                                children=[...countries.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([country,items])=>`${countries.size>1?`<div class="saved-folder-subheading">${escapeHtml(country)}</div>`:''}${items.sort(byName).map(item=>row(item,countries.size>1?'':item.countryName)).join('')}`).join('');
-                            }
-                            return `<section class="saved-folder" data-folder-category="${escapeHtml(g.key)}"><button type="button" data-saved-group="${escapeHtml(g.key)}" aria-expanded="${open}" class="saved-folder-toggle"><span class="saved-folder-icon" aria-hidden="true">${glyph}</span><strong>${escapeHtml(g.cat.label)}</strong><span class="saved-folder-count">${g.items.length}</span><i class="fa-solid fa-chevron-${open?'up':'down'}" aria-hidden="true"></i></button>${open?`<div class="saved-folder-content">${children}</div>`:''}</section>`;
-                        }).join('');
-                        container.querySelectorAll('[data-saved-group]').forEach(btn=>btn.addEventListener('click',()=>{
-                            const key=btn.dataset.savedGroup;
-                            if(autoExpand){if(collapsedFilteredCategories.has(key))collapsedFilteredCategories.delete(key);else collapsedFilteredCategories.add(key);}
-                            else expandedSavedCategory=expandedSavedCategory===key?null:key;
-                            renderBucketListSidebar();
-                            const replacement=[...container.querySelectorAll('[data-saved-group]')].find(b=>b.dataset.savedGroup===key);
-                            replacement?.focus({preventScroll:true});replacement?.scrollIntoView({block:'nearest'});
-                        }));
-                    }else{
                     if(savedSortMode==='nearby'){
                         const center=map.getCenter();
                         for(const item of flat)item.distance=window.PlacesDiscovery.distanceKm(center,item.spot);
                         flat.sort((a,b)=>a.distance-b.distance||byName(a,b));
-                    }else flat.sort((a,b)=>savedSortMode==='country'?a.countryName.localeCompare(b.countryName)||byName(a,b):savedSortMode==='name'?byName(a,b):Number(!!b.spot.starred)-Number(!!a.spot.starred)||byName(a,b));
+                    }else flat.sort(byName);
                     container.innerHTML=flat.length?flat.map(item=>row(item)).join(''):'<div class="saved-mode-note">No individual places yet. Switch to Countries to see your travel list.</div>';
-                    }
                 }else if(savedBrowseMode==='collections'){
-                    const local=libraryPlanning.getGroups(filteredEntries), smart=window.PlacesDiscovery.collections(filteredEntries);
+                    const local=libraryPlanning.getGroups(preSearchEntries),matchingLocal=libraryPlanning.getGroups(filteredEntries);
                     const collectionOwner=cloudController?.getApprovedUserId?.()||null;
                     const currentCollectionControl=btn=>btn.isConnected&&container.contains(btn)&&(cloudController?.getApprovedUserId?.()||null)===collectionOwner;
-                    const groups=[...local.groups,...smart];
+                    const groups=local.groups.map(group=>!searchQ||String(group.label).toLowerCase().includes(searchQ)?group:matchingLocal.groups.find(g=>g.key===group.key)).filter(group=>group&&(!searchQ||group.items.length||String(group.label).toLowerCase().includes(searchQ)));
+                    const folders=local.groups.filter(g=>g.kind==='manual').length;
+                    countEl.textContent=folders+' '+(folders===1?'collection':'collections');
                     const groupHtml=group=>{
                         const open=expandedSavedCollections.has(group.key)||!!searchQ;
                         const localGroup=group.kind==='manual'||group.kind==='inbox';
@@ -3321,16 +3316,16 @@
                         const rows=group.items.map(item=>libraryPlanning.rowAction(group,item,row(item))).join('')||(localGroup?'<p class="planning-hint">No matching places.</p>':'');
                         return `<section class="saved-collection glass-card-inner"><button type="button" class="saved-collection-toggle" data-saved-collection="${escapeHtml(group.key)}" aria-expanded="${open}"><span>${escapeHtml(group.icon)}</span><strong>${escapeHtml(group.key.startsWith('tag:')?group.label.slice(1):group.label)}</strong><small>${count}</small><i class="fa-solid fa-chevron-${open?'up':'down'}" aria-hidden="true"></i></button>${open?`<div class="saved-collection-list"><div class="saved-collection-actions">${actions}${libraryPlanning.groupAction(group)}</div>${libraryPlanning.groupHost(group)}${rows}</div>`:''}</section>`;
                     };
-                    const noAreaResults=savedAreaFilter.enabled&&!filteredEntries.length&&allSavedEntries.length>0;
+                    const noAreaResults=false;
                     const areaEmptyHtml=noAreaResults?'<div class="saved-mode-note"><p>No saved places in this area match your filters.</p><button id="clearSavedAreaFilterBtn" type="button" class="glass-btn saved-area-clear">Clear area filter</button></div>':'';
-                    container.innerHTML=libraryPlanning.prefix(local.available)+areaEmptyHtml+local.groups.map(groupHtml).join('')+(smart.length&&local.available?'<div class="planning-collection-header">Smart collections</div>':'')+smart.map(groupHtml).join('')+(!smart.length?'<div class="saved-mode-note">Add tags or mark a must-visit to create smart collections.</div>':'');
+                    container.innerHTML=libraryPlanning.prefix(local.available)+areaEmptyHtml+groups.map(groupHtml).join('')+(!groups.length&&local.available?'<div class="saved-mode-note">'+(searchQ?'No matching collections.':'Create a collection to keep places together.')+'</div>':'');
                     libraryPlanning.wire(container);
                     container.querySelector('#clearSavedAreaFilterBtn')?.addEventListener('click',event=>{
                         if(!currentCollectionControl(event.currentTarget))return;
                         setSavedAreaFilter(false);
                         document.getElementById('togglePlacesFilterPopoverBtn').focus({preventScroll:true});
                     });
-                    container.querySelectorAll('[data-saved-collection]').forEach(btn=>btn.addEventListener('click',()=>{if(!currentCollectionControl(btn))return;const key=btn.dataset.savedCollection;if(expandedSavedCollections.has(key))expandedSavedCollections.delete(key);else expandedSavedCollections.add(key);renderBucketListSidebar();}));
+                    container.querySelectorAll('[data-saved-collection]').forEach(btn=>btn.addEventListener('click',()=>{if(!currentCollectionControl(btn))return;const key=btn.dataset.savedCollection;if(expandedSavedCollections.has(key))expandedSavedCollections.delete(key);else expandedSavedCollections.add(key);renderBucketListSidebar();[...container.querySelectorAll('[data-saved-collection]')].find(el=>el.dataset.savedCollection===key)?.focus({preventScroll:true});}));
                     container.querySelectorAll('[data-map-collection]').forEach(btn=>btn.addEventListener('click',()=>{
                         if(!currentCollectionControl(btn))return;
                         const group=groups.find(g=>g.key===btn.dataset.mapCollection);
@@ -3350,45 +3345,23 @@
                         cloudController.openShare({countries,customCategories:appData.customCategories||[]},group.label);
                     }));
 
-                }else container.innerHTML = filteredEntries.map(({ countryName, cData, spots }) => {
-                    const isExpanded = autoExpand || expandedCountriesInDrawer.has(countryName);
-                    const dotColor = cData.status === 'visited'
-                        ? '#dedede'
-                        : (cData.status === 'want' ? '#888888' : 'rgba(219,219,219,0.4)');
-                    const iso = resolveIso3Code(countryName, cData.code);
-                    const spotsListHtml = isExpanded && spots.length > 0
-                        ? `
-                            <div class="mt-2 pt-2 space-y-1 country-spot-list" style="border-top: 1px solid rgba(255,255,255,0.06);">
-                                ${spots.map(sp=>row({countryName,spot:sp},categoryFor(sp.category).label)).join('')}
-                            </div>
-                        `
-                        : '';
-
-                    return `
-                        <div class="rounded-2xl glass-card-inner p-3 transition">
-                            <div class="flex items-center justify-between gap-2">
-                                <button type="button" data-sidebar-open-country="${escapeHtml(countryName)}" class="flex items-center gap-2.5 min-w-0 flex-1 text-left group">
-                                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: ${dotColor};"></span>
-                                    <span class="text-[13px] font-semibold text-white group-hover:text-white truncate">${escapeHtml(countryName)}</span>
-                                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-white/10 text-[#dbdbdb] shrink-0">${escapeHtml(iso)}</span>
-                                </button>
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    ${spots.length > 0 ? `
-                                        <button type="button" data-sidebar-toggle-country="${escapeHtml(countryName)}" title="${isExpanded ? 'Collapse spots' : 'Expand spots'}" class="h-7 px-2 rounded-full glass-btn text-[11px] font-medium text-[#dbdbdb]/80 hover:text-white inline-flex items-center gap-1.5">
-                                            <span class="tabular-nums">${spots.length}</span>
-                                            <i class="fa-solid fa-chevron-${isExpanded ? 'up' : 'down'} text-[9px] opacity-75"></i>
-                                        </button>
-                                    ` : ''}
-                                </div>
-                            </div>
-                            ${spotsListHtml}
-                        </div>
-                    `;
-                }).join('');
+                }else{
+                    const statusGroups=[['want','Want to go'],['visited','Visited'],['none','Other saved countries']];
+                    container.innerHTML=statusGroups.map(([status,label])=>{
+                        const entries=filteredEntries.filter(({cData})=>status==='none'?!['want','visited'].includes(cData.status):cData.status===status);
+                        if(!entries.length)return '';
+                        return '<section class="country-library-group"><h3>'+label+' <span>'+entries.length+'</span></h3>'+entries.map(({countryName,cData,spots})=>{
+                            const expanded=expandedCountriesInDrawer.has(countryName)||Boolean(searchQ);
+                            const count=spots.length+' '+(spots.length===1?'place':'places');
+                            return `<article class="country-library-row"><div class="country-library-main"><button type="button" data-sidebar-open-country="${escapeHtml(countryName)}" aria-label="Open ${escapeHtml(countryName)} on map"><strong>${escapeHtml(countryName)}</strong></button>${spots.length?`<button type="button" data-sidebar-toggle-country="${escapeHtml(countryName)}" class="country-library-expand" aria-expanded="${expanded}" aria-label="${expanded?'Collapse':'Expand'} ${escapeHtml(countryName)}, ${count}"><span>${count}</span><i class="fa-solid fa-chevron-${expanded?'up':'down'}" aria-hidden="true"></i></button>`:`<span class="country-library-empty">0 places</span>`}</div>${expanded&&spots.length?`<div class="country-spot-list">${spots.map(spot=>row({countryName,spot},categoryFor(spot.category).label)).join('')}</div>`:''}</article>`;
+                        }).join('')+'</section>';
+                    }).join('');
+                }
 
                 container.querySelectorAll('.saved-discovery-icon img').forEach(img=>{const fail=()=>{img.hidden=true;};img.addEventListener('error',fail,{once:true});if(img.complete&&!img.naturalWidth)fail();});
                 container.querySelectorAll('[data-sidebar-open-country]').forEach(btn => {
                     btn.addEventListener('click', () => {
+                        if(!btn.isConnected||!container.contains(btn))return;
                         const cName = btn.getAttribute('data-sidebar-open-country');
                         const code = resolveIso3Code(cName, appData.countries[cName]?.code);
                         activateCountryFocus(cName, code, null, true);
@@ -3398,6 +3371,7 @@
                 container.querySelectorAll('[data-sidebar-toggle-country]').forEach(btn => {
                     btn.addEventListener('click', (e) => {
                         e.stopPropagation();
+                        if(!btn.isConnected||!container.contains(btn))return;
                         const cName = btn.getAttribute('data-sidebar-toggle-country');
                         if (expandedCountriesInDrawer.has(cName)) {
                             expandedCountriesInDrawer.delete(cName);
@@ -3405,6 +3379,7 @@
                             expandedCountriesInDrawer.add(cName);
                         }
                         renderBucketListSidebar();
+                        [...container.querySelectorAll('[data-sidebar-toggle-country]')].find(el=>el.dataset.sidebarToggleCountry===cName)?.focus({preventScroll:true});
                     });
                 });
 
@@ -3453,81 +3428,43 @@
                 });
             }
 
-            const savedViewControl=document.getElementById('savedLibraryView'),savedViewTrigger=document.getElementById('savedViewTrigger'),savedViewMenu=document.getElementById('savedViewMenu');
-            const savedViewOptions=[...savedViewMenu.querySelectorAll('[data-saved-view]')];
-            function closeSavedViewMenu(restoreFocus=false){
-                savedViewMenu.hidden=true;savedViewTrigger.setAttribute('aria-expanded','false');
-                if(restoreFocus)savedViewTrigger.focus({preventScroll:true});
-            }
-            function focusSavedViewOption(btn){
-                for(const option of savedViewOptions)option.tabIndex=option===btn?0:-1;
-                btn.focus({preventScroll:true});
-                const item=btn.getBoundingClientRect(),menu=savedViewMenu.getBoundingClientRect();
-                if(item.top<menu.top)savedViewMenu.scrollTop-=menu.top-item.top+6;
-                else if(item.bottom>menu.bottom)savedViewMenu.scrollTop+=item.bottom-menu.bottom+6;
-            }
-            function openSavedViewMenu(){
-                placesFilterPopover.classList.add('hidden');
-                savedViewMenu.hidden=false;savedViewTrigger.setAttribute('aria-expanded','true');
-                focusSavedViewOption(savedViewOptions.find(b=>b.getAttribute('aria-checked')==='true')||savedViewOptions[0]);
-            }
+            const savedViewControl=document.getElementById('savedLibraryView');
+            const savedViewOptions=[...savedViewControl.querySelectorAll('[data-saved-view]')];
+
             function syncSavedViewLabel(selected){
-                for(const btn of savedViewOptions){
-                    const on=btn.dataset.savedView===selected;btn.setAttribute('aria-checked',String(on));
-                    if(on){const name=btn.querySelector('span').textContent;document.getElementById('savedViewLabel').textContent=btn.dataset.shortLabel||name;savedViewTrigger.setAttribute('aria-label','Browse saved places: '+name);}
-                }
+                for(const btn of savedViewOptions)btn.setAttribute('aria-pressed',String(btn.dataset.savedView===selected));
+                const label=selected==='countries'?'countries':selected==='collections'?'collections':'places';
+                sidebarSearchInput.placeholder=selected==='places'?'Search':'Search '+label;sidebarSearchInput.setAttribute('aria-label','Search '+label);
+                document.querySelectorAll('[data-country-filter]').forEach(el=>el.hidden=selected!=='countries');
+                document.querySelectorAll('[data-place-filter]').forEach(el=>el.hidden=selected!=='places');
+                togglePlacesFilterPopoverBtn.hidden=selected==='collections';
+                document.getElementById('savedFilterHeading').textContent=selected==='countries'?'Filter countries':'Filter places';
+                document.getElementById('savedSortSelect').value=savedSortMode;
+                document.getElementById('filterPlaceStatusSelect').value=activePlaceStatusFilter;
             }
-            syncSavedViewLabel(initialSavedView);
-            function setSavedMode(mode,sort='category'){
-                savedBrowseMode=mode;savedSortMode=sort;
-                expandedSavedCategory=null;collapsedFilteredCategories.clear();
-                const selected=mode==='places'?sort:mode;
-                syncSavedViewLabel(selected);
-                try{if(SAVED_VIEWS.has(selected))localStorage.setItem(SAVED_VIEW_KEY,selected);}catch{}
-                updatePlacesFilterIndicatorUI();renderBucketListSidebar();
-                document.getElementById('bucketListContainer').scrollTop=0;
+            function resetTaskFilters(){
+                activeSidebarStatusFilter='all';activeSidebarCatFilter='all';activePlaceStatusFilter='all';activeSidebarContinentFilter='all';
+                savedAreaFilter.set(false);syncSavedAreaFilter();clearMapFocus();
+                if(sidebarStatusThumb)sidebarStatusThumb.style.transform='translateX(0%)';
+                document.querySelectorAll('.sidebar-filter-btn').forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'));
+                document.getElementById('filterCategorySelect').value='all';document.getElementById('filterContinentSelect').value='all';document.getElementById('filterPlaceStatusSelect').value='all';
             }
-            const savedSearchToggle=document.getElementById('savedSearchToggleBtn'),savedSearchField=document.getElementById('savedSearchField');
+            function setSavedMode(mode){
+                if(!SAVED_VIEWS.has(mode))mode='places';
+                if(mode!==savedBrowseMode){savedBrowseMode=mode;resetTaskFilters();sidebarSearchInput.value='';}
+                placesFilterPopover.classList.add('hidden');syncSavedViewLabel(mode);
+                try{localStorage.setItem(SAVED_VIEW_KEY,mode);}catch{}
+                updatePlacesFilterIndicatorUI();renderBucketListSidebar();document.getElementById('bucketListContainer').scrollTop=0;
+            }
             function closeSavedSearch(restoreFocus=false){
-                const hadQuery=!!sidebarSearchInput.value;
-                sidebarSearchInput.value='';savedSearchField.hidden=false;savedViewControl.hidden=false;
-                savedSearchToggle.setAttribute('aria-expanded','false');
-                savedSearchToggle.setAttribute('aria-label','Search saved places');savedSearchToggle.title='Search saved places';
-                if(hadQuery){expandedSavedCategory=null;collapsedFilteredCategories.clear();renderBucketListSidebar();}
+                if(sidebarSearchInput.value){sidebarSearchInput.value='';renderBucketListSidebar();}
                 if(restoreFocus)sidebarSearchInput.focus({preventScroll:true});
             }
-            function openSavedSearch(){
-                closeSavedViewMenu();placesFilterPopover.classList.add('hidden');
-                savedViewControl.hidden=false;savedSearchField.hidden=false;
-                savedSearchToggle.setAttribute('aria-expanded','true');
-                savedSearchToggle.setAttribute('aria-label','Close saved places search');savedSearchToggle.title='Close search';
-                sidebarSearchInput.focus({preventScroll:true});
-            }
-            savedSearchToggle.addEventListener('click',()=>savedSearchField.hidden?openSavedSearch():closeSavedSearch(true));
-            sidebarSearchInput.addEventListener('keydown',event=>{
-                if(event.key==='Escape'&&sidebarSearchInput.value&&placesFilterPopover.classList.contains('hidden')){
-                    event.preventDefault();event.stopPropagation();closeSavedSearch(true);
-                }
-            });
-            savedViewTrigger.addEventListener('click',()=>savedViewMenu.hidden?openSavedViewMenu():closeSavedViewMenu(true));
-            savedViewTrigger.addEventListener('keydown',event=>{if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();openSavedViewMenu();}});
-            savedViewOptions.forEach(btn=>btn.addEventListener('click',()=>{
-                const view=btn.dataset.savedView;closeSavedViewMenu(true);
-                if(view==='countries'||view==='collections')setSavedMode(view);
-                else setSavedMode('places',view);
-            }));
-            savedViewMenu.addEventListener('keydown',event=>{
-                if(event.key==='Tab'){closeSavedViewMenu(true);return;}
-                const keys=['ArrowDown','ArrowUp','Home','End','Escape'];if(!keys.includes(event.key))return;
-                event.preventDefault();event.stopPropagation();
-                if(event.key==='Escape'){closeSavedViewMenu(true);return;}
-                const current=savedViewOptions.indexOf(document.activeElement),end=savedViewOptions.length-1;
-                const next=event.key==='Home'?0:event.key==='End'?end:event.key==='ArrowDown'?(current+1)%savedViewOptions.length:(current-1+savedViewOptions.length)%savedViewOptions.length;
-                focusSavedViewOption(savedViewOptions[next]);
-            });
-            document.addEventListener('pointerdown',event=>{if(!savedViewMenu.hidden&&!savedViewControl.contains(event.target))closeSavedViewMenu();});
-            savedViewControl.addEventListener('focusout',event=>{if(!savedViewMenu.hidden&&!savedViewControl.contains(event.relatedTarget))closeSavedViewMenu();});
-            new MutationObserver(()=>{if(document.getElementById('bucketListSidebar').classList.contains('drawer-minimized'))closeSavedViewMenu();}).observe(document.getElementById('bucketListSidebar'),{attributes:true,attributeFilter:['class']});
+            savedViewOptions.forEach(btn=>btn.addEventListener('click',()=>setSavedMode(btn.dataset.savedView)));
+            sidebarSearchInput.addEventListener('keydown',event=>{if(event.key==='Escape'&&sidebarSearchInput.value){event.preventDefault();event.stopPropagation();closeSavedSearch(true);}});
+            document.getElementById('savedSortSelect').addEventListener('change',event=>{savedSortMode=event.target.value==='nearby'?'nearby':'name';try{localStorage.setItem('places_plus_saved_sort_v1',savedSortMode);}catch{}updatePlacesFilterIndicatorUI();renderBucketListSidebar();});
+            document.getElementById('filterPlaceStatusSelect').addEventListener('change',event=>{activePlaceStatusFilter=event.target.value;updatePlacesFilterIndicatorUI();renderBucketListSidebar();});
+            syncSavedViewLabel(initialSavedView);
             // Recompute only on settled camera changes, not during gestures.
             let savedAreaFrame=0;
             map.on('movestart',()=>{savedAreaFilter.start();if(savedAreaFrame)cancelAnimationFrame(savedAreaFrame);savedAreaFrame=0;});
@@ -3556,7 +3493,7 @@
             map.on('resize',()=>scheduleSavedAreaRefresh(false));
 
             if (sidebarSearchInput) {
-                sidebarSearchInput.addEventListener('input',()=>{expandedSavedCategory=null;collapsedFilteredCategories.clear();renderBucketListSidebar();});
+                sidebarSearchInput.addEventListener('input',()=>{renderBucketListSidebar();});
             }
 
             document.querySelectorAll('.sidebar-filter-btn').forEach(btn => {
@@ -3608,7 +3545,7 @@
             });
 
             document.getElementById('filterCategorySelect').addEventListener('change', event => {
-                activeSidebarCatFilter=event.target.value;expandedSavedCategory=null;collapsedFilteredCategories.clear();updatePlacesFilterIndicatorUI();renderBucketListSidebar();
+                activeSidebarCatFilter=event.target.value;updatePlacesFilterIndicatorUI();renderBucketListSidebar();
             });
 
             document.getElementById('filterContinentSelect').addEventListener('change',event=>{
@@ -3616,18 +3553,9 @@
             });
 
             document.getElementById('resetPlacesFiltersBtn').addEventListener('click', () => {
-                clearMapFocus();
-                activeSidebarStatusFilter='all';
-                if(sidebarStatusThumb)sidebarStatusThumb.style.transform='translateX(0%)';
-                document.querySelectorAll('.sidebar-filter-btn').forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'));
-                activeSidebarCatFilter = 'all';
-                activeSidebarContinentFilter = 'all';
-                savedAreaFilter.set(false);syncSavedAreaFilter();
-                expandedSavedCategory=null;collapsedFilteredCategories.clear();
-                document.getElementById('filterCategorySelect').value='all';
-                document.getElementById('filterContinentSelect').value='all';
-                updatePlacesFilterIndicatorUI();
-                renderBucketListSidebar();
+                resetTaskFilters();
+                if(savedBrowseMode==='places'){savedSortMode='name';document.getElementById('savedSortSelect').value='name';try{localStorage.setItem('places_plus_saved_sort_v1','name');}catch{}}
+                updatePlacesFilterIndicatorUI();renderBucketListSidebar();
             });
 
             // Right-Side Country Inspector Drawer
@@ -4021,11 +3949,14 @@
             function closeCategoryPicker(){editingCategoryId=null;categoryPicker.classList.remove('is-creating-category');document.getElementById('saveSpotSubmitBtn').disabled=false;document.getElementById('showCategoryCreateBtn').textContent='+ New category';categoryPicker.hidden=true;document.getElementById('categoryPickerBtn').setAttribute('aria-expanded','false');document.getElementById('newCategoryEditor').hidden=true;}
             function refreshCategorySelectors(){
                 const registry=categoryLibrary.registry(appData);
+                const known=new Set(registry.map(c=>c.id)),used=new Set(Object.entries(appData.countries).filter(([n,c])=>!isDraftCountryName(n)&&c).flatMap(([,c])=>(c.spots||[]).map(spot=>known.has(spot.category)?spot.category:'other')));
+                if(activeSidebarCatFilter!=='all'&&!used.has(activeSidebarCatFilter))activeSidebarCatFilter='all';
                 for(const [id,mode] of [['filterCategorySelect','filter'],['quickPinCategorySelect','pin']]){
                     const select=document.getElementById(id);if(!select)continue;
                     select.replaceChildren();
-                    if(mode==='filter'){for(const [value,label] of [['all','All places'],['starred','★ Favorites'],['visited_place','✓ Visited places']]){const o=document.createElement('option');o.value=value;o.textContent=label;select.append(o);}}
-                    for(const group of [...new Set(registry.map(c=>c.group))]){const g=document.createElement('optgroup');g.label=group;for(const c of registry.filter(c=>c.group===group)){const o=document.createElement('option');o.value=c.id;o.textContent=c.label;g.append(o);}select.append(g);}
+                    if(mode==='filter'){for(const [value,label] of [['all','All categories']]){const o=document.createElement('option');o.value=value;o.textContent=label;select.append(o);}}
+                    const options=mode==='filter'?registry.filter(c=>used.has(c.id)):registry;
+                    for(const group of [...new Set(options.map(c=>c.group))]){const g=document.createElement('optgroup');g.label=group;for(const c of options.filter(c=>c.group===group)){const o=document.createElement('option');o.value=c.id;o.textContent=c.label;g.append(o);}select.append(g);}
                     select.value=mode==='filter'?activeSidebarCatFilter:quickPinCat;if(!select.value)select.value=mode==='filter'?'all':'sight';
                 }
             }
@@ -4692,19 +4623,25 @@
                 topSearchResults.classList.add('hidden');
                 topSearchResults.replaceChildren();
             }
+            // Desktop search is independent of map Tools and the right-hand inspector.
+            // A narrow mouse window is still a desktop interaction, not a touch phone.
+            const mapSearchUsesTouchSheet=()=>window.innerWidth<768&&!matchMedia('(any-hover:hover) and (any-pointer:fine)').matches;
             function openGlobalSearch() {
                 if(mapSearchActive)return;
-                mapSearchActive=true;cancelMapsImport();
+                const touchSheet=mapSearchUsesTouchSheet();
+                mapSearchActive=true;
+                if(touchSheet){cancelMapsImport();closeMapToolSurfaces(false);}
                 closeNavigationMenu();
                 if(!sidebar.classList.contains('drawer-minimized'))sidebar.classList.add('drawer-minimized');
                 if(!settingsPopover.classList.contains('drawer-minimized'))settingsPopover.classList.add('drawer-minimized');
                 if(!accountPopover.classList.contains('drawer-minimized'))closeAccountPopover();
-                if(window.innerWidth<768&&!inspectorDrawer.classList.contains('is-minimized')){
+                if(touchSheet&&!inspectorDrawer.classList.contains('is-minimized')){
                     collapseInspectorSurface();
                     syncTopRightCountryToggleUI();
                 }
                 topSearchWrapper.classList.add('expanded');
-                document.body.classList.add('mobile-search-open');
+                document.body.classList.toggle('mobile-search-open',touchSheet);
+                document.body.classList.toggle('desktop-map-search-open',!touchSheet);
                 topSearchTriggerBtn.setAttribute('aria-expanded','true');
                 topSearchInput.tabIndex=0;
                 topSearchClearBtn.tabIndex=0;
@@ -4715,7 +4652,7 @@
                 mapSearchActive=false; mapSearchGeneration++;requestGates.global.cancel();
                 topSearchInput.value='';
                 topSearchWrapper.classList.remove('expanded','has-query');
-                document.body.classList.remove('mobile-search-open');
+                document.body.classList.remove('mobile-search-open','desktop-map-search-open');
                 topSearchTriggerBtn.setAttribute('aria-expanded','false');
                 topSearchResults.classList.add('hidden');
                 topSearchResults.replaceChildren();
@@ -4740,8 +4677,10 @@
             document.addEventListener('pointerdown',e=>{
                 if(mapSearchActive&&!topSearchWrapper.contains(e.target)&&!topSearchResults.contains(e.target))closeGlobalSearch();
             });
+            topSearchWrapper.addEventListener('keydown',e=>{
+                if(e.key==='Escape'&&mapSearchActive){e.preventDefault();e.stopPropagation();closeGlobalSearch();topSearchTriggerBtn.focus({preventScroll:true});}
+            });
             topSearchInput.addEventListener('keydown',e=>{
-                if(e.key==='Escape'){e.preventDefault();closeGlobalSearch();topSearchTriggerBtn.focus();}
                 if(e.key==='Enter'){e.preventDefault();runMapSearch();}
             });
 
@@ -5457,14 +5396,14 @@
                 const initials=name.split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]||'').join('').toUpperCase();
                 return {name,handle,initials:initials||'·'};
             }
+            const profileAvatarUI=window.PlacesProfileAvatar.create({getOwner:()=>document.body.classList.contains('access-locked')?null:approvedUserId(),getInitials:()=>profileIdentity().initials});
             function refreshDockAvatar(){
+                profileAvatarUI.refresh();
                 if(!cloudController?.getApprovedUserId?.()){
-                    document.getElementById('dockAvatarInitials').textContent='·';
                     brandMenuButton.setAttribute('aria-label','Profile');
                     return;
                 }
                 const {name,initials}=profileIdentity();
-                document.getElementById('dockAvatarInitials').textContent=initials;
                 brandMenuButton.setAttribute('aria-label','Profile '+initials+' · '+name);
             }
             const profileIdentityObserver=new MutationObserver(refreshDockAvatar);
@@ -5748,7 +5687,7 @@
                 const {name,handle,initials}=profileIdentity();
                 document.getElementById('profileDisplayName').textContent=name;
                 document.getElementById('profileUsername').textContent=handle;
-                document.getElementById('profileAvatar').textContent=initials;
+                profileAvatarUI.refresh();
 
                 const continentCounts = {};
                 CONTINENT_META.forEach(c => {
@@ -5783,7 +5722,7 @@
                     ['all',totalSpots,'Saved places','bookmark'],
                     ['favorites',favorites,'Favorites','star'],
                     ['visited-places',visitedSpots,'Visited places','circle-check'],
-                    ['collections',window.PlacesDiscovery.collections(Object.entries(appData.countries).filter(([n,c])=>!isDraftCountryName(n)&&c).map(([countryName,c])=>({countryName,spots:Array.isArray(c.spots)?c.spots:[]}))).length,'Collections','layer-group']
+                    ['collections',(libraryPlanning.model.state()?.collections.length||0),'Collections','layer-group']
                 ].map(([key,value,label,icon])=>`<button type="button" class="profile-stat glass-btn" data-profile-library="${key}"><i class="fa-solid fa-${icon}" aria-hidden="true"></i><strong>${value}</strong><span>${label}</span></button>`).join('');
 
                 document.getElementById('continentBreakdownList').innerHTML = CONTINENT_META.map(meta => {
@@ -5825,19 +5764,20 @@
                 const button=event.target.closest('[data-profile-library]');if(!button)return;
                 const key=button.dataset.profileLibrary;
                 closeWorldProgress();
-                document.getElementById('resetPlacesFiltersBtn').click();
+                resetTaskFilters();
                 closeSavedSearch();
-                activeSidebarCatFilter=key==='favorites'?'starred':key==='visited-places'?'visited_place':'all';
+                setSavedMode(key==='collections'?'collections':key==='want'||key==='visited-countries'?'countries':'places');
+                activePlaceStatusFilter=key==='favorites'?'starred':key==='visited-places'?'visited_place':'all';
                 activeSidebarStatusFilter=key==='want'?'want':key==='visited-countries'?'visited':'all';
-                document.getElementById('filterCategorySelect').value=activeSidebarCatFilter;
+                document.getElementById('filterPlaceStatusSelect').value=activePlaceStatusFilter;
                 const statuses=['all','want','visited'];if(sidebarStatusThumb)sidebarStatusThumb.style.transform='translateX('+statuses.indexOf(activeSidebarStatusFilter)*100+'%)';
                 document.querySelectorAll('.sidebar-filter-btn').forEach(b=>b.classList.toggle('active',b.dataset.filter===activeSidebarStatusFilter));
                 updatePlacesFilterIndicatorUI();
-                setSavedMode(key==='collections'?'collections':key==='want'||key==='visited-countries'?'countries':'places');
+                renderBucketListSidebar();
                 if(sidebar.classList.contains('drawer-minimized'))toggleSidebarBtnEl.click();
             });
 
-            function closeWorldProgress(){profilePlanning?.clear();worldProgressModal.classList.add('hidden');brandMenuButton.setAttribute('aria-expanded','false');deactivateDialog(worldProgressModal);}
+            function closeWorldProgress(){profileAvatarUI.close();profilePlanning?.clear();worldProgressModal.classList.add('hidden');brandMenuButton.setAttribute('aria-expanded','false');deactivateDialog(worldProgressModal);}
             document.getElementById('closeWorldProgressModalBtn').addEventListener('click',closeWorldProgress);
             worldProgressModal.addEventListener('click',event=>{if(event.target===worldProgressModal)closeWorldProgress();});
 
@@ -6298,7 +6238,7 @@
                 isToolActive:()=>!!mapTools?.active(),closeTool:()=>mapTools?.close()
             })||null;
             if(L.nativeEngine){map.toolActive=()=>!!mapTools?.active();map.toolTap=point=>!!mapTools?.tapPoint(point);map.toolPinTap=reference=>!!mapTools?.tapPlace(reference);}
-            for(const id of ['brandLogoCapsule','toggleSidebarBtn','topCountrySearchTriggerBtn'])document.getElementById(id)?.addEventListener('click',()=>closeMapToolSurfaces(false),{capture:true});
+            for(const id of ['brandLogoCapsule','toggleSidebarBtn'])document.getElementById(id)?.addEventListener('click',()=>closeMapToolSurfaces(false),{capture:true});
             syncAccountEditingUI(!!cloudController?.active());
             if(!cloudController)finishStartupLoading(false);
         });

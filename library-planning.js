@@ -189,7 +189,7 @@
       return {available:!!state,groups:model.groups(filteredEntries,state)};
     }
     function prefix(available){
-      return available?'<div class="planning-collection-header"><span>My collections</span><button type="button" class="glass-btn planning-small-action" data-planning-new><i class="fa-solid fa-plus" aria-hidden="true"></i> New</button></div><p class="planning-hint">On this device only.</p><div data-planning-manager="new"></div>':model.account()?'<p class="planning-hint">Planning unavailable on this browser. Existing places are unchanged.</p>':'';
+      return available?'<div class="planning-collection-header"><span class="planning-local-note">On this device</span><button type="button" class="glass-btn planning-small-action" data-planning-new><i class="fa-solid fa-plus" aria-hidden="true"></i> New collection</button></div><div data-planning-manager="new"></div>':model.account()?'<p class="planning-hint">Planning unavailable on this browser. Existing places are unchanged.</p>':'';
     }
     function groupAction(group){
       return group.kind==='manual'?'<button type="button" class="glass-btn saved-collection-share" data-planning-manage="'+esc(group.id)+'">Manage</button>':'';

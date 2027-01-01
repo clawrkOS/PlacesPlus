@@ -18,3 +18,36 @@
 @media(max-width:350px){.share-review-head{display:grid;gap:4px;}.share-review-head span{justify-self:start;max-width:100%;}}
 
 #cloudProfilesPanel .share-source-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#cloudProfilesPanel .share-source-actions button{min-height:44px;text-align:center;overflow-wrap:anywhere;border-radius:11px}
+
+/* A single compact composer: choose the scope, review it, then pick a recipient. */
+#cloudProfilesPanel .share-composer{display:grid;gap:6px;padding:8px;border-radius:14px;background:var(--surface-elevated-bg);border:1px solid #ffffff0d;min-width:0}
+#cloudProfilesPanel .share-source-card{background:transparent;padding:3px;gap:9px}
+#cloudProfilesPanel .share-source-card small[hidden]{display:none}
+#cloudProfilesPanel .share-source-actions button[aria-pressed=true]{background:var(--surface-selected-bg);font-weight:650}
+#cloudProfilesPanel .share-source-actions button{font-size:12px}
+#cloudProfilesPanel [data-share-preview]{border-top:1px solid #ffffff13;margin-top:1px;padding:0 3px;min-width:0}
+#cloudProfilesPanel [data-share-preview] summary{cursor:pointer;font-size:12px;line-height:36px;color:var(--accent-soft)}
+#cloudProfilesPanel [data-share-preview-list]{display:grid;gap:3px;margin:0;padding:0;list-style:none;max-height:180px;overflow:auto}
+#cloudProfilesPanel [data-share-preview-list] li{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:6px 7px;border-radius:8px;background:#ffffff08;min-width:0}
+#cloudProfilesPanel [data-share-preview-list] strong{font-size:12px;font-weight:550;overflow-wrap:anywhere;min-width:0}
+#cloudProfilesPanel [data-share-preview-list] small{font-size:11px;color:var(--text-muted);flex:0 0 auto;max-width:42%;overflow-wrap:anywhere;text-align:right}
+#cloudProfilesPanel [data-share-preview-detail]{margin:6px 0 2px;color:var(--text-muted);font-size:11px}
+#cloudProfilesPanel .cloud-inbox-card [data-share-id]>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;cursor:pointer;padding:4px 2px;line-height:1.4;min-height:40px}
+#cloudProfilesPanel .cloud-inbox-card [data-share-id]>summary::-webkit-details-marker{display:none}
+#cloudProfilesPanel .cloud-inbox-card [data-share-id]>summary>span{display:flex;align-items:center;gap:7px}
+#cloudProfilesPanel .cloud-inbox-card [data-share-id]>summary>span::before{content:"";width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(-45deg);transition:transform .15s ease;margin-right:2px}
+#cloudProfilesPanel .cloud-inbox-card [data-share-id][open]>summary>span::before{transform:rotate(45deg)}
+.share-match-count{font-size:11px;color:var(--text-muted)}
+#cloudProfilesPanel .share-review-decision{display:flex;align-items:center;gap:8px}
+.share-review-check{display:grid;place-items:center;width:17px;height:17px;flex:0 0 17px;border:1px solid #a7a7a7;border-radius:5px;font-size:12px;line-height:1}
+#cloudProfilesPanel .share-review-decision[aria-pressed=true] .share-review-check{background:#e8e8e8;color:#252525;border-color:#e8e8e8}
+.share-comparison-reason{display:block;color:var(--text-muted);font-size:11px;margin:0 0 7px;overflow-wrap:anywhere}
+#cloudProfilesPanel .cloud-inbox-card [data-import-share]{width:100%;margin:8px 0 0;min-height:42px;background:var(--surface-selected-bg);color:var(--accent-soft);font-weight:600;text-align:center}
+@media(max-width:767px){#cloudProfilesPanel [data-share-preview] summary,#cloudProfilesPanel .cloud-inbox-card [data-share-id]>summary,#cloudProfilesPanel .cloud-inbox-card [data-import-share]{min-height:44px;line-height:normal;display:flex;align-items:center}#cloudProfilesPanel [data-share-preview] summary{display:list-item;line-height:44px}}
+@media(prefers-reduced-motion:reduce){#cloudProfilesPanel .cloud-inbox-card [data-share-id]>summary>span::before{transition:none}}
+#cloudProfilesPanel [data-share-preview]>summary{display:flex;align-items:center;gap:8px;line-height:1.4;min-height:38px;list-style:none}
+#cloudProfilesPanel [data-share-preview]>summary::-webkit-details-marker{display:none}
+#cloudProfilesPanel [data-share-preview]>summary::before{content:"";width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(-45deg);margin-left:2px;transition:transform .15s ease}
+#cloudProfilesPanel [data-share-preview][open]>summary::before{transform:rotate(45deg)}
+@media(max-width:767px){#cloudProfilesPanel [data-share-preview]>summary{min-height:44px}}
+@media(prefers-reduced-motion:reduce){#cloudProfilesPanel [data-share-preview]>summary::before{transition:none}}

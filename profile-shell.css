@@ -107,3 +107,32 @@ body.viewport-resizing :is(#brandLogoCapsule,#unifiedTopLeftDock .shell-dock-act
 #worldProgressModal .profile-action i{font-size:15px}
 #worldProgressModal .profile-action:focus-visible{outline:2px solid #eee;outline-offset:2px}
 @media(max-width:767px){#worldProgressModal .profile-action{min-height:44px}}
+
+/* The launcher now has its own dock. The inspector is a real rounded surface,
+   rather than a rectangular backdrop with a separately animated decorative rim. */
+#countryInspectorDrawer{
+ border-radius:24px!important;
+ border:var(--surface-border)!important;
+ box-shadow:var(--surface-shadow)!important;
+ filter:none!important;
+ overflow:hidden;
+ isolation:isolate;
+ background-clip:padding-box;
+}
+#countryInspectorDrawer #countryInspectorMorphRim{display:none!important}
+#countryInspectorDrawer :is(button,input,textarea,select,summary,[tabindex]):focus-visible{
+ outline-offset:-2px;
+}
+/* A separate map affordance belongs to the exposed map, never behind the
+   inspector. Mobile has a screen-height sheet and an alternate Settings path. */
+@media(min-width:768px){
+ :root{--inspector-open-width:min(var(--saved-rail-width),calc(100vw - var(--saved-rail-width) - var(--ui-left) - var(--ui-right) - 12px))}
+ body:has(#countryInspectorDrawer:not(.is-minimized)) #worldMap .map-credits-shortcut{
+  right:calc(var(--ui-right) + var(--inspector-open-width) + 10px);
+ }
+}
+@media(min-width:768px) and (max-width:880px){
+ body:has(#countryInspectorDrawer:not(.is-minimized)):has(#bucketListSidebar:not(.drawer-minimized),#settingsPopover:not(.drawer-minimized),#accountPopover:not(.drawer-minimized)) #mapCreditsShortcut{
+  visibility:hidden;pointer-events:none;
+ }
+}
