@@ -1322,18 +1322,14 @@
                     <div aria-live="polite"><strong id="activeRegionName"></strong><small id="activeRegionDetail"></small></div>
                     <button type="button" id="clearActiveRegionBtn" class="glass-btn" aria-label="Clear selected region">×</button>
                 </div>
-                <!-- 42px Pill-Shaped Liquid Glass Sliding Status Switch (Unmarked / Want to Go / Visited) -->
-                <div id="inspectorStatusSwitchTrack" class="drawer-morph-fade liquid-segmented-track">
-                    <div id="inspectorStatusThumb" class="liquid-segmented-thumb" style="transform: translateX(0%);"></div>
-                    <button type="button" data-status="none" data-idx="0" class="country-status-btn liquid-segmented-btn active">
-                        Unmarked
-                    </button>
-                    <button type="button" data-status="want" data-idx="1" class="country-status-btn liquid-segmented-btn">
-                        Want to Go
-                    </button>
-                    <button type="button" data-status="visited" data-idx="2" class="country-status-btn liquid-segmented-btn">
-                        Visited
-                    </button>
+                <!-- Travel status is a single country-level choice. -->
+                <div id="inspectorStatusSwitchTrack" class="drawer-morph-fade country-status-control">
+                    <span class="country-status-caption"><i class="fa-solid fa-bookmark" aria-hidden="true"></i> Travel status</span>
+                    <select id="countryStatusSelect" aria-label="Country travel status" class="glass-input">
+                        <option value="none">No status</option>
+                        <option value="want">Want to visit</option>
+                        <option value="visited">Visited</option>
+                    </select>
                 </div>
             </div>
 
@@ -1342,14 +1338,15 @@
                 <!-- Live Country-Scoped 42px Pill Search Bar -->
                 <div class="space-y-1.5 shrink-0">
                     <div class="country-local-search-row">
-                        <input id="countryLocalSearchInput" type="search" placeholder="Search within country" aria-label="Search within country" enterkeyhint="search" autocomplete="off" class="glass-input" />
-                        <button id="clearCountryLocalSearchBtn" type="button" aria-label="Clear country search" class="hidden glass-btn country-local-clear">×</button>
+                        <input id="countryLocalSearchInput" type="search" placeholder="Search places in this country" aria-label="Search within country" enterkeyhint="search" autocomplete="off" class="glass-input" />
+                        <button id="clearCountryLocalSearchBtn" type="button" aria-label="Clear country search" class="hidden glass-btn country-local-clear"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                         <button id="submitCountryLocalSearchBtn" type="button" aria-label="Search in this country" class="glass-btn country-local-submit" disabled><svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
                     </div>
                     <div id="countryLocalSearchResults" class="hidden rounded-2xl glass-card-inner p-1.5 space-y-1 max-h-48 overflow-y-auto no-scrollbar"></div>
                 </div>
 
                 <!-- Saved Spots List for This Country -->
+                <div class="country-saved-heading"><h3>Saved places</h3><span id="inspectorSavedCount" aria-label="Saved place count">0</span></div>
                 <div id="inspectorSpotsList" style="padding: 2px; margin: 10px 0 0 0;" class="flex-1 overflow-y-auto space-y-2 no-scrollbar"></div>
             </div>
 
@@ -3531,7 +3528,7 @@
             const inspectorDrawer = document.getElementById('countryInspectorDrawer');
             const tabPanelExploreSaved = document.getElementById('tabPanelExploreSaved');
             const tabPanelAddSpot = document.getElementById('tabPanelAddSpot');
-            const inspectorStatusThumb = document.getElementById('inspectorStatusThumb');
+            const countryStatusSelect = document.getElementById('countryStatusSelect');
             const inspectorFooterToggleTabBtn = document.getElementById('inspectorFooterToggleTabBtn');
             const inspectorFooterToggleTabLabel = document.getElementById('inspectorFooterToggleTabLabel');
             let currentInspectorTab = 'explore';
@@ -3625,7 +3622,7 @@
                 document.getElementById('inspectorCountryName').textContent = countryName;
                 document.getElementById('inspectorCountryCodeBadge').textContent = resolvedCode;
                 resetCountrySearchFor(countryName);
-                document.getElementById('countryLocalSearchInput').placeholder = `Search in ${countryName}`;
+                document.getElementById('countryLocalSearchInput').placeholder = `Search places in ${countryName}`;
 
                 updateInspectorStatusPills(countryName);
                 renderInspectorSpotsList(countryName);
@@ -3687,7 +3684,7 @@
                 document.getElementById('inspectorCountryName').textContent = countryName;
                 document.getElementById('inspectorCountryCodeBadge').textContent = resolvedCode;
                 resetCountrySearchFor(countryName);
-                document.getElementById('countryLocalSearchInput').placeholder = `Search in ${countryName}`;
+                document.getElementById('countryLocalSearchInput').placeholder = `Search places in ${countryName}`;
                 updateInspectorStatusPills(countryName);
                 renderInspectorSpotsList(countryName);
                 if (geoJsonLayer) geoJsonLayer.setStyle(styleCountryFeature);
@@ -3697,30 +3694,24 @@
 
             function updateInspectorStatusPills(countryName) {
                 const currentStatus = (!isDraftCountryName(countryName) && appData.countries[countryName]?.status) || 'none';
-                const statusOrder = { none: 0, want: 1, visited: 2 };
-                const idx = statusOrder[currentStatus] ?? 0;
-                if (inspectorStatusThumb) {
-                    inspectorStatusThumb.style.transform = `translateX(${idx * 100}%)`;
-                }
-                document.querySelectorAll('.country-status-btn').forEach(btn => {
-                    btn.classList.toggle('active', btn.dataset.status === currentStatus);
-                });
+                countryStatusSelect.value = ['none','want','visited'].includes(currentStatus) ? currentStatus : 'none';
+                window.PlacesSelects?.sync(countryStatusSelect);
             }
 
-            document.querySelectorAll('.country-status-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    if (!activeInspectorCountry || isDraftCountryName(activeInspectorCountry)) return;
-                    if(!requireAccountToEdit())return;
-                    const nextStatus = btn.dataset.status;
-                    const resolvedCode = resolveIso3Code(activeInspectorCountry, appData.countries[activeInspectorCountry]?.code);
-                    if (!appData.countries[activeInspectorCountry]) {
-                        appData.countries[activeInspectorCountry] = { code: resolvedCode, status: nextStatus, spots: [] };
-                    } else {
-                        appData.countries[activeInspectorCountry].status = nextStatus;
-                        appData.countries[activeInspectorCountry].code = resolvedCode;
-                    }
-                    saveAppData();
-                });
+            countryStatusSelect.addEventListener('change', () => {
+                if (!activeInspectorCountry || isDraftCountryName(activeInspectorCountry)) return;
+                if(!requireAccountToEdit()){updateInspectorStatusPills(activeInspectorCountry);return;}
+                const nextStatus = countryStatusSelect.value;
+                if(!['none','want','visited'].includes(nextStatus)){updateInspectorStatusPills(activeInspectorCountry);return;}
+                if((appData.countries[activeInspectorCountry]?.status||'none')===nextStatus)return;
+                const resolvedCode = resolveIso3Code(activeInspectorCountry, appData.countries[activeInspectorCountry]?.code);
+                if (!appData.countries[activeInspectorCountry]) {
+                    appData.countries[activeInspectorCountry] = { code: resolvedCode, status: nextStatus, spots: [] };
+                } else {
+                    appData.countries[activeInspectorCountry].status = nextStatus;
+                    appData.countries[activeInspectorCountry].code = resolvedCode;
+                }
+                saveAppData();
             });
 
             document.getElementById('closeInspectorBtn').addEventListener('click',()=>{
@@ -3749,12 +3740,13 @@
             function renderInspectorSpotsList(countryName) {
                 const listEl = document.getElementById('inspectorSpotsList');
                 const spots = (appData.countries[countryName]?.spots || []).slice().sort((a, b) => Number(!!b.starred) - Number(!!a.starred));
+                document.getElementById('inspectorSavedCount').textContent=spots.length;
 
                 if (spots.length === 0) {
                     listEl.innerHTML = `
                         <div class="p-5 rounded-[16px] glass-card-inner text-center space-y-2.5">
                             <div class="text-[13px] font-medium text-white">No saved places in ${escapeHtml(countryName)}</div>
-                            <p class="text-[12px] text-[#dbdbdb]/60">Search within this country or use Add place below.</p>
+                            <p class="text-[12px] text-[#dbdbdb]/60">Search or add a place.</p>
                         </div>
                     `;
                     return;
@@ -4212,7 +4204,7 @@
                         const code=resolveIso3Code(country,appData.countries[country]?.code||d.code);
                         document.getElementById('inspectorCountryName').textContent=country;
                         document.getElementById('inspectorCountryCodeBadge').textContent=code;
-                        resetCountrySearchFor(country);document.getElementById('countryLocalSearchInput').placeholder='Search in '+country;
+                        resetCountrySearchFor(country);document.getElementById('countryLocalSearchInput').placeholder='Search places in '+country;
                         updateInspectorStatusPills(country);renderInspectorSpotsList(country);
                     }else document.getElementById('inspectorCountryName').textContent='Add Location';
                     for(const id of draftApi.FIELD_IDS)document.getElementById(id).value=d.fields[id];

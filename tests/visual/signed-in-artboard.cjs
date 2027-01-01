@@ -72,6 +72,28 @@ const file=label.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png';await p.screen
 await p.goto(native?'http://placesplus.test/':'http://placesplus.test/?mapEngine=leaflet',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container',{state:'attached'});if(native)await p.waitForSelector('[data-map-engine=maplibre]',{state:'attached',timeout:8000});await p.locator('[data-account]').waitFor({state:'attached'});await p.waitForTimeout(1000);
 const click=sel=>p.locator(sel).click({timeout:4000});
 const inspectorTrigger=Number(process.env.PHONE_W||390)<768?'#mobileInspectorTrigger':'#topRightCountryToggleBtn';
+if(process.env.QA_COUNTRY_PANEL==='1'){
+ await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
+ const origCount=await p.locator('#statTotalPinsCount').textContent();
+ await click('#toggleSidebarBtn');await click('#savedViewTrigger');
+ const gap=await p.locator('#savedViewMenu [role=group]').first().evaluate(el=>{const r=[...el.querySelectorAll('button')].map(b=>b.getBoundingClientRect());return r[1].top-r[0].bottom;});
+ if(gap<2||gap>8)throw Error('Browse rows gap '+gap);
+ await snap('01 Spaced view menu');await click('[data-saved-view=countries]');
+ await p.locator('[data-sidebar-open-country="Japan"]').click();
+ await p.locator('#countryLocalSearchInput').waitFor({state:'visible'});
+ if(await p.locator('[data-choice-for=countryStatusSelect]').innerText()!=='Want to visit'||await p.locator('#inspectorSavedCount').textContent()!=='2')throw Error('Country status or saved count wrong');
+ await snap('02 Country panel');
+ await click('[data-choice-for=countryStatusSelect]');await snap('03 Country status menu');await click('#placesChoiceMenu [data-choice-value=visited]');
+ await p.waitForFunction(()=>document.querySelector('[data-choice-for=countryStatusSelect]').innerText==='Visited');
+ await click('[data-choice-for=countryStatusSelect]');await click('#placesChoiceMenu [data-choice-value=want]');
+ await p.waitForFunction(()=>document.querySelector('[data-choice-for=countryStatusSelect]').innerText==='Want to visit');
+ await p.locator('#countryLocalSearchInput').fill('Tokyo Tower');await click('#submitCountryLocalSearchBtn');
+ await p.locator('[data-local-view]').first().waitFor({state:'visible'});
+ await snap('04 Country search');await click('#clearCountryLocalSearchBtn');
+ if(await p.locator('#countryLocalSearchInput').inputValue()!==''||await p.locator('#countryLocalSearchResults').isVisible())throw Error('Country search clear failed');
+ if(await p.locator('#statTotalPinsCount').textContent()!==origCount||errors.length)throw Error('Unexpected saved data or errors '+errors.join('; '));
+ console.log('PASS: new country status menu, search and browse gaps; saved place count unchanged');await b.close();return;
+}
 if(process.env.QA_TRIP_BOARDS==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'),{},{timeout:12000});
  const planning=p.locator('#profilePlanningArea');
