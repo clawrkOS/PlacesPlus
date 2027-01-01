@@ -223,3 +223,44 @@ body:not(.solid-mode) #worldProgressModal #profileAvatarButton #profileAvatar{
   }
  }
 }
+
+/* Glass map markers share the optical material of the controls, without
+   backdrop blur on moving pins. One SVG paint server serves every marker;
+   existing shapes, anchor points, hit areas and states are unchanged. */
+body:not(.solid-mode) .place-pin-silhouette path{fill:url(#pinGlassFill);stroke:url(#pinGlassEdge);stroke-width:2.6px}
+body:not(.solid-mode) .place-pin-visited .place-pin-silhouette path{fill:url(#pinGlassVisitedFill)}
+body:not(.solid-mode) .place-pin-draft .place-pin-silhouette path{fill:url(#pinGlassDraftFill);stroke:#e8e8e8;stroke-width:2.6px}
+body:not(.solid-mode) .place-pin-disc{color:#f5f5f5;text-shadow:0 1px 2px #0009}
+body:not(.solid-mode) :is(.place-pin-star,.place-pin-visit){
+ background:linear-gradient(145deg,#fff,#cfcfcf 62%,#b7b7b7);
+ border-color:#373737;color:#242424;box-shadow:inset 0 1px 1px #fff9,0 1px 3px #0007
+}
+body:not(.solid-mode) .custom-cluster-badge.place-cluster{
+ position:relative;border:2.5px solid #c5c5c577;border-top-color:#eee9;border-bottom-color:#8b8b8b66;
+ color:#f5f5f5;
+ background:linear-gradient(145deg,rgba(68,68,68,.68),rgba(32,32,32,.72) 57%,rgba(20,20,20,.84));
+ box-shadow:inset 1px 2px 4px #ffffff19,0 2px 5px #0006;
+ text-shadow:0 1px 2px #0009;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important
+}
+@media(hover:hover) and (pointer:fine){
+ body:not(.solid-mode) .place-pin-marker:hover .place-pin-silhouette path{fill:url(#pinGlassDraftFill);stroke:#eee}
+ body:not(.solid-mode) .place-cluster-marker:hover .place-cluster{border-color:#eee;background:linear-gradient(145deg,#666c,#303030dd)}
+}
+body:not(.solid-mode) :is(.is-pin-selected,.place-pin-marker:focus-visible) .place-pin-silhouette path{stroke:#fff;stroke-width:2.6px}
+body:not(.solid-mode).map-tools-open #worldMap .map-tool-selected .place-pin-silhouette path{stroke:#fff;stroke-width:3px}
+
+/* Compact count disc inside an unchanged centered marker hitbox. */
+.place-cluster-marker{display:grid;place-items:center}
+.custom-cluster-badge.place-cluster{width:var(--cluster-draw-size,var(--cluster-size));height:var(--cluster-draw-size,var(--cluster-size));box-sizing:border-box;font-size:12px;font-weight:650}
+body.solid-mode .custom-cluster-badge.place-cluster{box-shadow:0 2px 5px #0005}
+
+@supports ((mask-composite:exclude) or (-webkit-mask-composite:xor)){
+ body:not(.solid-mode) .custom-cluster-badge.place-cluster{border-color:transparent;background-clip:border-box}
+ body:not(.solid-mode) .custom-cluster-badge.place-cluster::after{
+  content:'';position:absolute;inset:-2.5px;padding:2.5px;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(145deg,#fff9,#ccc7 39%,#7776 73%,#eee8);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude
+ }
+}

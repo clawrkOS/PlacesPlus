@@ -963,6 +963,12 @@
             };
           })();
         </script>
+        <svg id="pinGlassPaint" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none"><defs>
+            <linearGradient id="pinGlassFill" x1="0%" y1="0%" x2="90%" y2="100%"><stop offset="0%" stop-color="#444" stop-opacity=".68"/><stop offset="48%" stop-color="#202020" stop-opacity=".72"/><stop offset="100%" stop-color="#161616" stop-opacity=".82"/></linearGradient>
+            <linearGradient id="pinGlassVisitedFill" x1="0%" y1="0%" x2="90%" y2="100%"><stop offset="0%" stop-color="#555" stop-opacity=".70"/><stop offset="48%" stop-color="#303030" stop-opacity=".74"/><stop offset="100%" stop-color="#242424" stop-opacity=".84"/></linearGradient>
+            <linearGradient id="pinGlassDraftFill" x1="0%" y1="0%" x2="90%" y2="100%"><stop offset="0%" stop-color="#666" stop-opacity=".72"/><stop offset="48%" stop-color="#3a3a3a" stop-opacity=".75"/><stop offset="100%" stop-color="#303030" stop-opacity=".84"/></linearGradient>
+            <linearGradient id="pinGlassEdge" x1="6%" y1="0%" x2="94%" y2="100%"><stop offset="0%" stop-color="#fff" stop-opacity=".86"/><stop offset="38%" stop-color="#d5d5d5" stop-opacity=".52"/><stop offset="69%" stop-color="#8b8b8b" stop-opacity=".46"/><stop offset="100%" stop-color="#e7e7e7" stop-opacity=".65"/></linearGradient>
+        </defs></svg>
         <div id="worldMap"><div id="countryHoverLabel" aria-hidden="true"><span></span></div></div>
         <div id="snowfallOverlay" aria-hidden="true" hidden></div>
         <button id="clearMapFocusBtn" type="button" class="glass-surface map-focus-pill" hidden aria-label="Show all saved map pins">
@@ -2175,9 +2181,9 @@
                 maxClusterRadius: 42,
                 iconCreateFunction: function (cluster) {
                     const count = cluster.getChildCount();
-                    const size=count>=100?48:count>=10?44:40;
+                    const size=count>=100?48:44,drawSize=count>=100?42:count>=10?38:34;
                     return L.divIcon({
-                        html: `<div class="custom-cluster-badge place-cluster" style="--cluster-size:${size}px" title="${count} saved places"><span>${count}</span></div>`,
+                        html: `<div class="custom-cluster-badge place-cluster" style="--cluster-size:${size}px;--cluster-draw-size:${drawSize}px" title="${count} saved places"><span>${count}</span></div>`,
                         className:'place-cluster-marker',
                         iconSize:L.point(size,size)
                     });
