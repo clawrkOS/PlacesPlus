@@ -64,6 +64,24 @@ if(process.env.AXE_AUDIT==='1' && /^(01 |02 |04 |06 |11a |11b |11d |13 |15 |16 |
 }
 const file=label.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png';await p.screenshot({path:path.join(out,file)});shots.push({label,file});}
 await p.goto(native?'http://placesplus.test/':'http://placesplus.test/?mapEngine=leaflet',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container',{state:'attached'});if(native){await p.waitForSelector('[data-map-engine=maplibre]',{state:'attached',timeout:8000});if(process.env.QA_GUEST!=='1')await p.waitForFunction(()=>__qaMap.gl.isStyleLoaded()&&__qaMap.geoLayers.size>0,{},{timeout:15000}).catch(async e=>{if(process.env.QA_DIAG==='1')console.log(await p.evaluate(()=>({loaded:__qaMap.gl.isStyleLoaded(),geo:__qaMap.geoLayers.size,classes:document.body.className,status:document.querySelector('[data-status]')?.textContent,style:__qaMap.gl.getStyle()?.layers?.map(l=>l.id)})));throw e});}await p.waitForTimeout(700);await snap('01 Map and pins');
+if(process.env.QA_PIN_PALETTE==='1'){
+ const check=async loc=>{const colors=await loc.evaluate(el=>{
+ const disc=el.querySelector('.place-pin-disc'),tip=el.querySelector('.place-pin-tip'),badge=el.querySelector('.place-pin-star,.place-pin-visit');
+ const d=getComputedStyle(disc),t=getComputedStyle(tip),b=badge&&getComputedStyle(badge);
+ return {body:d.backgroundColor,rim:d.borderTopColor,tip:t.backgroundColor,tipRim:t.borderRightColor,glyph:d.color,badge:b?.backgroundColor};
+ });const neutral=c=>{const n=c?.match(/\d+/g)?.map(Number);return n&&n[0]===n[1]&&n[1]===n[2]};
+ for(const [key,value] of Object.entries(colors))if(key!=='glyph'&&value&&!neutral(value))throw Error('Colored pin chrome '+JSON.stringify(colors));
+ if(neutral(colors.glyph))throw Error('Category icon lost color');
+ return colors;};
+ await p.evaluate(()=>__qaMap.setView([35.6584,139.7454],14,{animate:false}));await p.waitForTimeout(350);
+ const pin=p.locator('.places-gl-pin[title="Tokyo Tower"]');await pin.waitFor({state:'visible'});
+ const base=await check(pin);
+ if(Number(process.env.PHONE_W||390)>=768){await pin.hover();await p.waitForTimeout(180);const hover=await check(pin);if(base.rim===hover.rim)throw Error('Hover has no rim feedback');}
+ await snap('02 Neutral pin and favorite badge');
+ await p.evaluate(()=>__qaMap.setView([48.86,2.326],14,{animate:false}));await p.waitForTimeout(350);
+ const visited=p.locator('.place-pin-visited').locator('..');await visited.first().waitFor({state:'visible'});await check(visited.first());await snap('03 Neutral visited pin');
+ if(errors.length)throw Error(errors.join('; '));console.log('PASS: neutral pin body, tip, rim and badges; category icon retains color '+JSON.stringify(base));await b.close();return;
+}
 if(process.env.QA_FAVORITE_BADGE==='1'){
  await p.evaluate(()=>__qaMap.setView([35.6584,139.7454],14,{animate:false}));await p.waitForTimeout(300);const pin=p.locator('.places-gl-pin[title="Tokyo Tower"]');await pin.waitFor({state:'visible'});const badge=await pin.locator('.place-pin-star').evaluate(el=>{const b=el.getBoundingClientRect(),v=el.querySelector('svg').getBoundingClientRect(),d=el.parentElement.querySelector('.place-pin-disc').getBoundingClientRect();return {width:b.width,height:b.height,offsetX:(b.left+b.right-v.left-v.right)/2,offsetY:(b.top+b.bottom-v.top-v.bottom)/2,radius:getComputedStyle(el).borderRadius,edgeDistance:Math.hypot((b.left+b.right-d.left-d.right)/2,(b.top+b.bottom-d.top-d.bottom)/2),discRadius:d.width/2}});
  if(Math.abs(badge.width-badge.height)>.2||Math.abs(badge.offsetX)>.5||Math.abs(badge.offsetY)>.5||badge.radius!=='50%'||Math.abs(badge.edgeDistance-badge.discRadius)>2)throw Error('Favorite badge geometry '+JSON.stringify(badge));
