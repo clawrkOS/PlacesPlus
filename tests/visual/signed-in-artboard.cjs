@@ -13,7 +13,7 @@ const args=chromium?chromium.args:[];const launchArgs=native?[...args.filter(a=>
 const b=await pw.launch(chromium?{executablePath:await chromium.executablePath(),args:launchArgs,headless:true}:{headless:true,args:launchArgs});
 const c=await b.newContext({viewport:{width:Number(process.env.PHONE_W||390),height:Number(process.env.PHONE_H||844)},deviceScaleFactor:1,isMobile:true,hasTouch:true});
 await c.addInitScript(data=>{if(location.hostname==='placesplus.test')localStorage.setItem('places_plus_travel_data_v4',JSON.stringify(data));},fixture);
-if(process.env.QA_RESTORE_NO_FLASH==='1')await c.addInitScript(()=>{window.__qaLoginFlash=false;window.__qaLoadingSeen=false;const check=()=>{const form=document.querySelector('[data-login]'),splash=document.getElementById('sessionLoadingGate'),account=document.getElementById('accountPopover');if(account&&getComputedStyle(account).visibility==='visible'&&document.body.classList.contains('access-locked'))window.__qaLoginFlash=true;if(splash&&getComputedStyle(splash).display!=='none'&&getComputedStyle(splash).visibility==='visible')window.__qaLoadingSeen=true;requestAnimationFrame(check)};requestAnimationFrame(check)});
+if(process.env.QA_RESTORE_NO_FLASH==='1')await c.addInitScript(()=>{window.__qaLoginFlash=false;window.__qaLoadingSeen=false;window.__qaAllStars=false;window.__qaLastLit=0;window.__qaProgressBackwards=false;const check=()=>{const form=document.querySelector('[data-login]'),splash=document.getElementById('sessionLoadingGate'),account=document.getElementById('accountPopover');if(account&&getComputedStyle(account).visibility==='visible'&&document.body.classList.contains('access-locked'))window.__qaLoginFlash=true;if(splash&&getComputedStyle(splash).display!=='none'&&getComputedStyle(splash).visibility==='visible'){window.__qaLoadingSeen=true;const lit=splash.querySelectorAll('.is-filled').length;if(lit<window.__qaLastLit)window.__qaProgressBackwards=true;window.__qaLastLit=lit;if(lit===12)window.__qaAllStars=true;}requestAnimationFrame(check)};requestAnimationFrame(check)});
 await c.route('**/*',async r=>{
  const u=new URL(r.request().url()), p=u.pathname, h=u.hostname;
  let f;
@@ -61,10 +61,10 @@ const click=sel=>p.locator(sel).click({timeout:4000});
 const inspectorTrigger=Number(process.env.PHONE_W||390)<768?'#mobileInspectorTrigger':'#topRightCountryToggleBtn';
 if(process.env.QA_RESTORE_NO_FLASH==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'),{},{timeout:12000});
- if(await p.evaluate(()=>window.__qaLoginFlash||!window.__qaLoadingSeen||document.body.classList.contains('access-checking')))throw Error('Login flash or loading barrier missing');
+ if(await p.evaluate(()=>window.__qaLoginFlash||!window.__qaLoadingSeen||!window.__qaAllStars||window.__qaProgressBackwards||document.body.classList.contains('access-checking')))throw Error('Login flash or loading barrier missing');
  await p.reload();await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'),{},{timeout:12000});
- if(await p.evaluate(()=>window.__qaLoginFlash||!window.__qaLoadingSeen||document.body.classList.contains('access-checking')))throw Error('Login flash after refresh');
- if(errors.length)throw Error(errors.join('; '));console.log('PASS: approved session restores on first load and refresh; centered 12-star animation and 460ms fade, sign-in never shown.');await b.close();return;
+ if(await p.evaluate(()=>window.__qaLoginFlash||!window.__qaLoadingSeen||!window.__qaAllStars||window.__qaProgressBackwards||document.body.classList.contains('access-checking')))throw Error('Login flash after refresh');
+ if(errors.length)throw Error(errors.join('; '));console.log('PASS: approved session restores on first load and refresh; centered 124px ring fills all 12 stars in order before 460ms fade, sign-in never shown.');await b.close();return;
 }
 if(process.env.QA_PHOTO_FALLBACK==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('access-locked'));

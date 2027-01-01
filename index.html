@@ -12,11 +12,10 @@
       body.access-locked #closeAccountPopoverBtn{display:none!important}
       #sessionLoadingGate{display:grid;position:fixed;inset:0;place-items:center;background:#121814;color:#dce6da;z-index:1600;opacity:0;visibility:hidden;pointer-events:none;transition:opacity 460ms cubic-bezier(.22,.61,.36,1),visibility 0s linear 460ms}
       body.access-checking #sessionLoadingGate{opacity:1;visibility:visible;pointer-events:auto;transition:none}
-      #sessionLoadingGate svg{display:block;width:84px;height:84px;overflow:visible}
-      .startup-star{fill:currentColor;opacity:.23;animation:startup-star-wave 1.56s ease-in-out infinite;animation-delay:calc(var(--step)*130ms);animation-play-state:paused}
-      body.access-checking .startup-star{animation-play-state:running}
-      @keyframes startup-star-wave{0%,100%{opacity:.23}27%{opacity:1}58%{opacity:.36}}
-      @media(prefers-reduced-motion:reduce){#sessionLoadingGate{transition:none}.startup-star{animation:none;opacity:.82}}
+      #sessionLoadingGate svg{display:block;width:124px;height:124px;overflow:visible}
+      .startup-star{fill:currentColor;opacity:.15;transition:opacity 90ms ease-out}
+      .startup-star.is-filled{opacity:1}
+      @media(prefers-reduced-motion:reduce){#sessionLoadingGate{transition:none}.startup-star{transition:none;opacity:.82}}
       body.access-checking #accountPopover,body.access-checking #accountPopover *{visibility:hidden!important;pointer-events:none!important}
     </style>
 
@@ -940,6 +939,22 @@
     <!-- Full-Bleed 100vw x 100vh Interactive World Map -->
     <main class="relative w-screen h-screen overflow-hidden">
         <div id="sessionLoadingGate" role="status" aria-live="polite" aria-label="Loading PlacesPlus"><svg viewBox="0 0 84 84" aria-hidden="true"><defs><path id="startupStar" d="M0 -4.8 1.41 -1.94 4.57 -1.48 2.28 .74 2.82 3.88 0 2.4 -2.82 3.88 -2.28 .74 -4.57 -1.48 -1.41 -1.94Z"/></defs><use href="#startupStar" x="42.000" y="12.000" class="startup-star" style="--step:0"/><use href="#startupStar" x="57.000" y="16.019" class="startup-star" style="--step:1"/><use href="#startupStar" x="67.981" y="27.000" class="startup-star" style="--step:2"/><use href="#startupStar" x="72.000" y="42.000" class="startup-star" style="--step:3"/><use href="#startupStar" x="67.981" y="57.000" class="startup-star" style="--step:4"/><use href="#startupStar" x="57.000" y="67.981" class="startup-star" style="--step:5"/><use href="#startupStar" x="42.000" y="72.000" class="startup-star" style="--step:6"/><use href="#startupStar" x="27.000" y="67.981" class="startup-star" style="--step:7"/><use href="#startupStar" x="16.019" y="57.000" class="startup-star" style="--step:8"/><use href="#startupStar" x="12.000" y="42.000" class="startup-star" style="--step:9"/><use href="#startupStar" x="16.019" y="27.000" class="startup-star" style="--step:10"/><use href="#startupStar" x="27.000" y="16.019" class="startup-star" style="--step:11"/></svg></div>
+        <script>
+          const startupProgress=(()=>{
+            const stars=[...document.querySelectorAll('#sessionLoadingGate .startup-star')];
+            const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let filled=0, completing=false, timer;
+            function tick(){if(filled<stars.length)stars[filled++].classList.add('is-filled')}
+            if(!reduced){tick();timer=setInterval(()=>{if(filled<stars.length-1)tick();else clearInterval(timer)},140)}
+            return function complete(){
+              if(completing)return;completing=true;clearInterval(timer);
+              const reveal=()=>document.body.classList.remove('access-checking');
+              if(reduced){while(filled<stars.length)tick();reveal();return}
+              function finish(){tick();if(filled<stars.length)setTimeout(finish,24);else setTimeout(reveal,100)}
+              finish();
+            };
+          })();
+        </script>
         <div id="worldMap"><div id="countryHoverLabel" aria-hidden="true"><span></span></div></div>
         <button id="clearMapFocusBtn" type="button" class="glass-surface map-focus-pill" hidden aria-label="Show all saved map pins">
             <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><span id="mapFocusLabel"></span><span class="map-focus-clear" aria-hidden="true">×</span>
@@ -2542,7 +2557,7 @@
             }
             function finishStartupLoading(active){
                 if(!document.body.classList.contains('access-checking'))return;
-                const finish=()=>document.body.classList.remove('access-checking');
+                const finish=startupProgress;
                 if(active)Promise.resolve(map.basemapReady).then(finish,finish);
                 else finish();
             }
@@ -5497,7 +5512,7 @@
                 }
             }) || null;
             syncAccountEditingUI(!!cloudController?.active());
-            if(!cloudController)document.body.classList.remove('access-checking');
+            if(!cloudController)finishStartupLoading(false);
         });
     </script>
 </body>
