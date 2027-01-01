@@ -59,6 +59,8 @@ if(process.env.AXE_AUDIT==='1'){
  if(!(await p.evaluate(()=>!!window.axe)))await p.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
  const report=await p.evaluate(async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}}));
  accessibility.push({label,violations:report.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))});
+ fs.writeFileSync(path.join(out,'signed-accessibility.json'),JSON.stringify(accessibility,null,2));
+ if(report.violations.length)throw Error('Accessibility violations at '+label);
 }
 const file=label.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png';await p.screenshot({path:path.join(out,file)});shots.push({label,file});}
 await p.goto(native?'http://placesplus.test/':'http://placesplus.test/?mapEngine=leaflet',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container',{state:'attached'});if(native)await p.waitForSelector('[data-map-engine=maplibre]',{state:'attached',timeout:8000});await p.locator('[data-account]').waitFor({state:'attached'});await p.waitForTimeout(1000);
@@ -280,9 +282,11 @@ if(process.env.QA_LIBRARY_MENU==='1'){
  const shape=await menu.evaluate(el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect(),rail=document.getElementById('bucketListSidebar').getBoundingClientRect();return{background:s.backgroundColor,radius:s.borderRadius,inside:r.left>=rail.left&&r.right<=rail.right&&r.bottom<=rail.bottom};});
  if(!shape.inside||parseInt(shape.radius)<12||shape.background==='rgb(255, 255, 255)')throw Error('Menu layout/color '+JSON.stringify(shape));
  await snap('01 Rounded library browse menu');
+ if(await menu.locator('[tabindex="0"]').count()!==1)throw Error('Menu needs one keyboard focus target');
  await p.keyboard.press('ArrowDown');await p.keyboard.press('Enter');if(await p.locator('#savedViewLabel').textContent()!=='Countries'||await menu.isVisible())throw Error('Keyboard selection or dismissal failed');
  await click('#savedViewTrigger');await click('[data-saved-view=collections]');if(await p.locator('[data-saved-collection="tag:architecture"]').count()!==1)throw Error('Collection menu selection failed');
  await click('#savedViewTrigger');await p.keyboard.press('Escape');if(await menu.isVisible())throw Error('Escape did not dismiss menu');
+ await click('#savedViewTrigger');await p.keyboard.press('Tab');if(await menu.isVisible())throw Error('Tab did not dismiss menu');
  await click('#savedViewTrigger');await click('#togglePlacesFilterPopoverBtn');if(await menu.isVisible()||!await p.locator('#placesFilterPopover').isVisible())throw Error('Filter and browse menus overlap');
  if(errors.length)throw Error(errors.join('; '));console.log('PASS: charcoal rounded browse menu, six views, keyboard selection and dismissal '+JSON.stringify(shape));await b.close();return;
 }

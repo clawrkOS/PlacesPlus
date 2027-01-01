@@ -74,9 +74,13 @@
     // Scroll the menu itself, never the containing editor or the visual viewport.
     const group=focus.closest('[role=group]');
     menu.scrollTop=group?.querySelector('.saved-view-section')?Math.max(0,group.offsetTop-6):0;
-    focus.focus({preventScroll:true});revealChoice(focus);
+    focusChoice(focus);
     visibilityObserver=new MutationObserver(()=>{if(active===field&&!visible(field))close();});
     for(let el=field.button.parentElement;el&&el!==document.documentElement;el=el.parentElement)visibilityObserver.observe(el,{attributes:true,attributeFilter:['hidden','inert','class','style']});
+  }
+  function focusChoice(row){
+    for(const choice of buttons())choice.tabIndex=choice===row?0:-1;
+    row.focus({preventScroll:true});revealChoice(row);
   }
   function revealChoice(row){
     const r=row.getBoundingClientRect(),m=menu.getBoundingClientRect();
@@ -114,8 +118,9 @@
       const now=Date.now();typeahead=(now-lastTyped>600?'':typeahead)+e.key.toLowerCase();lastTyped=now;
       for(let k=1;k<=n;k++){const j=(i+k+n)%n;if(choices[j].textContent.trim().toLowerCase().startsWith(typeahead)){next=j;break;}}
     }
-    if(next>=0){e.preventDefault();e.stopPropagation();choices[next].focus({preventScroll:true});revealChoice(choices[next]);}
+    if(next>=0){e.preventDefault();e.stopPropagation();focusChoice(choices[next]);}
   });
+  menu.addEventListener('focusin',e=>{if(active&&e.target.matches('[role=menuitemradio]'))for(const choice of buttons())choice.tabIndex=choice===e.target?0:-1;});
   menu.addEventListener('focusout',e=>{if(active&&e.relatedTarget&&!menu.contains(e.relatedTarget)&&e.relatedTarget!==active.button)close();});
   document.addEventListener('pointerdown',e=>{if(active&&!menu.contains(e.target)&&!active.button.contains(e.target))close();},true);
   document.addEventListener('scroll',e=>{if(active&&!menu.contains(e.target))queuePosition();},true);

@@ -3229,10 +3229,17 @@
                 savedViewMenu.hidden=true;savedViewTrigger.setAttribute('aria-expanded','false');
                 if(restoreFocus)savedViewTrigger.focus({preventScroll:true});
             }
+            function focusSavedViewOption(btn){
+                for(const option of savedViewOptions)option.tabIndex=option===btn?0:-1;
+                btn.focus({preventScroll:true});
+                const item=btn.getBoundingClientRect(),menu=savedViewMenu.getBoundingClientRect();
+                if(item.top<menu.top)savedViewMenu.scrollTop-=menu.top-item.top+6;
+                else if(item.bottom>menu.bottom)savedViewMenu.scrollTop+=item.bottom-menu.bottom+6;
+            }
             function openSavedViewMenu(){
                 placesFilterPopover.classList.add('hidden');
                 savedViewMenu.hidden=false;savedViewTrigger.setAttribute('aria-expanded','true');
-                (savedViewOptions.find(b=>b.getAttribute('aria-checked')==='true')||savedViewOptions[0]).focus({preventScroll:true});
+                focusSavedViewOption(savedViewOptions.find(b=>b.getAttribute('aria-checked')==='true')||savedViewOptions[0]);
             }
             function syncSavedViewLabel(selected){
                 for(const btn of savedViewOptions){
@@ -3280,12 +3287,13 @@
                 else setSavedMode('places',view);
             }));
             savedViewMenu.addEventListener('keydown',event=>{
+                if(event.key==='Tab'){closeSavedViewMenu(true);return;}
                 const keys=['ArrowDown','ArrowUp','Home','End','Escape'];if(!keys.includes(event.key))return;
                 event.preventDefault();event.stopPropagation();
                 if(event.key==='Escape'){closeSavedViewMenu(true);return;}
                 const current=savedViewOptions.indexOf(document.activeElement),end=savedViewOptions.length-1;
                 const next=event.key==='Home'?0:event.key==='End'?end:event.key==='ArrowDown'?(current+1)%savedViewOptions.length:(current-1+savedViewOptions.length)%savedViewOptions.length;
-                savedViewOptions[next].focus({preventScroll:true});savedViewOptions[next].scrollIntoView({block:'nearest'});
+                focusSavedViewOption(savedViewOptions[next]);
             });
             document.addEventListener('pointerdown',event=>{if(!savedViewMenu.hidden&&!savedViewControl.contains(event.target))closeSavedViewMenu();});
             savedViewControl.addEventListener('focusout',event=>{if(!savedViewMenu.hidden&&!savedViewControl.contains(event.relatedTarget))closeSavedViewMenu();});
