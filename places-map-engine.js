@@ -12,7 +12,7 @@ export async function createMapFacade(L,defaultTheme='light'){
  const waitPaint=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,0))));
  class NativeMap extends L.Evented{
   constructor(container,options){
-   super();this.container=typeof container==='string'?document.getElementById(container):container;this.options=options;this.layers=new Set();this.panes=new Map();this.geoLayers=new Set();this.theme=defaultTheme;this.themeGen=0;this.activePopup=null;this.hovered=null;this.ready=false;this.hoverFrame=0;this.hoverEvent=null;this.desktopHover=matchMedia('(min-width: 768px) and (hover: hover) and (pointer: fine)');
+   super();this.container=typeof container==='string'?document.getElementById(container):container;this.options=options;this.layers=new Set();this.panes=new Map();this.geoLayers=new Set();this.theme=defaultTheme;this.themeGen=0;this.activePopup=null;this.hoverPreviewMarker=null;this.hovered=null;this.ready=false;this.hoverFrame=0;this.hoverEvent=null;this.desktopHover=matchMedia('(min-width: 768px) and (hover: hover) and (pointer: fine)');
    this.gl=new GL.Map({container:this.container,style:initialStyle,center:lnglat(options.center),zoom:options.zoom-1,minZoom:options.minZoom-1,maxZoom:options.maxZoom-1,attributionControl:false,pitchWithRotate:false,dragRotate:false,touchPitch:false,maxPitch:0,renderWorldCopies:true,fadeDuration:180});
    // Wheel sensitivity is independent of the default trackpad and touch-pinch rates.
    this.gl.scrollZoom.setWheelZoomRate(1/310);
@@ -24,7 +24,7 @@ export async function createMapFacade(L,defaultTheme='light'){
    for(const event of ['pointerdown','mousedown','touchstart','dblclick'])this.creditButton.addEventListener(event,e=>e.stopPropagation());
    this.creditButton.addEventListener('click',e=>{e.stopPropagation();this.container.dispatchEvent(new CustomEvent('openmapcredits'));});
    // Full attribution remains a one-action settings disclosure and is included in exported snapshots.
-   for(const type of ['movestart','moveend','zoom','zoomend','resize'])this.gl.on(type,e=>{if(type==='movestart')this.clearHover(e);this.fire(type,e)});
+   for(const type of ['movestart','moveend','zoom','zoomend','resize'])this.gl.on(type,e=>{if(type==='movestart'){this.clearHover(e);this.hidePinPreview();}this.fire(type,e)});
    this.gl.on('style.load',()=>{this.ready=true;for(const group of this.geoLayers)group.sync();});
    this.gl.on('idle',()=>{this.ready=true;for(const group of this.geoLayers)if(!this.gl.getSource(group.id)||!this.gl.getLayer(group.fillId))group.sync();else group.flush();});
    this.gl.on('click',e=>this.dispatch('click',e));
@@ -48,8 +48,9 @@ export async function createMapFacade(L,defaultTheme='light'){
     if(hit!==this.hovered){this.clearHover(e);if(hit)hit.fire('mouseover',event);this.hovered=hit;}
     if(hit)hit.fire('mousemove',event);return;
    }
+   this.closePopup();
    if(hit)hit.fire('click',event);
-   else{this.closePopup();this.fire('click',event);}
+   else this.fire('click',event);
   }
   getContainer(){return this.container}
   getCenter(){const p=this.gl.getCenter();return L.latLng(p.lat,p.lng)}
@@ -73,7 +74,8 @@ export async function createMapFacade(L,defaultTheme='light'){
   removeLayer(layer){if(this.layers.delete(layer))layer.onRemove?.(this);return this}
   eachLayer(fn){this.layers.forEach(fn);this.geoLayers.forEach(g=>g.features.forEach(fn));return this}
   hasLayer(layer){return this.layers.has(layer)}
-  closePopup(){this.activePopup?.remove();return this}
+  hidePinPreview(){const marker=this.hoverPreviewMarker;this.hoverPreviewMarker=null;if(marker){clearTimeout(marker.hoverTimer);marker.hoverTimer=0;marker.hoverPopup?.remove();marker.hoverPopup=null;}}
+  closePopup(){this.hidePinPreview();this.activePopup?.remove();return this}
   setCredits(mode){this.credit.innerHTML=(mode==='satellite'?'Powered by <a href="https://www.esri.com/">Esri</a> · Esri World Imagery and contributors · ':'')+'<a href="https://openfreemap.org/">OpenFreeMap</a> · © <a href="https://openmaptiles.org/">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}
   async setTheme(mode){
    const gen=++this.themeGen;if(mode===this.theme)return;await waitPaint();
@@ -130,19 +132,35 @@ export async function createMapFacade(L,defaultTheme='light'){
  }
  class Marker extends L.Evented{
   constructor(coords,options={}){super();this.coords=ll(coords);this.options=options;this.el=document.createElement('div');this.el.classList.add('places-gl-pin');this.offset=[0,0];this.setIcon(options.icon);}
-  setIcon(icon){this.options.icon=icon;const o=icon?.options||icon||{},size=vec(o.iconSize||[40,46]),anchor=vec(o.iconAnchor||[size.x/2,size.y/2]);const nativeClasses=[...this.el.classList].filter(c=>c.startsWith('maplibregl-marker'));this.el.className=['places-gl-pin','leaflet-marker-icon',...nativeClasses,o.className||''].join(' ');this.el.innerHTML=o.html||'';this.el.style.width=size.x+'px';this.el.style.height=size.y+'px';this.el.style.zIndex=10+(this.options.zIndexOffset||0);this.offset=[size.x/2-anchor.x,size.y/2-anchor.y];this.el.title=this.options.title||'';if(this.options.interactive===false){this.el.style.pointerEvents='none';this.el.tabIndex=-1;}else{this.el.style.pointerEvents='auto';this.el.tabIndex=0;this.el.setAttribute('role','button');this.el.setAttribute('aria-label',this.options.title||this.el.textContent.trim()||'Map pin');}this.native?.setOffset(this.offset);return this}
+  setIcon(icon){this.options.icon=icon;const o=icon?.options||icon||{},size=vec(o.iconSize||[40,46]),anchor=vec(o.iconAnchor||[size.x/2,size.y/2]);const nativeClasses=[...this.el.classList].filter(c=>c.startsWith('maplibregl-marker'));this.el.className=['places-gl-pin','leaflet-marker-icon',...nativeClasses,o.className||''].join(' ');this.el.innerHTML=o.html||'';this.el.style.width=size.x+'px';this.el.style.height=size.y+'px';this.el.style.zIndex=10+(this.options.zIndexOffset||0);this.offset=[size.x/2-anchor.x,size.y/2-anchor.y];this.el.title=this.options.hoverPreview?'':(this.options.title||'');if(this.options.interactive===false){this.el.style.pointerEvents='none';this.el.tabIndex=-1;}else{this.el.style.pointerEvents='auto';this.el.tabIndex=0;this.el.setAttribute('role','button');this.el.setAttribute('aria-label',this.options.title||this.el.textContent.trim()||'Map pin');}this.native?.setOffset(this.offset);return this}
   getElement(){return this.el}
   getLatLng(){return this.coords}
   addTo(map){map.addLayer(this);return this}
-  onAdd(map){this.map=map;this.native=new GL.Marker({element:this.el,anchor:'center',offset:this.offset}).setLngLat(lnglat(this.coords)).addTo(map.gl);this.el.onclick=e=>{e.stopPropagation();if(this.options.interactive===false)return;this.fire('click',{originalEvent:e,latlng:this.coords});if(this.popup)this.openPopup()};this.el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();this.el.click()}};return this}
-  onRemove(){if(this.popup?.native?.isOpen())this.popup.native.remove();this.native?.remove();this.native=null;this.lastClusterOffset=null;this.map=null;}
-  bindPopup(html,options){this.popup={html,options:{...options},getElement:()=>this.popup.native?.getElement()};return this}
+  onAdd(map){this.map=map;this.native=new GL.Marker({element:this.el,anchor:'center',offset:this.offset}).setLngLat(lnglat(this.coords)).addTo(map.gl);this.el.onclick=e=>{e.stopPropagation();if(this.options.interactive===false)return;map.hidePinPreview();this.fire('click',{originalEvent:e,latlng:this.coords});if(this.popup){if(this.popup.native?.isOpen())this.popup.native.remove();else this.openPopup()}};this.el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();this.el.click()}};this.el.onpointerenter=e=>{if(e.pointerType==='mouse')this.schedulePreview()};this.el.onpointerleave=()=>{if(map.hoverPreviewMarker===this)map.hidePinPreview()};return this}
+  onRemove(){if(this.map?.hoverPreviewMarker===this)this.map.hidePinPreview();if(this.popup?.native?.isOpen())this.popup.native.remove();this.native?.remove();this.native=null;this.lastClusterOffset=null;this.map=null;}
+  bindPopup(html,options){this.popup={html,options:{...options},getElement:()=>this.popup.native?.getElement()};this.el.setAttribute('aria-expanded','false');return this}
   getPopup(){return this.popup}
-  openPopup(){if(!this.map||!this.popup)return this;const map=this.map,p=this.popup;map.closePopup();const body=document.createElement('div');body.className='leaflet-popup-content';body.innerHTML=p.html;
-   const popup=new GL.Popup({closeButton:true,closeOnClick:false,offset:28,maxWidth:(p.options.maxWidth||340)+'px',className:'places-gl-popup'}).setDOMContent(body).setLngLat(lnglat(this.coords)).addTo(map.gl);p.native=popup;map.activePopup=popup;
-   const el=popup.getElement(),content=el.querySelector('.maplibregl-popup-content'),close=el.querySelector('.maplibregl-popup-close-button');content?.classList.add('leaflet-popup-content-wrapper');close?.classList.add('leaflet-popup-close-button');
-   popup.on('close',()=>{if(map.activePopup===popup)map.activePopup=null;this.fire('popupclose',{popup:p});});this.fire('popupopen',{popup:p});map.fire('popupopen',{popup:p});
-   requestAnimationFrame(()=>{if(!popup.isOpen())return;const rect=el.getBoundingClientRect(),bounds=map.container.getBoundingClientRect(),a=vec(p.options.autoPanPaddingTopLeft||[16,88]),b=vec(p.options.autoPanPaddingBottomRight||[16,16]);let x=0,y=0;if(rect.left<bounds.left+a.x)x=rect.left-bounds.left-a.x;else if(rect.right>bounds.right-b.x)x=rect.right-bounds.right+b.x;if(rect.top<bounds.top+a.y)y=rect.top-bounds.top-a.y;else if(rect.bottom>bounds.bottom-b.y)y=rect.bottom-bounds.bottom+b.y;if(x||y)map.gl.panBy([x,y],{duration:200});});return this}
+  schedulePreview(){const map=this.map,info=this.options.hoverPreview;if(!map||!info||!map.desktopHover.matches||map.activePopup||map.gl.isMoving())return;
+   map.hidePinPreview();map.hoverPreviewMarker=this;
+   this.hoverTimer=setTimeout(()=>{this.hoverTimer=0;if(this.map!==map||map.hoverPreviewMarker!==this||map.activePopup||map.gl.isMoving()||!this.el.matches(':hover')){if(map.hoverPreviewMarker===this)map.hidePinPreview();return;}
+    const card=document.createElement('div');card.className='places-pin-preview-card';card.setAttribute('aria-hidden','true');
+    const media=document.createElement('span');media.className='places-pin-preview-media';const glyph=info.glyph?document.createElement('i'):document.createElement('span');if(info.glyph)glyph.className='fa-solid fa-'+info.glyph;else glyph.textContent=info.emoji||'•';media.append(glyph);
+    if(info.photo){const img=document.createElement('img');img.alt='';img.width=44;img.height=44;img.decoding='async';img.referrerPolicy='no-referrer';img.addEventListener('error',()=>img.remove(),{once:true});img.src=info.photo;media.append(img);}
+    const text=document.createElement('span');text.className='places-pin-preview-text';const name=document.createElement('strong');name.textContent=info.name;const caption=document.createElement('small');caption.textContent=info.category+(info.country?' · '+info.country:'');text.append(name,caption);card.append(media,text);
+    this.hoverPopup=new GL.Popup({closeButton:false,closeOnClick:false,focusAfterOpen:false,anchor:'bottom',offset:this.popupOffset(),maxWidth:'240px',className:'places-gl-hover-preview'}).setDOMContent(card).setLngLat(lnglat(this.coords)).addTo(map.gl);
+   },850);
+  }
+  popupOffset(offset=this.lastClusterOffset||this.offset){return [offset[0],offset[1]-(this.el.offsetHeight||46)/2-8]}
+  openPopup(){if(!this.map||!this.popup||this.popup.native?.isOpen())return this;const map=this.map,p=this.popup;map.closePopup();const body=document.createElement('div');body.className='leaflet-popup-content';body.innerHTML=p.html;
+   const a=vec(p.options.autoPanPaddingTopLeft||[16,88]),b=vec(p.options.autoPanPaddingBottomRight||[16,16]);
+   body.style.setProperty('--spot-popup-max-height',Math.max(96,Math.min(420,map.getSize().y-a.y-b.y-(this.el.offsetHeight||46)-16))+'px');
+   const popup=new GL.Popup({closeButton:false,closeOnClick:false,focusAfterOpen:false,anchor:'bottom',offset:this.popupOffset(),maxWidth:(p.options.maxWidth||340)+'px',className:'places-gl-popup'}).setDOMContent(body).setLngLat(lnglat(this.coords)).addTo(map.gl);p.native=popup;map.activePopup=popup;this.el.setAttribute('aria-expanded','true');
+   const el=popup.getElement(),content=el.querySelector('.maplibregl-popup-content');content?.classList.add('leaflet-popup-content-wrapper');
+   const escape=e=>{if(e.key==='Escape'&&popup.isOpen()){e.preventDefault();e.stopPropagation();popup.remove();if(this.el.isConnected)this.el.focus({preventScroll:true})}};
+   map.container.addEventListener('keydown',escape);
+   popup.on('close',()=>{map.container.removeEventListener('keydown',escape);this.el.setAttribute('aria-expanded','false');if(map.activePopup===popup)map.activePopup=null;this.fire('popupclose',{popup:p});});this.fire('popupopen',{popup:p});map.fire('popupopen',{popup:p});
+   requestAnimationFrame(()=>{if(!popup.isOpen())return;const rect=el.getBoundingClientRect(),pin=this.el.getBoundingClientRect(),bounds=map.container.getBoundingClientRect();const top=Math.min(rect.top,pin.top),bottom=Math.max(rect.bottom,pin.bottom),left=Math.min(rect.left,pin.left),right=Math.max(rect.right,pin.right);let x=0,y=0;if(left<bounds.left+a.x)x=left-bounds.left-a.x;else if(right>bounds.right-b.x)x=right-bounds.right+b.x;if(top<bounds.top+a.y)y=top-bounds.top-a.y;else if(bottom>bounds.bottom-b.y)y=bottom-bounds.bottom+b.y;if(x||y)map.gl.panBy([x,y],{duration:200});});return this}
+
  }
  class Cluster{
   constructor(opts){this.options=opts;this.markers=new Set();this.visible=new Set();this.clusterMarkers=new Map();this.ids=new WeakMap();this.nextId=0;this.forced=null;this.expanded=null;}
@@ -186,7 +204,7 @@ export async function createMapFacade(L,defaultTheme='light'){
    for(const m of desired)if(!this.visible.has(m))m.onAdd(map);
    for(const [key,m] of next)if(!this.clusterMarkers.has(key))m.onAdd(map);
    this.visible=desired;this.clusterMarkers=next;
-   for(const m of desired){let offset=m.offset;if(this.expanded?.includes(m)){const i=this.expanded.indexOf(m),count=this.expanded.length,angle=(i/count)*Math.PI*2-Math.PI/2,radius=Math.max(40,count*8);offset=[m.offset[0]+Math.cos(angle)*radius,m.offset[1]+Math.sin(angle)*radius];}if(!m.lastClusterOffset||offset[0]!==m.lastClusterOffset[0]||offset[1]!==m.lastClusterOffset[1]){m.native?.setOffset(offset);m.lastClusterOffset=offset;}}
+   for(const m of desired){let offset=m.offset;if(this.expanded?.includes(m)){const i=this.expanded.indexOf(m),count=this.expanded.length,angle=(i/count)*Math.PI*2-Math.PI/2,radius=Math.max(40,count*8);offset=[m.offset[0]+Math.cos(angle)*radius,m.offset[1]+Math.sin(angle)*radius];}if(!m.lastClusterOffset||offset[0]!==m.lastClusterOffset[0]||offset[1]!==m.lastClusterOffset[1]){m.native?.setOffset(offset);m.lastClusterOffset=offset;if(m.popup?.native?.isOpen())m.popup.native.setOffset(m.popupOffset(offset));}}
   }
  }
  const facade=Object.create(L);

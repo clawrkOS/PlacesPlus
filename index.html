@@ -2129,7 +2129,7 @@
             function placePinIcon(categoryId,{starred=false,visited=false,draft=false}={}){
                 const cat=getCategoryMeta(categoryId);
                 const glyph=placePinGlyphs[categoryId]? `<i class="fa-solid fa-${placePinGlyphs[categoryId]}" aria-hidden="true"></i>` : `<span class="place-pin-emoji" aria-hidden="true">${escapeHtml(cat.emoji)}</span>`;
-                return L.divIcon({className:'place-pin-marker',html:`<span class="place-pin${draft?' place-pin-draft':''}${starred?' place-pin-starred':''}${visited?' place-pin-visited':''}"><svg class="place-pin-silhouette" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 3 C10.61 3 3 10.61 3 20 C3 28.1 9 33.4 14.1 38.1 L18.7 42.9 Q20 44.2 21.3 42.9 L25.9 38.1 C31 33.4 37 28.1 37 20 C37 10.61 29.39 3 20 3 Z"/></svg><span class="place-pin-disc">${glyph}</span>${starred?'<span class="place-pin-star" aria-hidden="true"><svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor"><path d="M12 2.1l2.85 5.78 6.38.93-4.62 4.5 1.09 6.36L12 16.66l-5.7 3 1.09-6.35-4.62-4.5 6.38-.93z"/></svg></span>':visited?'<span class="place-pin-visit" aria-hidden="true">✓</span>':''}</span>`,iconSize:[40,46],iconAnchor:[20,44],popupAnchor:[0,-42]});
+                return L.divIcon({className:'place-pin-marker',html:`<span class="place-pin${draft?' place-pin-draft':''}${starred?' place-pin-starred':''}${visited?' place-pin-visited':''}"><svg class="place-pin-silhouette" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 3 C10.61 3 3 10.61 3 20 C3 28.1 9 33.4 14.1 38.1 L18.7 42.9 Q20 44.2 21.3 42.9 L25.9 38.1 C31 33.4 37 28.1 37 20 C37 10.61 29.39 3 20 3 Z"/></svg><span class="place-pin-disc">${glyph}</span>${starred?'<span class="place-pin-star" aria-hidden="true"><svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor"><path d="M12 2.1l2.85 5.78 6.38.93-4.62 4.5 1.09 6.36L12 16.66l-5.7 3 1.09-6.35-4.62-4.5 6.38-.93z"/></svg></span>':visited?'<span class="place-pin-visit" aria-hidden="true">✓</span>':''}</span>`,iconSize:[40,46],iconAnchor:[20,44],popupAnchor:[0,-52]});
             }
 
             // Smart Pin Cluster Group
@@ -2857,7 +2857,7 @@
                             if(oldKey&&oldKey.length===markerKey.length&&oldKey.every((value,i)=>value===markerKey[i]))return;
                             if(previous)removedMarkers.push(previous);
                             const icon=placePinIcon(spot.category,{starred:!!spot.starred,visited:!!spot.visited});
-                            const marker=L.marker([spot.lat,spot.lng],{icon,title:spot.name,alt:spot.name,keyboard:true,placesRenderKey:markerKey});
+                            const marker=L.marker([spot.lat,spot.lng],{icon,title:spot.name,alt:spot.name,keyboard:true,placesRenderKey:markerKey,hoverPreview:{name:spot.name,category:cat.label,country:countryName,glyph:placePinGlyphs[spot.category],emoji:cat.emoji,photo:Array.isArray(spot.photos)?spot.photos.find(v=>typeof v==='string'&&v.trim()):null}});
                             marker.on('click',()=>configureSpotPopup(marker));
                             marker.on('popupopen',()=>marker.getElement()?.classList.add('is-pin-selected'));
                             marker.on('popupclose',()=>marker.getElement()?.classList.remove('is-pin-selected'));
@@ -2884,24 +2884,21 @@
                                 <div class="spot-popup-card${photos.length > 0 ? ' has-photos' : ''}">
                                     ${bentoHtml}
                                     <div class="spot-popup-body">
-                                        ${photoCreditsHtml(photos,spot.photoCredits || {}) ? `<details class="spot-popup-credits"><summary>Photo credits</summary><div class="photo-credits">${photoCreditsHtml(photos,spot.photoCredits || {})}</div></details>` : ''}
-                                        <div class="flex items-center justify-between gap-2">
-                                            <span class="text-[11px] font-medium text-[#dbdbdb]">${categoryUiGlyph(spot.category,cat)} ${escapeHtml(cat.label)}</span>
-                                            <span class="text-[10px] text-[#dbdbdb]/60">${escapeHtml(countryName)}</span>
-                                        </div>
-                                        <div class="text-[15px] font-semibold text-white leading-snug">
-                                            ${spot.starred ? '<span class="text-[#dbdbdb] mr-1">★</span>' : ''}${escapeHtml(spot.name)}
-                                        </div>
+                                        <header class="spot-popup-heading">
+                                            <h3 class="spot-popup-title">${spot.starred ? '<i class="fa-solid fa-star" aria-label="Favorite"></i> ' : ''}${escapeHtml(spot.name)}</h3>
+                                            <div class="spot-popup-meta"><span class="spot-popup-category">${categoryUiGlyph(spot.category,cat)} <span>${escapeHtml(cat.label)}</span></span><span class="spot-popup-country">${escapeHtml(countryName)}</span></div>
+                                        </header>
                                         ${spot.visited?'<div class="place-visited-badge">✓ Visited</div>':''}
                                         ${spot.notes ? `<p class="text-[12.5px] text-[#dbdbdb]/80 leading-relaxed">${escapeHtml(spot.notes)}</p>` : ''}
                                         ${tagsHtml}
+                                        ${photoCreditsHtml(photos,spot.photoCredits || {}) ? `<details class="spot-popup-credits"><summary><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Photo credits</summary><div class="photo-credits">${photoCreditsHtml(photos,spot.photoCredits || {})}</div></details>` : ''}
                                         <div class="spot-popup-actions">
                                             <a href="${escapeHtml(mapsUrl)}" class="glass-btn"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> Open in Maps</a>
                                             <button type="button" data-popup-edit-country="${escapeHtml(countryName)}" data-popup-edit-spot="${escapeHtml(spot.id)}" class="glass-btn" aria-label="Edit place"><i class="fa-solid fa-pen" aria-hidden="true"></i> Edit</button>
                                         </div>
                                     </div>
                                 </div>
-                            `, { closeButton: true, closeOnClick: true, maxWidth: 340, autoPanPaddingTopLeft:L.point(16,88), autoPanPaddingBottomRight:L.point(16,16) });
+                            `, { closeButton: false, closeOnClick: true, closeOnEscapeKey: true, maxWidth: 340, autoPanPaddingTopLeft:L.point(16,88), autoPanPaddingBottomRight:L.point(16,16) });
 
                             spotMarkerMap.set(spot.id, marker);
                             addedMarkers.push(marker);

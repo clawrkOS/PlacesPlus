@@ -91,7 +91,7 @@ if(process.env.QA_PIN_PALETTE==='1'){
  if(colors.glyph!=='rgb(228, 228, 228)')throw Error('Pin glyph is not light gray');
  return colors;};
  await p.evaluate(()=>__qaMap.setView([35.6584,139.7454],14,{animate:false}));await p.waitForTimeout(350);
- const pin=p.locator('.places-gl-pin[title="Tokyo Tower"]');await pin.waitFor({state:'visible'});
+ const pin=p.locator('.places-gl-pin[aria-label="Tokyo Tower"]');await pin.waitFor({state:'visible'});
  const base=await check(pin);
  if(Number(process.env.PHONE_W||390)>=768){await pin.hover();await p.waitForTimeout(180);const hover=await check(pin);if(base.rim===hover.rim)throw Error('Hover has no rim feedback');}
  await snap('02 Neutral pin and favorite badge');
@@ -100,7 +100,7 @@ if(process.env.QA_PIN_PALETTE==='1'){
  if(errors.length)throw Error(errors.join('; '));console.log('PASS: neutral continuous pin silhouette, rim and badges; light-gray category glyph '+JSON.stringify(base));await b.close();return;
 }
 if(process.env.QA_FAVORITE_BADGE==='1'){
- await p.evaluate(()=>__qaMap.setView([35.6584,139.7454],14,{animate:false}));await p.waitForTimeout(300);const pin=p.locator('.places-gl-pin[title="Tokyo Tower"]');await pin.waitFor({state:'visible'});const badge=await pin.locator('.place-pin-star').evaluate(el=>{const b=el.getBoundingClientRect(),v=el.querySelector('svg').getBoundingClientRect(),d=el.parentElement.querySelector('.place-pin-disc').getBoundingClientRect();return {width:b.width,height:b.height,offsetX:(b.left+b.right-v.left-v.right)/2,offsetY:(b.top+b.bottom-v.top-v.bottom)/2,radius:getComputedStyle(el).borderRadius,edgeDistance:Math.hypot((b.left+b.right-d.left-d.right)/2,(b.top+b.bottom-d.top-d.bottom)/2),discRadius:d.width/2}});
+ await p.evaluate(()=>__qaMap.setView([35.6584,139.7454],14,{animate:false}));await p.waitForTimeout(300);const pin=p.locator('.places-gl-pin[aria-label="Tokyo Tower"]');await pin.waitFor({state:'visible'});const badge=await pin.locator('.place-pin-star').evaluate(el=>{const b=el.getBoundingClientRect(),v=el.querySelector('svg').getBoundingClientRect(),d=el.parentElement.querySelector('.place-pin-disc').getBoundingClientRect();return {width:b.width,height:b.height,offsetX:(b.left+b.right-v.left-v.right)/2,offsetY:(b.top+b.bottom-v.top-v.bottom)/2,radius:getComputedStyle(el).borderRadius,edgeDistance:Math.hypot((b.left+b.right-d.left-d.right)/2,(b.top+b.bottom-d.top-d.bottom)/2),discRadius:d.width/2}});
  if(Math.abs(badge.width-badge.height)>.2||Math.abs(badge.offsetX)>.5||Math.abs(badge.offsetY)>.5||badge.radius!=='50%'||Math.abs(badge.edgeDistance-badge.discRadius)>2)throw Error('Favorite badge geometry '+JSON.stringify(badge));
  await pin.click();await p.locator('.places-gl-popup .spot-popup-card').waitFor({state:'visible'});const maps=p.locator('.places-gl-popup a').filter({hasText:'Open in Maps'});if(await maps.getAttribute('target')==='_blank')throw Error('Maps still opens new tab');
  await snap('02 Favorite pin badge and direct Maps link');if(errors.length)throw Error(errors.join('; '));console.log('PASS: circular, centered star bracket and direct same-tab Maps link '+JSON.stringify(badge));await b.close();return;
@@ -222,13 +222,29 @@ if(process.env.QA_NATIVE_POPUP==='1'){
  if(!native)throw Error('Native engine expected');
  const initial=await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'));
  await p.evaluate(()=>__qaMap.setView([35.6584,139.7454],14,{animate:false}));
- await p.locator('.places-gl-pin[title="Tokyo Tower"]').waitFor({state:'visible',timeout:3000});
- await p.locator('.places-gl-pin[title="Tokyo Tower"]').click();await p.locator('.places-gl-popup .spot-popup-card').waitFor({state:'visible'});await snap('02 Native place popup');
- if(!await p.locator('.places-gl-popup').innerText().then(x=>x.includes('Tokyo Tower')))throw Error('Wrong native popup');
- await p.locator('.places-gl-popup .leaflet-popup-close-button').click();await p.locator('.places-gl-popup').waitFor({state:'detached'});
+ await p.locator('.places-gl-pin[aria-label="Tokyo Tower"]').waitFor({state:'visible',timeout:3000});
+ const pin=p.locator('.places-gl-pin[aria-label="Tokyo Tower"]'),pop=p.locator('.places-gl-popup');
+ const preview=p.locator('.places-gl-hover-preview');
+ if(Number(process.env.PHONE_W||390)>=768){
+  await pin.hover();await p.waitForTimeout(200);if(await preview.count())throw Error('Hover preview appeared prematurely');
+  await preview.waitFor({state:'visible',timeout:2000});if(!(await preview.innerText()).includes('Tokyo Tower'))throw Error('Wrong hover preview');
+  await snap('01 Delayed hover preview');await p.mouse.move(45,p.viewportSize().height-45);await preview.waitFor({state:'detached'});
+  await pin.hover();await p.waitForTimeout(100);await p.mouse.move(45,p.viewportSize().height-45);await p.waitForTimeout(900);if(await preview.count())throw Error('Stale hover preview');
+  await pin.hover();await preview.waitFor({state:'visible',timeout:2000});
+ }else{if(await preview.count())throw Error('Preview on touch');}
+ await pin.click();if(await preview.count())throw Error('Hover preview remained after clicking pin');await pop.locator('.spot-popup-card').waitFor({state:'visible'});
+ await p.waitForFunction(()=>!__qaMap.gl.isMoving()&&document.querySelector('.places-gl-popup .maplibregl-popup-content')?.getBoundingClientRect().top>=75);
+ const geometry=await p.evaluate(()=>{const pin=document.querySelector('.places-gl-pin[aria-label="Tokyo Tower"]').getBoundingClientRect(),pop=document.querySelector('.places-gl-popup .maplibregl-popup-content').getBoundingClientRect();return {gap:pin.top-pop.bottom,popTop:pop.top,pinBottom:pin.bottom,h:innerHeight,center:Math.abs((pin.left+pin.right-pop.left-pop.right)/2)}});
+ if(geometry.gap<5||geometry.popTop<75||geometry.pinBottom>geometry.h||geometry.center>2)throw Error('Popup geometry '+JSON.stringify(geometry));
+ if(await pop.locator('.maplibregl-popup-close-button').count()||await pin.getAttribute('aria-expanded')!=='true')throw Error('Unexpected close control/state');
+ await snap('02 Native place popup');
+ if(!await pop.innerText().then(x=>x.includes('Tokyo Tower')))throw Error('Wrong native popup');
+ await pin.click();await pop.waitFor({state:'detached'});if(await pin.getAttribute('aria-expanded')!=='false')throw Error('Pin did not collapse');
+ await pin.press('Enter');await pop.waitFor({state:'visible'});await pin.press('Escape');await pop.waitFor({state:'detached'});
+ await pin.click();await pop.waitFor({state:'visible'});await p.waitForFunction(()=>!__qaMap.gl.isMoving());await p.locator('#worldMap').click({position:{x:35,y:p.viewportSize().height-40}});await pop.waitFor({state:'detached'});
  await p.locator('#brandLogoCapsule').click();await p.locator('#toggleSettingsBtn').click();await p.locator('[data-map-style=dark]').click();
  await p.waitForFunction(()=>__qaMap.theme==='dark'&&__qaMap.gl.isStyleLoaded());
- if(await p.locator('.places-gl-pin[title="Tokyo Tower"]').count()!==1)throw Error('Style update lost saved pin');
+ if(await p.locator('.places-gl-pin[aria-label="Tokyo Tower"]').count()!==1)throw Error('Style update lost saved pin');
  if(await p.evaluate(()=>[...__qaMap.geoLayers].some(g=>!__qaMap.gl.getSource(g.id))))throw Error('Theme lost country overlay');
  if(await p.evaluate(()=>localStorage.getItem('places_plus_travel_data_v4'))!==initial)throw Error('Native renderer altered stored places');
  if(errors.length)throw Error(errors.join('; '));
@@ -473,7 +489,7 @@ await snap('11b Map place popup');
 await p.locator('.spot-bento-item').nth(1).click();
 if(await p.locator('#photoLightboxCounter').textContent()!=='2 / 2')throw Error('Map popup did not open shared gallery at selected photo');
 await p.keyboard.press('Escape');
-await p.locator('.leaflet-popup-close-button').click();
+await p.keyboard.press('Escape');
 await p.waitForTimeout(300);
 if(await p.locator('#countryInspectorDrawer').evaluate(el=>el.classList.contains('mobile-sheet-peeking'))){
  await click('#closeInspectorBtn');if(await p.locator('#countryInspectorDrawer').evaluate(el=>el.classList.contains('mobile-sheet-peeking')))throw Error('Peek did not expand to full saved list');
