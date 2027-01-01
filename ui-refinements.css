@@ -875,3 +875,19 @@ body:not(.solid-mode) .leaflet-popup-content-wrapper{backdrop-filter:none!import
 #worldMap .places-gl-credit{z-index:690;}
 #worldMap .places-gl-snapshot{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
 body.raster-dark-fallback #worldMap .leaflet-tile-pane{filter:invert(100%) hue-rotate(185deg) saturate(.5) brightness(.8);}
+
+
+/* The full attribution is presented briefly on startup; an unobtrusive
+   one-action shortcut opens the permanent sources and credits in Settings. */
+#worldMap .places-gl-credit[hidden],#worldMap .map-credits-shortcut[hidden]{display:none!important;}
+#worldMap .map-credits-shortcut{
+ position:absolute;right:max(8px,var(--ui-right));bottom:calc(env(safe-area-inset-bottom,0px) + 4px);
+ z-index:690;width:36px;height:36px;padding:0;display:grid;place-items:center;
+ background:none;color:#e4efe4;cursor:pointer;border:0;touch-action:manipulation;
+}
+#worldMap .map-credits-shortcut span{
+ display:grid;place-items:center;width:20px;height:20px;border-radius:50%;
+ background:#202622e8;border:1px solid #d4dfd4a0;font:600 12px/1 Inter,system-ui,sans-serif;
+}
+#worldMap .map-credits-shortcut:focus-visible{outline:2px solid var(--accent-soft);outline-offset:0;border-radius:50%;}
+@media(pointer:coarse){#worldMap .map-credits-shortcut{width:44px;height:44px;}}

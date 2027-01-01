@@ -64,6 +64,18 @@ if(process.env.AXE_AUDIT==='1' && /^(01 |02 |04 |06 |11a |11b |11d |13 |15 |16 |
 }
 const file=label.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png';await p.screenshot({path:path.join(out,file)});shots.push({label,file});}
 await p.goto(native?'http://placesplus.test/':'http://placesplus.test/?mapEngine=leaflet',{waitUntil:'domcontentloaded'});await p.waitForSelector('.leaflet-container');if(native){await p.waitForSelector('[data-map-engine=maplibre]',{timeout:8000});await p.waitForFunction(()=>__qaMap.gl.isStyleLoaded()&&__qaMap.geoLayers.size>0,{},{timeout:10000});}await p.waitForTimeout(700);await snap('01 Map and pins');
+if(process.env.QA_MAP_CREDITS==='1'){
+ const credit=p.locator('.places-gl-credit'),button=p.getByRole('button',{name:'Map sources and credits',exact:true});
+ if(!await credit.isVisible())throw Error('Initial provider credit missing');
+ if(!(await credit.innerText()).includes('OpenStreetMap'))throw Error('OSM credit missing');
+ await credit.waitFor({state:'hidden',timeout:8000});await button.waitFor({state:'visible'});await button.click();
+ const details=p.locator('#mapSourceDetails');await p.waitForFunction(()=>document.querySelector('#mapSourceDetails').open&&!document.querySelector('#settingsPopover').inert);
+ const text=await details.innerText();for(const name of ['OpenStreetMap','OpenFreeMap','OpenMapTiles','Esri World Imagery','Powered by Esri'])if(!text.includes(name))throw Error('Credit missing '+name);
+ await p.locator('[data-map-style=satellite]').click();await p.waitForFunction(()=>__qaMap.theme==='satellite'&&__qaMap.gl.isStyleLoaded());
+ if(await credit.isVisible())throw Error('Persistent credit bar returned after theme switch');
+ if(errors.length)throw Error(errors.join('; '));
+ console.log('PASS: startup attribution collapses; direct shortcut opens complete credits in settings; satellite switch stays collapsed.');await b.close();return;
+}
 if(process.env.QA_SATELLITE_FALLBACK==='1'){
  if(!native)throw Error('Native engine expected');
  await p.evaluate(()=>__qaMap.setView([35.7,139.7],13));await p.locator('#brandLogoCapsule').click();await p.locator('#toggleSettingsBtn').click();await p.locator('[data-map-style=satellite]').click();

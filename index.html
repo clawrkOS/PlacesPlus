@@ -1036,7 +1036,7 @@
                 </div>
 
                 <!-- Backup & Data Management -->
-                <details class="map-source-details glass-card-inner"><summary>Map sources &amp; credits</summary><p>Street map: <a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>, <a href="https://openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a>, and <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors. Satellite imagery: <a href="https://goto.arcgisonline.com/maps/World_Imagery" target="_blank" rel="noopener noreferrer">Esri World Imagery</a>, Vantor, Earthstar Geographics and the GIS User Community. Place lookup: <a href="https://operations.osmfoundation.org/policies/nominatim/" target="_blank" rel="noopener noreferrer">OSM Nominatim usage policy</a>.</p></details>
+                <details id="mapSourceDetails" class="map-source-details glass-card-inner"><summary>Map sources &amp; credits</summary><p>Street map: <a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>, <a href="https://openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a>, and <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors. Satellite imagery: Powered by <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>. <a href="https://goto.arcgisonline.com/maps/World_Imagery" target="_blank" rel="noopener noreferrer">Esri World Imagery</a>, Vantor, Earthstar Geographics and the GIS User Community. Place lookup: <a href="https://operations.osmfoundation.org/policies/nominatim/" target="_blank" rel="noopener noreferrer">OSM Nominatim usage policy</a>.</p></details>
                 <div class="p-3.5 rounded-2xl glass-card-inner space-y-2">
                     <div class="text-[12px] font-semibold text-[#daffd6]">Local Data Backup</div>
                     <div class="grid grid-cols-2 gap-2">
@@ -4901,6 +4901,14 @@
                 }
             });
 
+            map.getContainer().addEventListener('openmapcredits',()=>{
+                closeNavigationMenu();
+                if(settingsPopover.classList.contains('drawer-minimized'))toggleSettingsBtnEl.click();
+                const details=document.getElementById('mapSourceDetails');
+                details.open=true;
+                requestAnimationFrame(()=>{details.querySelector('summary').focus({preventScroll:true});details.scrollIntoView({block:'nearest'});});
+            });
+
             toggleAccountBtn.addEventListener('click', () => {
                 syncLeftDrawersTransformOrigin();
                 const willOpen = accountPopover.classList.contains('drawer-minimized');
@@ -5117,7 +5125,7 @@
                             await captured.decode();
                         }
                         const renderSnapshot=await loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','html2canvas');
-                        const canvas=await renderSnapshot(document.body,{useCORS:true,logging:false});
+                        const canvas=await renderSnapshot(document.body,{useCORS:true,logging:false,onclone:doc=>{const credit=doc.querySelector('.places-gl-credit');if(credit)credit.hidden=false;const shortcut=doc.getElementById('mapCreditsShortcut');if(shortcut)shortcut.hidden=true;}});
                         const a=document.createElement('a');a.download='places-plus-world-map.png';a.href=canvas.toDataURL('image/png');a.click();
                     }catch{showToast('Map snapshot unavailable. Please try again.');}
                     finally{captured?.remove();}
