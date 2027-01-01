@@ -40,20 +40,20 @@ function darkColor(value,layerId,key){
  else {const m=normalized.match(/^rgba?\(([^)]+)\)$/);if(!m)return value;const a=m[1].split(/[, ]+/).map(Number);rgb=a.slice(0,3);alpha=a[3]??1;}
  if(rgb.some(n=>!Number.isFinite(n))||alpha===0)return value;
  const lum=(rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722)/255;
- let target=0,palette=[0,2,1];
- if(key==='text-color'||key==='icon-color'){target=92+145*(1-lum);palette=[-6,2,-4]}
- else if(key.includes('halo')){target=18+18*(1-lum);palette=[0,3,1]}
- else if(/water|ocean|river/i.test(layerId)){target=28+13*(1-lum);palette=[-7,2,8]}
- else if(/park|forest|grass|wood|landcover|landuse/i.test(layerId)){target=30+16*(1-lum);palette=[-6,6,-1]}
+ let target=0,palette=[0,0,0];
+ if(key==='text-color'||key==='icon-color'){target=92+145*(1-lum);palette=[0,0,0]}
+ else if(key.includes('halo')){target=18+18*(1-lum);palette=[0,0,0]}
+ else if(/water|ocean|river/i.test(layerId)){target=25+8*(1-lum);palette=[0,0,0]}
+ else if(/park|forest|grass|wood|landcover|landuse/i.test(layerId)){target=32+10*(1-lum);palette=[0,0,0]}
  else if(/road|highway|bridge|tunnel|rail|transport/i.test(layerId)){
   // Quiet local streets, readable arterial routes. Casings support hierarchy
   // without turning every block into a heavy double-outline.
   const major=/motorway|trunk|primary|major/.test(layerId),medium=/secondary|tertiary/.test(layerId),fine=/path|track|service|rail/.test(layerId),casing=/casing|outline|_case|[-_]background/.test(layerId);
   target=casing?(major?35:29):major?59+9*(1-lum):medium?49+7*(1-lum):fine?35+5*(1-lum):42+6*(1-lum);
-  palette=[-3,3,6];
+  palette=[0,0,0];
  }
- else if(/boundary|admin/i.test(layerId)){target=46+46*(1-lum);palette=[-4,3,3]}
- else {target=25+52*(1-lum);palette=[-3,1,4]}
+ else if(/boundary|admin/i.test(layerId)){target=46+46*(1-lum);palette=[0,0,0]}
+ else {target=30+38*(1-lum);palette=[0,0,0]}
  const dark=palette.map(offset=>Math.max(0,Math.min(255,Math.round(target+offset))));
  return 'rgba('+dark.join(',')+','+alpha+')';
 }
