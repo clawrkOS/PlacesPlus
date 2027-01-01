@@ -74,6 +74,16 @@ if(process.env.QA_RESTORE_NO_FLASH==='1'){
  if(await p.evaluate(()=>window.__qaLoginFlash||!window.__qaLoadingSeen||!window.__qaAllStars||window.__qaProgressBackwards||document.body.classList.contains('access-checking')))throw Error('Login flash after refresh');
  if(errors.length)throw Error(errors.join('; '));console.log('PASS: approved session restores on first load and refresh; centered 160px ring fills all 12 stars in order before map reveal and visible hold and fully white unoutlined hold and eased exit, sign-in never shown.');await b.close();return;
 }
+if(process.env.QA_SURFACE_MATCH==='1'){
+ await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
+ const surfaces=()=>p.evaluate(()=>Object.fromEntries(['brandLogoCapsule','settingsPopover','topCountrySearchWrapper','countryInspectorDrawer'].map(id=>{const el=document.getElementById(id),s=getComputedStyle(el);return [id,{background:s.backgroundColor,blur:s.backdropFilter}]})));
+ const match=(v)=>{const reference=v.settingsPopover;for(const id of ['topCountrySearchWrapper','countryInspectorDrawer'])if(v[id].background!==reference.background||v[id].blur!==reference.blur)throw Error('Surface mismatch '+JSON.stringify(v));};
+ await p.mouse.move(200,250);await p.waitForTimeout(260);match(await surfaces());
+ await click('#topCountrySearchTriggerBtn');await p.locator('#topCountrySearchInput').fill('Tokyo Tower');await p.waitForTimeout(300);match(await surfaces());
+ await p.getByRole('button',{name:'Search for “Tokyo Tower”'}).click();await p.locator('[data-search-add]').first().click();await p.locator('#spotNameInput').waitFor({state:'visible'});await p.waitForTimeout(400);
+ const final=await surfaces();match(final);await snap('Matched editor surface');
+ if(errors.length)throw Error(errors.join('; '));console.log('PASS: search collapsed/expanded/results and place editor match Settings without live blur '+JSON.stringify(final));await b.close();return;
+}
 if(process.env.QA_CONFIRM_DIALOG==='1'){
  await p.waitForFunction(()=>!document.body.classList.contains('access-locked')&&!document.body.classList.contains('access-checking'));
  let dialogs=0;p.on('dialog',async d=>{dialogs++;await d.dismiss()});
