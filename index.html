@@ -6303,7 +6303,7 @@
         const panel='#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer,#worldProgressModal .profile-page,#mapToolsHub,#mapToolsPanel,#placesChoiceMenu,.saved-view-menu,#mainNavigationMenu,#quickPinPopover,#topCountrySearchWrapper.has-query,#worldMap .leaflet-popup-content-wrapper';
         const card='#bucketListContainer .saved-discovery-row,#bucketListContainer .country-library-main,#bucketListContainer .saved-folder-toggle,#bucketListContainer .saved-collection-toggle,#inspectorSpotsList [data-spot-card]';
         const secondary='.glass-btn.rounded-full,#addSpotForm .add-map-pick,#pickCoordsOnMapBtn,#categoryPickerBtn,#spotStarredToggleBtn,#spotVisitedToggleBtn,#inspectorFooterFocusMapBtn,#inspectorFooterToggleTabBtn,#inspectorFooterCancelBtn,#cancelEditSpotBtn,#closeInspectorBtn,#shareCurrentCountryBtn,#mapToolsPanel .mtp-close,#mapToolsHub .tools-hub-header-action';
-        const keys=['--glass-light-x','--glass-light-y','--glass-light-alpha','--glass-pointer-x','--glass-pointer-y','--glass-face-alpha','--glass-edge-diffuse-live'];
+        const keys=['--glass-light-x','--glass-light-y','--glass-light-alpha','--glass-pointer-x','--glass-pointer-y','--glass-face-alpha','--glass-edge-diffuse-live','--glass-ellipse-x','--glass-ellipse-y'];
         const base={primary:[1,2,.19,.08,.065],secondary:[1,1,.094,.047,.05],card:[0,1,.085,.115,.05],panel:[1,2,.15,.07,.045]};
         let active=null,frame=0,last=0;const lights=new Map();
         const usable=()=>fine.matches&&!reduced.matches&&!document.body.classList.contains('solid-mode');
@@ -6322,11 +6322,12 @@
                 l.level=mix(l.level,desired,t);l.x=mix(l.x,l.tx,follow);l.y=mix(l.y,l.ty,follow);
                 if(el!==active&&l.level<.008){clear(el);lights.delete(el);continue;}
                 const [bx,by,ba,bd,fa]=base[l.kind],distance=Math.min(l.x,l.y,l.w-l.x,l.h-l.y);
-                const proximity=1-clamp(distance/Math.min(23,l.w/2,l.h/2));
+                const proximity=1-clamp(distance/Math.min(48,l.w/2,l.h/2));
                 // The same smoothly moving point lights the glass surface and
                 // produces more reflection on the closest bevel as it arrives.
                 const contact=l.level*proximity*proximity,dx=(.5-l.x/l.w)*3.2,dy=(.5-l.y/l.h)*3.2;
-                const values=[mix(bx,dx,contact).toFixed(2)+'px',mix(by,dy,contact).toFixed(2)+'px',(ba+.05*contact+.012*l.level).toFixed(3),l.x.toFixed(2)+'px',l.y.toFixed(2)+'px',(fa*l.level*(.72+.28*proximity)).toFixed(3),(bd+.025*contact).toFixed(3)];
+                const spreadX=clamp(l.w*.48,21,l.kind==='panel'?108:120),spreadY=clamp(l.h*.80,19,l.kind==='panel'?78:72);
+                const values=[mix(bx,dx,contact).toFixed(2)+'px',mix(by,dy,contact).toFixed(2)+'px',(ba+.05*contact+.012*l.level).toFixed(3),l.x.toFixed(2)+'px',l.y.toFixed(2)+'px',(fa*l.level*(.72+.28*proximity)).toFixed(3),(bd+.025*contact).toFixed(3),spreadX.toFixed(1)+'px',spreadY.toFixed(1)+'px'];
                 if(l.level>.002){if(!el.hasAttribute('data-glass-light'))el.setAttribute('data-glass-light',l.kind);keys.forEach((key,i)=>el.style.setProperty(key,values[i]));}
                 if(Math.abs(l.level-desired)>.008||Math.abs(l.x-l.tx)>.1||Math.abs(l.y-l.ty)>.1||(el===active&&desired===0))unsettled=true;
             }

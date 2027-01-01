@@ -325,14 +325,14 @@ body:not(.solid-mode) :is(#bucketListSidebar,#settingsPopover,#accountPopover,#c
    button shape, without an extra outline, halo or overlay element. */
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
  body:not(.solid-mode) :is(#brandLogoCapsule,#toggleSidebarBtn,#topCountrySearchWrapper:not(.has-query),#mapToolsTrigger:not([aria-expanded=true]),#rightPanelDock #topRightCountryToggleBtn,#rightPanelDock #mobileInspectorTrigger,#clearMapFocusBtn)[data-glass-light="primary"]{
-  background-image:radial-gradient(circle 20px at var(--glass-pointer-x) var(--glass-pointer-y),rgba(255,255,255,var(--glass-face-alpha)) 0%,rgba(255,255,255,calc(var(--glass-face-alpha) * .76)) 28%,rgba(255,255,255,calc(var(--glass-face-alpha) * .30)) 59%,rgba(255,255,255,calc(var(--glass-face-alpha) * .05)) 84%,transparent 100%),var(--pill-glass-highlight)!important;
+  background-image:radial-gradient(ellipse var(--glass-ellipse-x) var(--glass-ellipse-y) at var(--glass-pointer-x) var(--glass-pointer-y),rgba(255,255,255,var(--glass-face-alpha)) 0%,rgba(255,255,255,calc(var(--glass-face-alpha) * .76)) 28%,rgba(255,255,255,calc(var(--glass-face-alpha) * .30)) 59%,rgba(255,255,255,calc(var(--glass-face-alpha) * .05)) 84%,transparent 100%),var(--pill-glass-highlight)!important;
  }
  body:not(.solid-mode) :is(#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer,#worldProgressModal,#mapToolsHub,#mapToolsPanel) .glass-btn.rounded-full[data-glass-light="secondary"],
  body:not(.solid-mode) :is(#addSpotForm .add-map-pick,#pickCoordsOnMapBtn,#categoryPickerBtn,#spotStarredToggleBtn,#spotVisitedToggleBtn,#inspectorFooterFocusMapBtn,#inspectorFooterToggleTabBtn,#inspectorFooterCancelBtn,#cancelEditSpotBtn,#closeInspectorBtn,#shareCurrentCountryBtn,#mapToolsPanel .mtp-close,#mapToolsHub .tools-hub-header-action)[data-glass-light="secondary"]{
-  background-image:radial-gradient(circle 17px at var(--glass-pointer-x) var(--glass-pointer-y),rgba(255,255,255,var(--glass-face-alpha)) 0%,transparent 100%),linear-gradient(160deg,#ffffff05,transparent 70%)!important;
+  background-image:radial-gradient(ellipse var(--glass-ellipse-x) var(--glass-ellipse-y) at var(--glass-pointer-x) var(--glass-pointer-y),rgba(255,255,255,var(--glass-face-alpha)) 0%,transparent 100%),linear-gradient(160deg,#ffffff05,transparent 70%)!important;
  }
  body:not(.solid-mode) :is(#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer,#worldProgressModal .profile-page,#mapToolsHub,#mapToolsPanel,#placesChoiceMenu,.saved-view-menu,#mainNavigationMenu,#quickPinPopover,#topCountrySearchWrapper.has-query,#worldMap .leaflet-popup-content-wrapper)[data-glass-light="panel"]{
-  background-image:radial-gradient(circle 25px at var(--glass-pointer-x) var(--glass-pointer-y),rgba(255,255,255,var(--glass-face-alpha)) 0%,transparent 100%),var(--frost-panel-highlight)!important;
+  background-image:radial-gradient(ellipse var(--glass-ellipse-x) var(--glass-ellipse-y) at var(--glass-pointer-x) var(--glass-pointer-y),rgba(255,255,255,var(--glass-face-alpha)) 0%,transparent 100%),var(--frost-panel-highlight)!important;
  }
 }
 
@@ -364,7 +364,7 @@ body.solid-mode #inspectorSpotsList [data-spot-card]{background-color:#303030!im
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
  body:not(.solid-mode) #bucketListContainer :is(.country-library-main,.saved-discovery-row,.saved-folder-toggle,.saved-collection-toggle)[data-glass-light="card"],
  body:not(.solid-mode) #inspectorSpotsList [data-spot-card][data-glass-light="card"]{
-  background-image:radial-gradient(circle 19px at var(--glass-pointer-x) var(--glass-pointer-y),rgba(255,255,255,var(--glass-face-alpha)) 0%,transparent 100%)!important;
+  background-image:radial-gradient(ellipse var(--glass-ellipse-x) var(--glass-ellipse-y) at var(--glass-pointer-x) var(--glass-pointer-y),rgba(255,255,255,var(--glass-face-alpha)) 0%,transparent 100%)!important;
   box-shadow:inset 0 0 2.25px 1.5px rgba(255,255,255,var(--glass-edge-diffuse-live,.115)),inset var(--glass-light-x,0px) var(--glass-light-y,1px) 3px 1px rgba(255,255,255,var(--glass-light-alpha,.11))!important;
  }
 }
