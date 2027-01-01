@@ -1,12 +1,12 @@
-/* One optical material for floating pills: a neutral tint, one rim, and a
-   restrained inset glint. No extra overlay/filter layers or layout changes. */
+/* One optical material for floating pills: a neutral tint and a soft,
+   dimensional refraction-like edge. Never a drawn outline. No extra overlay/filter layers or layout changes. */
 body:not(.solid-mode){
  --pill-glass-bg:rgba(34,34,34,.82);
  --pill-glass-hover:rgba(49,49,49,.88);
  --pill-glass-selected:rgba(59,59,59,.92);
- --pill-glass-highlight:linear-gradient(155deg,rgba(255,255,255,.075),transparent 54%,rgba(0,0,0,.06));
- --pill-glass-rim:1px solid rgba(255,255,255,.25);
- --pill-glass-shadow:inset 0 1px 1px rgba(255,255,255,.13),0 4px 12px rgba(0,0,0,.18);
+ --pill-glass-highlight:radial-gradient(ellipse at 22% 0%,rgba(255,255,255,.16),transparent 55%),linear-gradient(155deg,rgba(255,255,255,.03),transparent 48%,rgba(0,0,0,.11));
+ --pill-glass-rim:1px solid transparent;
+ --pill-glass-shadow:inset 0 0 5px 1px rgba(255,255,255,.24),inset 1px 3px 5px rgba(255,255,255,.31),inset -1px -2px 5px rgba(0,0,0,.28),0 4px 12px rgba(0,0,0,.18);
 }
 /* Keep these explicit: no rules touch map pins, popups, credits, photo tools,
    or the expanded search result sheet. The material changes, not the geometry. */
@@ -15,7 +15,7 @@ body:not(.solid-mode) :is(#brandLogoCapsule,#toggleSidebarBtn,#topCountrySearchW
  background-image:var(--pill-glass-highlight)!important;
  border:var(--pill-glass-rim)!important;
  box-shadow:var(--pill-glass-shadow)!important;
- background-clip:padding-box;
+ background-clip:border-box;
  backdrop-filter:var(--surface-blur)!important;
  -webkit-backdrop-filter:var(--surface-blur)!important;
  text-shadow:none;
@@ -27,8 +27,8 @@ body:not(.solid-mode) :is(#brandLogoCapsule,#toggleSidebarBtn)[aria-expanded=tru
 body:not(.solid-mode) #mapToolsTrigger[aria-expanded=true]{
  background-color:#dedede!important;
  background-image:linear-gradient(170deg,#ffffff40,transparent 60%)!important;
- border-color:#ffffff80!important;color:#222!important;
- box-shadow:inset 0 1px 1px #fff7,0 4px 12px #0003!important;
+ border-color:transparent!important;color:#222!important;
+ box-shadow:inset 0 0 5px 1px #fff8,inset 1px 3px 5px #fff9,inset 0 -2px 5px #0002,0 4px 12px #0003!important;
 }
 /* Preserve the quiet opaque mode, including the exact same rim geometry.
    A transparent border prevents the avatar/icon from shifting by a pixel. */
@@ -61,11 +61,11 @@ body.solid-mode :is(#brandLogoCapsule,#toggleSidebarBtn,#topCountrySearchWrapper
 body:not(.solid-mode) :is(#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer,#worldProgressModal,#mapToolsHub,#mapToolsPanel) .glass-btn.rounded-full,
 body:not(.solid-mode) :is(#addSpotForm .add-map-pick,#pickCoordsOnMapBtn,#categoryPickerBtn,#spotStarredToggleBtn,#spotVisitedToggleBtn,#inspectorFooterFocusMapBtn,#inspectorFooterToggleTabBtn,#inspectorFooterCancelBtn,#cancelEditSpotBtn,#closeInspectorBtn,#shareCurrentCountryBtn,#mapToolsPanel .mtp-close,#mapToolsHub .tools-hub-header-action){
  background-image:linear-gradient(160deg,#ffffff05,transparent 70%)!important;
- box-shadow:inset 0 0 0 1px #ffffff12;
+ box-shadow:inset 0 0 4px 0 #ffffff18;
  border-radius:9999px!important;
 }
 body:not(.solid-mode) :is(#addSpotForm .maps-link-row,.add-location-source .maps-link-row){
- box-shadow:inset 0 0 0 1px #ffffff19;
+ box-shadow:inset 0 0 4px 0 #ffffff1a;
  background-image:linear-gradient(160deg,#ffffff04,transparent 70%);
 }
 /* A focused control retains a crisp inset indicator, with no overlapping
@@ -75,7 +75,16 @@ body:not(.solid-mode) :is(#addSpotForm .maps-link-row,.add-location-source .maps
  outline:2px solid #eee!important;outline-offset:-4px!important;
 }
 #mapToolsTrigger[aria-expanded=true]:focus-visible{outline-color:#242424!important}
-#topCountrySearchWrapper:not(.has-query):focus-within{outline:2px solid #eee;outline-offset:-4px}
+/* Search programmatically focuses its input on pointer opening; a bare
+   focus-within/focus-visible input selector falsely draws a keyboard ring.
+   Use Search-local modality, rendering one inset ring on the bar only. */
+#topCountrySearchWrapper{outline:none!important}
+#topCountrySearchTriggerBtn:focus-visible{outline:none!important}
+#topCountrySearchWrapper[data-search-keyboard-focus]:has(#topCountrySearchTriggerBtn:focus,#topCountrySearchInput:focus) #topCountrySearchInner{
+ outline:2px solid #eee;outline-offset:-4px;border-radius:inherit;
+}
+#topCountrySearchWrapper.has-query #topCountrySearchInner{border-radius:20px}
+#topCountrySearchWrapper:not(.has-query) #topCountrySearchInner{border-radius:9999px}
 
 /* Complete the same optical material across the workspace. One frosted
    surface per independent panel; nested cards/fields are quiet tints rather
@@ -87,11 +96,11 @@ body:not(.solid-mode){
  --surface-input-bg:rgba(255,255,255,.062);
  --surface-hover-bg:rgba(255,255,255,.105);
  --surface-selected-bg:rgba(255,255,255,.135);
- --frost-panel-highlight:linear-gradient(145deg,rgba(255,255,255,.052),transparent 42%,rgba(0,0,0,.035));
- --frost-panel-border:1px solid rgba(255,255,255,.17);
- --frost-panel-shadow:inset 0 1px 1px rgba(255,255,255,.10),0 9px 26px rgba(0,0,0,.24);
+ --frost-panel-highlight:radial-gradient(ellipse at 18% 0%,rgba(255,255,255,.065),transparent 55%),linear-gradient(145deg,rgba(255,255,255,.022),transparent 42%,rgba(0,0,0,.04));
+ --frost-panel-border:1px solid transparent;
+ --frost-panel-shadow:inset 0 0 7px 1px rgba(255,255,255,.15),inset 1px 3px 6px rgba(255,255,255,.20),inset 0 -2px 7px rgba(0,0,0,.15),0 9px 26px rgba(0,0,0,.24);
  --frost-menu-bg:rgba(32,32,32,.94);
- --frost-menu-shadow:inset 0 1px 1px rgba(255,255,255,.08),0 7px 18px rgba(0,0,0,.3);
+ --frost-menu-shadow:inset 0 0 6px 1px rgba(255,255,255,.15),inset 1px 2px 5px rgba(255,255,255,.20),inset 0 -2px 6px rgba(0,0,0,.15),0 7px 18px rgba(0,0,0,.3);
 }
 /* Existing dimensions, positions, corner radii, scroll and hidden states
    intentionally remain owned by each component, including the full-width
@@ -99,7 +108,7 @@ body:not(.solid-mode){
 body:not(.solid-mode) :is(#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer,#mapToolsHub,#mapToolsPanel,#worldProgressModal .profile-page,#topCountrySearchWrapper.has-query,#quickPinPopover){
  background-color:var(--surface-bg)!important;
  background-image:var(--frost-panel-highlight)!important;
- background-clip:padding-box;
+ background-clip:border-box;
  border:var(--frost-panel-border)!important;
  box-shadow:var(--frost-panel-shadow)!important;
  backdrop-filter:var(--surface-blur)!important;
@@ -127,7 +136,7 @@ body.solid-mode :is(#bucketListSidebar,#settingsPopover,#accountPopover,#country
 body:not(.solid-mode) :is(#placesChoiceMenu,.saved-view-menu,#mainNavigationMenu){
  background-color:var(--frost-menu-bg)!important;
  background-image:var(--frost-panel-highlight)!important;
- background-clip:padding-box;
+ background-clip:border-box;
  border:var(--frost-panel-border)!important;
  box-shadow:var(--frost-menu-shadow)!important;
  backdrop-filter:var(--surface-blur)!important;-webkit-backdrop-filter:var(--surface-blur)!important;
@@ -149,8 +158,8 @@ body:not(.solid-mode) #placesFilterPopover{
    Photo grids/chooser geometry and the dedicated joined note card are exempt. */
 body:not(.solid-mode) :is(#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer,#mapToolsHub,#mapToolsPanel,#worldProgressModal,#quickPinPopover) .places-choice-trigger{
  background-color:var(--surface-input-bg);
- border:1px solid rgba(255,255,255,.10);
- box-shadow:none;
+ border:1px solid transparent;
+ box-shadow:inset 0 0 4px rgba(255,255,255,.075);
 }
 body:not(.solid-mode) :is(#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer,#mapToolsHub,#mapToolsPanel,#worldProgressModal,#quickPinPopover) .glass-input:focus-visible{
  outline:2px solid #e7e7e7!important;outline-offset:-2px!important;box-shadow:none!important;
@@ -164,8 +173,8 @@ body:not(.solid-mode) :is(#bucketListSidebar,#settingsPopover,#accountPopover,#c
 body:not(.solid-mode) #worldMap :is(.leaflet-popup-content-wrapper,.places-gl-hover-preview .maplibregl-popup-content){
  background-color:#2b2b2b!important;
  background-image:var(--frost-panel-highlight)!important;
- background-clip:padding-box;
- border:1px solid rgba(255,255,255,.17)!important;
+ background-clip:border-box;
+ border:1px solid transparent!important;
  box-shadow:var(--frost-menu-shadow)!important;
  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
  text-shadow:none;
@@ -173,4 +182,15 @@ body:not(.solid-mode) #worldMap :is(.leaflet-popup-content-wrapper,.places-gl-ho
 body.solid-mode #worldMap :is(.leaflet-popup-content-wrapper,.places-gl-hover-preview .maplibregl-popup-content){
  background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
  border:1px solid transparent!important;
+}
+
+/* A feathered glass edge can fall across the outermost pixels of the photo
+   without reducing the photo's diameter or moving its optical center. */
+body:not(.solid-mode) #worldProgressModal #profileAvatarButton #profileAvatar{
+ border-color:transparent!important;
+ box-shadow:var(--pill-glass-shadow);
+}
+body:not(.solid-mode) :is(#brandLogoCapsule #dockAvatarInitials,#worldProgressModal #profileAvatarButton #profileAvatar):has(img)::after{
+ content:"";position:absolute;inset:0;pointer-events:none;border-radius:50%;
+ box-shadow:inset 0 0 4px 1px rgba(0,0,0,.18),inset 1px 2px 4px rgba(255,255,255,.19);
 }

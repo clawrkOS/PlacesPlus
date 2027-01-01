@@ -112,3 +112,9 @@
 .country-library-status[data-country-status=visited]{background:#ffffff16;color:#e6e6e6}
 .country-library-main>button:first-child .country-library-status{margin-top:3px}
 .country-library-group[data-country-group=without] .country-library-main>.country-library-status{flex:none;margin-right:4px}
+/* Country sort belongs to the existing country filter, full width above scope
+   and continent. Places and Collections controls are unchanged. */
+#placesFilterPopover .country-sort-field{grid-column:1/-1}
+@media(min-width:768px){
+ #bucketListSidebar[data-library-task=countries] #placesFilterPopover{max-height:min(38dvh,310px)}
+}

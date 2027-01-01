@@ -1211,6 +1211,9 @@
                 <span>In this map area</span><span class="ios-switch" aria-hidden="true"><span class="ios-switch-thumb"></span></span>
             </button>
             <div class="saved-filter-fields">
+                <label data-country-filter class="saved-filter-field country-sort-field"><span>Sort by</span>
+                    <select id="filterCountrySortSelect" aria-label="Sort countries" class="glass-input add-field"><option value="name">Name A–Z</option><option value="most">Most saved places</option></select>
+                </label>
                 <label data-country-filter class="saved-filter-field"><span>Saved places</span>
                     <select id="filterCountryScopeSelect" aria-label="Filter countries by saved places" class="glass-input add-field"><option value="with">With saved places</option><option value="all">All countries</option><option value="without">No saved places</option></select>
                 </label>
@@ -1757,7 +1760,7 @@
             let activeInspectorCountry = null;
             let lastActiveCountry = null;
             let isQuickImportDraftMode = false;
-            let activeSidebarStatusFilter = 'all',activeCountryScope='with';
+            let activeSidebarStatusFilter = 'all',activeCountryScope='with',activeCountrySort='name';
             const initialSavedView=readSavedView();
             let savedBrowseMode=initialSavedView,savedSortMode=readSavedSort();
             const expandedSavedCollections=new Set();
@@ -2730,7 +2733,7 @@
             }
             function syncAccountEditingUI(active){
                 const nextOwner=active?approvedUserId():null;
-                if(nextOwner!==mapVisibilityOwner){activeCountryScope=readCountryScope(nextOwner);document.getElementById('filterCountryScopeSelect').value=activeCountryScope;}
+                if(nextOwner!==mapVisibilityOwner){activeCountryScope=readCountryScope(nextOwner);activeCountrySort=readCountrySort(nextOwner);document.getElementById('filterCountryScopeSelect').value=activeCountryScope;document.getElementById('filterCountrySortSelect').value=activeCountrySort;}
                 if(!active||nextOwner!==mapVisibilityOwner){closeMapToolSurfaces(false);resetMapVisibility();}
                 mapVisibilityOwner=nextOwner;
                 if(active){mapTools?.refresh();mapToolsHub?.refresh();}
@@ -3149,7 +3152,7 @@
 
             function updatePlacesFilterIndicatorUI() {
                 window.PlacesSelects?.syncAll();
-                const hasActiveFilters = savedBrowseMode==='countries'?(activeCountryScope!=='with'||activeSidebarStatusFilter!=='all'||activeSidebarContinentFilter!=='all'):savedBrowseMode==='places'?(activeSidebarCatFilter!=='all'||activePlaceStatusFilter!=='all'||savedAreaFilter.enabled||savedSortMode==='nearby'):false;
+                const hasActiveFilters = savedBrowseMode==='countries'?(activeCountryScope!=='with'||activeCountrySort!=='name'||activeSidebarStatusFilter!=='all'||activeSidebarContinentFilter!=='all'):savedBrowseMode==='places'?(activeSidebarCatFilter!=='all'||activePlaceStatusFilter!=='all'||savedAreaFilter.enabled||savedSortMode==='nearby'):false;
                 if (placesFilterActiveDot) {
                     placesFilterActiveDot.classList.toggle('hidden', !hasActiveFilters);
                 }
@@ -3235,7 +3238,7 @@
                     filteredEntries.push({ countryName, cData, spots: matchingSpots });
                 });
 
-                filteredEntries.sort((a, b) => a.countryName.localeCompare(b.countryName));
+                filteredEntries.sort((a,b)=>(savedBrowseMode==='countries'&&activeCountrySort==='most'?b.spots.length-a.spots.length:0)||a.countryName.localeCompare(b.countryName));
                 filteredMapSelection=filteredEntries.flatMap(({countryName,spots})=>spots.map(spot=>({countryName,spot}))).filter(({spot})=>Number.isFinite(spot.lat)&&Number.isFinite(spot.lng));
                 filteredMapSelectionLabel=savedBrowseMode==='places'&&savedAreaFilter.enabled?'In this map area':searchQ||activeSidebarStatusFilter!=='all'||activeSidebarCatFilter!=='all'||activePlaceStatusFilter!=='all'||activeSidebarContinentFilter!=='all'?'Filtered places':'Saved places';
                 const matchedPlaces=filteredEntries.reduce((n,e)=>n+e.spots.length,0);
@@ -3424,10 +3427,20 @@
                 document.getElementById('savedSortSelect').value=savedSortMode;
                 document.getElementById('filterPlaceStatusSelect').value=activePlaceStatusFilter;
                 document.getElementById('filterCountryScopeSelect').value=activeCountryScope;
+                document.getElementById('filterCountrySortSelect').value=activeCountrySort;
             }
             function validCountryScope(value){return ['all','with','without'].includes(value)?value:'with';}
             function readCountryScope(owner=cloudController?.getApprovedUserId?.()||null){
                 if(!owner)return 'with';try{return validCountryScope(localStorage.getItem('placesplus.country-scope.v1.'+owner));}catch{return 'with';}
+            }
+            function validCountrySort(value){return value==='most'?'most':'name';}
+            function readCountrySort(owner=cloudController?.getApprovedUserId?.()||null){
+                if(!owner)return 'name';try{return validCountrySort(localStorage.getItem('placesplus.country-sort.v1.'+owner));}catch{return 'name';}
+            }
+            function setCountrySort(value,persist=false){
+                activeCountrySort=validCountrySort(value);document.getElementById('filterCountrySortSelect').value=activeCountrySort;
+                if(persist){const owner=cloudController?.getApprovedUserId?.();if(owner)try{localStorage.setItem('placesplus.country-sort.v1.'+owner,activeCountrySort);}catch{}}
+                updatePlacesFilterIndicatorUI();renderBucketListSidebar();
             }
             function setCountryScope(value,persist=false){
                 activeCountryScope=validCountryScope(value);document.getElementById('filterCountryScopeSelect').value=activeCountryScope;
@@ -3435,11 +3448,11 @@
                 updatePlacesFilterIndicatorUI();renderBucketListSidebar();
             }
             function resetTaskFilters(){
-                activeSidebarStatusFilter='all';activeSidebarCatFilter='all';activePlaceStatusFilter='all';activeSidebarContinentFilter='all';activeCountryScope=readCountryScope();
+                activeSidebarStatusFilter='all';activeSidebarCatFilter='all';activePlaceStatusFilter='all';activeSidebarContinentFilter='all';activeCountryScope=readCountryScope();activeCountrySort=readCountrySort();
                 savedAreaFilter.set(false);syncSavedAreaFilter();clearMapFocus();
                 if(sidebarStatusThumb)sidebarStatusThumb.style.transform='translateX(0%)';
                 document.querySelectorAll('.sidebar-filter-btn').forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'));
-                document.getElementById('filterCategorySelect').value='all';document.getElementById('filterContinentSelect').value='all';document.getElementById('filterPlaceStatusSelect').value='all';document.getElementById('filterCountryScopeSelect').value=activeCountryScope;
+                document.getElementById('filterCategorySelect').value='all';document.getElementById('filterContinentSelect').value='all';document.getElementById('filterPlaceStatusSelect').value='all';document.getElementById('filterCountryScopeSelect').value=activeCountryScope;document.getElementById('filterCountrySortSelect').value=activeCountrySort;
             }
             function setSavedMode(mode){
                 if(!SAVED_VIEWS.has(mode))mode='places';
@@ -3540,6 +3553,7 @@
                 activeSidebarCatFilter=event.target.value;updatePlacesFilterIndicatorUI();renderBucketListSidebar();
             });
 
+            document.getElementById('filterCountrySortSelect').addEventListener('change',event=>setCountrySort(event.target.value,true));
             document.getElementById('filterCountryScopeSelect').addEventListener('change',event=>setCountryScope(event.target.value,true));
             document.getElementById('filterContinentSelect').addEventListener('change',event=>{
                 activeSidebarContinentFilter=event.target.value;updatePlacesFilterIndicatorUI();renderBucketListSidebar();
@@ -3547,7 +3561,7 @@
 
             document.getElementById('resetPlacesFiltersBtn').addEventListener('click', () => {
                 resetTaskFilters();
-                if(savedBrowseMode==='countries'){setCountryScope('with',true);return;}
+                if(savedBrowseMode==='countries'){activeCountrySort='name';document.getElementById('filterCountrySortSelect').value='name';const owner=cloudController?.getApprovedUserId?.();if(owner)try{localStorage.setItem('placesplus.country-sort.v1.'+owner,'name');}catch{}setCountryScope('with',true);return;}
                 if(savedBrowseMode==='places'){savedSortMode='name';document.getElementById('savedSortSelect').value='name';try{localStorage.setItem('places_plus_saved_sort_v1','name');}catch{}}
                 updatePlacesFilterIndicatorUI();renderBucketListSidebar();
             });
@@ -4636,7 +4650,18 @@
                 topSearchClearBtn.tabIndex=-1;
                 topSearchInput.tabIndex=-1;
             }
-            topSearchTriggerBtn.addEventListener('click',()=>{
+            // Search has its own input modality: opening from a mouse/touch
+            // focuses the text field too, but must not display a keyboard ring.
+            topSearchWrapper.addEventListener('pointerdown',()=>topSearchWrapper.removeAttribute('data-search-keyboard-focus'),true);
+            topSearchWrapper.addEventListener('focusin',e=>{
+                if(e.target===topSearchTriggerBtn&&!topSearchWrapper.contains(e.relatedTarget)&&e.target.matches(':focus-visible'))
+                    topSearchWrapper.setAttribute('data-search-keyboard-focus','');
+            });
+            topSearchWrapper.addEventListener('focusout',e=>{
+                if(!topSearchWrapper.contains(e.relatedTarget))topSearchWrapper.removeAttribute('data-search-keyboard-focus');
+            });
+            topSearchTriggerBtn.addEventListener('click',e=>{
+                topSearchWrapper.toggleAttribute('data-search-keyboard-focus',e.detail===0);
                 if(!mapSearchActive)openGlobalSearch();
                 else if(topSearchInput.value.trim())runMapSearch();
                 else topSearchInput.focus({preventScroll:true});
@@ -4654,6 +4679,7 @@
                 if(mapSearchActive&&!topSearchWrapper.contains(e.target)&&!topSearchResults.contains(e.target))closeGlobalSearch();
             });
             topSearchWrapper.addEventListener('keydown',e=>{
+                if(e.key==='Tab')topSearchWrapper.setAttribute('data-search-keyboard-focus','');
                 if(e.key==='Escape'&&mapSearchActive){e.preventDefault();e.stopPropagation();closeGlobalSearch();topSearchTriggerBtn.focus({preventScroll:true});}
             });
             topSearchInput.addEventListener('keydown',e=>{
