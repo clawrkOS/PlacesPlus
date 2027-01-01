@@ -118,3 +118,11 @@
 @media(min-width:768px){
  #bucketListSidebar[data-library-task=countries] #placesFilterPopover{max-height:min(38dvh,310px)}
 }
+/* Country selection uses the existing country header; the chevron remains an
+   independent expand/collapse action. Mixed selection is visibly distinct. */
+.library-selecting .country-library-main>button[data-sidebar-open-country][aria-pressed]{position:relative;padding-left:31px}
+.library-selecting .country-library-main>button[data-sidebar-open-country][aria-pressed]::before{content:'';position:absolute;left:5px;top:50%;transform:translateY(-50%);width:19px;height:19px;border:1px solid #ffffff60;background:#202020;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;line-height:1}
+.library-selecting .country-library-main>button[data-sidebar-open-country][aria-pressed=true]::before{content:'✓';border-color:#eee;color:#111;background:#eee}
+.library-selecting .country-library-main>button[data-sidebar-open-country][aria-pressed=mixed]::before{content:'−';border-color:#eee;color:#111;background:#eee}
+.library-selecting .country-library-main>button[data-sidebar-open-country][aria-pressed=true]{background:#ffffff14;border-radius:9px}
+.library-selecting .country-library-main>button[data-sidebar-open-country]:disabled{cursor:default;opacity:.65}

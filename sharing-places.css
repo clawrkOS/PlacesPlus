@@ -1,64 +1,91 @@
 /* Sharing adopts the same quiet, monochrome control family as Saved Places. */
-#cloudProfilesPanel [data-share-all]{min-height:42px;font-size:12px;color:var(--accent-soft);}
-#cloudProfilesPanel [data-send]:disabled,#cloudProfilesPanel [data-import-share]:disabled{opacity:.48;cursor:not-allowed;}
+:is(#cloudProfilesPanel,#directShareDialog) [data-share-all]{min-height:42px;font-size:12px;color:var(--accent-soft);}
+:is(#cloudProfilesPanel,#directShareDialog) [data-send]:disabled,:is(#cloudProfilesPanel,#directShareDialog) [data-import-share]:disabled{opacity:.48;cursor:not-allowed;}
 .share-review-list{display:grid;gap:8px;}
-#cloudProfilesPanel .share-review-place{display:grid;gap:7px;border-radius:12px;padding:10px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09);min-width:0;}
+:is(#cloudProfilesPanel,#directShareDialog) .share-review-place{display:grid;gap:7px;border-radius:12px;padding:10px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09);min-width:0;}
 .share-review-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
 .share-review-head strong{min-width:0;font-size:13px;overflow-wrap:anywhere;}
 .share-review-head span{flex:none;max-width:48%;border-radius:8px;padding:4px 6px;background:var(--surface-selected-bg);color:var(--accent-soft);font-size:10px;text-align:right;overflow-wrap:anywhere;}
 .share-review-place>small,.share-compare-place>small{color:var(--text-muted);font-size:11px;overflow-wrap:anywhere;}
-#cloudProfilesPanel .share-review-decision{min-height:42px;text-align:left;font-size:12px;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px;line-height:1.3;}
-#cloudProfilesPanel .share-review-decision[aria-pressed=true]{background:var(--surface-selected-bg);font-weight:650;}
-#cloudProfilesPanel .share-comparison summary{font-size:12px;min-height:34px;line-height:34px;}
+:is(#cloudProfilesPanel,#directShareDialog) .share-review-decision{min-height:42px;text-align:left;font-size:12px;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px;line-height:1.3;}
+:is(#cloudProfilesPanel,#directShareDialog) .share-review-decision[aria-pressed=true]{background:var(--surface-selected-bg);font-weight:650;}
+:is(#cloudProfilesPanel,#directShareDialog) .share-comparison summary{font-size:12px;min-height:34px;line-height:34px;}
 .share-comparison-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
 .share-compare-place{min-width:0;display:grid;align-content:start;gap:5px;padding:8px;border-radius:9px;background:rgba(255,255,255,.045);overflow-wrap:anywhere;}
 .share-compare-place strong{font-size:12px;}
 .share-compare-place p{font-size:11px;line-height:1.4;text-wrap:pretty;white-space:pre-wrap;}
-@media(max-width:767px){#cloudProfilesPanel [data-share-all],#cloudProfilesPanel .share-review-decision,#cloudProfilesPanel [data-import-share]{min-height:44px;}}
+@media(max-width:767px){:is(#cloudProfilesPanel,#directShareDialog) [data-share-all],:is(#cloudProfilesPanel,#directShareDialog) .share-review-decision,:is(#cloudProfilesPanel,#directShareDialog) [data-import-share]{min-height:44px;}}
 @media(max-width:350px){.share-review-head{display:grid;gap:4px;}.share-review-head span{justify-self:start;max-width:100%;}}
 
-#cloudProfilesPanel .share-source-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#cloudProfilesPanel .share-source-actions button{min-height:44px;text-align:center;overflow-wrap:anywhere;border-radius:11px}
+:is(#cloudProfilesPanel,#directShareDialog) .share-source-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}:is(#cloudProfilesPanel,#directShareDialog) .share-source-actions button{min-height:44px;text-align:center;overflow-wrap:anywhere;border-radius:11px}
 
 /* A single compact composer: choose the scope, review it, then pick a recipient. */
-#cloudProfilesPanel .share-composer{display:grid;gap:6px;padding:8px;border-radius:14px;background:var(--surface-elevated-bg);border:1px solid #ffffff0d;min-width:0}
-#cloudProfilesPanel .share-source-card{background:transparent;padding:3px;gap:9px}
-#cloudProfilesPanel .share-source-card small[hidden]{display:none}
-#cloudProfilesPanel .share-source-actions button[aria-pressed=true]{background:var(--surface-selected-bg);font-weight:650}
-#cloudProfilesPanel .share-source-actions button{font-size:12px}
-#cloudProfilesPanel [data-share-preview]{border-top:1px solid #ffffff13;margin-top:1px;padding:0 3px;min-width:0}
-#cloudProfilesPanel [data-share-preview] summary{cursor:pointer;font-size:12px;line-height:36px;color:var(--accent-soft)}
-#cloudProfilesPanel [data-share-preview-list]{display:grid;gap:3px;margin:0;padding:0;list-style:none;max-height:180px;overflow:auto}
-#cloudProfilesPanel [data-share-preview-list] li{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:6px 7px;border-radius:8px;background:#ffffff08;min-width:0}
-#cloudProfilesPanel [data-share-preview-list] strong{font-size:12px;font-weight:550;overflow-wrap:anywhere;min-width:0}
-#cloudProfilesPanel [data-share-preview-list] small{font-size:11px;color:var(--text-muted);flex:0 0 auto;max-width:42%;overflow-wrap:anywhere;text-align:right}
-#cloudProfilesPanel [data-share-preview-detail]{margin:6px 0 2px;color:var(--text-muted);font-size:11px}
-#cloudProfilesPanel .cloud-inbox-card [data-share-id]>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;cursor:pointer;padding:4px 2px;line-height:1.4;min-height:40px}
-#cloudProfilesPanel .cloud-inbox-card [data-share-id]>summary::-webkit-details-marker{display:none}
-#cloudProfilesPanel .cloud-inbox-card [data-share-id]>summary>span{display:flex;align-items:center;gap:7px}
-#cloudProfilesPanel .cloud-inbox-card [data-share-id]>summary>span::before{content:"";width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(-45deg);transition:transform .15s ease;margin-right:2px}
-#cloudProfilesPanel .cloud-inbox-card [data-share-id][open]>summary>span::before{transform:rotate(45deg)}
+:is(#cloudProfilesPanel,#directShareDialog) .share-composer{display:grid;gap:6px;padding:8px;border-radius:14px;background:var(--surface-elevated-bg);border:1px solid #ffffff0d;min-width:0}
+:is(#cloudProfilesPanel,#directShareDialog) .share-source-card{background:transparent;padding:3px;gap:9px}
+:is(#cloudProfilesPanel,#directShareDialog) .share-source-card small[hidden]{display:none}
+:is(#cloudProfilesPanel,#directShareDialog) .share-source-actions button[aria-pressed=true]{background:var(--surface-selected-bg);font-weight:650}
+:is(#cloudProfilesPanel,#directShareDialog) .share-source-actions button{font-size:12px}
+:is(#cloudProfilesPanel,#directShareDialog) [data-share-preview]{border-top:1px solid #ffffff13;margin-top:1px;padding:0 3px;min-width:0}
+:is(#cloudProfilesPanel,#directShareDialog) [data-share-preview] summary{cursor:pointer;font-size:12px;line-height:36px;color:var(--accent-soft)}
+:is(#cloudProfilesPanel,#directShareDialog) [data-share-preview-list]{display:grid;gap:3px;margin:0;padding:0;list-style:none;max-height:180px;overflow:auto}
+:is(#cloudProfilesPanel,#directShareDialog) [data-share-preview-list] li{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:6px 7px;border-radius:8px;background:#ffffff08;min-width:0}
+:is(#cloudProfilesPanel,#directShareDialog) [data-share-preview-list] strong{font-size:12px;font-weight:550;overflow-wrap:anywhere;min-width:0}
+:is(#cloudProfilesPanel,#directShareDialog) [data-share-preview-list] small{font-size:11px;color:var(--text-muted);flex:0 0 auto;max-width:42%;overflow-wrap:anywhere;text-align:right}
+:is(#cloudProfilesPanel,#directShareDialog) [data-share-preview-detail]{margin:6px 0 2px;color:var(--text-muted);font-size:11px}
+:is(#cloudProfilesPanel,#directShareDialog) .cloud-inbox-card [data-share-id]>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;cursor:pointer;padding:4px 2px;line-height:1.4;min-height:40px}
+:is(#cloudProfilesPanel,#directShareDialog) .cloud-inbox-card [data-share-id]>summary::-webkit-details-marker{display:none}
+:is(#cloudProfilesPanel,#directShareDialog) .cloud-inbox-card [data-share-id]>summary>span{display:flex;align-items:center;gap:7px}
+:is(#cloudProfilesPanel,#directShareDialog) .cloud-inbox-card [data-share-id]>summary>span::before{content:"";width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(-45deg);transition:transform .15s ease;margin-right:2px}
+:is(#cloudProfilesPanel,#directShareDialog) .cloud-inbox-card [data-share-id][open]>summary>span::before{transform:rotate(45deg)}
 .share-match-count{font-size:11px;color:var(--text-muted)}
-#cloudProfilesPanel .share-review-decision{display:flex;align-items:center;gap:8px}
+:is(#cloudProfilesPanel,#directShareDialog) .share-review-decision{display:flex;align-items:center;gap:8px}
 .share-review-check{display:grid;place-items:center;width:17px;height:17px;flex:0 0 17px;border:1px solid #a7a7a7;border-radius:5px;font-size:12px;line-height:1}
-#cloudProfilesPanel .share-review-decision[aria-pressed=true] .share-review-check{background:#e8e8e8;color:#252525;border-color:#e8e8e8}
+:is(#cloudProfilesPanel,#directShareDialog) .share-review-decision[aria-pressed=true] .share-review-check{background:#e8e8e8;color:#252525;border-color:#e8e8e8}
 .share-comparison-reason{display:block;color:var(--text-muted);font-size:11px;margin:0 0 7px;overflow-wrap:anywhere}
-#cloudProfilesPanel .cloud-inbox-card [data-import-share]{width:100%;margin:8px 0 0;min-height:42px;background:var(--surface-selected-bg);color:var(--accent-soft);font-weight:600;text-align:center}
-@media(max-width:767px){#cloudProfilesPanel [data-share-preview] summary,#cloudProfilesPanel .cloud-inbox-card [data-share-id]>summary,#cloudProfilesPanel .cloud-inbox-card [data-import-share]{min-height:44px;line-height:normal;display:flex;align-items:center}#cloudProfilesPanel [data-share-preview] summary{display:list-item;line-height:44px}}
-@media(prefers-reduced-motion:reduce){#cloudProfilesPanel .cloud-inbox-card [data-share-id]>summary>span::before{transition:none}}
-#cloudProfilesPanel [data-share-preview]>summary{display:flex;align-items:center;gap:8px;line-height:1.4;min-height:38px;list-style:none}
-#cloudProfilesPanel [data-share-preview]>summary::-webkit-details-marker{display:none}
-#cloudProfilesPanel [data-share-preview]>summary::before{content:"";width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(-45deg);margin-left:2px;transition:transform .15s ease}
-#cloudProfilesPanel [data-share-preview][open]>summary::before{transform:rotate(45deg)}
-@media(max-width:767px){#cloudProfilesPanel [data-share-preview]>summary{min-height:44px}}
-@media(prefers-reduced-motion:reduce){#cloudProfilesPanel [data-share-preview]>summary::before{transition:none}}
-#cloudProfilesPanel .share-source-actions[hidden]{display:none}
-#cloudProfilesPanel .circle-share-status{font-size:11px;color:var(--text-muted);line-height:1.4;margin:0}
-#cloudProfilesPanel .share-route-review-note{font-size:11px;color:var(--text-muted);line-height:1.4;margin:7px 0}
-#cloudProfilesPanel .share-route-link[aria-pressed=true]{background:var(--surface-selected-bg);font-weight:650}
+:is(#cloudProfilesPanel,#directShareDialog) .cloud-inbox-card [data-import-share]{width:100%;margin:8px 0 0;min-height:42px;background:var(--surface-selected-bg);color:var(--accent-soft);font-weight:600;text-align:center}
+@media(max-width:767px){:is(#cloudProfilesPanel,#directShareDialog) [data-share-preview] summary,:is(#cloudProfilesPanel,#directShareDialog) .cloud-inbox-card [data-share-id]>summary,:is(#cloudProfilesPanel,#directShareDialog) .cloud-inbox-card [data-import-share]{min-height:44px;line-height:normal;display:flex;align-items:center}:is(#cloudProfilesPanel,#directShareDialog) [data-share-preview] summary{display:list-item;line-height:44px}}
+@media(prefers-reduced-motion:reduce){:is(#cloudProfilesPanel,#directShareDialog) .cloud-inbox-card [data-share-id]>summary>span::before{transition:none}}
+:is(#cloudProfilesPanel,#directShareDialog) [data-share-preview]>summary{display:flex;align-items:center;gap:8px;line-height:1.4;min-height:38px;list-style:none}
+:is(#cloudProfilesPanel,#directShareDialog) [data-share-preview]>summary::-webkit-details-marker{display:none}
+:is(#cloudProfilesPanel,#directShareDialog) [data-share-preview]>summary::before{content:"";width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(-45deg);margin-left:2px;transition:transform .15s ease}
+:is(#cloudProfilesPanel,#directShareDialog) [data-share-preview][open]>summary::before{transform:rotate(45deg)}
+@media(max-width:767px){:is(#cloudProfilesPanel,#directShareDialog) [data-share-preview]>summary{min-height:44px}}
+@media(prefers-reduced-motion:reduce){:is(#cloudProfilesPanel,#directShareDialog) [data-share-preview]>summary::before{transition:none}}
+:is(#cloudProfilesPanel,#directShareDialog) .share-source-actions[hidden]{display:none}
+:is(#cloudProfilesPanel,#directShareDialog) .circle-share-status{font-size:11px;color:var(--text-muted);line-height:1.4;margin:0}
+:is(#cloudProfilesPanel,#directShareDialog) .share-route-review-note{font-size:11px;color:var(--text-muted);line-height:1.4;margin:7px 0}
+:is(#cloudProfilesPanel,#directShareDialog) .share-route-link[aria-pressed=true]{background:var(--surface-selected-bg);font-weight:650}
 .mtp-share-trail{display:flex;align-items:center;padding:0 2px 6px}
 .mtp-share-trail button{min-height:38px}
 @media(pointer:coarse){.mtp-share-trail button{min-height:44px}}
 
-#cloudProfilesPanel .circle-share-pagination{display:flex;gap:6px}
-#cloudProfilesPanel .circle-share-pagination[hidden],#cloudProfilesPanel .circle-share-pagination button[hidden]{display:none}
-#cloudProfilesPanel .circle-share-pagination button{flex:1;min-height:44px;text-align:center;font-size:12px}
+:is(#cloudProfilesPanel,#directShareDialog) .circle-share-pagination{display:flex;gap:6px}
+:is(#cloudProfilesPanel,#directShareDialog) .circle-share-pagination[hidden],:is(#cloudProfilesPanel,#directShareDialog) .circle-share-pagination button[hidden]{display:none}
+:is(#cloudProfilesPanel,#directShareDialog) .circle-share-pagination button{flex:1;min-height:44px;text-align:center;font-size:12px}
+
+/* Independent private sharing dialog, with the same neutral glass material. */
+#directShareDialog{position:fixed;inset:0;margin:auto;width:min(392px,calc(100vw - 28px));max-height:min(78dvh,650px);padding:17px;border:0;border-radius:24px;background:#454545e8;color:#e3e3e3;box-shadow:inset 0 0 3px 2px #ffffff20,0 10px 36px #0005;backdrop-filter:blur(8px);overflow:auto;scrollbar-width:thin;scrollbar-color:#777 transparent;z-index:1800}
+#directShareDialog::backdrop{background:#0004}
+#directShareDialog:not([open]){display:none}
+#directShareDialog .direct-share-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}
+#directShareDialog h2{font-size:21px;line-height:1.2;font-weight:600;color:#eee}
+#directShareDialog .direct-share-close{width:40px;height:40px;min-width:40px;display:grid;place-items:center;padding:0;border-radius:999px}
+#directShareDialog [data-share-compose],#directShareDialog [data-share-inbox]{display:grid;gap:10px}
+#directShareDialog [data-share-compose][hidden],#directShareDialog [data-share-inbox][hidden],#directShareDialog [data-recipient],#directShareDialog .places-choice-trigger[data-choice-for=recipient]{display:none!important}
+#directShareDialog .share-composer{border:0;background:#ffffff08;border-radius:16px}
+#directShareDialog [data-share-preview]{border:0}
+#directShareDialog .direct-share-label{font-size:12px;color:#cfcfcf;font-weight:550;margin:1px 3px 0}
+#directShareDialog .direct-share-friends{display:grid;gap:6px;max-height:220px;overflow:auto;scrollbar-width:thin;scrollbar-color:#777 transparent;padding:2px}
+#directShareDialog .direct-share-friend{display:flex;gap:8px;align-items:center;justify-content:space-between;min-height:48px;padding:8px 15px;border-radius:999px;color:#eee;background:#ffffff0c;border:0;box-shadow:inset 0 0 2.25px 1.5px #ffffff19,inset 1px 1px 3px 1px #ffffff1c}
+#directShareDialog .direct-share-friend[aria-pressed=true]{background:#ffffff24}
+#directShareDialog .direct-share-friend>span:first-child{display:grid;gap:1px;min-width:0}
+#directShareDialog .direct-share-friend strong{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+#directShareDialog .direct-share-friend small{font-size:11px;color:#c9c9c9}
+#directShareDialog .friend-selection-mark{flex:none;width:18px;height:18px;display:grid;place-items:center;border-radius:50%;background:#ffffff12;box-shadow:inset 0 0 2px 1px #ffffff24}
+#directShareDialog .direct-share-friend[aria-pressed=true] .friend-selection-mark{background:#d9d9d9;color:#333}
+#directShareDialog .direct-share-friend[aria-pressed=true] .friend-selection-mark::before{content:"✓"}
+#directShareDialog button{border-radius:999px;border:0}
+#directShareDialog [data-send]{min-height:44px;text-align:center;background:#d4d4d4;color:#252525;box-shadow:inset 0 0 3px 2px #ffffff38}
+#directShareDialog .direct-share-status:empty{display:none}
+#directShareDialog [data-share-inbox] .share-review-place{border:0}
+#directShareDialog [data-share-preview-list]{scrollbar-width:thin;scrollbar-color:#777 transparent}

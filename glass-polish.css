@@ -569,3 +569,50 @@ body[data-glass-keyboard] #addSpotForm :is(#spotNotesInput,#spotTagsInput):focus
   max-height:min(82dvh,calc(100dvh - var(--ui-top) - 62px - var(--ui-bottom)))!important;
  }
 }
+/* Saved Places: actual controls form a pill family. Content cards, list rows
+   and photo grid tiles retain their existing shape and density. */
+#bucketListSidebar :is(button,select):not(.saved-discovery-row):not(.saved-collection-toggle):not(.saved-folder-toggle){
+ border-radius:999px!important;
+}
+#bucketListSidebar #savedToolbar :is(.saved-destinations,.saved-toolbar-search){
+ border-radius:999px!important;
+}
+/* The choice menu is portaled to body; affect only the active library choice. */
+body:has(#bucketListSidebar .places-choice-trigger[aria-expanded=true]) #placesChoiceMenu button{
+ border-radius:999px!important;
+}
+/* A country card has its own continuous optical rim. Its two separately
+   accessible controls must not draw another clipped border at either end.
+   Give the count/chevron a complete inset pill and keep the country name
+   as a quiet primary hit area; the selected count is a soft solid tint. */
+#bucketListContainer .country-library-main{
+ gap:6px;padding:3px 7px;
+}
+#bucketListContainer .country-library-main>button:first-child{
+ padding-inline:6px;background:transparent!important;box-shadow:none!important;border:0!important;
+}
+#bucketListContainer .country-library-expand{
+ flex:0 0 auto;align-self:center;margin:0;min-width:0;
+ padding-inline:11px;border:0!important;box-shadow:none!important;
+ background-color:rgba(255,255,255,.055)!important;
+}
+#bucketListContainer .country-library-expand[aria-expanded=true]{
+ background-color:rgba(255,255,255,.145)!important;color:#f2f2f2;
+}
+#bucketListContainer .country-library-main button:focus-visible{
+ outline-offset:-3px!important;
+}
+#bucketListContainer .country-library-status{border-radius:999px}
+@media(hover:hover) and (pointer:fine){
+ #bucketListContainer .country-library-main>button:first-child:hover{background:transparent!important}
+ #bucketListContainer .country-library-expand:hover{background-color:rgba(255,255,255,.12)!important}
+ #bucketListContainer .country-library-expand[aria-expanded=true]:hover{background-color:rgba(255,255,255,.18)!important}
+}
+/* Preserve space for country selection marks inside the shared card rim. */
+#bucketListContainer.library-selecting .country-library-main>button[data-sidebar-open-country][aria-pressed]{padding-left:31px}
+body:not(.solid-mode) #directShareDialog{
+ background-color:var(--surface-bg)!important;background-image:var(--frost-panel-highlight)!important;
+ border:0!important;box-shadow:var(--frost-panel-shadow)!important;backdrop-filter:var(--surface-blur)!important;
+}
+body:not(.solid-mode) #directShareDialog .glass-btn{box-shadow:var(--inner-glass-edge)!important;border:0!important}
+body.solid-mode #directShareDialog{background:#333;backdrop-filter:none}

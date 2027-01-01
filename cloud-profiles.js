@@ -42,8 +42,9 @@
       const msg=panel.querySelector('[data-status]');
       const login=panel.querySelector('[data-login]');
       const account=panel.querySelector('[data-account]');
-      const recipient=panel.querySelector('[data-recipient]');
-      const inbox=panel.querySelector('[data-inbox]');
+      const sharePanel=document.getElementById('directShareDialog');
+      const recipient=sharePanel.querySelector('[data-recipient]');
+      const inbox=sharePanel.querySelector('[data-inbox]');
       let client=null, user=null, revision=0, epoch=0, pending=null, timer=null, busy=false, conflict=false;
       let legacy=null, base=null, photoRefs=new Map(), inboxSignature=null, inboxLoading=null, requestsSignature=null,requestsGeneration=0;
       const importingShares=new Set();
@@ -69,7 +70,7 @@
         try{return await load;}finally{if(peopleLoad===load)peopleLoad=null;}
       }
       let pendingSession=null, requestMode=false, deferredRemoteRevision=null;
-      const setStatus = text => {msg.textContent=text;};
+      const setStatus = text => {msg.textContent=text;if(sharePanel.open)sharePanel.querySelector('[data-direct-status]').textContent=text;};
       const planningMount=panel.querySelector('[data-planning-sync]');
       let planningEnabled=false,planningSync=null,planningState=[],planningChoice=null,planningPreference=null,planningLegacySections=new Set(),planningMigrationOwner=null;
       function consentKey(owner){return 'placesplus.planning-sync-consent.v1.'+owner;}
@@ -386,10 +387,10 @@
         if(epoch!==sessionEpoch||user?.id!==owner||page!==circleCursor)return;
         const last=Array.isArray(newShares)&&newShares.length===10?newShares.at(-1):null;
         circleNext=last&&typeof last.id==='string'&&typeof last.created_at==='string'?{id:last.id,created_at:last.created_at}:null;
-        const pagination=panel.querySelector('[data-circle-pagination]');
+        const pagination=sharePanel.querySelector('[data-circle-pagination]');
         if(pagination)pagination.hidden=!circleEnabled()||(!circleCursor&&!circleNext);
-        const older=panel.querySelector('[data-circle-older]');if(older)older.hidden=!circleNext;
-        const latest=panel.querySelector('[data-circle-latest]');if(latest)latest.hidden=!circleCursor;
+        const older=sharePanel.querySelector('[data-circle-older]');if(older)older.hidden=!circleNext;
+        const latest=sharePanel.querySelector('[data-circle-latest]');if(latest)latest.hidden=!circleCursor;
         const legacyRows=unwrap(shares)||[];
         const existing=hooks.current();
         const categoryFor=value=>{
@@ -408,7 +409,7 @@
         if(importingShares.size)return;
         inboxSignature=signature;
         const previouslyOpen=new Set([...inbox.querySelectorAll('details[open][data-share-id]')].map(el=>el.dataset.shareId));
-        const countBadge=panel.querySelector('[data-inbox-count]');if(countBadge)countBadge.textContent=String(rows.length);const tabCount=panel.querySelector('[data-inbox-tab-count]');if(tabCount){tabCount.hidden=!rows.length;tabCount.textContent=String(rows.length);}
+        const countBadge=sharePanel.querySelector('[data-inbox-count]');if(countBadge)countBadge.textContent=String(rows.length);const tabCount=panel.querySelector('[data-inbox-tab-count]');if(tabCount){tabCount.hidden=!rows.length;tabCount.textContent=String(rows.length);}
         inbox.replaceChildren();
         if(!rows.length){inbox.textContent='No shared places yet.';return;}
         for(const {row,payload,review,sender} of reviews){
@@ -594,7 +595,7 @@
         const remote=await readRemote(sessionUser.id);
         const restored=await hydrate(remote?.data||empty());
         legacy=clone(hooks.current());
-        user=sessionUser;epoch++;shareSource=null;sendingShare=false;resetFriendState();deferredRemoteRevision=null;inboxSignature=null;inboxLoading=null;requestsSignature=null;importingShares.clear();revision=Number(remote?.revision||0);base=remote?.data||empty();
+        user=sessionUser;epoch++;if(sharePanel.open)sharePanel.close();shareSource=null;sendingShare=false;resetFriendState();deferredRemoteRevision=null;inboxSignature=null;inboxLoading=null;requestsSignature=null;importingShares.clear();revision=Number(remote?.revision||0);base=remote?.data||empty();
         try{
           preparePlanningPreference();
           hooks.mode(true);
@@ -647,10 +648,7 @@
         changed(data){if(!user)return false;pending=clone(data);const backedUp=keepDraft();if(!conflict)schedule();updateShareSource();return backedUp;},
         async openSharing(){
           if(!user)return false;
-          hooks.openSettings();
-          showAccountSection('sharing');updateShareSource();refreshPeople().catch(()=>{});refreshInbox().catch(()=>{});
-          panel.scrollIntoView({block:'start',behavior:'smooth'});
-          return true;
+          showDirectShare('inbox');refreshInbox().catch(fail);return true;
         },
         async openShareRefs(refs,title){
           if(!user||sendingShare)return false;
@@ -658,8 +656,8 @@
           const selected=[...new Map((refs||[]).filter(ref=>available.has(sharing.key(ref))).map(ref=>[sharing.key(ref),{country:ref.country,spotId:ref.spotId}])).values()];
           if(!selected.length){setStatus('Select places to share first.');return false;}
           shareSource={owner:user.id,kind:'points',refs:selected,label:String(title||'Selected places').slice(0,160)};
-          panel.querySelector('[data-share-title]').value=shareSource.label==='Selected places'?'':shareSource.label;
-          return controller.openSharing();
+          sharePanel.querySelector('[data-share-title]').value=shareSource.label==='Selected places'?'':shareSource.label;
+          showDirectShare('compose');refreshPeople().catch(fail);return true;
         },
         async openShareRoute(trip,kind='trip'){
           if(!user||sendingShare||!circleEnabled()||!['trip','trail'].includes(kind))return false;
@@ -668,8 +666,8 @@
           const refs=current?.places,legs=current?.legs||[];
           if(!circle.buildSnapshot(hooks.current(),refs,{kind,legs,routes:window.PlacesTripRoutes,categoryLabel:categoryName})){setStatus('All route stops need valid saved locations.');return false;}
           shareSource={owner:user.id,kind,refs:clone(refs),legs:clone(legs),label:String(current.name|| (kind==='trail'?'Trail':'Trip')).slice(0,160)};
-          panel.querySelector('[data-share-title]').value=shareSource.label;
-          return controller.openSharing();
+          sharePanel.querySelector('[data-share-title]').value=shareSource.label;
+          showDirectShare('compose');refreshPeople().catch(fail);return true;
         },
         async openShare(payload,title){
           // Existing country/collection/single-place actions use the same reference-based flow.
@@ -724,11 +722,37 @@
         if(!circleEnabled()||!user||shareSource?.owner!==user.id)return null;
         return circle.buildSnapshot(hooks.current(),shareSource.refs,{kind:shareSource.kind,legs:shareSource.legs||[],routes:window.PlacesTripRoutes,categoryLabel:categoryName});
       }
+      function showDirectShare(mode){
+        sharePanel.querySelector('[data-share-compose]').hidden=mode!=='compose';
+        sharePanel.querySelector('[data-share-inbox]').hidden=mode!=='inbox';
+        sharePanel.querySelector('#directShareHeading').textContent=mode==='compose'?'Share '+(shareSource?.kind==='trip'?'trip':shareSource?.kind==='trail'?'trail':'places'):'Shared with you';
+        sharePanel.querySelector('[data-direct-status]').textContent='';
+        if(mode==='compose'){recipient.value='';updateShareSource();}
+        if(!sharePanel.open)sharePanel.showModal();
+      }
+      function closeDirectShare(){if(!sendingShare&&sharePanel.open)sharePanel.close();}
+      sharePanel.querySelector('[data-close-share]').addEventListener('click',closeDirectShare);
+      sharePanel.addEventListener('cancel',event=>{event.preventDefault();closeDirectShare();});
+      function renderFriendChoices(){
+        const mount=sharePanel.querySelector('[data-friend-options]');
+        const sig=JSON.stringify(friends.map(p=>[p.user_id,p.username,p.display_name]));
+        if(mount.dataset.signature!==sig){
+          mount.dataset.signature=sig;mount.replaceChildren();
+          for(const person of friends){
+            const b=document.createElement('button');b.type='button';b.className='glass-btn direct-share-friend';b.dataset.friendId=person.user_id;
+            const identity=document.createElement('span'),name=document.createElement('strong'),handle=document.createElement('small'),mark=document.createElement('span');
+            name.textContent=person.display_name||person.username;handle.textContent='@'+person.username;identity.append(name,handle);mark.className='friend-selection-mark';mark.setAttribute('aria-hidden','true');b.append(identity,mark);
+            b.addEventListener('click',()=>{if(!sendingShare&&friendReady&&friends.some(f=>f.user_id===person.user_id)){recipient.value=person.user_id;updateShareSource();}});
+            mount.append(b);
+          }
+        }
+        for(const b of mount.querySelectorAll('button')){b.disabled=sendingShare||!friendReady;b.setAttribute('aria-pressed',String(b.dataset.friendId===recipient.value));}
+      }
       function updateShareSource(){
         const payload=sourcePayload(),entries=sharing.entries(payload),count=entries.length,kind=shareSource?.kind||'points',route=kind!=='points',snapshot=sourceSnapshot();
-        panel.querySelector('[data-share-source]').textContent=count?(shareSource?.label==='Selected places'&&count===1?entries[0].spot.name:shareSource?.label||'Places selected'):'No places selected';
-        const detail=panel.querySelector('[data-share-count]');if(detail){detail.hidden=!count;detail.textContent=count+' '+(count===1?'place':'places')+' · '+(route?kind:'private share');}
-        const preview=panel.querySelector('[data-share-preview]'),list=panel.querySelector('[data-share-preview-list]'),previewDetail=panel.querySelector('[data-share-preview-detail]');
+        sharePanel.querySelector('[data-share-source]').textContent=count?(shareSource?.label==='Selected places'&&count===1?entries[0].spot.name:shareSource?.label||'Places selected'):'No places selected';
+        const detail=sharePanel.querySelector('[data-share-count]');if(detail){detail.hidden=!count;detail.textContent=count+' '+(count===1?'place':'places')+' · '+(route?kind:'private share');}
+        const preview=sharePanel.querySelector('[data-share-preview]'),list=sharePanel.querySelector('[data-share-preview-list]'),previewDetail=sharePanel.querySelector('[data-share-preview-detail]');
         if(preview&&list&&previewDetail){
           preview.hidden=!count;if(!count)preview.open=false;
           const reviewRows=route&&snapshot?snapshot.points.map((p,i)=>({country:p.country,spot:p,leg:snapshot.route.legs[i]})):entries;
@@ -743,23 +767,13 @@
           previewDetail.textContent=route?'Includes route locations and transport. No notes, photos or dates.':'Names, categories and locations only. No notes or photos.';
           previewDetail.hidden=!count;
         }
-        const reset=panel.querySelector('[data-share-reset]');if(reset){reset.hidden=!shareSource;reset.disabled=sendingShare;}
-        if(user){recipient.disabled=sendingShare||!friendReady||recipient.options.length<2;const title=panel.querySelector('[data-share-title]');title.disabled=sendingShare;title.placeholder=count===1?entries[0].spot.name.slice(0,160):'Shared places';}
-        const total=sharing.allRefs(hooks.current()).length;
-        const all=panel.querySelector('[data-share-all]');if(all){all.disabled=sendingShare||!user||!total||!circleEnabled();all.setAttribute('aria-pressed',String(!route&&count>0&&count===total));}
-        const select=panel.querySelector('[data-share-select]');if(select){select.disabled=sendingShare||!user||!total||!circleEnabled();select.textContent=count?'Change selection':'Choose places';}
-        const actions=panel.querySelector('.share-source-actions');if(actions)actions.hidden=route;
-        const note=panel.querySelector('[data-circle-share-status]');if(note){
-          note.textContent=!circleEnabled()?'New sharing requires Private Circle. Existing shares are still available.':!friendReady?'Friend sharing is unavailable. Existing shares are still available.':!friends.length?'Add and accept friends before sharing.':count&&!snapshot?'Every selected place needs valid coordinates and a name. Review your selection.':'Only accepted friends can receive new shares.';
+        if(user){recipient.disabled=sendingShare||!friendReady||recipient.options.length<2;sharePanel.querySelector('[data-share-title]').disabled=sendingShare;}
+        const note=sharePanel.querySelector('[data-circle-share-status]');if(note){
+          note.textContent=!circleEnabled()?'New sharing requires Private Circle. Existing shares are still available.':!friendReady?'Friend sharing is unavailable. Existing shares are still available.':!friends.length?'Add and accept friends before sharing.':count&&!snapshot?'Every selected place needs valid coordinates and a name. Review your selection.':route?'Includes route locations and transport. No notes or photos.':'Only names, categories and locations are shared.';
         }
-        panel.querySelector('[data-send]').disabled=sendingShare||!circleEnabled()||!friendReady||!friends.some(p=>p.user_id===recipient.value)||!snapshot;
+        renderFriendChoices();sharePanel.querySelector('[data-close-share]').disabled=sendingShare;
+        sharePanel.querySelector('[data-send]').disabled=sendingShare||!circleEnabled()||!friendReady||!friends.some(p=>p.user_id===recipient.value)||!snapshot;
       }
-      panel.querySelector('[data-share-reset]')?.addEventListener('click',()=>{if(sendingShare)return;shareSource=null;panel.querySelector('[data-share-title]').value='';updateShareSource();});
-      panel.querySelector('[data-share-select]')?.addEventListener('click',()=>{if(!user||sendingShare)return;window.PlacesSavedLibrarySelection?.beginSelection(shareSource?.owner===user.id?shareSource.refs:[]);});
-      panel.querySelector('[data-share-all]')?.addEventListener('click',()=>{
-        if(!user||sendingShare)return;
-        controller.openShareRefs(sharing.allRefs(hooks.current()),'All saved places');
-      });
       recipient.addEventListener('change',updateShareSource);
       async function requestId(owner,body){
         if(!crypto?.randomUUID||!crypto?.subtle)throw Error('Secure sharing is unavailable in this browser.');
@@ -771,13 +785,13 @@
         try{sessionStorage.setItem(key,JSON.stringify({fingerprint,id}));}catch{}
         return {id,key};
       }
-      panel.querySelector('[data-send]').addEventListener('click',async()=>{
+      sharePanel.querySelector('[data-send]').addEventListener('click',async()=>{
         if(!user||!circleEnabled()||!friendReady||!friends.some(p=>p.user_id===recipient.value)||sendingShare)return;
         const snapshot=sourceSnapshot(),kind=shareSource?.kind||'points';
         if(!snapshot)return;
         const owner=user.id,sessionEpoch=epoch,recipientId=recipient.value,source=shareSource,count=snapshot.points.length;
         const guard=()=>epoch===sessionEpoch&&user?.id===owner&&shareSource===source;
-        const title=panel.querySelector('[data-share-title]').value.trim()||(count===1?snapshot.points[0].name.slice(0,160):'Shared places');
+        const title=sharePanel.querySelector('[data-share-title]').value.trim()||(count===1?snapshot.points[0].name.slice(0,160):'Shared places');
         if(Array.from(title).length>160||/[\x00-\x1f\x7f-\x9f]/.test(title)){setStatus('Choose a share title up to 160 characters.');return;}
         sendingShare=true;updateShareSource();
         try{
@@ -788,8 +802,8 @@
           if(!guard())return;
           if(typeof result!=='string'||!result)throw Error('Could not confirm the share. Retry safely.');
           try{sessionStorage.removeItem(retry.key);}catch{}
-          shareSource=null;panel.querySelector('[data-share-title]').value='';
-          setStatus('Shared privately.');
+          shareSource=null;sharePanel.querySelector('[data-share-title]').value='';
+          setStatus('Shared privately.');hooks.notify?.('Shared privately.');window.PlacesSavedLibrarySelection?.clear();sharePanel.close();
         }catch(e){if(guard()){fail(e);refreshPeople().catch(()=>{});}}finally{
           if(epoch===sessionEpoch&&user?.id===owner){sendingShare=false;updateShareSource();}
         }
@@ -804,9 +818,9 @@
         }catch(error){if(e===epoch&&user?.id===owner)fail(error);}
         finally{if(e===epoch&&user?.id===owner)circlePaging=false;}
       }
-      panel.querySelector('[data-circle-older]')?.addEventListener('click',()=>{if(circleNext)changeCirclePage(circleNext);});
-      panel.querySelector('[data-circle-latest]')?.addEventListener('click',()=>changeCirclePage(null));
-      panel.querySelector('[data-refresh]').addEventListener('click',()=>Promise.all([refreshPeople(),refreshInbox(),refreshRemote()]).catch(fail));
+      sharePanel.querySelector('[data-circle-older]')?.addEventListener('click',()=>{if(circleNext)changeCirclePage(circleNext);});
+      sharePanel.querySelector('[data-circle-latest]')?.addEventListener('click',()=>changeCirclePage(null));
+      sharePanel.querySelector('[data-refresh]').addEventListener('click',()=>Promise.all([refreshPeople(),refreshInbox(),refreshRemote()]).catch(fail));
       panel.querySelector('[data-logout]').addEventListener('click',async()=>{
         if(!user)return;
         if(hooks.hasDraft?.()){setStatus('Save or cancel your current place draft before signing out.');return;}
@@ -816,9 +830,9 @@
         if(pending){setStatus('Unsynced edits remain. Export JSON before signing out.');return;}
         try{
           const owner=user.id;unwrap(await client.auth.signOut());
-          hooks.clearReloadDraft?.(owner);planningEnabled=false;planningSync?.stop();planningChoice=null;planningState=[];planningPreference=null;planningLegacySections.clear();planningMigrationOwner=null;epoch++;clearTimeout(timer);user=null;deferredRemoteRevision=null;inboxSignature=null;inboxLoading=null;requestsSignature=null;importingShares.clear();photoRefs.clear();
+          hooks.clearReloadDraft?.(owner);planningEnabled=false;planningSync?.stop();planningChoice=null;planningState=[];planningPreference=null;planningLegacySections.clear();planningMigrationOwner=null;epoch++;clearTimeout(timer);user=null;if(sharePanel.open)sharePanel.close();deferredRemoteRevision=null;inboxSignature=null;inboxLoading=null;requestsSignature=null;importingShares.clear();photoRefs.clear();
           hooks.mode(false);hooks.replace(legacy||empty());legacy=null;
-          login.hidden=false;panel.querySelector('[data-account-heading]').textContent='Sign in';account.hidden=true;inbox.replaceChildren();canReviewAccounts=false;panel.querySelector('[data-account-tab="admin"]').hidden=true;showAccountSection('identity');shareSource=null;sendingShare=false;resetFriendState();recipient.replaceChildren();panel.querySelector('[data-share-title]').value='';updateShareSource();
+          login.hidden=false;panel.querySelector('[data-account-heading]').textContent='Sign in';account.hidden=true;inbox.replaceChildren();canReviewAccounts=false;panel.querySelector('[data-account-tab="admin"]').hidden=true;showAccountSection('identity');shareSource=null;sendingShare=false;resetFriendState();recipient.replaceChildren();sharePanel.querySelector('[data-share-title]').value='';updateShareSource();
           setStatus('Signed out. Local map restored.');
         }catch(e){fail(e);}
       });
