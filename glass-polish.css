@@ -398,3 +398,78 @@ body:not(.solid-mode) .place-pin-silhouette path.place-pin-bevel{
 }
 body.solid-mode .place-pin-silhouette path.place-pin-bevel{display:none}
 body:not(.solid-mode) .custom-cluster-badge.place-cluster{color:#d9d9d9}
+
+/* All existing inner surfaces share the same continuous reflection. Preserve
+   their own gradients and shadows, native widgets and keyboard focus ring. */
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ body:not(.solid-mode) [data-glass-light="field"]{
+  background-image:radial-gradient(ellipse var(--glass-ellipse-x) var(--glass-ellipse-y) at var(--glass-pointer-x) var(--glass-pointer-y),rgba(255,255,255,var(--glass-face-alpha)) 0%,rgba(255,255,255,calc(var(--glass-face-alpha)*.38)) 55%,transparent 100%),var(--glass-original-image,linear-gradient(transparent,transparent))!important;
+  box-shadow:inset var(--glass-light-x,0px) var(--glass-light-y,1px) 3px 0 rgba(255,255,255,var(--glass-light-alpha,.07)),var(--glass-field-shadow,0 0 0 transparent)!important;
+ }
+}
+/* The photo chooser keeps scrolling; only its system scrollbar is replaced
+   by a compact, neutral, rounded thumb matching the app. */
+#photoSuggestionGrid{scrollbar-width:auto;scrollbar-color:auto}
+#photoSuggestionGrid::-webkit-scrollbar{width:7px}
+#photoSuggestionGrid::-webkit-scrollbar-track{background:transparent}
+#photoSuggestionGrid::-webkit-scrollbar-thumb{background:#707070;background-clip:padding-box;border-radius:999px;border:1px solid transparent}
+#photoSuggestionGrid::-webkit-scrollbar-thumb:hover{background:#919191;background-clip:padding-box}
+#photoSuggestionGrid::-webkit-scrollbar-corner{background:transparent}
+@supports not selector(::-webkit-scrollbar){
+ #photoSuggestionGrid{scrollbar-width:thin;scrollbar-color:#707070 transparent}
+}
+
+
+/* Photo sources are a compact three-way row; the inline web action occupies
+   exactly one slot and changes from search to Add only when an address exists. */
+#addSpotForm .add-photo-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#addSpotForm .add-photo-actions>:is(button,label){min-height:42px;height:42px;min-width:0;padding:6px 4px;gap:5px;justify-content:center;white-space:nowrap;border-radius:12px!important}
+#addSpotForm .add-photo-actions>:is(button,label) i{flex:none;font-size:12px}
+#addPhotoLinkRow .photo-link-input-row{grid-template-columns:minmax(0,1fr) 112px;gap:6px;align-items:stretch}
+#addPhotoLinkRow .photo-link-action{position:relative;min-width:0;display:grid}
+#addPhotoLinkRow :is(#photoGoogleSearch,#addSpotPhotoUrlBtn){
+ grid-area:1/1;inline-size:100%;min-width:0;min-height:40px;
+ padding:6px 8px;display:inline-flex;gap:5px;justify-content:center;align-items:center;
+ border:0!important;border-radius:12px!important;background-color:rgba(255,255,255,.065)!important;color:#dedede!important;
+ font-size:11px;font-weight:550;line-height:1.25;text-decoration:none!important;white-space:nowrap;
+}
+#addPhotoLinkRow :is(#photoGoogleSearch,#addSpotPhotoUrlBtn)[hidden]{display:none!important}
+#addPhotoLinkRow #photoGoogleSearch i{font-size:10px;line-height:1}
+#addPhotoLinkRow #spotPhotoInput{min-width:0;min-height:40px}
+@media(prefers-reduced-motion:no-preference){
+ #addPhotoLinkRow :is(#photoGoogleSearch,#addSpotPhotoUrlBtn):not([hidden]){animation:photo-action-in 150ms ease-out both}
+ @keyframes photo-action-in{from{opacity:.55;transform:translateY(1px)}to{opacity:1;transform:none}}
+}
+@media(pointer:coarse){#addPhotoLinkRow :is(#photoGoogleSearch,#addSpotPhotoUrlBtn,#spotPhotoInput){min-height:44px}}
+/* Remove raw separators; spacing defines the sections instead. */
+#tabPanelAddSpot :is(.add-photo-section,#photoSuggestionPicker,.place-content-tags,.place-advanced,.place-organize,.add-details){border-top:0!important}
+#tabPanelAddSpot :is(.add-photo-section,.place-content-section,.place-advanced,.place-organize){margin-top:7px}
+#tabPanelAddSpot #photoSuggestionPicker{padding-top:9px}
+#tabPanelAddSpot .add-location-source{grid-template-columns:minmax(0,1fr)}
+#tabPanelAddSpot #pickCoordsOnMapBtn{display:none!important}
+#addSpotForm .place-flag-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:1px 0 5px}
+#addSpotForm .place-flag-row .add-star{min-height:36px;width:100%;padding:6px 9px;font-size:12px;justify-content:center}
+/* Every action surface adopts the existing glass material without changing
+   dimensions or replacing semantic selected/disabled/destructive colors. */
+body:not(.solid-mode) :where(#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer,#worldProgressModal,#mapToolsHub,#mapToolsPanel,#placesChoiceMenu,.saved-view-menu,#mainNavigationMenu,#quickPinPopover,#worldMap .leaflet-popup-content-wrapper) :where(button,a.glass-btn,label.glass-btn,summary[role=button]){
+ box-shadow:inset 0 0 2.25px 1.5px rgba(255,255,255,.085),inset 1px 1px 3px 1px rgba(255,255,255,.105);
+}
+body:not(.solid-mode) :is(#autoFetchSpotPhotosBtn,#togglePhotoLinkBtn,#addSpotPhotoUrlBtn,#photoGoogleSearch,#spotStarredToggleBtn,#spotVisitedToggleBtn,#resolveMapsLinkBtn),body:not(.solid-mode) #addSpotForm .add-upload{
+ box-shadow:inset 0 0 2.25px 1.5px rgba(255,255,255,.09),inset 1px 1px 3px 1px rgba(255,255,255,.12)!important;
+}
+body:not([data-glass-keyboard]) :is(#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer,#worldProgressModal,#mapToolsHub,#mapToolsPanel) :is(input,textarea,select):focus{
+ outline:none!important;box-shadow:inset 0 0 3px 1px rgba(255,255,255,.10)!important;
+}
+body[data-glass-keyboard] :is(#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer,#worldProgressModal,#mapToolsHub,#mapToolsPanel) :is(input,textarea,select):focus-visible{
+ outline:2px solid #d0d0d0!important;outline-offset:-3px!important;
+}
+/* Match the earlier component focus selectors in specificity; pointer focus
+   must not inherit a separate bright outline from :focus-visible. */
+body:not([data-glass-keyboard]) :is(#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer,#worldProgressModal,#mapToolsHub,#mapToolsPanel) :is(.glass-input,.add-field,input,textarea,select):focus,
+body:not([data-glass-keyboard]) #addSpotForm :is(#spotPhotoInput,.place-content-card .add-field):focus{
+ outline:none!important;box-shadow:inset 0 0 3px 1px rgba(255,255,255,.10)!important;
+}
+body:not(.solid-mode) #spotPhotoPreviewStrip .spot-photo-empty{
+ border:0!important;box-shadow:inset 0 0 2.25px 1.5px rgba(255,255,255,.10),inset 1px 1px 3px 1px rgba(255,255,255,.10);
+}
+body:not(.solid-mode) #spotPhotoPreviewStrip .spot-photo-empty:focus-visible{outline:2px solid #d0d0d0;outline-offset:-3px}

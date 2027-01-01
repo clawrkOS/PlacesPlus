@@ -1406,7 +1406,7 @@
                         <button id="resolveMapsLinkBtn" type="button" title="Search or import Maps link" aria-label="Search or import Maps link"><svg id="mapsLinkArrowIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><i id="mapsLinkSpinner" class="hidden fa-solid fa-circle-notch fa-spin"></i></button>
                     </div>
                     <p id="mapsLinkHelperMsg" class="hidden add-helper" role="status"></p>
-                    <button id="pickCoordsOnMapBtn" type="button" title="Pick on map" aria-label="Pick on map" class="glass-btn add-map-pick"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="7"/></svg><span class="sr-only">Pick on map</span></button>
+                    <button id="pickCoordsOnMapBtn" hidden type="button" title="Pick on map" aria-label="Pick on map" class="glass-btn add-map-pick"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="7"/></svg><span class="sr-only">Pick on map</span></button>
                     <div id="addPlaceSearchResults" class="add-place-search-results" hidden aria-label="Matching places"></div>
                 </div>
                 <form id="addSpotForm" class="add-location-form">
@@ -1414,12 +1414,11 @@
                     <input type="hidden" id="spotMapsUrlInput" value="" />
                     <label class="add-field-label" for="spotNameInput">Place name</label>
                     <input id="spotNameInput" type="text" autocomplete="off" enterkeyhint="done" required placeholder="Name this place" class="glass-input add-field" />
-                    <div class="category-header-row"><div class="add-field-label">Category</div>
                     <div class="place-flag-row" aria-label="Place status">
                         <button id="spotStarredToggleBtn" type="button" aria-pressed="false" class="glass-btn add-star"><span aria-hidden="true">★</span><span>Must-visit</span></button>
                         <button id="spotVisitedToggleBtn" type="button" aria-pressed="false" class="glass-btn add-star"><i class="fa-solid fa-check" aria-hidden="true"></i><span>Visited</span></button>
                     </div>
-                    </div>
+                    <div class="category-header-row"><div class="add-field-label">Category</div></div>
                     <div class="category-compact-row category-picker-full">
                     <button type="button" id="categoryPickerBtn" class="glass-btn category-picker-trigger" aria-controls="categoryPicker" aria-expanded="false"><span id="categorySelectedLabel"><span class="category-ui-glyph" aria-hidden="true"><i class="fa-solid fa-landmark"></i></span><span>Sights</span></span><span aria-hidden="true"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></span></button>
                     </div>
@@ -1450,7 +1449,7 @@
                             <label title="Upload Photo" class="glass-btn add-upload"><i class="fa-solid fa-arrow-up-from-bracket"></i> Upload<input id="spotPhotoFileInput" type="file" accept="image/*" multiple class="hidden"/></label>
                             <button type="button" id="togglePhotoLinkBtn" class="glass-btn" aria-controls="addPhotoLinkRow" aria-expanded="false"><i class="fa-solid fa-link"></i> Web photo</button>
                         </div>
-                        <div id="addPhotoLinkRow" class="add-photo-link" hidden><a id="photoGoogleSearch" class="glass-btn photo-google-search" target="_blank" rel="noopener noreferrer" hidden>Search Google Images <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a><div class="photo-link-input-row"><input id="spotPhotoInput" type="text" aria-label="Image URL" placeholder="Paste image address" autocomplete="off" class="glass-input add-field"/><button id="addSpotPhotoUrlBtn" type="button" title="Add Image URL" class="glass-btn">Add</button></div><p id="photoLinkStatus" class="add-helper" role="status"></p></div>
+                        <div id="addPhotoLinkRow" class="add-photo-link" hidden><div class="photo-link-input-row"><input id="spotPhotoInput" type="text" aria-label="Image URL" placeholder="Paste image address" autocomplete="off" class="glass-input add-field"/><div class="photo-link-action"><a id="photoGoogleSearch" class="glass-btn photo-google-search" target="_blank" rel="noopener noreferrer" aria-label="Search Google Images" title="Search Google Images" hidden>Google Images <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a><button id="addSpotPhotoUrlBtn" type="button" title="Add Image URL" class="glass-btn">Add</button></div></div><p id="photoLinkStatus" class="add-helper" role="status"></p></div>
                         <p id="photoLookupStatus" role="status" class="add-helper"></p>
                         <section id="photoSuggestionPicker" hidden aria-label="Photo suggestions"><div class="photo-suggestion-heading"><span>Choose photos</span><span id="photoSuggestionCount" role="status">0 selected</span></div><p class="add-helper">Check the location before adding. Suggestions are not verified.</p><div id="photoSuggestionGrid"></div><button type="button" id="morePhotoSuggestionsBtn" class="glass-btn" hidden>Show more</button><div class="photo-suggestion-actions"><button type="button" id="closePhotoSuggestionsBtn" class="glass-btn">Cancel</button><button type="button" id="addPhotoSuggestionsBtn" class="glass-btn" disabled>Add selected</button></div></section>
                     </section>
@@ -4077,7 +4076,10 @@
             const photoGoogleSearch=document.getElementById('photoGoogleSearch'),photoLinkStatus=document.getElementById('photoLinkStatus');
             function updateGooglePhotoLink(){
                 const name=document.getElementById('spotNameInput').value.trim(),country=!isDraftCountryName(activeInspectorCountry)?activeInspectorCountry:'';
-                photoGoogleSearch.hidden=!name;
+                const hasAddress=Boolean(spotPhotoInputEl.value.trim());
+                photoGoogleSearch.hidden=!name||hasAddress;
+                addSpotPhotoUrlBtn.hidden=Boolean(name&&!hasAddress);
+                if(!photoWorkBusy())addSpotPhotoUrlBtn.disabled=!hasAddress;
                 if(name)photoGoogleSearch.href='https://www.google.com/search?'+new URLSearchParams({tbm:'isch',q:[name,country].filter(Boolean).join(' ')});
                 else photoGoogleSearch.removeAttribute('href');
             }
@@ -4101,7 +4103,7 @@
             const newPhotoWork=()=>({owner:approvedUserId(),context:photoDraftContext()});
             const photoWorkCurrent=work=>work&&work===photoWork&&work.owner&&approvedUserId()===work.owner&&photoDraftContext()===work.context&&currentInspectorTab==='add';
             function photoWorkBusy(){return photoWorkCurrent(photoWork);}
-            function finishPhotoWork(work){if(photoWork===work){photoWork=null;spotPhotoFileInputEl.disabled=false;addSpotPhotoUrlBtn.disabled=false;}}
+            function finishPhotoWork(work){if(photoWork===work){photoWork=null;spotPhotoFileInputEl.disabled=false;addSpotPhotoUrlBtn.disabled=false;updateGooglePhotoLink();}}
             function startPhotoWork(){if(photoWorkBusy())return null;const work=newPhotoWork();if(!work.owner)return null;photoWork=work;spotPhotoFileInputEl.disabled=true;addSpotPhotoUrlBtn.disabled=true;return work;}
             async function tryAddSpotPhotoUrlFromInput() {
                 const val=spotPhotoInputEl.value.trim();
@@ -4141,7 +4143,7 @@
                 if(img){e.preventDefault();const file=img.getAsFile();if(file)preparePhotoFiles([file]);}
                 // Plain text is pasted into the field normally; never auto-add.
             });
-            spotPhotoInputEl.addEventListener('input',()=>{photoLinkStatus.textContent='';});
+            spotPhotoInputEl.addEventListener('input',()=>{photoLinkStatus.textContent='';updateGooglePhotoLink();});
             spotPhotoInputEl.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();tryAddSpotPhotoUrlFromInput();}});
             addSpotPhotoUrlBtn.addEventListener('click',tryAddSpotPhotoUrlFromInput);
             spotPhotoFileInputEl.addEventListener('change',e=>{const files=Array.from(e.target.files||[]);e.target.value='';if(files.length)preparePhotoFiles(files);});
@@ -6306,8 +6308,8 @@
         const panel='#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer,#worldProgressModal .profile-page,#mapToolsHub,#mapToolsPanel,#placesChoiceMenu,.saved-view-menu,#mainNavigationMenu,#quickPinPopover,#topCountrySearchWrapper.has-query,#worldMap .leaflet-popup-content-wrapper';
         const card='#bucketListContainer .saved-discovery-row,#bucketListContainer .country-library-main,#bucketListContainer .saved-folder-toggle,#bucketListContainer .saved-collection-toggle,#inspectorSpotsList [data-spot-card]';
         const secondary='.glass-btn.rounded-full,#addSpotForm .add-map-pick,#pickCoordsOnMapBtn,#categoryPickerBtn,#spotStarredToggleBtn,#spotVisitedToggleBtn,#inspectorFooterFocusMapBtn,#inspectorFooterToggleTabBtn,#inspectorFooterCancelBtn,#cancelEditSpotBtn,#closeInspectorBtn,#shareCurrentCountryBtn,#mapToolsPanel .mtp-close,#mapToolsHub .tools-hub-header-action';
-        const keys=['--glass-light-x','--glass-light-y','--glass-light-alpha','--glass-pointer-x','--glass-pointer-y','--glass-face-alpha','--glass-edge-diffuse-live','--glass-ellipse-x','--glass-ellipse-y'];
-        const base={primary:[1,2,.19,.08,.083],secondary:[1,1,.094,.047,.063],card:[0,1,.085,.115,.061],panel:[1,2,.15,.07,.055],pin:[1,2,.19,.08,.115],cluster:[0,2,.20,.08,.100]};
+        const keys=['--glass-light-x','--glass-light-y','--glass-light-alpha','--glass-pointer-x','--glass-pointer-y','--glass-face-alpha','--glass-edge-diffuse-live','--glass-ellipse-x','--glass-ellipse-y','--glass-original-image','--glass-field-shadow'];
+        const base={primary:[1,2,.19,.08,.083],secondary:[1,1,.094,.047,.063],card:[0,1,.085,.115,.061],panel:[1,2,.15,.07,.055],pin:[1,2,.19,.08,.115],cluster:[0,2,.20,.08,.100],field:[0,1,.07,.035,.072]};
         let pending=null,frame=0,last=0,paintId=0;const lights=new Map();
         const svgNS='http://www.w3.org/2000/svg';
         const usable=()=>fine.matches&&!reduced.matches&&!document.body.classList.contains('solid-mode');
@@ -6347,9 +6349,9 @@
                 // The same smoothly moving point lights the glass surface and
                 // produces more reflection on the closest bevel as it arrives.
                 const contact=l.level*proximity*proximity,dx=(.5-clamp(l.x/l.w))*3.2,dy=(.5-clamp(l.y/l.h))*3.2;
-                const spreadX=clamp(l.w*.48,21,l.kind==='panel'?108:120),spreadY=clamp(l.h*.80,19,l.kind==='panel'?78:72);
+                const spreadX=clamp(l.w*(l.kind==='panel'?.34:.48),21,l.kind==='panel'?180:120),spreadY=clamp(l.h*(l.kind==='panel'?.28:.80),19,l.kind==='panel'?145:72);
                 const values=[mix(bx,dx,contact).toFixed(2)+'px',mix(by,dy,contact).toFixed(2)+'px',(ba+.05*contact+.012*l.level).toFixed(3),l.x.toFixed(2)+'px',l.y.toFixed(2)+'px',(fa*l.level*(.72+.28*proximity)).toFixed(3),(bd+.025*contact).toFixed(3),spreadX.toFixed(1)+'px',spreadY.toFixed(1)+'px'];
-                if(l.level>.002){if(!el.hasAttribute('data-glass-light'))el.setAttribute('data-glass-light',l.kind);keys.forEach((key,i)=>el.style.setProperty(key,values[i]));if(l.kind==='pin')paintPin(el,l,Number(values[5]));}
+                if(l.level>.002){if(!el.hasAttribute('data-glass-light'))el.setAttribute('data-glass-light',l.kind);values.forEach((value,i)=>el.style.setProperty(keys[i],value));if(l.kind==='pin')paintPin(el,l,Number(values[5]));}
                 if(Math.abs(l.level-desired)>.008||Math.abs(l.x-l.tx)>.1||Math.abs(l.y-l.ty)>.1||(l.target>0&&desired===0))unsettled=true;
             }
             if(unsettled)frame=requestAnimationFrame(advance);else last=0;
@@ -6361,6 +6363,11 @@
             const el=target.closest(primary);if(el)return {el,kind:'primary'};
             const sub=target.closest(secondary);if(sub)return {el:sub,kind:'secondary'};
             const row=target.closest(card);if(row)return {el:row,kind:'card'};
+            const enclosingPanel=target.closest(panel);
+            if(enclosingPanel){
+                const field=target.closest('.saved-toolbar-search,.glass-input,textarea,select,input:not([type=hidden]):not([type=file]):not([type=checkbox]):not([type=radio]):not([type=range]),button:not(:disabled),a.glass-btn,label.add-upload,summary,[role=button]');
+                if(field&&field!==enclosingPanel&&enclosingPanel.contains(field)&&!field.closest('.spot-bento-item,.photo-suggestion'))return {el:field,kind:'field'};
+            }
             const marker=target.closest('.place-pin-marker,.place-cluster-marker');if(marker){const pin=marker.querySelector('.place-pin'),cluster=marker.querySelector('.place-cluster');if(pin)return {el:pin,kind:'pin'};if(cluster)return {el:cluster,kind:'cluster'};}
             return null;
         }
@@ -6384,22 +6391,39 @@
                 for(const [dx,dy] of offsets)if(x+dx>=0&&y+dy>=0&&x+dx<innerWidth&&y+dy<innerHeight)add(control(document.elementFromPoint(x+dx,y+dy)));
             }
             let next=[...found.values()].sort((a,b)=>b.weight-a.weight).slice(0,2);
-            if(!next.length&&panelEl){const r=panelEl.getBoundingClientRect(),px=x-r.left,py=y-r.top,edge=Math.min(px,py,r.width-px,r.height-py);if(edge>=0&&edge<=32)next=[{el:panelEl,kind:'panel',px,py,w:r.width,h:r.height,weight:1}];}
             const sum=next.reduce((n,v)=>n+v.weight,0),normalizer=Math.max(1,sum/1.15);
+            for(const item of next)item.weight/=normalizer;
+            // The outer glass remains the same light source even when the
+            // pointer crosses a nested field or control, and through its centre.
+            if(panelEl){
+                const r=panelEl.getBoundingClientRect(),px=x-r.left,py=y-r.top;
+                if(px>=0&&py>=0&&px<=r.width&&py<=r.height&&!next.some(v=>v.el===panelEl))
+                    next.push({el:panelEl,kind:'panel',px,py,w:r.width,h:r.height,weight:next.length?.82:1});
+            }
             for(const l of lights.values())l.target=0;
             for(const item of next){
                 let l=lights.get(item.el);
-                if(!l){l={kind:item.kind,x:item.px,y:item.py,tx:item.px,ty:item.py,w:item.w,h:item.h,level:0,entered:now,target:0};lights.set(item.el,l);}
-                l.tx=item.px;l.ty=item.py;l.w=item.w;l.h=item.h;l.target=item.weight/normalizer;
+                if(!l){
+                    l={kind:item.kind,x:item.px,y:item.py,tx:item.px,ty:item.py,w:item.w,h:item.h,level:0,entered:now,target:0};lights.set(item.el,l);
+                    if(item.kind==='field'){
+                        const scene=getComputedStyle(item.el);
+                        item.el.style.setProperty('--glass-original-image',scene.backgroundImage==='none'?'linear-gradient(transparent,transparent)':scene.backgroundImage);
+                        item.el.style.setProperty('--glass-field-shadow',scene.boxShadow==='none'?'0 0 0 transparent':scene.boxShadow);
+                    }
+                }
+                l.tx=item.px;l.ty=item.py;l.w=item.w;l.h=item.h;l.target=item.weight;
             }
-            // Accommodate one departing reflection but keep paint work bounded.
-            if(lights.size>3)for(const [el,l] of [...lights].sort((a,b)=>a[1].level-b[1].level))if(lights.size>3&&l.target===0){clear(el);lights.delete(el);}
+            // Keep at most two nearby controls, their panel, and one departing
+            // reflection active. No sweeping the entire page or rendering idle.
+            if(lights.size>4)for(const [el,l] of [...lights].sort((a,b)=>a[1].level-b[1].level))if(lights.size>4&&l.target===0){clear(el);lights.delete(el);}
         }
         document.addEventListener('pointermove',event=>{
             if(event.pointerType!=='mouse'||!usable()){if(lights.size)reset();return;}
             pending={target:event.target,clientX:event.clientX,clientY:event.clientY};
             wake();
         },{passive:true});
+        document.addEventListener('keydown',event=>{if(event.key==='Tab')document.body.setAttribute('data-glass-keyboard','');},true);
+        document.addEventListener('pointerdown',()=>document.body.removeAttribute('data-glass-keyboard'),true);
         document.documentElement.addEventListener('pointerleave',leave);
         window.addEventListener('blur',reset);
         document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();});
