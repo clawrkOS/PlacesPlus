@@ -1438,7 +1438,7 @@
                     </section>
                     <section id="addPhotoDetails" class="add-photo-section">
                         <div class="add-photo-heading">
-                            <div class="photo-heading-title"><h3 class="add-field-label">Photos</h3><span id="photoCountLabel">0 of 3</span></div>
+                            <div class="photo-heading-title"><h3 class="add-field-label">Photos</h3><span id="photoCountLabel" class="sr-only" role="status">0 of 3</span></div>
                             <div class="photo-heading-tools">
                                 <details id="photoCreditMenu" class="photo-credit-menu"><summary aria-label="Photo credits" title="Photo credits"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></summary><div class="photo-credit-panel"><strong>Photo credits</strong><div id="spotPhotoCredits" class="photo-credits"></div><p class="add-helper">Made with Openverse; not endorsed by Openverse.</p></div></details>
                             </div>
@@ -1449,9 +1449,9 @@
                             <label title="Upload Photo" class="glass-btn add-upload"><i class="fa-solid fa-arrow-up-from-bracket"></i> Upload<input id="spotPhotoFileInput" type="file" accept="image/*" multiple class="hidden"/></label>
                             <button type="button" id="togglePhotoLinkBtn" class="glass-btn" aria-controls="addPhotoLinkRow" aria-expanded="false"><i class="fa-solid fa-link"></i> Web photo</button>
                         </div>
-                        <div id="addPhotoLinkRow" class="add-photo-link" hidden><div class="photo-link-input-row"><input id="spotPhotoInput" type="text" aria-label="Image URL" placeholder="Paste image address" autocomplete="off" class="glass-input add-field"/><div class="photo-link-action"><a id="photoGoogleSearch" class="glass-btn photo-google-search" target="_blank" rel="noopener noreferrer" aria-label="Search Google Images" title="Search Google Images" hidden>Google Images <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a><button id="addSpotPhotoUrlBtn" type="button" title="Add Image URL" class="glass-btn">Add</button></div></div><p id="photoLinkStatus" class="add-helper" role="status"></p></div>
+                        <div id="addPhotoLinkRow" class="add-photo-link" hidden><div class="photo-link-input-row"><input id="spotPhotoInput" type="text" aria-label="Image URL" placeholder="Paste image address" autocomplete="off" class="glass-input add-field"/><div class="photo-link-action"><a id="photoGoogleSearch" class="glass-btn photo-google-search" target="_blank" rel="noopener noreferrer" aria-label="Search Google Images" title="Search Google Images" hidden><i class="fa-brands fa-google" aria-hidden="true"></i></a><button id="addSpotPhotoUrlBtn" type="button" title="Add Image URL" class="glass-btn">Add</button></div></div><p id="photoLinkStatus" class="add-helper" role="status"></p></div>
                         <p id="photoLookupStatus" role="status" class="add-helper"></p>
-                        <section id="photoSuggestionPicker" hidden aria-label="Photo suggestions"><div class="photo-suggestion-heading"><span>Choose photos</span><span id="photoSuggestionCount" role="status">0 selected</span></div><p class="add-helper">Check the location before adding. Suggestions are not verified.</p><div id="photoSuggestionGrid"></div><button type="button" id="morePhotoSuggestionsBtn" class="glass-btn" hidden>Show more</button><div class="photo-suggestion-actions"><button type="button" id="closePhotoSuggestionsBtn" class="glass-btn">Cancel</button><button type="button" id="addPhotoSuggestionsBtn" class="glass-btn" disabled>Add selected</button></div></section>
+                        <section id="photoSuggestionPicker" hidden aria-label="Photo suggestions"><div class="photo-suggestion-heading"><span>Choose photos</span><span id="photoSuggestionCount" class="sr-only" role="status">0 selected</span><button type="button" id="closePhotoSuggestionsBtn" class="glass-btn" aria-label="Close photo suggestions" title="Close photo suggestions"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div><div id="photoSuggestionGrid"></div><button type="button" id="morePhotoSuggestionsBtn" class="glass-btn" hidden>Show more</button><div class="photo-suggestion-actions"><button type="button" id="addPhotoSuggestionsBtn" class="glass-btn" disabled>Add selected</button></div><p class="add-helper photo-suggestion-note">Check the location before adding. Suggestions are not verified.</p></section>
                     </section>
                     <section id="addNotesDetails" class="place-content-section" aria-labelledby="placeContentHeading">
                         <h3 id="placeContentHeading" class="add-field-label">Notes &amp; tags</h3>
@@ -6360,13 +6360,22 @@
         function leave(){pending=null;for(const l of lights.values())l.target=0;if(lights.size)wake();}
         function control(target){
             if(!(target instanceof Element))return null;
+            const topSearch=target.closest('#topCountrySearchWrapper');
+            if(topSearch&&target.closest('#topCountrySearchInner'))return {el:topSearch,kind:topSearch.classList.contains('has-query')?'panel':'primary'};
+            const joined=target.closest('.maps-link-row,.country-local-search-row,.saved-toolbar-search,.place-content-card');
+            if(joined)return {el:joined,kind:'field'};
             const el=target.closest(primary);if(el)return {el,kind:'primary'};
             const sub=target.closest(secondary);if(sub)return {el:sub,kind:'secondary'};
             const row=target.closest(card);if(row)return {el:row,kind:'card'};
             const enclosingPanel=target.closest(panel);
             if(enclosingPanel){
                 const field=target.closest('.saved-toolbar-search,.glass-input,textarea,select,input:not([type=hidden]):not([type=file]):not([type=checkbox]):not([type=radio]):not([type=range]),button:not(:disabled),a.glass-btn,label.add-upload,summary,[role=button]');
-                if(field&&field!==enclosingPanel&&enclosingPanel.contains(field)&&!field.closest('.spot-bento-item,.photo-suggestion'))return {el:field,kind:'field'};
+                if(field&&field!==enclosingPanel&&enclosingPanel.contains(field)&&!field.closest('.spot-bento-item,.photo-suggestion')){
+                    // A text/icon child with no rounded shape cannot be a new
+                    // glass surface. The parent panel continues to reflect.
+                    const radius=parseFloat(getComputedStyle(field).borderTopLeftRadius)||0;
+                    if(radius>3)return {el:field,kind:'field'};
+                }
             }
             const marker=target.closest('.place-pin-marker,.place-cluster-marker');if(marker){const pin=marker.querySelector('.place-pin'),cluster=marker.querySelector('.place-cluster');if(pin)return {el:pin,kind:'pin'};if(cluster)return {el:cluster,kind:'cluster'};}
             return null;
@@ -6408,9 +6417,12 @@
                     if(item.kind==='field'){
                         const scene=getComputedStyle(item.el);
                         item.el.style.setProperty('--glass-original-image',scene.backgroundImage==='none'?'linear-gradient(transparent,transparent)':scene.backgroundImage);
-                        item.el.style.setProperty('--glass-field-shadow',scene.boxShadow==='none'?'0 0 0 transparent':scene.boxShadow);
+                        
                     }
                 }
+                // The search pill morphs into a panel without changing DOM identity.
+                // Reclassify its material in place instead of leaving a stale hover state.
+                if(l.kind!==item.kind){l.kind=item.kind;if(item.el.hasAttribute('data-glass-light'))item.el.setAttribute('data-glass-light',item.kind);}
                 l.tx=item.px;l.ty=item.py;l.w=item.w;l.h=item.h;l.target=item.weight;
             }
             // Keep at most two nearby controls, their panel, and one departing

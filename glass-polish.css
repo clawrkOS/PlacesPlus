@@ -404,7 +404,7 @@ body:not(.solid-mode) .custom-cluster-badge.place-cluster{color:#d9d9d9}
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
  body:not(.solid-mode) [data-glass-light="field"]{
   background-image:radial-gradient(ellipse var(--glass-ellipse-x) var(--glass-ellipse-y) at var(--glass-pointer-x) var(--glass-pointer-y),rgba(255,255,255,var(--glass-face-alpha)) 0%,rgba(255,255,255,calc(var(--glass-face-alpha)*.38)) 55%,transparent 100%),var(--glass-original-image,linear-gradient(transparent,transparent))!important;
-  box-shadow:inset var(--glass-light-x,0px) var(--glass-light-y,1px) 3px 0 rgba(255,255,255,var(--glass-light-alpha,.07)),var(--glass-field-shadow,0 0 0 transparent)!important;
+  box-shadow:var(--inner-glass-edge)!important;
  }
 }
 /* The photo chooser keeps scrolling; only its system scrollbar is replaced
@@ -425,7 +425,7 @@ body:not(.solid-mode) .custom-cluster-badge.place-cluster{color:#d9d9d9}
 #addSpotForm .add-photo-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 #addSpotForm .add-photo-actions>:is(button,label){min-height:42px;height:42px;min-width:0;padding:6px 4px;gap:5px;justify-content:center;white-space:nowrap;border-radius:12px!important}
 #addSpotForm .add-photo-actions>:is(button,label) i{flex:none;font-size:12px}
-#addPhotoLinkRow .photo-link-input-row{grid-template-columns:minmax(0,1fr) 112px;gap:6px;align-items:stretch}
+#addPhotoLinkRow .photo-link-input-row{grid-template-columns:minmax(0,1fr) 46px;gap:6px;align-items:stretch}
 #addPhotoLinkRow .photo-link-action{position:relative;min-width:0;display:grid}
 #addPhotoLinkRow :is(#photoGoogleSearch,#addSpotPhotoUrlBtn){
  grid-area:1/1;inline-size:100%;min-width:0;min-height:40px;
@@ -434,7 +434,7 @@ body:not(.solid-mode) .custom-cluster-badge.place-cluster{color:#d9d9d9}
  font-size:11px;font-weight:550;line-height:1.25;text-decoration:none!important;white-space:nowrap;
 }
 #addPhotoLinkRow :is(#photoGoogleSearch,#addSpotPhotoUrlBtn)[hidden]{display:none!important}
-#addPhotoLinkRow #photoGoogleSearch i{font-size:10px;line-height:1}
+#addPhotoLinkRow #photoGoogleSearch i{font-size:18px;line-height:1}
 #addPhotoLinkRow #spotPhotoInput{min-width:0;min-height:40px}
 @media(prefers-reduced-motion:no-preference){
  #addPhotoLinkRow :is(#photoGoogleSearch,#addSpotPhotoUrlBtn):not([hidden]){animation:photo-action-in 150ms ease-out both}
@@ -449,11 +449,6 @@ body:not(.solid-mode) .custom-cluster-badge.place-cluster{color:#d9d9d9}
 #tabPanelAddSpot #pickCoordsOnMapBtn{display:none!important}
 #addSpotForm .place-flag-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:1px 0 5px}
 #addSpotForm .place-flag-row .add-star{min-height:36px;width:100%;padding:6px 9px;font-size:12px;justify-content:center}
-/* Every action surface adopts the existing glass material without changing
-   dimensions or replacing semantic selected/disabled/destructive colors. */
-body:not(.solid-mode) :where(#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer,#worldProgressModal,#mapToolsHub,#mapToolsPanel,#placesChoiceMenu,.saved-view-menu,#mainNavigationMenu,#quickPinPopover,#worldMap .leaflet-popup-content-wrapper) :where(button,a.glass-btn,label.glass-btn,summary[role=button]){
- box-shadow:inset 0 0 2.25px 1.5px rgba(255,255,255,.085),inset 1px 1px 3px 1px rgba(255,255,255,.105);
-}
 body:not(.solid-mode) :is(#autoFetchSpotPhotosBtn,#togglePhotoLinkBtn,#addSpotPhotoUrlBtn,#photoGoogleSearch,#spotStarredToggleBtn,#spotVisitedToggleBtn,#resolveMapsLinkBtn),body:not(.solid-mode) #addSpotForm .add-upload{
  box-shadow:inset 0 0 2.25px 1.5px rgba(255,255,255,.09),inset 1px 1px 3px 1px rgba(255,255,255,.12)!important;
 }
@@ -473,3 +468,61 @@ body:not(.solid-mode) #spotPhotoPreviewStrip .spot-photo-empty{
  border:0!important;box-shadow:inset 0 0 2.25px 1.5px rgba(255,255,255,.10),inset 1px 1px 3px 1px rgba(255,255,255,.10);
 }
 body:not(.solid-mode) #spotPhotoPreviewStrip .spot-photo-empty:focus-visible{outline:2px solid #d0d0d0;outline-offset:-3px}
+
+/* One optical shape per control: a real rounded shell owns the edge.
+   Nested inputs/icons never draw a square secondary glass face. */
+body:not(.solid-mode){
+ --inner-glass-edge:inset 0 0 2.25px 1.5px rgba(255,255,255,var(--glass-edge-diffuse-live,.085)),inset var(--glass-light-x,1px) var(--glass-light-y,1px) 3px 1.5px rgba(255,255,255,var(--glass-light-alpha,.11));
+}
+body:not(.solid-mode) :is(#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer,#worldProgressModal,#mapToolsHub,#mapToolsPanel) :is(.glass-btn,.glass-input,.places-choice-trigger,.saved-toolbar-icon){
+ box-shadow:var(--inner-glass-edge)!important;
+}
+body:not(.solid-mode) :is(#bucketListSidebar,#settingsPopover,#accountPopover,#countryInspectorDrawer,#worldProgressModal,#mapToolsHub,#mapToolsPanel) :is(.glass-btn,.glass-input){border:0!important}
+body:not(.solid-mode) :is(#addSpotForm .add-field,#tabPanelAddSpot .maps-link-row,#savedToolbar .saved-toolbar-search){border-radius:12px!important}
+body:not(.solid-mode) :is(#addSpotForm .place-content-card,#tabPanelAddSpot .maps-link-row,#savedToolbar .saved-toolbar-search){
+ box-shadow:var(--inner-glass-edge)!important;overflow:hidden;
+}
+body:not(.solid-mode) :is(#topCountrySearchInner :is(button,input),#tabPanelAddSpot .maps-link-row input,#savedToolbar .saved-toolbar-search input,#addSpotForm .place-content-card :is(input,textarea)){
+ background-image:none!important;box-shadow:none!important;border:0!important;
+}
+body:not(.solid-mode) #topCountrySearchInner{box-shadow:none!important;border:0!important}
+body:not(.solid-mode) #tabPanelAddSpot .maps-link-row #resolveMapsLinkBtn{box-shadow:none!important;background-color:transparent!important}
+body:not(.solid-mode) #addSpotForm .place-content-card :is(input,textarea){border-radius:0!important}
+body:not(.solid-mode) #topCountrySearchWrapper .map-search-results{border-top:0!important}
+body:not(.solid-mode) :is(#addSpotForm .add-field,#tabPanelAddSpot .maps-link-row,#savedToolbar .saved-toolbar-search):focus-within{box-shadow:var(--inner-glass-edge)!important}
+body:not(.solid-mode) :is(#autoFetchSpotPhotosBtn,#togglePhotoLinkBtn,#addSpotPhotoUrlBtn,#photoGoogleSearch,#spotStarredToggleBtn,#spotVisitedToggleBtn),body:not(.solid-mode) #addSpotForm .add-upload{box-shadow:var(--inner-glass-edge)!important}
+
+/* Photo actions use the same quiet tint and optical edge as other controls. */
+body:not(.solid-mode) #addSpotForm .add-photo-actions>:is(button,label){
+ background-color:var(--surface-elevated-bg)!important;color:#dedede!important;
+ box-shadow:var(--inner-glass-edge)!important;
+}
+body:not(.solid-mode) #addSpotForm .add-photo-actions>[aria-expanded=true]{background-color:var(--surface-selected-bg)!important}
+#addPhotoLinkRow :is(#photoGoogleSearch,#addSpotPhotoUrlBtn){border-radius:12px!important}
+/* Single-line search and address controls keep their pill silhouette. */
+body:not(.solid-mode) :is(#tabPanelAddSpot .maps-link-row,#savedToolbar .saved-toolbar-search,#addSpotForm .add-field:is(input,select),#addPhotoLinkRow #spotPhotoInput,#addPhotoLinkRow #photoGoogleSearch,#addPhotoLinkRow #addSpotPhotoUrlBtn){border-radius:999px!important}
+body:not(.solid-mode) #addSpotForm .place-content-card .add-field{border-radius:0!important}
+body:not(.solid-mode) #addSpotForm .add-photo-actions>:is(button,label){border-radius:999px!important}
+
+#photoSuggestionPicker .photo-suggestion-heading{min-height:34px;gap:6px}
+#photoSuggestionPicker #closePhotoSuggestionsBtn{width:32px;height:32px;min-width:32px;padding:0;display:grid;place-items:center;border-radius:50%;font-size:15px}
+#photoSuggestionPicker .photo-suggestion-actions{grid-template-columns:1fr}
+#photoSuggestionPicker .photo-suggestion-note{font-size:10px;color:var(--text-muted);margin:0;padding:2px 0 0}
+/* Notes and tags are one rounded editor surface. Inner text areas never
+   receive a second square bevel; spacing and typography distinguish them. */
+#addSpotForm .place-content-card{border-radius:16px!important;gap:3px;padding:3px}
+#addSpotForm #spotNotesInput{padding:12px 11px;line-height:1.55;min-height:90px;color:#e4e4e4!important}
+#addSpotForm .place-content-tags{padding:0 2px 2px;gap:6px;border:0!important}
+#addSpotForm .place-content-tag-label{padding-left:9px;color:#bcbcbc;font-weight:550;align-self:center}
+#addSpotForm #spotTagsInput{min-height:39px;padding:7px 9px;color:#e4e4e4!important}
+body:not([data-glass-keyboard]) #addSpotForm .place-content-card :is(input,textarea):focus{outline:none!important;box-shadow:none!important}
+body[data-glass-keyboard] #addSpotForm .place-content-card :is(input,textarea):focus-visible{outline:none!important;background-color:rgba(255,255,255,.08)!important;border-radius:10px!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.28)!important}
+/* Country search is another joined control, just like the map/link search. */
+body:not(.solid-mode) #countryInspectorDrawer .country-local-search-row{border:0!important;border-radius:999px!important;box-shadow:var(--inner-glass-edge)!important;overflow:hidden}
+body:not(.solid-mode) #countryInspectorDrawer .country-local-search-row:focus-within{box-shadow:var(--inner-glass-edge)!important}
+body:not(.solid-mode) #countryInspectorDrawer .country-local-search-row :is(input,button){box-shadow:none!important;border:0!important}
+body:not(.solid-mode) #countryInspectorDrawer .country-local-search-row input{background:transparent!important;outline:none!important}
+body:not(.solid-mode) #countryInspectorDrawer .country-local-search-row button{background:transparent!important}
+body[data-glass-keyboard] #countryInspectorDrawer .country-local-search-row:has(input:focus-visible){outline:2px solid #d0d0d0;outline-offset:-3px}
+body:not([data-glass-keyboard]) #addSpotForm :is(#spotNotesInput,#spotTagsInput):focus{outline:none!important;box-shadow:none!important;background-image:none!important}
+body[data-glass-keyboard] #addSpotForm :is(#spotNotesInput,#spotTagsInput):focus-visible{outline:none!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.28)!important;border-radius:10px!important}
